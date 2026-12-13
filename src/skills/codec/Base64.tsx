@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, Section } from "@/terminal/present";
-import type { SkillViewProps } from "../catalog";
+import { Section } from "@/terminal/present";
 import { Button, Choice, CopyButton, Flavor, Note, Stats, TextField, Toggle, Toolbar } from "../ui";
 import { decode, encodeText, looksBinary, parseBase64Args, toHex, utf8, type Alphabet, type Mode } from "./base64-core";
 import k from "../skills.module.css";
-import e from "./engineering.module.css";
+import e from "../engineering/engineering.module.css";
 
 const MODES = [
   { value: "encode", label: "encode" },
@@ -26,9 +25,9 @@ const FLAVOR = [
 
 const plural = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 
-export default function Base64View({ args }: SkillViewProps) {
+export default function Base64View({ input }: { input: string }) {
   const { depth } = useBlock();
-  const initial = useMemo(() => parseBase64Args(args[0] ?? ""), [args]);
+  const initial = useMemo(() => parseBase64Args(input), [input]);
   const [mode, setMode] = useState<Mode>(initial.mode);
   const [text, setText] = useState(initial.text);
   const [alphabet, setAlphabet] = useState<Alphabet>("standard");
@@ -56,14 +55,9 @@ export default function Base64View({ args }: SkillViewProps) {
 
   return (
     <>
-      <div>
-        <p className={k.banner}>QUESTIONABLE ENCRYPTION</p>
-        <p className={k.muted}>Base64 and Base64URL, with UTF-8 done properly. Everything stays in your browser.</p>
-      </div>
-
       <p className={e.notice}>
-        <strong>NOT ENCRYPTION.</strong> Base64 is an encoding: it makes bytes safe to put in text, not secret. Anyone can reverse it, as this page
-        is about to demonstrate.
+        <strong>ENCODING, NOT ENCRYPTION.</strong> Base64 makes bytes safe to put in text, not secret. Anyone can reverse it, as this page is about to
+        demonstrate.
       </p>
 
       <div className={k.grid}>
@@ -177,19 +171,8 @@ export default function Base64View({ args }: SkillViewProps) {
         </Section>
       )}
 
-      {depth >= 1 && <Flavor lines={FLAVOR} />}
+      {depth >= 3 && <Flavor lines={FLAVOR} />}
 
-      <Next>
-        <Cmd chip to="/jwt">
-          decode a JWT
-        </Cmd>
-        <Cmd chip to="/hash">
-          hash it instead
-        </Cmd>
-        <Cmd chip to="/json">
-          format the JSON inside
-        </Cmd>
-      </Next>
     </>
   );
 }

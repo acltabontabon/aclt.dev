@@ -436,14 +436,14 @@ export default function CronView({ args }: SkillViewProps) {
         </Section>
       )}
 
-      {depth >= 1 && <Flavor lines={FLAVOR.slice(0, 3)} />}
-      {depth >= 3 && <Flavor lines={FLAVOR.slice(3)} salt={5} />}
+      {depth >= 2 && <Flavor lines={FLAVOR} />}
+      
 
       <Next>
-        <Cmd chip to="/epoch">
+        <Cmd chip to="/time timestamp">
           convert a timestamp
         </Cmd>
-        <Cmd chip to="/timezone">
+        <Cmd chip to="/time">
           compare time zones
         </Cmd>
         <Cmd chip to='/cron "30 2 * * *"'>

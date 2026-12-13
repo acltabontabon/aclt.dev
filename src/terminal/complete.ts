@@ -1,5 +1,5 @@
 import { projects } from "./content";
-import { findCommand, MENU, VISIBLE } from "./registry";
+import { findCommand, MENU, SHORTCUT_DEFS, VISIBLE } from "./registry";
 import type { Prefs } from "./types";
 
 /** One row in the autocomplete menu. */
@@ -27,6 +27,9 @@ const PROMPTS = [
   "what are you working on now?",
   "when is the next long weekend?",
   "when is the next holiday?",
+  "help me plan my vacation",
+  "convert 9am manila to london",
+  "decode this jwt",
   "i need to focus for 25 minutes",
   "create a birthday greeting",
   "format my json",
@@ -66,13 +69,20 @@ export function complete(input: string, prefs: Prefs): Completion {
       const starts = VISIBLE.filter((def) => def.name.startsWith(typed));
       const aliased = VISIBLE.filter((def) => !starts.includes(def) && def.aliases?.some((alias) => alias.startsWith(typed) && typed.length > 0));
       const loose = VISIBLE.filter((def) => !starts.includes(def) && !aliased.includes(def) && typed.length > 1 && subsequence(typed, def.name));
-      const items = [...starts, ...aliased, ...loose].map((def) => ({
+      const items: Suggestion[] = [...starts, ...aliased, ...loose].map((def) => ({
         insert: `/${def.name}`,
         label: `/${def.name}`,
         hint: def.summary,
         group: def.group,
         arg: def.argHint,
       }));
+      // A familiar name (`/holidays`, `/jwt`) still works: offer it once it's clearly what's being typed,
+      // after the skills, and say which skill it opens.
+      const shown = new Set([...starts, ...aliased, ...loose].map((def) => def.name));
+      const shortcuts = typed.length >= 3 ? SHORTCUT_DEFS.filter((def) => def.name.startsWith(typed) && !shown.has(def.name)) : [];
+      for (const def of shortcuts) {
+        items.splice(starts.length + aliased.length, 0, { insert: `/${def.name}`, label: `/${def.name}`, hint: `opens /${def.opens}`, group: "skills" });
+      }
       return { mode: "command", items: items.slice(0, 12), initial: items.length > 0 ? 0 : -1 };
     }
 

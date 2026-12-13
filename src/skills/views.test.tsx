@@ -4,10 +4,15 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, it } from "vitest";
 import { BlockContext, TerminalContext } from "@/terminal/context";
-import type { SkillViewProps } from "../catalog";
-import Cron from "./View";
-import Tz from "../timezone/View";
-import Pay from "../payday/View";
+import type { SkillViewProps } from "./catalog";
+import Cron from "./cron/View";
+import Time from "./time/View";
+import Pay from "./payday/View";
+import Escape from "./escape/View";
+import Codec from "./codec/View";
+import Decide from "./decisions/View";
+import Focus from "./focus/View";
+import Skills from "./SkillsView";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as never;
@@ -24,17 +29,37 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Cron, "cron", ["0 0 0 13 * FRI"]],
   [Cron, "cron", ["0 25 * * *"]],
   [Cron, "cron", ["@reboot"]],
-  [Tz, "timezone", ["9am", "Manila", "New", "York"]],
-  [Tz, "timezone", []],
-  [Tz, "meeting", ["Manila", "Singapore", "London"]],
-  [Tz, "timezone", ["2:30", "2026-03-08", "New", "York", "London", "Atlantis"]],
+  [Time, "time", ["9am Manila New York"]],
+  [Time, "time", []],
+  // the shortcuts: /meeting, /timezone, /epoch put their mode first
+  [Time, "time", ["meeting", "Manila Singapore London"]],
+  [Time, "time", ["convert", "2:30 2026-03-08 New York London Atlantis"]],
+  [Time, "time", ["timestamp", "1767225600"]],
+  [Time, "time", ["1767225600000"]],
+  [Escape, "escape", []],
+  [Escape, "escape", ["weekends"]],
+  [Escape, "escape", ["holidays", "2027"]],
+  [Escape, "escape", ["annual", "2027", "--budget", "5"]],
+  [Codec, "codec", []],
+  [Codec, "codec", ["jwt", "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIiwiZXhwIjoxfQ."]],
+  [Codec, "codec", ["eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIiwiZXhwIjoxfQ."]],
+  [Codec, "codec", ["encode kumusta"]],
+  [Codec, "codec", ["hash", "noodles"]],
+  [Decide, "decide", []],
+  [Decide, "decide", ["Postgres vs DynamoDB vs a spreadsheet"]],
+  [Decide, "decide", ["dice", "2d6"]],
+  [Decide, "decide", ["pick adobo, sinigang, ramen"]],
+  [Decide, "decide", ["coin"]],
+  [Focus, "focus", []],
+  [Focus, "focus", ["stats"]],
+  [Skills as ComponentType<SkillViewProps>, "skills", []],
   [Cron, "cron", ['"0 30 1 * * *" --tz New York']],
   [Cron, "cron", ['"0 0 * * *" --spring']],
   [Pay, "payday", []],
   [Pay, "payday", ["configure"]],
 ];
 
-it("all three views prerender and hydrate without errors or mismatches", async () => {
+it("skill views prerender and hydrate without errors or mismatches", async () => {
   for (const [View, command, args] of cases) {
     for (const depth of [0, 3]) {
       const html = renderToString(wrap(View, command, args, depth));

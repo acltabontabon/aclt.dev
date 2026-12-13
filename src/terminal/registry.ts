@@ -1,5 +1,5 @@
 import { createElement, Fragment, lazy, type ComponentType, type LazyExoticComponent } from "react";
-import { SKILL_COMMANDS, SKILL_PAGES, type Skill, type SkillViewProps } from "@/skills/catalog";
+import { SKILL_PAGES, SKILLS, type Skill, type SkillViewProps } from "@/skills/catalog";
 import SkillHeading from "@/skills/SkillHeading";
 import SkillsView from "@/skills/SkillsView";
 import { allTags } from "@/content/loader";
@@ -70,7 +70,8 @@ export const EGGS = [
 
 // Each skill's interface is its own chunk, fetched the first time it is invoked.
 const skillChunks = new Map<Skill["load"], LazyExoticComponent<ComponentType<SkillViewProps>>>();
-function skillView(skill: Skill, command: string): ComponentType<ViewProps> {
+/** A skill's view; a shortcut puts its mode in front of whatever was typed after it. */
+function skillView(skill: Skill, name: string, mode?: string): ComponentType<ViewProps> {
   let Chunk = skillChunks.get(skill.load);
   if (!Chunk) {
     Chunk = lazy(skill.load);
@@ -78,39 +79,72 @@ function skillView(skill: Skill, command: string): ComponentType<ViewProps> {
   }
   const Loaded = Chunk;
   const View = (props: ViewProps) =>
-    createElement(Fragment, null, createElement(SkillHeading, { name: skill.name }), createElement(Loaded, { command, args: props.args }));
-  View.displayName = `Skill(${command})`;
+    createElement(
+      Fragment,
+      null,
+      createElement(SkillHeading, { name: skill.name }),
+      createElement(Loaded, { command: skill.command, args: mode ? [mode, ...props.args] : props.args }),
+    );
+  View.displayName = `Skill(${name})`;
   return View;
 }
 
 /** The skills offered before anything is typed; the rest are a few letters away, and in /skills. */
 const MENU_SKILLS = new Set(["escape", "focus", "json", "greet"]);
-/** Skills that are workspaces: they get the wide column. */
-const WIDE_SKILLS = new Set(["greet", "escape", "leaves", "longweekends", "holidays", "json", "diff", "regex", "timezone", "meeting", "decide", "jwt", "cron", "base64", "hash", "epoch"]);
 
-const skillCommands: CommandDef[] = SKILL_COMMANDS.map(({ skill, command }) => ({
-  name: command.name,
-  aliases: command.aliases,
-  summary: command.summary,
-  group: command.hidden || skill.hidden ? "hidden" : "skills",
-  argHint: command.argHint,
-  args: command.args,
-  topic: "general",
-  raw: command.raw,
-  menu: MENU_SKILLS.has(command.name),
-  wide: WIDE_SKILLS.has(command.name),
-  skill: { id: skill.id, cooking: skill.cooking },
-  ...(command.page
-    ? {
-        path: (args: string[]) => (args.length === 0 ? `/${command.name}` : null),
-        seo: () => ({ title: skill.seo.title, description: skill.seo.description, image: skill.seo.image, path: `/${command.name}` }),
-      }
-    : {}),
-  View: skillView(skill, command.name),
-}));
+const skillCommands: CommandDef[] = SKILLS.flatMap((skill): CommandDef[] => {
+  const pages = (skill.shortcuts ?? []).filter((s) => s.seo);
+  const own: CommandDef = {
+    name: skill.command,
+    aliases: skill.aliases,
+    summary: skill.line,
+    group: skill.hidden ? "hidden" : "skills",
+    argHint: skill.argHint,
+    args: skill.args,
+    topic: "general",
+    raw: skill.raw,
+    menu: MENU_SKILLS.has(skill.command),
+    wide: skill.wide,
+    skill: { id: skill.id, cooking: skill.cooking },
+    ...(skill.page
+      ? {
+          // `/escape holidays` is the same page as `/holidays`
+          path: (args: string[]) => {
+            if (args.length === 0) return `/${skill.command}`;
+            const page = args.length === 1 ? pages.find((s) => s.mode === args[0].toLowerCase()) : undefined;
+            return page ? `/${page.name}` : null;
+          },
+          seo: () => ({ title: skill.seo.title, description: skill.seo.description, image: skill.seo.image, path: `/${skill.command}` }),
+        }
+      : {}),
+    View: skillView(skill, skill.command),
+  };
+  const shortcuts = (skill.shortcuts ?? []).map(
+    (shortcut): CommandDef => ({
+      name: shortcut.name,
+      aliases: shortcut.aliases,
+      summary: skill.line,
+      group: shortcut.hidden || skill.hidden ? "hidden" : "shortcut",
+      opens: skill.command,
+      argHint: skill.argHint,
+      topic: "general",
+      raw: skill.raw,
+      wide: skill.wide,
+      skill: { id: skill.id, cooking: shortcut.cooking ?? skill.cooking },
+      ...(shortcut.seo
+        ? {
+            path: (args: string[]) => (args.length === 0 ? `/${shortcut.name}` : null),
+            seo: () => ({ title: shortcut.seo!.title, description: shortcut.seo!.description, path: `/${shortcut.name}` }),
+          }
+        : {}),
+      View: skillView(skill, shortcut.name, shortcut.mode),
+    }),
+  );
+  return [own, ...shortcuts];
+});
 
 /** Hidden skills behave like the eggs: found by typing, shareable as /#name. */
-export const SECRETS = [...EGGS, ...SKILL_COMMANDS.filter(({ command, skill }) => command.hidden || skill.hidden).map(({ command }) => command.name)];
+export const SECRETS = [...EGGS, ...skillCommands.filter((def) => def.group === "hidden").map((def) => def.name)];
 
 const ProjectsOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ProjectView, props) : createElement(ProjectsView));
 const ArchiveOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ArticleView, props) : createElement(ArchiveView));
@@ -320,7 +354,7 @@ const list: CommandDef[] = [
   {
     name: "skills",
     aliases: ["skill", "tools", "toolbox", "apps"],
-    summary: "Useful side quests, in your browser",
+    summary: "Useful things. Questionable names.",
     group: "skills",
     menu: true,
     topic: "general",
@@ -328,7 +362,7 @@ const list: CommandDef[] = [
     seo: () => ({
       title: "Skills",
       path: "/skills",
-      description: "CrisGPT Skills: a vacation planner for Philippine holidays, a focus timer, a JSON formatter, greetings and more. Everything runs in your browser.",
+      description: "CrisGPT Skills: a leave planner for Philippine holidays, a focus timer, time zones, a JSON formatter, greetings and more. Everything runs in your browser.",
     }),
     View: SkillsView,
   },
@@ -379,11 +413,13 @@ export function findCommand(word: string): CommandDef | undefined {
   return byAlias.get(word.toLowerCase());
 }
 
-/** The commands found by typing in the menu, by group. */
+/** The commands found by typing in the menu, by group. Shortcuts are only offered once typed. */
 const GROUP_ORDER = ["explore", "skills", "runtime", "session"];
 export const VISIBLE = list
-  .filter((def) => def.group !== "hidden")
+  .filter((def) => def.group !== "hidden" && def.group !== "shortcut")
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
+/** Shortcuts, found when their name is typed: `/holi` offers `/holidays`, which opens /escape. */
+export const SHORTCUT_DEFS = list.filter((def) => def.group === "shortcut");
 /** The short list offered before anything is typed, in this order. */
 const MENU_ORDER = ["projects", "releases", "now", "about", "contact", "skills", "escape", "focus", "json", "greet", "help", "home", "clear"];
 export const MENU = MENU_ORDER.map((name) => list.find((def) => def.name === name)).filter((def): def is CommandDef => Boolean(def?.menu));

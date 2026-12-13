@@ -489,13 +489,13 @@ export default function JsonView({ args }: SkillViewProps) {
       )}
 
       <Next>
-        <Cmd chip to="/jwt">
+        <Cmd chip to="/codec jwt">
           decode a JWT
         </Cmd>
         <Cmd chip to="/diff">
           diff plain text
         </Cmd>
-        <Cmd chip to="/base64">
+        <Cmd chip to="/codec base64">
           base64
         </Cmd>
       </Next>

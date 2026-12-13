@@ -1,11 +1,10 @@
 import { useEffect, useId, useState } from "react";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, Section } from "@/terminal/present";
-import type { SkillViewProps } from "../catalog";
+import { Section } from "@/terminal/present";
 import { Choice, CopyButton, Flavor, Note, TextField, Toggle } from "../ui";
 import { ALGORITHMS, base64, digestAll, findMatch, formatBytes, hex, MAX_FILE_BYTES, sri, type Algorithm } from "./hash-core";
 import k from "../skills.module.css";
-import e from "./engineering.module.css";
+import e from "../engineering/engineering.module.css";
 
 type Source = "text" | "file";
 type Format = "hex" | "base64";
@@ -35,11 +34,11 @@ interface Picked {
 
 type Digests = Record<Algorithm, Uint8Array>;
 
-export default function HashView({ args }: SkillViewProps) {
+export default function HashView({ input }: { input: string }) {
   const { depth } = useBlock();
   const fileId = useId();
   const [source, setSource] = useState<Source>("text");
-  const [text, setText] = useState(args[0] ?? "");
+  const [text, setText] = useState(input);
   const [file, setFile] = useState<Picked | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
@@ -99,14 +98,9 @@ export default function HashView({ args }: SkillViewProps) {
 
   return (
     <>
-      <div>
-        <p className={k.banner}>IRREVERSIBLE DECISIONS</p>
-        <p className={k.muted}>SHA digests of text or a file, computed by your browser's Web Crypto. Nothing is uploaded.</p>
-      </div>
-
       <p className={e.notice}>
-        <strong>NOT ENCRYPTION.</strong> A hash is a one-way fingerprint: the same input always gives the same digest, and a digest can't be turned
-        back into its input. Nothing here is encrypted.
+        <strong>ONE-WAY, NOT ENCRYPTION.</strong> A hash is a fingerprint: the same input always gives the same digest, and a digest can't be turned
+        back into its input.
       </p>
 
       <div className={k.grid}>
@@ -223,19 +217,8 @@ export default function HashView({ args }: SkillViewProps) {
         </Section>
       )}
 
-      {depth >= 1 && <Flavor lines={FLAVOR} />}
+      {depth >= 3 && <Flavor lines={FLAVOR} />}
 
-      <Next>
-        <Cmd chip to="/base64">
-          encode instead
-        </Cmd>
-        <Cmd chip to="/uuid">
-          generate an id
-        </Cmd>
-        <Cmd chip to="/diff">
-          compare two texts
-        </Cmd>
-      </Next>
     </>
   );
 }

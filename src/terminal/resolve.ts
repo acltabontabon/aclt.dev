@@ -221,7 +221,7 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
   // Questions a skill can answer: "best time to take a vacation next year?"
   for (const skill of SKILLS) {
     for (const intent of skill.intents ?? []) {
-      if (intent.pattern.test(text)) return { name: intent.command, args: intent.args?.(text) ?? [] };
+      if (intent.pattern.test(text)) return { name: skill.command, args: intent.args?.(text) ?? [] };
     }
   }
 

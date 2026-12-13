@@ -2,14 +2,15 @@ import { useMemo, useRef, useState } from "react";
 import { useBlock } from "@/terminal/context";
 import { Cmd, Next, P, Section } from "@/terminal/present";
 import { pick as pickOne } from "@/terminal/lib/seed";
-import type { SkillViewProps } from "../catalog";
+import { modeOf, type SkillViewProps } from "../catalog";
 import { download, useMounted } from "../hooks";
 import { coveredYears, DATASET, HOLIDAYS, holidaysIn, yearInfo } from "../holidays/data";
+import { Holidays } from "../holidays/Holidays";
 import { flagNumber, parseArgs } from "../lib/args";
 import { dayOf, daysInMonth, fromDay, isISODate, MONTH_NAMES, parseDateList, parseMonth, parseWeekdays, rangeLabel, shortDate, todayLocal, toDay, WEEKDAYS, yearOf } from "../lib/days";
 import { calendar } from "../lib/ics";
 import { isRecord, useStored } from "../lib/storage";
-import { Button, Choice, CopyButton, Flavor, Note, Stats, Stepper, TextField, Toggle, Toolbar } from "../ui";
+import { Button, Choice, CopyButton, Modes, Note, Stats, Stepper, TextField, Toggle, Toolbar, Top } from "../ui";
 import { Legend, Strip, YearGrid } from "./Calendar";
 import { efficiency, operation, parseStrategy, plan, STRATEGIES, verdict, type CalendarRules, type Strategy, type Window } from "./plan";
 import k from "../skills.module.css";
@@ -51,7 +52,25 @@ const COMMENTARY = [
   "The backlog will still be there. That is the one guarantee in this industry.",
 ];
 
-const DEFAULT_STRATEGY: Record<string, Strategy> = { escape: "ghost", leaves: "annual", longweekends: "zero" };
+type Mode = "plan" | "weekends" | "holidays";
+const MODES: { value: Mode; label: string }[] = [
+  { value: "plan", label: "plan my leave" },
+  { value: "weekends", label: "long weekends" },
+  { value: "holidays", label: "holidays" },
+];
+const MODE_WORDS: Record<string, Mode> = { plan: "plan", weekends: "weekends", longweekends: "weekends", holidays: "holidays", holiday: "holidays" };
+/** The ways to spend leave; free long weekends have a tab of their own. */
+const PLANS = STRATEGIES.filter((s) => s.id !== "zero");
+
+/** `/escape holidays 2027`, `/escape annual`, `/escape 2027 --budget 5`. */
+function opening(args: readonly string[]): { mode: Mode; strategy?: Strategy; rest: string[] } {
+  const { mode, restArgs } = modeOf(args, Object.keys(MODE_WORDS));
+  if (mode) return { mode: MODE_WORDS[mode], rest: restArgs };
+  const strategy = args[0] ? parseStrategy(args[0]) : undefined;
+  if (strategy === "zero") return { mode: "weekends", rest: args.slice(1) };
+  if (strategy) return { mode: "plan", strategy, rest: args.slice(1) };
+  return { mode: "plan", rest: [...args] };
+}
 
 const PLANE = ["   __", "  _\\ \\________", " [___  o o o __)>", "      \\_\\"];
 
@@ -153,13 +172,35 @@ function WindowCard({ w, days, isLongest, animate, depth }: { w: Window; days: R
   );
 }
 
-export default function EscapeView({ command, args }: SkillViewProps) {
+export default function EscapeView({ args }: SkillViewProps) {
+  const start = useMemo(() => opening(args), [args]);
+  const [mode, setMode] = useState<Mode>(start.mode);
+  return (
+    <>
+      <Top name="Strategic Disappearance Plan" />
+      <Modes label="Views" value={mode} options={MODES} onChange={setMode}>
+        {mode === "holidays" ? <Holidays word={start.mode === "holidays" ? (start.rest[0] ?? "").toLowerCase() : ""} /> : <Planner args={start.rest} weekends={mode === "weekends"} initial={start.strategy} />}
+      </Modes>
+      <Next>
+        <Cmd chip to="/payday">
+          and payday?
+        </Cmd>
+        <Cmd chip to="/focus">
+          until then, focus
+        </Cmd>
+      </Next>
+    </>
+  );
+}
+
+function Planner({ args, weekends, initial }: { args: string[]; weekends: boolean; initial?: Strategy }) {
   const { block, depth } = useBlock();
   const mounted = useMounted();
   const [settings, setSettings] = useStored<Settings>("act.escape", DEFAULTS, clean);
   const parsed = useMemo(() => parseArgs(args), [args]);
   const flagStrategy = typeof parsed.flags.strategy === "string" ? parseStrategy(parsed.flags.strategy) : undefined;
-  const [strategy, setStrategy] = useState<Strategy>(flagStrategy ?? DEFAULT_STRATEGY[command] ?? "ghost");
+  const [chosenStrategy, setStrategy] = useState<Strategy>(initial ?? (flagStrategy && flagStrategy !== "zero" ? flagStrategy : "ghost"));
+  const strategy: Strategy = weekends ? "zero" : chosenStrategy;
   const [budgetOverride] = useState(() => flagNumber(parsed.flags.budget, 0, 60));
   const [workweekOverride] = useState(() => (typeof parsed.flags.workweek === "string" ? parseWeekdays(parsed.flags.workweek) : undefined));
   const [selected, setSelected] = useState<Set<number> | null>(null);
@@ -226,69 +267,68 @@ export default function EscapeView({ command, args }: SkillViewProps) {
 
   const copyable = chosen.map((w) => `${rangeLabel(w.start, w.end)}: ${w.length} days off${w.leave.length ? `, file leave on ${leaveList(w)}` : ", no leave needed"}`).join("\n");
 
+  const workweek = (
+    <div className={k.field}>
+      <span className={k.label}>Workweek</span>
+      <div className={c.weekdays} role="group" aria-label="Working days">
+        {[1, 2, 3, 4, 5, 6, 0].map((wd) => {
+          const on = effective.workdays.includes(wd);
+          return (
+            <Button
+              key={wd}
+              pressed={on}
+              label={`${WEEKDAYS[wd]} is a ${on ? "working" : "rest"} day`}
+              onClick={() => {
+                const next = on ? effective.workdays.filter((d) => d !== wd) : [...effective.workdays, wd].sort();
+                if (next.length > 0) update({ workdays: next });
+              }}
+            >
+              {WEEKDAYS[wd].slice(0, 2)}
+            </Button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
     <>
-      <div>
-        <p className={k.banner}>STRATEGIC DISAPPEARANCE PLAN</p>
-        <p className={k.muted}>
-          Objective: {objective.objective}
-          {depth >= 1 && <> Philippine national holidays, your workweek, your budget.</>}
-        </p>
-      </div>
-
-      <div className={c.controls}>
-        <Choice label="strategy" value={strategy} options={STRATEGIES.map((s) => ({ value: s.id, label: s.label, hint: s.objective }))} onChange={(v) => (setStrategy(v), setSelected(null))} />
-        <div className={c.controlRow}>
-          {strategy !== "zero" && (
+      {weekends ? (
+        <p className={k.muted}>Long weekends that cost no leave at all.</p>
+      ) : (
+        <div className={c.controls}>
+          <div className={c.controlRow}>
             <Stepper label="Leave credits" value={effective.budget} min={0} max={60} onChange={(v) => update({ budget: v })} unit="days" />
-          )}
-          <div className={k.field}>
-            <span className={k.label}>Workweek</span>
-            <div className={c.weekdays} role="group" aria-label="Working days">
-              {[1, 2, 3, 4, 5, 6, 0].map((wd) => {
-                const on = effective.workdays.includes(wd);
-                return (
-                  <Button
-                    key={wd}
-                    pressed={on}
-                    label={`${WEEKDAYS[wd]} is a ${on ? "working" : "rest"} day`}
-                    onClick={() => {
-                      const next = on ? effective.workdays.filter((d) => d !== wd) : [...effective.workdays, wd].sort();
-                      if (next.length > 0) update({ workdays: next });
-                    }}
-                  >
-                    {WEEKDAYS[wd].slice(0, 2)}
-                  </Button>
-                );
-              })}
-            </div>
+            <Choice label="aim for" compact value={strategy} options={PLANS.map((s) => ({ value: s.id, label: s.hint, hint: s.objective }))} onChange={(v) => (setStrategy(v), setSelected(null))} />
           </div>
+          <p className={k.muted}>{objective.label}: {objective.objective.charAt(0).toLowerCase() + objective.objective.slice(1)}</p>
         </div>
-        <details className={c.details}>
-          <summary>Your employer's calendar, and dates you can't take leave</summary>
-          <div className={k.grid}>
-            <TextField
-              label="Can't file leave on"
-              value={effective.blocked}
-              onChange={(v) => update({ blocked: v })}
-              placeholder="2027-04-01..2027-04-05, 2027-06-30"
-              hint="Release weeks, audits, a wedding you are in."
-            />
-            <TextField label="Company gives these off" value={effective.companyOff} onChange={(v) => update({ companyOff: v })} placeholder="2027-12-29" hint="Counted as days off." />
-            <TextField
-              label="You work these holidays"
-              value={effective.companyWork}
-              onChange={(v) => update({ companyWork: v })}
-              placeholder="2027-08-21"
-              hint="Some employers do. Counted as working days."
-            />
-          </div>
-          <Toggle checked={effective.tentative} onChange={(v) => update({ tentative: v })}>
-            count tentative holidays as days off (they are always marked)
-          </Toggle>
-          {invalid.length > 0 && <Note tone="warn">I couldn't read {invalid.map((x) => `"${x}"`).join(", ")}. Dates look like 2027-04-09, ranges like 2027-04-01..2027-04-05.</Note>}
-        </details>
-      </div>
+      )}
+      <details className={c.details}>
+        <summary>Your workweek and your employer's calendar</summary>
+        {workweek}
+        <div className={k.grid}>
+          <TextField
+            label="Can't file leave on"
+            value={effective.blocked}
+            onChange={(v) => update({ blocked: v })}
+            placeholder="2027-04-01..2027-04-05, 2027-06-30"
+            hint="Release weeks, audits, a wedding you are in."
+          />
+          <TextField label="Company gives these off" value={effective.companyOff} onChange={(v) => update({ companyOff: v })} placeholder="2027-12-29" hint="Counted as days off." />
+          <TextField
+            label="You work these holidays"
+            value={effective.companyWork}
+            onChange={(v) => update({ companyWork: v })}
+            placeholder="2027-08-21"
+            hint="Some employers do. Counted as working days."
+          />
+        </div>
+        <Toggle checked={effective.tentative} onChange={(v) => update({ tentative: v })}>
+          count tentative holidays as days off (they are always marked)
+        </Toggle>
+        {invalid.length > 0 && <Note tone="warn">I couldn't read {invalid.map((x) => `"${x}"`).join(", ")}. Dates look like 2027-04-09, ranges like 2027-04-01..2027-04-05.</Note>}
+      </details>
 
       {!range || !result ? (
         <P dim>Reading the calendar…</P>
@@ -383,23 +423,6 @@ export default function EscapeView({ command, args }: SkillViewProps) {
             </Section>
           )}
 
-          {depth >= 1 && strategy !== "zero" && (
-            <Section label="free long weekends" meta={`${result.natural.length} need no leave at all`}>
-              {result.natural.length === 0 ? (
-                <P dim>None in this range.</P>
-              ) : (
-                <ul className={k.catalog}>
-                  {result.natural.map((w) => (
-                    <li key={w.start}>
-                      {rangeLabel(w.start, w.end)} · {w.length} days
-                      {w.holidays.length > 0 && <span className={k.muted}> · {[...new Set(w.holidays.map((h) => h.name))].join(", ")}</span>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
-          )}
-
           {depth >= 2 && range.year && (
             <Section label={`${range.year} at a glance`}>
               <YearGrid days={result.days} chosen={chosen} year={range.year} />
@@ -460,28 +483,8 @@ export default function EscapeView({ command, args }: SkillViewProps) {
               </ul>
             </Section>
           )}
-          {depth >= 3 && <Flavor lines={COMMENTARY} salt={3} />}
         </>
       )}
-
-      <Next>
-        <Cmd chip to="/holidays next">
-          next holiday
-        </Cmd>
-        {command !== "longweekends" && (
-          <Cmd chip to="/longweekends">
-            free long weekends
-          </Cmd>
-        )}
-        {command !== "leaves" && (
-          <Cmd chip to="/leaves">
-            plan the whole year
-          </Cmd>
-        )}
-        <Cmd chip to="/focus">
-          until then, focus
-        </Cmd>
-      </Next>
     </>
   );
 }

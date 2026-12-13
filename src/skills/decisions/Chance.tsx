@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, P, Section } from "@/terminal/present";
-import type { SkillViewProps } from "../catalog";
+import { P, Section } from "@/terminal/present";
 import { reducedMotion } from "../hooks";
 import { Button, Choice, Flavor, Note, Pre, TextField, Toolbar } from "../ui";
 import { DICE_LIMITS, diceLabel, parseDice, parseList, randomInt, rollDie, shuffle, type Dice } from "./random";
@@ -89,9 +88,12 @@ function diceText(r: DiceResult): string {
   return r.values.length > 1 || r.dice.modifier ? `${parts}${mod} = ${diceSum(r)}` : String(diceSum(r));
 }
 
-export default function DiceView({ command, args }: SkillViewProps) {
+export type Instrument = Mode;
+
+/** Leave it to chance: fair dice, coins and picks. `input` is dice notation or a list, as typed. */
+export default function Chance({ instrument: initialMode, input, autoplay = true }: { instrument: Mode; input: string; autoplay?: boolean }) {
   const { depth } = useBlock();
-  const initialMode: Mode = command === "coin" || command === "pick" ? command : "dice";
+  const args = input.trim() ? [input.trim()] : [];
   const [mode, setMode] = useState<Mode>(initialMode);
   const [notation, setNotation] = useState(() => (initialMode === "dice" && parseDice(args.join(" ")) ? args.join(" ").slice(0, 40) : "1d6"));
   const [listText, setListText] = useState(() => (initialMode === "pick" ? (args[0] ?? "").slice(0, 2000) : ""));
@@ -182,6 +184,7 @@ export default function DiceView({ command, args }: SkillViewProps) {
 
   // run once on arrival, the way the command was typed
   useEffect(() => {
+    if (!autoplay) return;
     if (initialMode === "dice") rollDice(parseDice(args.join(" ")) ?? { count: 1, sides: 6, modifier: 0 });
     else if (initialMode === "coin") flip();
     else if (list.length >= 2) pickOne(list);
@@ -213,11 +216,8 @@ export default function DiceView({ command, args }: SkillViewProps) {
 
   return (
     <>
-      <div>
-        <p className={k.banner}>DELEGATED ACCOUNTABILITY</p>
-        <p className={k.muted}>Fair dice, coins and picks, for decisions that don't matter much.{depth >= 1 && " For ones that do, try /decide."}</p>
-      </div>
-      <Flavor lines={FLAVOR} />
+      <p className={k.muted}>For decisions that don't matter much. The ones that do deserve the other tab.</p>
+      {depth >= 2 && <Flavor lines={FLAVOR} />}
 
       <Choice
         label="instrument"
@@ -363,13 +363,6 @@ export default function DiceView({ command, args }: SkillViewProps) {
       )}
       {depth >= 3 && <Flavor lines={COMMENTARY} salt={2} />}
 
-      <Next>
-        {mode !== "dice" && <Cmd chip to="/dice 2d6">roll 2d6</Cmd>}
-        {mode !== "coin" && <Cmd chip to="/coin">flip a coin</Cmd>}
-        {mode !== "pick" && <Cmd chip to="/pick adobo, sinigang, ramen">pick lunch</Cmd>}
-        <Cmd chip to="/decide">a decision that matters</Cmd>
-        <Cmd chip to="/skills">all skills</Cmd>
-      </Next>
     </>
   );
 }

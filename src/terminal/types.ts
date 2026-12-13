@@ -68,7 +68,8 @@ export interface CommandDef {
   name: string;
   aliases?: string[];
   summary: string;
-  group: "explore" | "skills" | "runtime" | "session" | "hidden";
+  /** "shortcut": a familiar name for a skill's mode (`/holidays`); works, never listed. */
+  group: "explore" | "skills" | "runtime" | "session" | "hidden" | "shortcut";
   argHint?: string;
   args?: (prefs: Prefs) => ArgOption[];
   /** The URL this command owns, if any. Returning null means "no page for these args". */
@@ -82,6 +83,8 @@ export interface CommandDef {
   entity?: (args: string[]) => string | undefined;
   /** Set for CrisGPT Skills: the invocation line and its status messages. */
   skill?: { id: string; cooking: string[] };
+  /** For a shortcut: the skill command it opens, shown in the autocomplete hint. */
+  opens?: string;
   /** Arguments are passed through as one untouched string (JSON, regexes, tokens). */
   raw?: boolean;
   /** Offered in the command menu before anything is typed. Everything visible is still found by typing. */

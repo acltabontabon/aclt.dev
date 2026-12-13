@@ -4,7 +4,7 @@ import { Cmd, Next, P, Section } from "@/terminal/present";
 import type { SkillViewProps } from "../catalog";
 import { Button, Choice, CopyButton, Flavor, Note, Stepper, Toggle, Toolbar } from "../ui";
 import { generate, inspectUuid, MAX_COUNT, parseUuidArgs, type UuidVersion } from "./uuid-core";
-import { isoWithOffset, wallUtc } from "./epoch-core";
+import { isoWithOffset, wallUtc } from "../time/epoch-core";
 import k from "../skills.module.css";
 import e from "./engineering.module.css";
 
@@ -153,7 +153,7 @@ export default function UuidView({ args }: SkillViewProps) {
         </Section>
       )}
 
-      {depth >= 1 && <Flavor lines={FLAVOR} />}
+      {depth >= 2 && <Flavor lines={FLAVOR} />}
       {depth >= 3 && <P dim>Not one of these has been used before. Most of them never will be.</P>}
 
       <Next>
@@ -166,10 +166,10 @@ export default function UuidView({ args }: SkillViewProps) {
             ten random
           </Cmd>
         )}
-        <Cmd chip to="/epoch">
+        <Cmd chip to="/time timestamp">
           what time is it, in seconds
         </Cmd>
-        <Cmd chip to="/hash">
+        <Cmd chip to="/codec hash">
           hash something
         </Cmd>
       </Next>

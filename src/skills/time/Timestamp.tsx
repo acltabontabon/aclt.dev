@@ -1,7 +1,6 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, P, Section } from "@/terminal/present";
-import type { SkillViewProps } from "../catalog";
+import { P, Section } from "@/terminal/present";
 import { useMounted, useNow } from "../hooks";
 import { Choice, CopyButton, Flavor, Note, TextField } from "../ui";
 import {
@@ -19,7 +18,7 @@ import {
   type Reading,
 } from "./epoch-core";
 import k from "../skills.module.css";
-import e from "./engineering.module.css";
+import e from "../engineering/engineering.module.css";
 
 const FLAVOR = [
   "Converting machine time into existential awareness.",
@@ -88,12 +87,13 @@ function Instant({ ms, now, localZone, zone, depth }: { ms: number; now: number 
   );
 }
 
-export default function EpochView({ args }: SkillViewProps) {
+/** Unix time to dates and back. `input` is whatever came after the command. */
+export default function Timestamp({ input: initial }: { input: string }) {
   const { depth } = useBlock();
   const mounted = useMounted();
   const now = useNow(1000);
   const zoneId = useId();
-  const [input, setInput] = useState(args[0] ?? "");
+  const [input, setInput] = useState(initial);
   const [noOffset, setNoOffset] = useState<NoOffset>("utc");
   const [zone, setZone] = useState("Asia/Manila");
 
@@ -115,11 +115,6 @@ export default function EpochView({ args }: SkillViewProps) {
 
   return (
     <>
-      <div>
-        <p className={k.banner}>TIME IS A CONSTRUCT</p>
-        <p className={k.muted}>Unix timestamps to dates and back. Seconds and milliseconds are never guessed silently.</p>
-      </div>
-
       <div className={k.grid}>
         <TextField
           label="timestamp or date"
@@ -217,24 +212,8 @@ export default function EpochView({ args }: SkillViewProps) {
         </Section>
       )}
 
-      {depth >= 1 && <Flavor lines={FLAVOR} />}
+      {depth >= 3 && <Flavor lines={FLAVOR} />}
 
-      <Next>
-        {parsed.kind !== "empty" && (
-          <Cmd chip to="/epoch">
-            what time is it now
-          </Cmd>
-        )}
-        <Cmd chip to="/epoch 2147483647">
-          the end of 32-bit time
-        </Cmd>
-        <Cmd chip to="/timezone">
-          time zones for meetings
-        </Cmd>
-        <Cmd chip to="/cron">
-          explain a cron
-        </Cmd>
-      </Next>
     </>
   );
 }

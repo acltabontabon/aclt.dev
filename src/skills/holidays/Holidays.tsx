@@ -1,6 +1,6 @@
+import { useState } from "react";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, P, Section } from "@/terminal/present";
-import type { SkillViewProps } from "../catalog";
+import { P, Section } from "@/terminal/present";
 import { useMounted } from "../hooks";
 import { dateOf, MONTHS, shortDate, todayLocal, weekday, WEEKDAYS, yearOf } from "../lib/days";
 import { Note } from "../ui";
@@ -110,27 +110,28 @@ function YearTable({ year, today, depth }: { year: number; today: number | null;
   );
 }
 
-export default function HolidaysView({ args }: SkillViewProps) {
+/**
+ * The Calendar of Sanctioned Absence: the holidays tab of /escape. The next
+ * day off first, then each proclaimed year. `word` is a year or "next".
+ */
+export function Holidays({ word }: { word: string }) {
   const { block, depth } = useBlock();
   const mounted = useMounted();
   const today = mounted ? todayLocal() : null;
-  const word = (args[0] ?? "").toLowerCase();
   const years = coveredYears();
   const asked = /^20\d\d$/.test(word) ? Number(word) : undefined;
-  const showNext = word === "next" || word === "";
+  const [year, setYear] = useState<number | undefined>(asked);
 
   const upcoming = today === null ? [] : datedHolidays().filter((h) => h.day >= today && isDayOff(h));
   const next = upcoming[0];
-  const shownYears = asked !== undefined ? [asked] : today === null ? years : years.filter((y) => y >= yearOf(today));
+  // one year at a time: the one asked for, else this one (or the next one proclaimed)
+  const shown = year ?? (today === null ? years[0] : (years.find((y) => y >= yearOf(today)) ?? years[years.length - 1]));
 
   return (
     <>
-      <div>
-        <p className={k.banner}>CALENDAR OF SANCTIONED ABSENCE</p>
-        <p className={k.muted}>Philippine national holidays, as proclaimed. Regional and local holidays aren't included.</p>
-      </div>
+      <p className={k.muted}>Calendar of Sanctioned Absence. National holidays only, as proclaimed.</p>
 
-      {showNext && today !== null && (
+      {year === undefined && today !== null && (
         <section aria-label="Next holiday">
           {next ? (
             <>
@@ -145,15 +146,6 @@ export default function HolidaysView({ args }: SkillViewProps) {
                 <Badge holiday={next} />
                 {(weekday(next.day) === 0 || weekday(next.day) === 6) && <span className={k.muted}> Falls on a weekend. My condolences.</span>}
               </p>
-              {depth >= 1 && upcoming.length > 1 && (
-                <ul className={k.catalog}>
-                  {upcoming.slice(1, depth >= 2 ? 6 : 4).map((h) => (
-                    <li key={h.date}>
-                      <span className={k.mono}>{shortDate(h.day, true)}</span> · {h.name} <span className={k.muted}>in {h.day - today} days</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </>
           ) : (
             <Note tone="warn">No more proclaimed holidays in my data. The next proclamation hasn't been added yet.</Note>
@@ -161,30 +153,22 @@ export default function HolidaysView({ args }: SkillViewProps) {
         </section>
       )}
 
-      {(word !== "next" || depth >= 2) && shownYears.map((year) => <YearTable key={year} year={year} today={today} depth={depth} />)}
+      {years.length > 1 && (
+        <div className={k.choice} role="group" aria-label="Year">
+          {years.map((y) => (
+            <button key={y} type="button" className={k.option} aria-pressed={y === shown} onClick={() => setYear(y)}>
+              {y}
+            </button>
+          ))}
+        </div>
+      )}
+      {shown !== undefined && <YearTable year={shown} today={today} depth={depth} />}
 
-      {depth >= 1 && (
+      {depth >= 2 && (
         <P dim>
-          Regular holidays and special non-working days are days off; special working days are not. Your employer may differ, which
-          /escape lets you tell it. Dataset version {DATASET.version}.
+          Regular holidays and special non-working days are days off; special working days are not. Dataset version {DATASET.version}.
         </P>
       )}
-
-      <Next>
-        <Cmd chip to="/escape">
-          turn these into a vacation
-        </Cmd>
-        <Cmd chip to="/longweekends">
-          free long weekends
-        </Cmd>
-        {years
-          .filter((y) => y !== asked)
-          .map((y) => (
-            <Cmd key={y} chip to={`/holidays ${y}`}>
-              {y}
-            </Cmd>
-          ))}
-      </Next>
     </>
   );
 }

@@ -70,6 +70,74 @@ export function Choice<T extends string>({
   );
 }
 
+/** A skill's name and, if it needs one, a single line under it. */
+export function Top({ name, children }: { name: string; children?: ReactNode }) {
+  return (
+    <div className={k.top}>
+      <p className={k.banner}>{name.toUpperCase()}</p>
+      {children && <p className={k.muted}>{children}</p>}
+    </div>
+  );
+}
+
+/**
+ * The views of one skill, as tabs, with the current one's content beneath.
+ * Arrow keys move between them; Home and End jump to the ends.
+ */
+export function Modes<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+  children: ReactNode;
+}) {
+  const id = useId();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKeyDown = (event: KeyboardEvent, index: number) => {
+    const last = options.length - 1;
+    const to =
+      event.key === "ArrowRight" ? (index + 1) % options.length : event.key === "ArrowLeft" ? (index + last) % options.length : event.key === "Home" ? 0 : event.key === "End" ? last : -1;
+    if (to < 0) return;
+    event.preventDefault();
+    onChange(options[to].value);
+    refs.current[to]?.focus();
+  };
+  return (
+    <>
+      <div className={k.tabs} role="tablist" aria-label={label}>
+        {options.map((option, index) => (
+          <button
+            key={option.value}
+            ref={(el) => {
+              refs.current[index] = el;
+            }}
+            id={`${id}-${option.value}`}
+            type="button"
+            role="tab"
+            aria-selected={option.value === value}
+            aria-controls={`${id}-panel`}
+            tabIndex={option.value === value ? 0 : -1}
+            className={k.tab}
+            onClick={() => onChange(option.value)}
+            onKeyDown={(event) => onKeyDown(event, index)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      <div className={k.tabpanel} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${value}`}>
+        {children}
+      </div>
+    </>
+  );
+}
+
 export function Toggle({ checked, onChange, children }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode }) {
   return (
     <button type="button" className={k.toggle} aria-pressed={checked} onClick={() => onChange(!checked)}>

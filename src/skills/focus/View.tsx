@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Portrait, { type Expression } from "@/terminal/Portrait";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, P, Section } from "@/terminal/present";
+import { Cmd, Next, P } from "@/terminal/present";
 import { pick } from "@/terminal/lib/seed";
 import type { SkillViewProps } from "../catalog";
 import { useMounted, useNow, useTicker } from "../hooks";
 import { dayOf, MONTHS, WEEKDAYS, weekday, dateOf, monthOf } from "../lib/days";
-import { Bar, Button, Choice, Note, Stats, Stepper, Toggle, Toolbar } from "../ui";
+import { Bar, Button, Choice, Note, Stats, Stepper, Toggle, Toolbar, Top } from "../ui";
 import { abandon, clock, DEFAULT_PREFS, pause, remaining, resume, skip, start, stats, type FocusPrefs, type HistoryEntry, type Phase, type TimerState } from "./engine";
 import { addHistory, clearHistory, loadHistory, loadPrefs, loadState, savePrefs, saveState, subscribe } from "./store";
 import k from "../skills.module.css";
@@ -126,6 +126,23 @@ function minutes(ms: number): string {
   return total >= 60 ? `${Math.floor(total / 60)}h ${total % 60}m` : `${total}m`;
 }
 
+/** "1h 15m · 3 sessions", beside the Today summary. */
+function TodayLine({ history }: { history: HistoryEntry[] }) {
+  const now = new Date();
+  const today = dayOf(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const localDay = (ms: number) => {
+    const d = new Date(ms);
+    return dayOf(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  };
+  const result = stats(history, today, localDay);
+  return (
+    <span className={k.muted}>
+      {" "}
+      · {minutes(result.today.focusMs)} focused · {result.today.sessions} session{result.today.sessions === 1 ? "" : "s"}
+    </span>
+  );
+}
+
 function StatsView({ history, depth }: { history: HistoryEntry[]; depth: number }) {
   const mounted = useMounted();
   if (!mounted) return <P dim>Counting what you did…</P>;
@@ -166,7 +183,7 @@ function StatsView({ history, depth }: { history: HistoryEntry[]; depth: number 
   );
 }
 
-export default function FocusView({ command, args }: SkillViewProps) {
+export default function FocusView({ args }: SkillViewProps) {
   const { block, depth } = useBlock();
   const mounted = useMounted();
   const { state, prefs, history } = useTimer();
@@ -180,6 +197,7 @@ export default function FocusView({ command, args }: SkillViewProps) {
   const word = (args[0] ?? "").toLowerCase();
   const askedMinutes = /^\d{1,3}$/.test(word) ? Math.min(240, Math.max(1, Number(word))) : undefined;
   const mode = word === "stats" || word === "history" ? "stats" : word === "delusional" ? "delusional" : "timer";
+  const opening = word === "break" || word === "rest" ? "break" : word === "pomodoro" ? "pomodoro" : null;
 
   useEffect(() => {
     setLastPoke(Date.now());
@@ -193,7 +211,7 @@ export default function FocusView({ command, args }: SkillViewProps) {
     };
   }, []);
 
-  // `/focus 45`, `/pomodoro` and `/break` mean "start now", unless something is already running.
+  // `/focus 45`, `/focus break` (or `/break`) and `/pomodoro` mean "start now", unless something is already running.
   useEffect(() => {
     // only for a command just run, not for the page the visitor loaded
     if (started.current || block.id === "initial") return;
@@ -202,10 +220,10 @@ export default function FocusView({ command, args }: SkillViewProps) {
     if (current) return;
     const p = loadPrefs();
     const t = Date.now();
-    if (command === "break") saveState(start("short", p, t));
-    else if (command === "pomodoro") saveState(start("focus", { ...p, focus: 25 }, t));
+    if (opening === "break") saveState(start("short", p, t));
+    else if (opening === "pomodoro") saveState(start("focus", { ...p, focus: 25 }, t));
     else if (askedMinutes !== undefined && mode === "timer") saveState(start("focus", p, t, 0, askedMinutes));
-  }, [command, askedMinutes, mode, block.id]);
+  }, [opening, askedMinutes, mode, block.id]);
 
   // A finished session gets a moment of celebration.
   const previous = useRef<TimerState | null>(null);
@@ -258,35 +276,9 @@ export default function FocusView({ command, args }: SkillViewProps) {
     return pick(pool, block.seed + (state ? state.startedAt % 997 : 0) + (moment ? 7 : 0));
   }, [moment, phase, state, block.seed]);
 
-  if (mode === "stats") {
-    return (
-      <>
-        <p className={k.banner}>PRODUCTIVITY, ALLEGEDLY · STATS</p>
-        <p className={k.muted}>What you actually did. Kept in this browser only.</p>
-        <StatsView history={history} depth={depth} />
-        <Toolbar>
-          <Button onClick={() => clearHistory()} disabled={history.length === 0}>
-            clear history
-          </Button>
-        </Toolbar>
-        <Next>
-          <Cmd chip to="/focus">
-            back to the timer
-          </Cmd>
-          <Cmd chip to="/privacy">
-            what else is stored
-          </Cmd>
-        </Next>
-      </>
-    );
-  }
-
   return (
     <>
-      <div>
-        <p className={k.banner}>PRODUCTIVITY, ALLEGEDLY</p>
-        <p className={k.muted}>A focus timer that survives refreshes, sleep and other tabs. It keeps running while you use the rest of the terminal.</p>
-      </div>
+      <Top name="Productivity, Allegedly">It keeps running while you use the rest of the terminal.</Top>
 
       {mode === "delusional" && (
         <section aria-label="An ambitious proposal">
@@ -369,9 +361,21 @@ export default function FocusView({ command, args }: SkillViewProps) {
         </div>
       </div>
 
-      {depth >= 1 && (
-        <details className={f.details}>
-          <summary>Settings</summary>
+      <details className={f.details} open={mode === "stats" || undefined}>
+        <summary>
+          Today
+          {mounted && <TodayLine history={history} />}
+        </summary>
+        <StatsView history={history} depth={Math.max(depth, 1)} />
+        {history.length > 0 && (
+          <Toolbar>
+            <Button onClick={() => clearHistory()}>clear history</Button>
+          </Toolbar>
+        )}
+      </details>
+
+      <details className={f.details}>
+        <summary>Lengths, chime and notifications</summary>
           <div className={f.settings}>
             <Choice
               label="focus length"
@@ -407,24 +411,14 @@ export default function FocusView({ command, args }: SkillViewProps) {
               back it still knows exactly what happened.
             </Note>
           </div>
-        </details>
-      )}
-
-      {depth >= 2 && (
-        <Section label="today">
-          <StatsView history={history} depth={0} />
-        </Section>
-      )}
+      </details>
 
       <Next>
-        <Cmd chip to="/focus stats">
-          stats
-        </Cmd>
         <Cmd chip to="/touch-grass">
           go outside instead
         </Cmd>
-        <Cmd chip to="/skills">
-          other skills
+        <Cmd chip to="/escape">
+          plan a longer break
         </Cmd>
       </Next>
     </>

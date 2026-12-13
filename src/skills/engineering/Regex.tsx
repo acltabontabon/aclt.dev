@@ -312,7 +312,7 @@ export default function RegexView({ args }: SkillViewProps) {
         </Section>
       )}
 
-      {depth >= 1 && <Flavor lines={FLAVOR} />}
+      {depth >= 2 && <Flavor lines={FLAVOR} />}
 
       <Next>
         <Cmd chip to={`/regex /^(a+)+$/ ${"a".repeat(32)}!`}>

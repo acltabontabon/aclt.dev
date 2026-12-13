@@ -59,12 +59,12 @@ export default function PrivacyView() {
         ) : (
           <ul className={k.catalog}>
             {entries.map((entry) => (
-              <li key={entry.key} className={k.skillRow}>
+              <li key={entry.key} className={k.entry}>
                 <span className={k.mono}>{entry.key}</span>
                 <span>
-                  <span className={k.skillName}>{entry.label}</span> <span className={k.muted}>· {entry.bytes} bytes</span>
+                  <span className={k.name}>{entry.label}</span> <span className={k.muted}>· {entry.bytes} bytes</span>
                   <br />
-                  <span className={k.skillSummary}>{entry.what}</span>{" "}
+                  <span className={k.entryWhat}>{entry.what}</span>{" "}
                   <button type="button" className={k.accent} onClick={() => clear(entry.key)}>
                     forget
                   </button>

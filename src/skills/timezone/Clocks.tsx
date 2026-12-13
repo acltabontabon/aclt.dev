@@ -1,7 +1,6 @@
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, P, Section } from "@/terminal/present";
-import type { SkillViewProps } from "../catalog";
+import { P, Section } from "@/terminal/present";
 import { download, useMounted, useNow } from "../hooks";
 import { fromDay, isISODate, MONTHS, shortDate, toDay, weekday, WEEKDAYS } from "../lib/days";
 import { calendar } from "../lib/ics";
@@ -121,19 +120,16 @@ function PlaceInput({ onAdd }: { onAdd: (text: string) => boolean }) {
     }
   };
   return (
-    <div className={k.field}>
-      <label className={k.label} htmlFor={id}>
-        Add a place
-      </label>
+    <div className={c.addPlace}>
       <div className={k.toolbar}>
         <input
           id={id}
-          className={c.input}
-          style={{ flex: "1 1 12rem", width: "auto" }}
+          aria-label="Add a place"
+          className={`${c.input} ${c.addInput}`}
           list={`${id}-list`}
           value={text}
           maxLength={64}
-          placeholder="Tokyo, Kuala Lumpur, Europe/Paris, UTC+3"
+          placeholder="add a place: Tokyo, Europe/Paris, UTC+3"
           autoComplete="off"
           spellCheck={false}
           onChange={(e) => setText(e.target.value)}
@@ -167,10 +163,10 @@ function whyOutside(zone: string, at: number, hours: Hours, weekends: boolean): 
   return min < hours.start ? "before work" : "after work";
 }
 
-export default function TimezoneView({ command, args }: SkillViewProps) {
+/** Clocks in several places for one moment, or (`meeting`) the hours that suit them all. */
+export default function Clocks({ meeting, args }: { meeting: boolean; args: string[] }) {
   const { depth } = useBlock();
   const mounted = useMounted();
-  const meeting = command === "meeting";
   const query = useMemo(() => parseQuery(args), [args]);
   const [settings, setSettings] = useStored<Settings>("act.tz", DEFAULTS, clean);
 
@@ -263,13 +259,6 @@ export default function TimezoneView({ command, args }: SkillViewProps) {
 
   return (
     <>
-      <div>
-        <p className={k.banner}>MEETING WITHOUT BORDERS</p>
-        <p className={k.muted}>
-          {meeting ? "Finds the hours when everyone is inside their working day." : "Converts a time between places, on a real date, daylight saving included."}
-        </p>
-      </div>
-
       {notes.map((n) => (
         <Note key={n} tone="warn">
           {n}
@@ -292,8 +281,8 @@ export default function TimezoneView({ command, args }: SkillViewProps) {
               <Button onClick={() => setPlaces([placeForZone(visitorZone), ...places])}>+ yours ({visitorZone})</Button>
             )}
           </div>
+          <PlaceInput onAdd={addPlace} />
         </div>
-        <PlaceInput onAdd={addPlace} />
         <div className={c.row}>
           {!meeting && (
             <div className={c.grow}>
@@ -317,18 +306,18 @@ export default function TimezoneView({ command, args }: SkillViewProps) {
               <input className={c.input} type="date" value={dateInput} onChange={(e) => setDateInput(e.target.value)} />
             </label>
           </div>
+          {places.length > 1 && (
+            <Choice
+              label={meeting ? "Day of" : "Time is in"}
+              compact
+              value={String(Math.min(sourceIndex, places.length - 1))}
+              onChange={(v) => setSourceIndex(Number(v))}
+              options={places.map((p, i) => ({ value: String(i), label: p.label }))}
+            />
+          )}
         </div>
-        {places.length > 1 && (
-          <Choice
-            label={meeting ? "Day of" : "Time is in"}
-            compact
-            value={String(Math.min(sourceIndex, places.length - 1))}
-            onChange={(v) => setSourceIndex(Number(v))}
-            options={places.map((p, i) => ({ value: String(i), label: p.label }))}
-          />
-        )}
         {timeError && <Note tone="error">{timeError}</Note>}
-        {(meeting || depth >= 1) && (
+        {meeting && (
           <div className={c.row}>
             <Stepper label="Work starts" value={settings.start} min={0} max={settings.end - 1} unit=":00" onChange={(v) => setSettings((s) => ({ ...s, start: v }))} />
             <Stepper label="Work ends" value={settings.end} min={settings.start + 1} max={24} unit=":00" onChange={(v) => setSettings((s) => ({ ...s, end: v }))} />
@@ -462,26 +451,8 @@ export default function TimezoneView({ command, args }: SkillViewProps) {
           doesn't exist moves forward by the gap; a time that happens twice uses the first occurrence. Nothing is looked up online.
         </P>
       )}
-      {depth >= 1 && <Flavor lines={FLAVOR.slice(0, 3)} />}
-      {depth >= 3 && <Flavor lines={FLAVOR.slice(3)} salt={2} />}
+      {depth >= 3 && <Flavor lines={FLAVOR} />}
 
-      <Next>
-        {meeting ? (
-          <Cmd chip to={`/timezone ${places.map((p) => p.key).join(" ")}`}>
-            just the clocks
-          </Cmd>
-        ) : (
-          <Cmd chip to={`/meeting ${places.map((p) => p.key).join(" ")}`}>
-            find a meeting time
-          </Cmd>
-        )}
-        <Cmd chip to="/timezone 9am Manila New York">
-          9am Manila in New York
-        </Cmd>
-        <Cmd chip to="/cron">
-          schedule it with cron
-        </Cmd>
-      </Next>
     </>
   );
 }

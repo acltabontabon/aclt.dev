@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, Section } from "@/terminal/present";
-import type { SkillViewProps } from "../catalog";
+import { Section } from "@/terminal/present";
 import { useNow } from "../hooks";
 import { CopyButton, Flavor, Note, TextField } from "../ui";
-import { isoWithOffset, relative, wallUtc } from "./epoch-core";
+import { isoWithOffset, relative, wallUtc } from "../time/epoch-core";
 import {
   claimTime,
   CLAIMS,
@@ -19,7 +18,7 @@ import {
   type JsonObject,
 } from "./jwt-core";
 import k from "../skills.module.css";
-import e from "./engineering.module.css";
+import e from "../engineering/engineering.module.css";
 
 const FLAVOR = [
   "Inspecting claims. Trust has not been established.",
@@ -96,25 +95,20 @@ function Findings({ list }: { list: Finding[] }) {
   );
 }
 
-export default function JwtView({ args }: SkillViewProps) {
+export default function JwtView({ input }: { input: string }) {
   const { depth } = useBlock();
   const now = useNow(1000);
   // never persisted: this lives in component state and nowhere else
-  const [token, setToken] = useState(args[0] ?? "");
+  const [token, setToken] = useState(input);
   const result = useMemo(() => (token.trim() ? decodeJwt(token) : null), [token]);
   const jwt = result?.ok ? result.jwt : null;
   const status = jwt && !jwt.encrypted && now !== null ? timeStatus(jwt.payload, now) : null;
 
   return (
     <>
-      <div>
-        <p className={k.banner}>TRUST ISSUES</p>
-        <p className={k.muted}>Reads a JSON Web Token's header and claims in your browser. The token isn't sent, logged or stored.</p>
-      </div>
-
       <p className={e.notice} data-tone="error">
-        <strong>SIGNATURE NOT VERIFIED.</strong> Decoding is not verifying. Anyone can write a token that decodes exactly like this one; only a
-        server holding the right key can tell whether it's genuine. Nothing below means it is trusted or valid.
+        <strong>DECODED, NOT VERIFIED.</strong> Anyone can write a token that decodes exactly like this one; only a server holding the right key can
+        tell whether it's genuine. Nothing below means it is trusted or valid.
       </p>
 
       <TextField label="token" value={token} onChange={setToken} multiline rows={4} placeholder="eyJhbGciOi…" />
@@ -210,19 +204,8 @@ export default function JwtView({ args }: SkillViewProps) {
         </>
       )}
 
-      {depth >= 1 && <Flavor lines={FLAVOR} />}
+      {depth >= 3 && <Flavor lines={FLAVOR} />}
 
-      <Next>
-        <Cmd chip to="/base64">
-          decode Base64
-        </Cmd>
-        <Cmd chip to="/epoch">
-          convert a timestamp
-        </Cmd>
-        <Cmd chip to="/json">
-          format JSON
-        </Cmd>
-      </Next>
     </>
   );
 }

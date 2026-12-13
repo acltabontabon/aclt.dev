@@ -4,26 +4,22 @@ import { describe, expect, it } from "vitest";
 import { BlockContext, TerminalContext, type BlockCtx, type TerminalApi } from "@/terminal/context";
 import type { SkillViewProps } from "../catalog";
 import Uuid from "./Uuid";
-import Epoch from "./Epoch";
 import Diff from "./Diff";
 import Regex from "./Regex";
-import Base64 from "./Base64";
-import Jwt from "./Jwt";
 import Http from "./Http";
-import Hash from "./Hash";
+import Time from "../time/View";
+import Codec from "../codec/View";
 
 const api = { run: () => {}, hrefFor: () => undefined } as unknown as TerminalApi;
 const block = (depth: number) => ({ block: { seed: 7 }, depth, model: { asideFrom: 3, asides: {} }, effort: { id: "x" }, first: true }) as unknown as BlockCtx;
 
 const cases: [string, ComponentType<SkillViewProps>, string[][]][] = [
   ["uuid", Uuid, [[], ["10", "--v7"], ["banana"]]],
-  ["epoch", Epoch, [[], ["1767225600"], ["86400"], ["2027-01-01T09:00"], ["next tuesday"], ["2026-02-30"]]],
   ["diff", Diff, [[]]],
   ["regex", Regex, [[], ["/(\\d+)/g a1 b22"], ["/(/"]]],
-  ["base64", Base64, [[], ["encode kumusta"], ["decode /w=="], ["decode a!b"]]],
-  ["jwt", Jwt, [[], ["eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIiwiZXhwIjoxfQ."], ["nope"]]],
+  ["time", Time, [["timestamp"], ["timestamp", "1767225600"], ["timestamp", "86400"], ["epoch 2027-01-01T09:00"], ["timestamp", "next tuesday"], ["timestamp", "2026-02-30"]]],
+  ["codec", Codec, [[], ["encode kumusta"], ["decode /w=="], ["decode a!b"], ["jwt"], ["jwt", "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIiwiZXhwIjoxfQ."], ["jwt", "nope"], ["hash"], ["hash", "noodles"]]],
   ["http", Http, [[], ["418"], ["5xx"], ["299"], ["999"], ["teapot"]]],
-  ["hash", Hash, [[], ["noodles"]]],
 ];
 
 describe("views prerender", () => {

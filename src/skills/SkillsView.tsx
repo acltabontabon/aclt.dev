@@ -1,95 +1,54 @@
-import { Aside, Cmd, Depth, Lead, Next, P, Section, Title } from "@/terminal/present";
-import { useTerminal } from "@/terminal/context";
-import { CATEGORIES, SKILLS } from "./catalog";
+import { useId } from "react";
+import { useBlock } from "@/terminal/context";
+import { Cmd, Title } from "@/terminal/present";
+import { CATEGORIES, LISTED } from "./catalog";
 import k from "./skills.module.css";
 
-/** /skills: the catalogue, by category. Hidden skills show up once found. */
+/**
+ * /skills: a short, quiet index. One row per skill, the whole row a link:
+ * glyph, command, name, one line. Nothing hidden is hinted at.
+ */
 export default function SkillsView() {
-  const { prefs } = useTerminal();
-  const found = (id: string) => prefs.unlocked.includes(`skill:${id}`);
-  const visible = SKILLS.filter((skill) => !skill.hidden);
-  const hidden = SKILLS.filter((skill) => skill.hidden);
-
+  const { first } = useBlock();
+  const Heading = first ? "h2" : "h3";
+  const base = useId();
   return (
     <>
-      <Title kicker="useful side quests" meta={`${visible.length} skills · ${hidden.filter((s) => found(s.id)).length} of ${hidden.length} hidden found`}>
-        Skills
-      </Title>
-      <Lead>
-        Small tools I would rather use than open another website. They run in your browser: no accounts, no tracking, and
-        nothing you paste is sent anywhere.
-      </Lead>
-      <Depth min={1}>
-        <P dim>Invoke one by name, or just ask: “when should I take leave next year?”, “format this JSON”.</P>
-      </Depth>
+      <Title kicker="crisgpt skills">Useful things. Questionable names.</Title>
 
       {CATEGORIES.map((category) => {
-        const skills = SKILLS.filter((skill) => skill.category === category.id);
+        const skills = LISTED.filter((skill) => skill.category === category.id);
         if (skills.length === 0) return null;
+        const id = `${base}-${category.id}`;
         return (
-          <Section key={category.id} label={category.label} meta={category.note}>
-            <div className={k.catalog}>
-              {skills.map((skill) => {
-                const secret = skill.hidden && !found(skill.id);
-                const commands = skill.commands.filter((command) => !command.hidden);
-                return (
-                  <div key={skill.id} className={k.skillRow}>
-                    <div className={k.skillCmds}>
-                      {secret ? (
-                        <span className={k.redacted} aria-label="Not found yet">
-                          /▒▒▒▒▒▒▒
-                        </span>
-                      ) : (
-                        commands.map((command) => (
-                          <Cmd key={command.name} to={`/${command.name}`}>
-                            /{command.name}
-                          </Cmd>
-                        ))
-                      )}
-                    </div>
-                    <div>
-                      {secret ? (
-                        <>
-                          <p className={k.skillName}>
-                            <span className={k.redacted} aria-hidden="true">
-                              ████████ ███████████
-                            </span>
-                          </p>
-                          <p className={k.skillTag}>Redacted until discovered. Keep typing things.</p>
-                        </>
-                      ) : (
-                        <>
-                          <p className={k.skillName}>{skill.name}</p>
-                          <p className={k.skillSummary}>{skill.summary}</p>
-                          <Depth min={2}>
-                            <p className={k.skillTag}>{skill.tagline}</p>
-                          </Depth>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Section>
+          <section key={category.id} className={k.group} aria-labelledby={id}>
+            <Heading id={id} className={k.groupLabel}>
+              {category.label}
+            </Heading>
+            <ul className={k.skillList}>
+              {skills.map((skill) => (
+                <li key={skill.id}>
+                  <Cmd to={`/${skill.command}`} className={k.skill} label={`/${skill.command}: ${skill.name}. ${skill.line}`}>
+                    <span className={k.glyph} aria-hidden="true">
+                      {skill.glyph}
+                    </span>
+                    <span className={k.command}>/{skill.command}</span>
+                    <span className={k.name}>{skill.name}</span>
+                    <span className={k.line}>{skill.line}</span>
+                    <span className={k.go} aria-hidden="true">
+                      →
+                    </span>
+                  </Cmd>
+                </li>
+              ))}
+            </ul>
+          </section>
         );
       })}
 
-      <Aside topic="general" />
-      <Next label="try">
-        <Cmd chip to="/escape">
-          plan next year's leave
-        </Cmd>
-        <Cmd chip to="/focus">
-          focus for 25 minutes
-        </Cmd>
-        <Cmd chip to="/json">
-          fix some JSON
-        </Cmd>
-        <Cmd chip to="/greet">
-          send someone a greeting
-        </Cmd>
-      </Next>
+      <p className={k.privacy}>
+        Everything here runs in your browser; what you type into a skill isn&rsquo;t sent anywhere. <Cmd to="/privacy">What&rsquo;s kept</Cmd>
+      </p>
     </>
   );
 }

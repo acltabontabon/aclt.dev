@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, P, Section } from "@/terminal/present";
-import type { SkillViewProps } from "../catalog";
+import { P, Section } from "@/terminal/present";
 import { download, useMounted } from "../hooks";
 import { Bar, Button, CopyButton, Flavor, Note, TextField, Toggle, Toolbar } from "../ui";
 import { adr, clamp, flips, key, LIMITS, outcome, parseOptions, SCORE, WEIGHT, working, type Criterion, type Option, type Scores } from "./matrix";
@@ -69,11 +68,12 @@ function NumberCell({ value, min, max, label, onChange, className }: { value: nu
   );
 }
 
-export default function DecideView({ args }: SkillViewProps) {
+/** Think it through: a weighted decision matrix that shows its working. `input` is "A vs B vs C". */
+export default function Matrix({ input }: { input: string }) {
   const { depth } = useBlock();
   const mounted = useMounted();
-  const [start] = useState(() => initialOptions(args[0]));
-  const [title, setTitle] = useState(() => (parseOptions(args[0]).length >= 2 ? start.join(" vs ") : ""));
+  const [start] = useState(() => initialOptions(input || undefined));
+  const [title, setTitle] = useState(() => (parseOptions(input || undefined).length >= 2 ? start.join(" vs ") : ""));
   const [options, setOptions] = useState<Option[]>(() => start.map((name, i) => ({ id: `o${i}`, name })));
   const [criteria, setCriteria] = useState<Criterion[]>(() => DEFAULT_CRITERIA.map(([name, weight], i) => ({ id: `c${i}`, name, weight })));
   const [scores, setScores] = useState<Scores>(() => {
@@ -116,13 +116,10 @@ export default function DecideView({ args }: SkillViewProps) {
 
   return (
     <>
-      <div>
-        <p className={k.banner}>ARCHITECTURE REVIEW BOARD</p>
-        <p className={k.muted}>
-          A weighted decision matrix that shows its working.{depth >= 1 && " Weight what matters, score each option, then see how much the answer depends on the weights."}
-        </p>
-      </div>
-      <Flavor lines={FLAVOR} />
+      <p className={k.muted}>
+        Architecture Review Board: weight what matters, score each option, then see how much the answer depends on the weights.
+      </p>
+      {depth >= 3 && <Flavor lines={FLAVOR} />}
 
       <TextField label="decision" value={title} onChange={setTitle} placeholder="Which database should the new service use?" maxLength={120} mono={false} />
 
@@ -323,12 +320,6 @@ export default function DecideView({ args }: SkillViewProps) {
       </Section>
       {depth >= 3 && <Flavor lines={COMMENTARY} salt={4} />}
 
-      <Next>
-        <Cmd chip to="/duck">talk it through with a duck</Cmd>
-        <Cmd chip to="/coin">low stakes? flip a coin</Cmd>
-        <Cmd chip to="/deploy">then ship it on a Friday</Cmd>
-        <Cmd chip to="/skills">all skills</Cmd>
-      </Next>
     </>
   );
 }

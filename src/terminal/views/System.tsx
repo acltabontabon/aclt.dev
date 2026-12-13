@@ -28,9 +28,10 @@ const HELP: { group: string; rows: [string, string][] }[] = [
   {
     group: "skills",
     rows: [
-      ["/skills", "Every useful side quest"],
+      ["/skills", "Useful things. Questionable names."],
       ["/escape", "Plan leave around Philippine holidays"],
       ["/focus", "A focus timer that keeps running"],
+      ["/time", "Time zones, meetings, timestamps"],
       ["/json", "Format, validate and compare JSON"],
       ["/greet", "Make a greeting someone opens as a link"],
     ],

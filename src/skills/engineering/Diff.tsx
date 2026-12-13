@@ -260,13 +260,13 @@ export default function DiffView() {
         </Section>
       )}
 
-      {depth >= 1 && <Flavor lines={FLAVOR} />}
+      {depth >= 2 && <Flavor lines={FLAVOR} />}
 
       <Next>
         <Cmd chip to="/json compare">
           compare JSON instead
         </Cmd>
-        <Cmd chip to="/hash">
+        <Cmd chip to="/codec hash">
           check they're byte-identical
         </Cmd>
         <Cmd chip to="/regex">

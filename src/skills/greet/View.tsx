@@ -92,18 +92,20 @@ function Chips<T extends string>({ value, options, onChange, label }: { value: T
   );
 }
 
-export default function GreetView({ command, args }: SkillViewProps) {
+export default function GreetView({ args }: SkillViewProps) {
   const { block } = useBlock();
+  // `/wish`, a secret, arrives as the mode "wish"
+  const wish = (args[0] ?? "").toLowerCase() === "wish";
   const { prefs: runtime, setPrefs: setRuntime } = useTerminal();
   const mounted = useMounted();
   const [broken, setBroken] = useState<DecodeError | null>(null);
 
   // A greeting link opens on its own page (Terminal hands it to Stage.tsx); one only shaped like one gets a note here.
   useEffect(() => {
-    if (command !== "greet" || !block.id.startsWith("initial")) return;
+    if (wish || !block.id.startsWith("initial")) return;
     const fragment = window.location.hash;
     if (!looksLikeGreeting(fragment) && fragment.length > 1 && /^#\d/.test(fragment)) setBroken("malformed");
-  }, [command, block.id]);
+  }, [wish, block.id]);
 
   const word = (args[0] ?? "").toLowerCase();
   const sincereAsked = /^(sincere|emotionally-available|vulnerable)$/.test(word);
@@ -183,7 +185,7 @@ export default function GreetView({ command, args }: SkillViewProps) {
   const draftKey = JSON.stringify(draft);
   const current = shared && shared.key === draftKey ? shared : null;
 
-  if (command === "wish") return <Wish />;
+  if (wish) return <Wish />;
 
   /** Another version: new words and a new look, unless the words were edited by hand (those stay). */
   const freshWords = () => {

@@ -214,7 +214,7 @@ export default function PaydayView({ args }: SkillViewProps) {
     <>
       <div>
         <p className={k.banner}>FINANCIAL RESPAWN</p>
-        <p className={k.muted}>Counts down to your next payday, by the rule you set. No amounts, no employer, nothing leaves your browser.</p>
+        <p className={k.muted}>By the rule you set. No amounts, no employer.</p>
       </div>
 
       {!left || !next ? (
@@ -285,7 +285,7 @@ export default function PaydayView({ args }: SkillViewProps) {
       )}
 
       <details className={c.details} open={configure || undefined}>
-        <summary>Configure the rule</summary>
+        <summary>Your pay rule</summary>
         <Config rule={rule} setRule={setRule} today={today} />
         <P dim>Only this rule is saved, in your browser. It never asks how much, or who pays.</P>
       </details>
@@ -309,16 +309,10 @@ export default function PaydayView({ args }: SkillViewProps) {
           Holidays still awaiting a proclamation aren't counted until they have a date.
         </P>
       )}
-      {depth >= 1 && <Flavor lines={FLAVOR.slice(0, 3)} />}
-      {depth >= 3 && <Flavor lines={FLAVOR.slice(3)} salt={4} />}
+      {depth >= 2 && <Flavor lines={FLAVOR} />}
 
       <Next>
-        {!configure && (
-          <Cmd chip to="/payday configure">
-            change the rule
-          </Cmd>
-        )}
-        <Cmd chip to="/holidays next">
+        <Cmd chip to="/escape holidays">
           next holiday
         </Cmd>
         <Cmd chip to="/escape">

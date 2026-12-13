@@ -23,6 +23,17 @@
   gap: 0.35rem;
 }
 
+.addPlace {
+  margin-top: 0.35rem;
+  max-width: 34rem;
+}
+
+.addInput {
+  flex: 1 1 12rem;
+  width: auto;
+  padding-block: 0.3rem;
+}
+
 .place {
   display: inline-flex;
   align-items: baseline;

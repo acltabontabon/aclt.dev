@@ -164,7 +164,7 @@ export default function HttpView({ args }: SkillViewProps) {
             whose fault: 5xx
           </Cmd>
         )}
-        <Cmd chip to="/jwt">
+        <Cmd chip to="/codec jwt">
           why 401: check the token
         </Cmd>
       </Next>
