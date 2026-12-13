@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fromDay, toDay } from "../lib/days";
-import { adjustDay, clampedDay, DEFAULT_RULE, describeRule, nominalDays, previous, split, upcoming, type Rule } from "./schedule";
+import { adjustDay, clampedDay, DEFAULT_RULE, nominalDays, previous, split, upcoming, type Rule } from "./schedule";
 
 const d = (iso: string) => toDay(iso);
 const days = (list: { day: number }[]) => list.map((p) => fromDay(p.day));
@@ -103,16 +103,7 @@ describe("upcoming paydays", () => {
   });
 });
 
-describe("words and numbers", () => {
-  it("describes the rule plainly", () => {
-    expect(describeRule(DEFAULT_RULE)).toBe(
-      "Paid the 15th and the last day of every month. If that is a Saturday, Sunday or Philippine holiday, paid on the business day before.",
-    );
-    expect(describeRule(rule({ schedule: { kind: "monthly", day: 30 }, adjust: "none" }))).toBe(
-      "Paid the 30th of every month (or the last day, in months too short for it). Paid on that day even when it is a rest day or a holiday.",
-    );
-  });
-
+describe("numbers", () => {
   it("splits a duration", () => {
     expect(split(((2 * 24 + 3) * 60 + 4) * 60_000 + 5000)).toEqual({ days: 2, hours: 3, minutes: 4, seconds: 5 });
     expect(split(-5)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0 });

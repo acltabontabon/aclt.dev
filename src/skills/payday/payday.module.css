@@ -1,163 +1,706 @@
-/* /payday: one big countdown, the rule in words, and the knobs behind it. */
+/*
+ * Financial Respawn. A seascape in braille stipple with the countdown set in
+ * its sky, the coast of paydays to come under it, and the rule as a sentence.
+ * Sage is time already lived, brass is a holiday or a lamp, sand is light;
+ * everything else is ivory, grey and space.
+ */
 
-.hero {
+.payday {
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.dim {
+  color: var(--fg-3);
+}
+
+.link {
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 0.28em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+
+  &:hover {
+    color: var(--fg);
+    text-decoration-color: var(--fg-3);
+  }
+}
+
+/* ── the piece: sky, countdown, horizon ───────────────────────────────── */
+
+.piece {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
 }
 
-.countdown {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.2ch;
-  align-items: baseline;
-  color: var(--tint);
-  font-size: clamp(2rem, 9vw, 3.25rem);
-  font-weight: 600;
+.scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.canvas,
+.canvasHold {
+  display: block;
+  width: 100%;
+  height: 350px;
+  touch-action: pan-y;
+}
+
+.canvas {
+  cursor: crosshair;
+}
+
+.overlay {
+  position: absolute;
+  top: 0.25rem;
+  left: 0;
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+  max-width: min(36rem, 70%);
+  pointer-events: none;
+
+  & :is(a, button) {
+    pointer-events: auto;
+  }
+}
+
+@container (max-width: 40rem) {
+  .canvas,
+  .canvasHold {
+    height: 209px;
+  }
+
+  .overlay {
+    position: static;
+    order: -1;
+    max-width: none;
+    margin-bottom: 0.75rem;
+  }
+}
+
+.kicker {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
 }
 
-.unit {
-  margin-left: 0.15ch;
-  color: var(--fg-3);
-  font-size: 0.4em;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.when {
-  color: var(--fg);
-  font-size: 1.125rem;
+.nowrap {
+  white-space: nowrap;
 }
 
 .moved {
   color: var(--sand);
+  white-space: nowrap;
 }
 
-.respawn {
-  display: grid;
-  gap: 0.1rem;
+.unsure {
+  color: var(--sand);
+  font-size: 0.85em;
+  cursor: help;
+}
+
+.remark {
+  margin: 0.6rem 0 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  font-style: italic;
+}
+
+/* ── the countdown ─────────────────────────────────────────────────────── */
+
+.clock {
+  display: flex;
+  align-items: flex-end;
+  gap: 0 1.6ch;
+  margin: 0;
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.big {
+  display: inline-flex;
+  min-width: 2ch;
+  font-size: clamp(3.75rem, 11cqi, 7rem);
+  font-weight: 200;
+  letter-spacing: -0.06em;
+  line-height: 0.86;
+
+  [data-final] > & {
+    min-width: 0;
+    font-size: clamp(3rem, 9.5cqi, 6rem);
+    letter-spacing: -0.05em;
+  }
+}
+
+.rest {
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: 0.3rem;
+}
+
+.unit {
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  letter-spacing: 0.04em;
+}
+
+.hms {
+  display: inline-flex;
+  color: var(--fg-2);
+  font-size: clamp(1.25rem, 3.2cqi, 1.75rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+/* every character in its own cell: a changing digit rolls in without moving its neighbours */
+/* flex, not text-align: a glyph wider than its cell still centres */
+.digit,
+.colon {
+  display: inline-flex;
+  justify-content: center;
+  width: 0.94ch;
+}
+
+.colon {
+  width: 0.55ch;
+  color: var(--fg-3);
+}
+
+.digit {
+  animation: roll 0.3s var(--ease) both;
+}
+
+/* a new digit drops into place from a faint ghost of itself; it is never absent */
+@keyframes roll {
+  from {
+    opacity: 0.3;
+    translate: 0 -0.16em;
+  }
+}
+
+.inline {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  & > span {
+    display: inline-flex;
+  }
+}
+
+.unitInline {
+  color: var(--fg-3);
   white-space: pre;
 }
 
-.meter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1ch;
-  align-items: baseline;
+/* payday itself: the word, set like the numbers it replaces */
+.payword {
+  margin: 0;
+  color: var(--sand);
+  font-size: clamp(3.25rem, 10cqi, 6.25rem);
+  font-weight: 200;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  animation: dawn 2.6s var(--ease) both;
 }
 
-.meterLabel {
-  width: 8ch;
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  letter-spacing: 0.06em;
+@keyframes dawn {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    letter-spacing: 0.1em;
+  }
 }
 
-.meterValue {
+.after {
+  margin: 0.4rem 0 0;
   color: var(--fg-2);
   font-size: var(--fs-s);
 }
 
-.stamina {
-  color: var(--sage);
+/* the last day: the hours take a warmer light */
+.piece[data-stage="eve"] .big {
+  color: var(--sand);
 }
 
-.spinner {
-  display: inline-block;
-  width: 1ch;
+.piece[data-previewing] .clock,
+.piece[data-previewing] .kicker {
   color: var(--accent);
 }
 
-.rule {
-  max-width: 70ch;
-  padding-left: 1.5ch;
-  border-left: 1px solid var(--tint);
+/* ── under the horizon ─────────────────────────────────────────────────── */
+
+.caption {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* each date sits under its lighthouse */
+.capEnd {
+  position: absolute;
+  top: 0;
+  left: max(0px, calc(6.5% - 5ch));
+  white-space: nowrap;
+  transition: opacity 0.15s;
+
+  &[data-hidden] {
+    opacity: 0;
+  }
+
+  &[data-next] {
+    right: max(0px, calc(6.5% - 5ch));
+    left: auto;
+    color: var(--fg-2);
+  }
+}
+
+.capMid {
+  position: absolute;
+  top: 0;
+  /* the lighthouses stand 6.5% in from either edge */
+  left: calc(6.5% + 87% * var(--x));
+  /* centred under its day, leaning inwards near either end */
+  translate: calc(-100% * var(--x)) 0;
+  max-width: 70%;
+  overflow: hidden;
+  color: var(--fg-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── the coast ─────────────────────────────────────────────────────────── */
+
+.coast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+
+  & .dim {
+    color: var(--fg-3);
+  }
+}
+
+.track {
+  position: relative;
+  height: 5.75rem;
+  margin: 0 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.month {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  padding-left: 0.5ch;
+  border-left: 1px solid var(--hair);
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.line {
+  position: absolute;
+  top: 2rem;
+  right: 0;
+  left: 0;
+  border-top: 1px dotted var(--hair);
+}
+
+.lived {
+  position: absolute;
+  top: 2rem;
+  left: var(--a);
+  width: calc(var(--b) - var(--a));
+  border-top: 1px solid var(--sage);
+}
+
+.today {
+  position: absolute;
+  top: calc(2rem - 3px);
+  left: var(--x);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sage);
+  translate: -50% 0;
+}
+
+.holiday {
+  position: absolute;
+  top: calc(2rem - 2px);
+  left: var(--x);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  translate: -50% 0;
+}
+
+/* a long weekend: a low brass arch over its days */
+.break {
+  position: absolute;
+  top: calc(2rem - 0.7rem);
+  left: var(--a);
+  width: max(6px, calc(var(--b) - var(--a)));
+  height: 0.7rem;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-bottom: 0;
+  border-radius: 0.6rem 0.6rem 0 0;
+  background: none;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-pressed="true"] {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+/* the stretch between two paydays, labelled with its length */
+.gap {
+  position: absolute;
+  top: calc(2rem + 0.55rem);
+  left: var(--a);
+  width: calc(var(--b) - var(--a));
+  height: 1.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: default;
+
+  & > span {
+    display: inline-block;
+    padding: 0 0.6ch;
+    background: var(--bg);
+  }
+
+  &[data-odd] {
+    color: var(--sand);
+  }
+
+  &:hover,
+  &[aria-pressed="true"] {
+    color: var(--fg);
+  }
+}
+
+.port {
+  display: contents;
+}
+
+.mark {
+  position: absolute;
+  top: calc(2rem - 0.55rem);
+  left: var(--x);
+  display: grid;
+  justify-items: center;
+  gap: 0.05rem;
+  padding: 0 0.25rem 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--fs-s);
+  line-height: 1.15;
+  translate: -50% 0;
+  cursor: pointer;
+
+  [data-next] > & {
+    color: var(--fg);
+  }
+
+  [data-past] > & {
+    color: var(--fg-3);
+  }
+
+  [data-moved] > & {
+    color: var(--sand);
+  }
+
+  &:hover .tick,
+  &[aria-pressed="true"] .tick {
+    background: var(--fg);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tick {
+  width: 1px;
+  height: 1.1rem;
+  margin-bottom: 1.35rem;
+  background: currentColor;
+  transition: background 0.15s;
+
+  [data-next] > .mark > & {
+    width: 2px;
+  }
+}
+
+.markDate {
+  position: relative;
+}
+
+.markDay {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+/* where a moved payday should have been: a faint hook back to its own date */
+.ghost {
+  position: absolute;
+  top: calc(2rem - 0.75rem);
+  left: var(--a);
+  width: max(3px, calc(var(--b) - var(--a)));
+  height: 0.45rem;
+  border: 1px dashed var(--sand);
+  border-bottom: 0;
+  border-radius: 0.3rem 0.3rem 0 0;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.readout {
+  min-height: 3.6em;
+
+  max-width: var(--measure);
+  margin: 0 0.75rem;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+}
+
+.readWhen {
   color: var(--fg);
 }
 
-.details {
-  & > summary {
-    width: max-content;
-    max-width: 100%;
-    color: var(--fg-2);
-    cursor: pointer;
-    font-size: var(--fs-s);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-
-    &:hover {
-      color: var(--fg);
-    }
-
-    &:focus-visible {
-      outline: 1px solid var(--accent);
-      outline-offset: 2px;
-    }
-  }
-
-  &[open] > summary {
-    margin-bottom: 0.9rem;
-  }
+.doubt {
+  max-width: var(--measure);
+  margin: -0.75rem 0.75rem 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
 }
 
-.config {
-  display: grid;
-  gap: 1rem;
+/* ── the rule, as a sentence ───────────────────────────────────────────── */
+
+.rule {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs);
+  line-height: 1.9;
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.9rem 1.5rem;
-  align-items: flex-end;
+.clause {
+  white-space: normal;
 }
 
-.weekdays {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
+.sep {
+  color: var(--hair);
 }
 
-.date {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--line);
-  background: var(--bg-raise);
+.phrase {
+  position: relative;
+  display: inline-block;
+}
+
+.word {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--fg);
   font: inherit;
-  font-size: max(16px, var(--fs));
-  color-scheme: dark;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--fg-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+  transition: color 0.15s, text-decoration-color 0.15s;
 
-  &:focus {
-    border-color: var(--accent);
-    outline: none;
+  &:hover,
+  &[aria-expanded="true"] {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
-@media (pointer: fine) {
-  .date {
-    font-size: var(--fs);
+.panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.4rem);
+  left: -0.75rem;
+  display: grid;
+  gap: 0.6rem;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.85rem 0.9rem 0.9rem;
+  border: 1px solid var(--hair);
+  background: var(--bg-raise);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 35%);
+  line-height: var(--lh);
+  animation: lift 0.18s var(--ease) both;
+
+  &[data-wide] {
+    width: min(22rem, calc(100vw - 2rem));
   }
+}
+
+@keyframes lift {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+.panelLabel {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panelHint {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr));
+  gap: 2px;
+
+  &[data-cols="6"] {
+    --cols: 6;
+  }
+}
+
+.gridHead {
+  padding-bottom: 0.15rem;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  text-align: center;
 }
 
 .list {
   display: grid;
-  gap: 0.15rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-variant-numeric: tabular-nums;
+  gap: 2px;
+}
 
-  & li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5ch;
+.opt {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 2.4rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+
+  .grid > & {
+    justify-items: center;
+    padding: 0.3rem 0;
+    text-align: center;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--hair);
+    background: var(--bg-hover);
+    color: var(--fg);
+    outline: none;
+  }
+
+  &[aria-pressed="true"],
+  &[aria-checked="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  &:disabled {
+    color: var(--hair);
+    cursor: default;
+
+    &:hover {
+      border-color: transparent;
+      background: none;
+    }
   }
 }
 
-.listDate {
-  min-width: 16ch;
-  color: var(--fg);
+.optLabel {
+  color: inherit;
+}
+
+.optHint {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.check {
+  display: inline-block;
+  width: 1ch;
+}
+
+/* ── notes ─────────────────────────────────────────────────────────────── */
+
+.notes {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.note {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digit,
+  .payword,
+  .panel {
+    animation: none;
+  }
 }

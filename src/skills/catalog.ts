@@ -230,15 +230,13 @@ export const SKILLS: Skill[] = [
     command: "payday",
     aliases: ["sweldo", "salary"],
     page: true,
+    wide: true,
     intents: [{ pattern: /\b(payday|pay day|sweldo|salary day|when do i get paid|next pay)\b/ }],
-    cooking: [
-      "Calculating time until financial respawn.",
-      "Checking remaining economic stamina.",
-      "Subscription services are circling.",
-      "Survival mode enabled until the next payroll event.",
-      "Economic recovery remains eventually consistent.",
-    ],
-    seo: { title: "Payday Countdown", description: "Count down to your next payday with semi-monthly, monthly or biweekly schedules and weekend rules." },
+    cooking: [],
+    seo: {
+      title: "Payday Countdown",
+      description: "A countdown to your next payday as a living seascape: twice-a-month, monthly, biweekly or weekly, moved around weekends and Philippine holidays.",
+    },
     load: () => import("./payday/View"),
   },
   {

@@ -1,324 +1,246 @@
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useBlock } from "@/terminal/context";
-import { Cmd, Next, P, Section } from "@/terminal/present";
+import { Cmd } from "@/terminal/present";
 import type { SkillViewProps } from "../catalog";
-import { useMounted, useNow, useTicker } from "../hooks";
-import { coveredYears } from "../holidays/data";
-import { dateOf, fromDay, isISODate, monthOf, shortDate, todayLocal, toDay, WEEKDAYS, yearOf } from "../lib/days";
-import { isRecord, useStored } from "../lib/storage";
-import { Bar, Button, Choice, Flavor, Note, Stepper, Toggle } from "../ui";
-import { DEFAULT_RULE, describeRule, previous, split, upcoming, WEEKDAY_NAMES, type Adjust, type Payday, type Rule, type Schedule } from "./schedule";
-import k from "../skills.module.css";
+import { useMounted, useVisible } from "../hooks";
+import { datedHolidays, isDayOff } from "../holidays/data";
+import { shortDate, weekday } from "../lib/days";
+import { useStored } from "../lib/storage";
+import { Top } from "../ui";
+import { Clock } from "./Clock";
+import { Coast } from "./Coast";
+import { cleanRule, dayMarks, endOfDay, locate, longWeekends, typicalLength, uncertainty, unproclaimed, type Cycle } from "./cycle";
+import { RuleSentence } from "./Rule";
+import { DEFAULT_RULE, WEEKDAY_NAMES, type Rule } from "./schedule";
+import { Seascape } from "./Seascape";
+import { hourLabel, movedSentence, remarkFor, shiftLabel } from "./words";
 import c from "./payday.module.css";
 
-const FLAVOR = [
-  "Calculating time until financial respawn...",
-  "Checking remaining economic stamina...",
-  "Subscription services are circling...",
-  "Your next side project remains financially possible.",
-  "Survival mode enabled until the next payroll event.",
-  "Economic recovery remains eventually consistent...",
-];
+/**
+ * Financial Respawn. One pay cycle is one day of the wallet: payday is
+ * sunrise, the second half is night, the last 24 hours are the hour before
+ * dawn. The countdown sits in that sky; the horizon under it is the cycle
+ * itself; the coast below it is the paydays to come; the sentence under
+ * that is the rule, editable where it stands.
+ *
+ * Everything is calculated from the rule (schedule.ts, cycle.ts): nothing
+ * here knows, or implies, whether money has actually arrived.
+ */
 
-const SPIN = ["|", "/", "-", "\\"];
-
-const isInt = (v: unknown, min: number, max: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
-
-function cleanSchedule(raw: unknown): Schedule | undefined {
-  if (!isRecord(raw)) return undefined;
-  const day = (v: unknown) => (v === "last" ? "last" : isInt(v, 1, 31) ? v : undefined);
-  switch (raw.kind) {
-    case "semi-monthly": {
-      const first = isInt(raw.first, 1, 31) ? raw.first : undefined;
-      const second = day(raw.second);
-      return first !== undefined && second !== undefined ? { kind: "semi-monthly", first, second } : undefined;
-    }
-    case "monthly": {
-      const d = day(raw.day);
-      return d !== undefined ? { kind: "monthly", day: d } : undefined;
-    }
-    case "biweekly":
-      return isInt(raw.anchor, 0, 200_000) ? { kind: "biweekly", anchor: raw.anchor } : undefined;
-    case "weekly":
-      return isInt(raw.weekday, 0, 6) ? { kind: "weekly", weekday: raw.weekday } : undefined;
-    default:
-      return undefined;
-  }
+/** The time, refreshed every 30 seconds while visible: enough for everything but the clock itself. */
+function useNowish(active: boolean) {
+  const [now, setNow] = useState<number | null>(null);
+  const visible = useVisible();
+  useEffect(() => {
+    if (!active) return;
+    setNow(Date.now());
+    if (!visible) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, [active, visible]);
+  const refresh = useCallback(() => setNow(Date.now() + 20), []);
+  return [now, refresh] as const;
 }
 
-/** Only the rule is stored: no amounts, no employer. */
-function clean(raw: unknown): Rule | undefined {
-  if (!isRecord(raw)) return undefined;
-  const schedule = cleanSchedule(raw.schedule) ?? DEFAULT_RULE.schedule;
-  const adjust: Adjust = raw.adjust === "previous" || raw.adjust === "next" || raw.adjust === "none" ? raw.adjust : DEFAULT_RULE.adjust;
-  const restDays = Array.isArray(raw.restDays) ? [...new Set(raw.restDays.filter((d): d is number => isInt(d, 0, 6)))].sort() : DEFAULT_RULE.restDays;
-  return {
-    schedule,
-    adjust,
-    restDays: restDays.length < 7 ? restDays : DEFAULT_RULE.restDays,
-    holidays: typeof raw.holidays === "boolean" ? raw.holidays : DEFAULT_RULE.holidays,
-    hour: isInt(raw.hour, 0, 23) ? raw.hour : DEFAULT_RULE.hour,
-  };
-}
-
-/** The moment a payday "arrives", in the visitor's own clock. */
-const arrival = (day: number, hour: number) => new Date(yearOf(day), monthOf(day) - 1, dateOf(day), hour).getTime();
-
-function movedNote(p: Payday): string | null {
-  if (p.day === p.nominal) return null;
-  return `moved from ${shortDate(p.nominal)} (${p.reason})`;
-}
-
-function Config({ rule, setRule, today }: { rule: Rule; setRule: (patch: Partial<Rule>) => void; today: number | null }) {
-  const s = rule.schedule;
-  const setSchedule = (schedule: Schedule) => setRule({ schedule });
-  const switchKind = (kind: Schedule["kind"]) => {
-    if (kind === s.kind) return;
-    if (kind === "semi-monthly") setSchedule({ kind, first: 15, second: "last" });
-    else if (kind === "monthly") setSchedule({ kind, day: "last" });
-    else if (kind === "weekly") setSchedule({ kind, weekday: 5 });
-    else setSchedule({ kind, anchor: today ?? toDay("2027-01-08") });
-  };
-  return (
-    <div className={c.config}>
-      <Choice
-        label="Schedule"
-        value={s.kind}
-        onChange={switchKind}
-        options={[
-          { value: "semi-monthly", label: "twice a month", hint: "Two fixed days every month, like the 15th and the last day." },
-          { value: "monthly", label: "monthly", hint: "One fixed day every month." },
-          { value: "biweekly", label: "every 2 weeks", hint: "Every 14 days, counted from a payday you know." },
-          { value: "weekly", label: "weekly", hint: "The same weekday every week." },
-        ]}
-      />
-      {s.kind === "semi-monthly" && (
-        <div className={c.row}>
-          <Stepper label="First payday" value={s.first} min={1} max={s.second === "last" ? 30 : s.second - 1} onChange={(v) => setSchedule({ ...s, first: v })} />
-          <Choice
-            label="Second payday"
-            compact
-            value={s.second === "last" ? "last" : "day"}
-            onChange={(v) => setSchedule({ ...s, second: v === "last" ? "last" : Math.min(31, Math.max(s.first + 1, 25)) })}
-            options={[
-              { value: "last", label: "last day" },
-              { value: "day", label: "a fixed day" },
-            ]}
-          />
-          {s.second !== "last" && <Stepper label="Second day" value={s.second} min={s.first + 1} max={31} onChange={(v) => setSchedule({ ...s, second: v })} />}
-        </div>
-      )}
-      {s.kind === "monthly" && (
-        <div className={c.row}>
-          <Choice
-            label="Payday"
-            compact
-            value={s.day === "last" ? "last" : "day"}
-            onChange={(v) => setSchedule({ kind: "monthly", day: v === "last" ? "last" : 25 })}
-            options={[
-              { value: "last", label: "last day" },
-              { value: "day", label: "a fixed day" },
-            ]}
-          />
-          {s.day !== "last" && <Stepper label="Day" value={s.day} min={1} max={31} onChange={(v) => setSchedule({ kind: "monthly", day: v })} />}
-        </div>
-      )}
-      {s.kind === "biweekly" && (
-        <label className={k.field}>
-          <span className={k.label}>A payday you know</span>
-          <input
-            className={c.date}
-            type="date"
-            value={fromDay(s.anchor)}
-            onChange={(e) => isISODate(e.target.value) && setSchedule({ kind: "biweekly", anchor: toDay(e.target.value) })}
-          />
-          <span className={k.hint}>Any past or future payday. The rest are every 14 days from it.</span>
-        </label>
-      )}
-      {s.kind === "weekly" && (
-        <Choice
-          label="Payday"
-          compact
-          value={String(s.weekday)}
-          onChange={(v) => setSchedule({ kind: "weekly", weekday: Number(v) })}
-          options={[1, 2, 3, 4, 5, 6, 0].map((d) => ({ value: String(d), label: WEEKDAYS[d] }))}
-        />
-      )}
-
-      <Choice
-        label="When it lands on a rest day or holiday"
-        value={rule.adjust}
-        onChange={(adjust) => setRule({ adjust })}
-        options={[
-          { value: "previous", label: "business day before", hint: "Common in the Philippines: paid early rather than late." },
-          { value: "next", label: "business day after", hint: "Paid on the first business day after." },
-          { value: "none", label: "don't move it", hint: "Paid on the date itself, rest day or not (some banks credit on weekends)." },
-        ]}
-      />
-      <div className={k.field}>
-        <span className={k.label}>Rest days</span>
-        <div className={c.weekdays} role="group" aria-label="Rest days">
-          {[1, 2, 3, 4, 5, 6, 0].map((wd) => {
-            const on = rule.restDays.includes(wd);
-            return (
-              <Button
-                key={wd}
-                pressed={on}
-                label={`${WEEKDAY_NAMES[wd]} is ${on ? "a rest day" : "a business day"}`}
-                onClick={() => {
-                  const next = on ? rule.restDays.filter((d) => d !== wd) : [...rule.restDays, wd].sort();
-                  if (next.length < 7) setRule({ restDays: next });
-                }}
-              >
-                {WEEKDAYS[wd].slice(0, 2)}
-              </Button>
-            );
-          })}
-        </div>
-      </div>
-      <Toggle checked={rule.holidays} onChange={(holidays) => setRule({ holidays })}>
-        Philippine regular holidays and special non-working days aren't business days
-      </Toggle>
-      <Stepper label="Money usually arrives at" value={rule.hour} min={0} max={23} onChange={(hour) => setRule({ hour })} unit=":00" />
-    </div>
-  );
-}
+const SHOWN = [3, 5, 7, 7];
 
 export default function PaydayView({ args }: SkillViewProps) {
   const { depth } = useBlock();
   const mounted = useMounted();
-  const [rule, setStored] = useStored<Rule>("act.payday", DEFAULT_RULE, clean);
-  const setRule = (patch: Partial<Rule>) => setStored((r) => ({ ...r, ...patch }));
-  const configure = /^(configure|config|setup|settings)$/i.test(args[0] ?? "");
-  const now = useNow(1000);
-  const spin = useTicker(250, mounted);
+  const [rule, setStored] = useStored<Rule>("act.payday", DEFAULT_RULE, cleanRule);
+  const [preview, setPreview] = useState<Rule | null>(null);
+  const shown = preview ?? rule;
+  const configure = /^(configure|config|setup|settings|rule)$/i.test(args[0] ?? "");
+  const [now, refresh] = useNowish(mounted);
+  const quiet = useRef<HTMLDivElement>(null);
+  const [pointed, setPointed] = useState<number | null>(null);
 
-  const today = mounted && now !== null ? todayLocal(new Date(now)) : null;
-  const list = useMemo(() => (today === null ? [] : upcoming(rule, today - 1, 8)), [rule, today]);
+  const cycle: Cycle | null = useMemo(() => (now === null ? null : locate(shown, now, 10)), [shown, now]);
+  const setRule = useCallback(
+    (next: Rule) => {
+      setPreview(null);
+      setStored(next);
+    },
+    [setStored],
+  );
 
-  // the next payday that hasn't arrived yet, and the one before it
-  const nextIndex = now === null ? -1 : list.findIndex((p) => arrival(p.day, rule.hour) > now);
-  const next = nextIndex >= 0 ? list[nextIndex] : undefined;
-  const prev = nextIndex > 0 ? list[nextIndex - 1] : next && today !== null ? previous(rule, next.day) : undefined;
-  const nextAt = next ? arrival(next.day, rule.hour) : null;
-  const prevAt = prev ? arrival(prev.day, rule.hour) : null;
-  const left = nextAt !== null && now !== null ? split(nextAt - now) : null;
-  const cycle = nextAt !== null && prevAt !== null && now !== null ? Math.min(1, Math.max(0, (now - prevAt) / (nextAt - prevAt))) : null;
-  const paidToday = today !== null && list.some((p) => p.day === today && now !== null && arrival(p.day, rule.hour) <= now);
+  return (
+    <div className={c.payday}>
+      <Top name="Financial Respawn" />
+      {cycle ? (
+        <Composition cycle={cycle} rule={shown} depth={depth} quiet={quiet} pointed={pointed} setPointed={setPointed} onArrive={refresh} previewing={preview !== null} />
+      ) : (
+        <div className={c.scene} aria-busy="true">
+          <div className={c.canvasHold} />
+          <div className={c.overlay}>
+            <p className={c.kicker}>Next payday</p>
+            <Clock to={null} />
+          </div>
+        </div>
+      )}
 
-  const lastCovered = Math.max(...coveredYears());
-  const beyondData = rule.holidays && next && yearOf(next.day) > lastCovered;
-  const later = nextIndex >= 0 ? list.slice(nextIndex + 1, nextIndex + (depth >= 2 ? 7 : 4)) : [];
+      <RuleSentence rule={rule} setRule={setRule} onPreview={setPreview} today={cycle?.today ?? null} nextDay={cycle?.next.nominal ?? null} initiallyOpen={configure} />
+
+      {cycle && <Ahead cycle={cycle} rule={shown} depth={depth} />}
+
+      <div className={c.notes}>
+        <p className={c.note}>
+          A date calculated from your rule, not a deposit: whether it has landed is between you and your bank. Counting to {hourLabel(rule.hour)}
+          {rule.hour === 0 ? " at the start of payday" : " on payday"}, on your clock.
+        </p>
+        {depth >= 2 && (
+          <p className={c.note}>
+            A day past the month's end means its last day: the 30th is the 28th in February, or the 29th in a leap year. Only proclaimed holidays move a payday;
+            special working days are business days. Your employer's cut-off may differ.
+          </p>
+        )}
+        <p className={c.note}>
+          Only this rule is saved, in this browser. Never an amount, never an employer. <Cmd to="/privacy" className={c.link}>What's stored</Cmd>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Composition({
+  cycle,
+  rule,
+  depth,
+  quiet,
+  pointed,
+  setPointed,
+  onArrive,
+  previewing,
+}: {
+  cycle: Cycle;
+  rule: Rule;
+  depth: number;
+  quiet: RefObject<HTMLDivElement>;
+  pointed: number | null;
+  setPointed: (day: number | null) => void;
+  onArrive: () => void;
+  previewing: boolean;
+}) {
+  const { prev, next, stage, today, length } = cycle;
+  const days = useMemo(() => dayMarks(rule, prev.day, next.day - 1), [rule, prev.day, next.day]);
+  const marks = useMemo(() => days.map((d) => d.mark), [days]);
+  const typical = typicalLength([cycle.length, ...cycle.later.map((p, i) => p.day - (i === 0 ? next.day : cycle.later[i - 1].day))]);
+  const moved = shiftLabel(next);
+  const unsure = unproclaimed(rule, next.day);
+
+  const kicker =
+    stage === "payday" ? (
+      <>
+        {shortDate(prev.day)} <span className={c.dim}>· by your rule</span>
+      </>
+    ) : (
+      <>
+        {stage === "eve" ? (next.day === today ? "Payday today" : "Payday tomorrow") : "Next payday"}
+        <span className={c.dim}> · </span>
+        <span className={c.nowrap}>{shortDate(next.day)}</span>
+        {rule.hour > 0 && <span className={c.dim}>, {hourLabel(rule.hour)}</span>}
+        {moved && (
+          <span className={c.moved} title={movedSentence(next) ?? undefined}>
+            {" "}
+            · moved from {shortDate(next.nominal)}
+          </span>
+        )}
+        {unsure && (
+          <span className={c.unsure} title="That year's holidays aren't proclaimed yet: it may still move.">
+            {" "}
+            ?
+          </span>
+        )}
+      </>
+    );
+
+  // the caption under the horizon: the day pointed at, or where today is
+  const at = (day: number) => Math.min(1, Math.max(0, (day + 0.5 - prev.day) / length));
+  const pointedInfo = (() => {
+    if (pointed === null) return null;
+    if (pointed === next.day) return { day: pointed, text: `${shortDate(pointed)} · the next payday` };
+    if (pointed === prev.day) return { day: pointed, text: `${shortDate(pointed)} · ${stage === "payday" ? "payday, today" : "the last payday"}` };
+    const info = days[pointed - prev.day];
+    const what = pointed === today ? "today" : info?.mark === "holiday" ? info.name : info?.mark === "rest" ? `a rest day (${WEEKDAY_NAMES[weekday(pointed)]})` : "a business day";
+    return { day: pointed, text: `${shortDate(pointed)} · ${what}` };
+  })();
+  const captionAt = pointedInfo ? at(pointedInfo.day) : cycle.progress;
+
+  return (
+    <section className={c.piece} data-stage={stage} data-previewing={previewing || undefined} aria-label="Next payday">
+      <Seascape
+        prevAt={cycle.prevAt}
+        nextAt={cycle.nextAt}
+        paydayEnd={endOfDay(prev.day)}
+        firstDay={prev.day}
+        length={length}
+        marks={marks}
+        quiet={quiet}
+        onPoint={setPointed}
+      >
+        <div ref={quiet} className={c.overlay}>
+          <p className={c.kicker}>{kicker}</p>
+          {stage === "payday" ? (
+            <>
+              <p className={c.payword}>Payday.</p>
+              <p className={c.after}>
+                Next, {shortDate(next.day)}: <Clock to={cycle.nextAt} compact onArrive={onArrive} />
+              </p>
+            </>
+          ) : (
+            <Clock to={cycle.nextAt} onArrive={onArrive} />
+          )}
+        </div>
+      </Seascape>
+      <p className={c.caption}>
+        <span className={c.capEnd} data-hidden={captionAt < 0.24 || undefined}>
+          {shortDate(prev.day)}
+        </span>
+        <span className={c.capMid} style={{ "--x": captionAt } as CSSProperties}>
+          {pointedInfo ? pointedInfo.text : stage === "payday" ? "day 1, sunrise" : `day ${cycle.dayIndex} of ${length}`}
+        </span>
+        <span className={c.capEnd} data-next data-hidden={captionAt > 0.76 || undefined}>
+          {shortDate(next.day)}
+        </span>
+      </p>
+      {depth >= 1 && <p className={c.remark}>{remarkFor(cycle, typical)}</p>}
+    </section>
+  );
+}
+
+/** The coast: the paydays after this one, and what's around them. */
+function Ahead({ cycle, rule, depth }: { cycle: Cycle; rule: Rule; depth: number }) {
+  const count = SHOWN[Math.min(3, depth)];
+  const paydays = useMemo(() => [cycle.prev, cycle.next, ...cycle.later.slice(0, count)], [cycle.prev, cycle.next, cycle.later, count]);
+  const first = paydays[0].day;
+  const last = paydays[paydays.length - 1].day;
+  const lengths = [cycle.length, ...cycle.later.map((p, i) => p.day - (i === 0 ? cycle.next.day : cycle.later[i - 1].day))];
+  const typical = typicalLength(lengths);
+  const breaks = useMemo(() => longWeekends(rule, first, last), [rule, first, last]);
+  const holidays = useMemo(
+    () => (rule.holidays ? datedHolidays().filter((h) => h.status === "confirmed" && isDayOff(h) && h.day >= first && h.day <= last).map((h) => ({ day: h.day, name: h.name })) : []),
+    [rule.holidays, first, last],
+  );
+  const doubt = uncertainty(rule, cycle.today, last);
+  const unsure = useCallback((day: number) => unproclaimed(rule, day), [rule]);
 
   return (
     <>
-      <div>
-        <p className={k.banner}>FINANCIAL RESPAWN</p>
-        <p className={k.muted}>By the rule you set. No amounts, no employer.</p>
-      </div>
-
-      {!left || !next ? (
-        <P dim>Checking the calendar…</P>
-      ) : (
-        <section className={c.hero} aria-label="Next payday">
-          {paidToday && <Note tone="ok">Payday is today. Respawn complete.</Note>}
-          <p className={k.muted}>Next payday in</p>
-          <p className={c.countdown} role="timer" aria-live="off" aria-label={`${left.days} days, ${left.hours} hours, ${left.minutes} minutes`}>
-            <span>
-              {left.days}
-              <span className={c.unit}>d</span>
+      <Coast paydays={paydays} today={cycle.today} typical={typical} breaks={breaks} holidays={holidays} unsure={unsure} />
+      {(doubt.pending.length > 0 || doubt.beyond !== null) && (
+        <p className={c.doubt}>
+          {doubt.pending.map((p) => (
+            <span key={p.year}>
+              {p.names.join(" and ")} {p.year} {p.names.length === 1 ? "still awaits its date" : "still await their dates"}: a payday beside{" "}
+              {p.names.length === 1 ? "it" : "one"} may yet move.{" "}
             </span>
-            <span>
-              {String(left.hours).padStart(2, "0")}
-              <span className={c.unit}>h</span>
-            </span>
-            <span>
-              {String(left.minutes).padStart(2, "0")}
-              <span className={c.unit}>m</span>
-            </span>
-            {depth >= 1 && (
-              <span>
-                {String(left.seconds).padStart(2, "0")}
-                <span className={c.unit}>s</span>
-              </span>
-            )}
-          </p>
-          <p className={c.when}>
-            {shortDate(next.day, true)}
-            {rule.hour > 0 && <span className={k.muted}> · around {String(rule.hour).padStart(2, "0")}:00</span>}
-            {movedNote(next) && <span className={c.moved}> · {movedNote(next)}</span>}
-          </p>
-
-          {cycle !== null && prev && depth >= 1 && (
-            <div className={c.respawn} aria-label={`${Math.round(cycle * 100)}% through the pay cycle that started ${shortDate(prev.day)}`} role="img">
-              <span className={c.meter} aria-hidden="true">
-                <span className={c.meterLabel}>RESPAWN</span>
-                <Bar value={cycle} max={1} width={20} />
-                <span className={c.meterValue}>
-                  {Math.floor(cycle * 100)}%
-                  {mounted && (
-                    <>
-                      {" "}
-                      <span className={c.spinner}>{SPIN[spin % SPIN.length]}</span>
-                    </>
-                  )}
-                </span>
-              </span>
-              <span className={c.meter} aria-hidden="true">
-                <span className={c.meterLabel}>STAMINA</span>
-                <span className={`${k.bar} ${c.stamina}`}>[{"=".repeat(Math.round((1 - cycle) * 18)).padEnd(18, "-")}]</span>
-                <span className={c.meterValue}>since {shortDate(prev.day)}</span>
-              </span>
-            </div>
-          )}
-        </section>
+          ))}
+          {doubt.beyond !== null && <span>Holidays after {doubt.beyond} aren't proclaimed yet, so paydays marked ? only step around rest days. </span>}
+          <Cmd to="/holidays" className={c.link}>
+            The proclamations
+          </Cmd>
+        </p>
       )}
-
-      <p className={c.rule}>
-        <span className={k.label}>Rule </span>
-        {describeRule(rule)}
-      </p>
-      {beyondData && (
-        <Note tone="warn">
-          Philippine holidays after {lastCovered} haven't been proclaimed yet, so this payday only accounts for rest days. It may still move.
-        </Note>
-      )}
-
-      <details className={c.details} open={configure || undefined}>
-        <summary>Your pay rule</summary>
-        <Config rule={rule} setRule={setRule} today={today} />
-        <P dim>Only this rule is saved, in your browser. It never asks how much, or who pays.</P>
-      </details>
-
-      {depth >= 1 && later.length > 0 && (
-        <Section label="after that">
-          <ul className={c.list}>
-            {later.map((p) => (
-              <li key={p.day}>
-                <span className={c.listDate}>{shortDate(p.day, true)}</span>
-                {movedNote(p) && <span className={c.moved}>{movedNote(p)}</span>}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
-      {depth >= 2 && (
-        <P dim>
-          Days past a month's end mean its last day (the 30th in February is the 28th, or the 29th in a leap year). Special working days count as business days.
-          Holidays still awaiting a proclamation aren't counted until they have a date.
-        </P>
-      )}
-      {depth >= 2 && <Flavor lines={FLAVOR} />}
-
-      <Next>
-        <Cmd chip to="/escape holidays">
-          next holiday
-        </Cmd>
-        <Cmd chip to="/escape">
-          plan the escape it funds
-        </Cmd>
-      </Next>
     </>
   );
 }

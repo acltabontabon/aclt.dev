@@ -1,5 +1,5 @@
 import { datedHolidays, isDayOff, type Holiday } from "../holidays/data";
-import { dayOf, daysInMonth, monthOf, shortDate, weekday, yearOf } from "../lib/days";
+import { dayOf, daysInMonth, monthOf, weekday, yearOf } from "../lib/days";
 
 /**
  * Pay schedules as rules, and the paydays they produce. Dates are day
@@ -36,8 +36,10 @@ export interface Payday {
   nominal: number;
   /** The day it is actually paid. */
   day: number;
-  /** Why it moved: "Saturday", "Christmas Day", … */
+  /** Why it moved: "Saturday", "Christmas Day", … (what the nominal day is). */
   reason?: string;
+  /** Every day it stepped over on the way, with why, nominal day first. */
+  skipped?: { day: number; reason: string }[];
 }
 
 export const DEFAULT_RULE: Rule = {
@@ -100,9 +102,13 @@ export function adjustDay(day: number, rule: Rule, off: DayOffLookup = dayOffRea
   if (!reason || rule.adjust === "none") return { nominal: day, day };
   if (rule.restDays.length >= 7) return { nominal: day, day, reason };
   const step = rule.adjust === "previous" ? -1 : 1;
+  const skipped: { day: number; reason: string }[] = [];
   let d = day;
-  for (let i = 0; i < 60 && off(d); i++) d += step;
-  return { nominal: day, day: d, reason };
+  for (let why = off(d); why && skipped.length < 60; why = off(d)) {
+    skipped.push({ day: d, reason: why });
+    d += step;
+  }
+  return { nominal: day, day: d, reason, skipped };
 }
 
 /** Actual paydays on or after `from`, the next `count` of them. */
@@ -128,29 +134,6 @@ export function previous(rule: Rule, day: number): Payday | undefined {
     .filter((p) => p.day < day)
     .sort((a, b) => a.day - b.day);
   return list[list.length - 1];
-}
-
-/** The rule in one or two plain sentences. */
-export function describeRule(rule: Rule): string {
-  const s = rule.schedule;
-  const nth = (n: number | "last") => (n === "last" ? "last day" : ordinal(n));
-  const when =
-    s.kind === "semi-monthly"
-      ? `the ${nth(s.first)} and the ${nth(s.second)} of every month`
-      : s.kind === "monthly"
-        ? `the ${nth(s.day)} of every month`
-        : s.kind === "weekly"
-          ? `every ${WEEKDAY_NAMES[s.weekday]}`
-          : `every other week, counting from ${shortDate(s.anchor, true)}`;
-  const long = (n: number | "last") => n !== "last" && n > 28;
-  const clamp = (s.kind === "semi-monthly" && (long(s.first) || long(s.second))) || (s.kind === "monthly" && long(s.day)) ? " (or the last day, in months too short for it)" : "";
-  const off = [...[...rule.restDays].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((d) => WEEKDAY_NAMES[d]), ...(rule.holidays ? ["Philippine holiday"] : [])];
-  const list = off.length <= 1 ? off.join("") : `${off.slice(0, -1).join(", ")} or ${off[off.length - 1]}`;
-  const adjust =
-    rule.adjust === "none" || off.length === 0
-      ? "Paid on that day even when it is a rest day or a holiday."
-      : `If that is a ${list}, paid on the business day ${rule.adjust === "previous" ? "before" : "after"}.`;
-  return `Paid ${when}${clamp}. ${adjust}`;
 }
 
 export interface Countdown {
