@@ -4,11 +4,29 @@
  * the city, wind, the kitchen, a few sleepy chords, a cat) mixed
  * differently per station, plus the small sounds of things being touched.
  *
- * It only ever starts from a click. It suspends while the tab is hidden,
- * and stop() closes everything.
+ * It only ever starts from a click. By default it suspends while the tab
+ * is hidden (unless the visitor asks it to keep playing), and stop() closes
+ * everything.
+ *
+ * Every layer is made of noise and oscillators, with slow random drift on
+ * top, so nothing comes round on an audible loop: the noise beds are long,
+ * different per layer, and the drops, bubbles and clinks are scheduled at
+ * random.
  */
 
-type Layer = "rain" | "simmer" | "city" | "wind" | "kitchen" | "keys" | "purr";
+export type Layer = "roof" | "window" | "simmer" | "city" | "kitchen" | "wind" | "keys" | "purr";
+
+/** The layers, in the order the mixer shows them, with what to call them. */
+export const LAYERS: readonly [Layer, string][] = [
+  ["roof", "rain on the roof"],
+  ["window", "rain on the window"],
+  ["simmer", "the broth"],
+  ["kitchen", "the kitchen"],
+  ["city", "the city"],
+  ["wind", "wind"],
+  ["keys", "music"],
+  ["purr", "the cat"],
+];
 
 export interface Station {
   id: string;
@@ -16,22 +34,41 @@ export interface Station {
   mix: Record<Layer, number>;
 }
 
+/** A few balanced starting points. The mixer adjusts any of them. */
 export const STATIONS: Station[] = [
-  { id: "rainy", name: "Rainy Night at the Noodle Shop", mix: { rain: 1, simmer: 0.6, city: 0.5, wind: 0.2, kitchen: 0.6, keys: 0, purr: 0 } },
-  { id: "broth", name: "Broth After Midnight", mix: { rain: 0.3, simmer: 1, city: 0.2, wind: 0, kitchen: 1, keys: 0, purr: 0 } },
-  { id: "meetings", name: "Zero Meetings per Hour", mix: { rain: 0.5, simmer: 0.3, city: 0.2, wind: 0, kitchen: 0.2, keys: 1, purr: 0 } },
-  { id: "backlog", name: "Somewhere Beyond the Backlog", mix: { rain: 0, simmer: 0.2, city: 0.3, wind: 0.6, kitchen: 0, keys: 0.8, purr: 0 } },
-  { id: "cat", name: "The Cat Is Still Asleep", mix: { rain: 0.45, simmer: 0.25, city: 0.1, wind: 0, kitchen: 0, keys: 0, purr: 1 } },
-  { id: "nothing", name: "Absolutely Nothing Happening", mix: { rain: 0, simmer: 0, city: 0.6, wind: 0.8, kitchen: 0, keys: 0, purr: 0 } },
+  { id: "rainy", name: "Rainy Night at the Noodle Shop", mix: { roof: 1, window: 0.6, simmer: 0.6, city: 0.45, wind: 0.2, kitchen: 0.6, keys: 0, purr: 0 } },
+  { id: "window", name: "By the Window", mix: { roof: 0.4, window: 1, simmer: 0.3, city: 0.25, wind: 0.3, kitchen: 0.2, keys: 0, purr: 0 } },
+  { id: "broth", name: "Broth After Midnight", mix: { roof: 0.3, window: 0.2, simmer: 1, city: 0.2, wind: 0, kitchen: 1, keys: 0, purr: 0 } },
+  { id: "meetings", name: "Zero Meetings per Hour", mix: { roof: 0.45, window: 0.35, simmer: 0.3, city: 0.2, wind: 0, kitchen: 0.2, keys: 1, purr: 0 } },
+  { id: "backlog", name: "Somewhere Beyond the Backlog", mix: { roof: 0, window: 0.2, simmer: 0.2, city: 0.3, wind: 0.6, kitchen: 0, keys: 0.8, purr: 0 } },
+  { id: "cat", name: "The Cat Is Still Asleep", mix: { roof: 0.4, window: 0.3, simmer: 0.25, city: 0.1, wind: 0, kitchen: 0, keys: 0, purr: 1 } },
+  { id: "nothing", name: "Absolutely Nothing Happening", mix: { roof: 0, window: 0, simmer: 0, city: 0.6, wind: 0.8, kitchen: 0, keys: 0, purr: 0 } },
 ];
+
+/** The visitor's own adjustments on top of a station: 0 silences a layer, 1 leaves it be, up to 1.6 brings it forward. */
+export type Mix = Partial<Record<Layer, number>>;
 
 export interface Radio {
   tune: (station: string) => void;
   /** 0 to 1. */
   volume: (level: number) => void;
+  /** The visitor's own mix on top of the station. */
+  blend: (mix: Mix) => void;
+  /** Sitting inside at the counter: the window is nearer, the city further away. */
+  inside: (on: boolean) => void;
+  /** Keep playing while the tab is in the background. */
+  background: (on: boolean) => void;
   /** How hard it is raining (0 dry, 1 steady, more for a storm), and whether the birds are up. */
   weather: (rain: number, dawn: boolean) => void;
   bell: () => void;
+  /** Tea poured into a small ceramic cup: the note rises as it fills. */
+  tea: () => void;
+  /** Two wooden taps. */
+  chopsticks: () => void;
+  /** A spoon drawn slowly through broth. */
+  stir: () => void;
+  /** Paper and a wire, touched: the lantern. */
+  rustle: () => void;
   clink: () => void;
   slurp: () => void;
   pour: () => void;
@@ -67,7 +104,7 @@ const CHORDS = [
 const MELODY = [523.25, 587.33, 659.25, 783.99, 880];
 const BAR = 3.7;
 
-export function startRadio(station: string, level: number, rain: number, dawn: boolean): Radio | null {
+export function startRadio(station: string, level: number, rain: number, dawn: boolean, personal: Mix = {}, keepAwake = false): Radio | null {
   const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Context) return null;
   const ctx = new Context();
@@ -113,30 +150,62 @@ export function startRadio(station: string, level: number, rain: number, dawn: b
     return node;
   };
 
-  const brown = noise(ctx, 5, "brown");
-  const white = noise(ctx, 4, "white");
+  // long, separate noise beds, so no two layers share a loop and none repeats audibly
+  const brown = noise(ctx, 11, "brown");
+  const brown2 = noise(ctx, 13, "brown");
+  const white = noise(ctx, 9, "white");
+  const white2 = noise(ctx, 12, "white");
 
   // one gain per layer; a station is just where these sit
   const layers = {} as Record<Layer, GainNode>;
-  for (const name of ["rain", "simmer", "city", "wind", "kitchen", "keys", "purr"] as Layer[]) {
+  for (const [name] of LAYERS) {
     layers[name] = ctx.createGain();
     layers[name].gain.value = 0;
     layers[name].connect(out);
   }
 
-  // rain: soft, high, never quite still
-  const rainBody = ctx.createGain();
-  rainBody.gain.value = 0.05;
-  const rainHigh = filter("highpass", 1500);
-  rainHigh.connect(filter("lowpass", 7200)).connect(rainBody).connect(layers.rain);
-  loop(white, rainHigh);
-  lfo(0.07, 0.014, rainBody.gain);
-  // and the lower patter of it landing on a roof
+  // rain on the roof: a low, full patter, swelling and easing on its own
   const roof = ctx.createGain();
-  roof.gain.value = 0.05;
+  roof.gain.value = 0.06;
   const roofBand = filter("bandpass", 520, 0.5);
-  roofBand.connect(roof).connect(layers.rain);
-  loop(brown, roofBand);
+  roofBand.connect(filter("lowpass", 2400)).connect(roof).connect(layers.roof);
+  loop(brown2, roofBand);
+  lfo(0.043, 0.018, roof.gain);
+  const roofHiss = ctx.createGain();
+  roofHiss.gain.value = 0.02;
+  const roofHigh = filter("bandpass", 1800, 0.4);
+  roofHigh.connect(roofHiss).connect(layers.roof);
+  loop(white2, roofHigh);
+  lfo(0.061, 0.008, roofHiss.gain);
+
+  // rain on the window: a soft, high wash, and single drops tapping the glass
+  const glass = ctx.createGain();
+  glass.gain.value = 0.04;
+  const glassHigh = filter("highpass", 1700);
+  glassHigh.connect(filter("lowpass", 7000)).connect(glass).connect(layers.window);
+  loop(white, glassHigh);
+  lfo(0.07, 0.012, glass.gain);
+  const drop = () => {
+    const at = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    const base = 2600 + Math.random() * 2600;
+    osc.frequency.setValueAtTime(base, at);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.62, at + 0.03);
+    env.gain.setValueAtTime(0, at);
+    env.gain.linearRampToValueAtTime(0.006 + Math.random() * 0.01, at + 0.002);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + 0.04);
+    osc.connect(env).connect(layers.window);
+    osc.start(at);
+    osc.stop(at + 0.05);
+  };
+  let wet = rain;
+  const dripping = () => {
+    if (wet > 0 && layers.window.gain.value > 0.01) drop();
+    // heavier rain, more drops; a gap now and then
+    later(dripping, (Math.random() < 0.1 ? 900 : 60 + Math.random() * 380) / Math.max(0.4, wet));
+  };
+  later(dripping, 1200);
 
   // the simmer: a low, slow rumble, with bubbles
   const simmer = ctx.createGain();
@@ -315,14 +384,18 @@ export function startRadio(station: string, level: number, rain: number, dawn: b
   later(chirp, 4000);
 
   let current = STATIONS.find((s) => s.id === station) ?? STATIONS[0];
-  let wet = rain;
+  let own = personal;
+  let indoors = false;
   const mix = (seconds: number) => {
     const at = ctx.currentTime;
     for (const name of Object.keys(layers) as Layer[]) {
       let to = current.mix[name];
-      if (name === "rain") to *= wet;
+      if (name === "roof" || name === "window") to *= wet;
       // a dry night gives the wind a little more room
       if (name === "wind" && wet === 0) to = Math.max(to, 0.3);
+      // inside, the glass is right there and the street is further away
+      if (indoors) to *= name === "window" ? 1.45 : name === "city" || name === "wind" ? 0.55 : name === "roof" ? 0.8 : 1;
+      to *= own[name] ?? 1;
       const param = layers[name].gain;
       param.cancelScheduledValues(at);
       param.setValueAtTime(param.value, at);
@@ -331,7 +404,8 @@ export function startRadio(station: string, level: number, rain: number, dawn: b
   };
   mix(2.5);
 
-  const onVisibility = () => void (document.visibilityState === "hidden" ? ctx.suspend() : ctx.resume());
+  let awake = keepAwake;
+  const onVisibility = () => void (document.visibilityState === "hidden" && !awake ? ctx.suspend() : ctx.resume());
   document.addEventListener("visibilitychange", onVisibility);
 
   /** A short burst of shaped noise: the raw material of slurps, pours and footsteps. */
@@ -353,6 +427,68 @@ export function startRadio(station: string, level: number, rain: number, dawn: b
       current = STATIONS.find((s) => s.id === id) ?? current;
       mix(2);
     },
+    blend(next) {
+      own = next;
+      mix(0.6);
+    },
+    inside(on) {
+      indoors = on;
+      mix(2.2);
+    },
+    background(on) {
+      awake = on;
+      onVisibility();
+    },
+    tea() {
+      // the pour itself, then the cup answering higher as it fills
+      burst((band, env, at) => {
+        band.frequency.setValueAtTime(1900, at);
+        band.frequency.exponentialRampToValueAtTime(3300, at + 1.5);
+        env.gain.linearRampToValueAtTime(0.028, at + 0.12);
+        env.gain.linearRampToValueAtTime(0.022, at + 1.3);
+        env.gain.linearRampToValueAtTime(0, at + 1.6);
+        return 1.6;
+      }, "bandpass", 3);
+      later(() => clinkAt(out, 0.4, 1.35), 1700);
+    },
+    chopsticks() {
+      for (const [delay, pitch] of [
+        [0, 1],
+        [70, 1.12],
+      ]) {
+        later(() => {
+          const at = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const env = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = 1450 * pitch;
+          env.gain.setValueAtTime(0.03, at);
+          env.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+          osc.connect(env).connect(out);
+          osc.start(at);
+          osc.stop(at + 0.06);
+        }, delay);
+      }
+    },
+    stir() {
+      burst((band, env, at) => {
+        band.frequency.setValueAtTime(320, at);
+        band.frequency.linearRampToValueAtTime(560, at + 0.5);
+        band.frequency.linearRampToValueAtTime(300, at + 1);
+        env.gain.linearRampToValueAtTime(0.03, at + 0.25);
+        env.gain.linearRampToValueAtTime(0, at + 1.05);
+        return 1.05;
+      }, "bandpass", 0.9);
+      later(() => pop(out, 0.8), 500);
+    },
+    rustle() {
+      burst((band, env, at) => {
+        band.frequency.value = 3200;
+        env.gain.linearRampToValueAtTime(0.012, at + 0.03);
+        env.gain.linearRampToValueAtTime(0, at + 0.22);
+        return 0.22;
+      }, "highpass", 0.5);
+    },
     volume(next) {
       const at = ctx.currentTime;
       master.gain.cancelScheduledValues(at);
@@ -360,9 +496,11 @@ export function startRadio(station: string, level: number, rain: number, dawn: b
       master.gain.linearRampToValueAtTime(next, at + 0.15);
     },
     weather(nextRain, nextDawn) {
+      // rain stopping takes a while; starting, a little less
+      const easing = nextRain < wet ? 9 : 5;
       wet = nextRain;
       birds = nextDawn;
-      mix(4);
+      mix(easing);
     },
     bell() {
       const at = ctx.currentTime;

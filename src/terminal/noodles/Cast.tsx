@@ -1,5 +1,6 @@
 import { memo, type CSSProperties } from "react";
 import { BITES, type Dish } from "./menu";
+import type { Face, RegularId } from "./types";
 import c from "./noodles.module.css";
 
 /**
@@ -15,10 +16,15 @@ const SKIN = "#dbab80";
 const SKIN_SHADE = "#c08f66";
 const INK = "#1d1a1c";
 
-/** A man who used to have opinions about message queues. */
-export const Chef = memo(function Chef({ act, talking }: { act: ChefAct; talking: boolean }) {
+/**
+ * A man who used to have opinions about message queues. `face` is the look
+ * a line of dialogue asks for; `look` is where his eyes rest while he's
+ * talking with someone ("you": the visitor's seat, "guest": the stool on
+ * the left).
+ */
+export const Chef = memo(function Chef({ act, talking, face, look }: { act: ChefAct; talking: boolean; face?: Face | null; look?: "you" | "guest" | null }) {
   return (
-    <g className={c.chef} data-act={act} data-talk={talking || undefined}>
+    <g className={c.chef} data-act={act} data-talk={talking || undefined} data-face={face ?? undefined} data-look={look ?? undefined}>
       <g className={c.chefLean}>
         {/* the ladle arm, behind the body */}
         <g className={c.armL}>
@@ -66,7 +72,8 @@ export const Chef = memo(function Chef({ act, talking }: { act: ChefAct; talking
           </g>
 
           {/* brows that have read the proposal */}
-          <path d="M-18 -131.5 L-5 -130.5 M18 -131.5 L5 -130.5" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
+          <path className={c.browL} d="M-18 -131.5 L-5 -130.5" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
+          <path className={c.browR} d="M18 -131.5 L5 -130.5" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
           <g className={c.eyes}>
             <g className={c.pupils}>
               <path d="M-13.6 -124 A3 3 0 0 0 -7.6 -124 Z" fill={INK} />
@@ -75,6 +82,11 @@ export const Chef = memo(function Chef({ act, talking }: { act: ChefAct; talking
             <path d="M-15 -124 H-6 M6 -124 H15" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />
           </g>
           <path className={c.shut} d="M-15 -123 Q-10.5 -120 -6 -123 M6 -123 Q10.5 -120 15 -123" fill="none" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />
+          {/* eyelids at half mast, for proposals that mention synergy */}
+          <g className={c.lids}>
+            <path d="M-15.5 -125 H-5.5 V-122.2 H-15.5 Z M5.5 -125 H15.5 V-122.2 H5.5 Z" fill={SKIN} />
+            <path d="M-15 -122.2 H-6 M6 -122.2 H15" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />
+          </g>
           {/* glasses */}
           <g fill="rgb(255 255 255 / 7%)" stroke="#2b2320" strokeWidth="1.5">
             <circle cx="-10.5" cy="-123.5" r="8.8" />
@@ -84,6 +96,7 @@ export const Chef = memo(function Chef({ act, talking }: { act: ChefAct; talking
           <path d="M-15 -128 L-11 -131 M6 -128 L10 -131" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity="0.35" />
           <path d="M-1.5 -116 Q0 -114 2 -116" fill="none" stroke={SKIN_SHADE} strokeWidth="1.6" strokeLinecap="round" />
           <path className={c.mouth} d="M-5.5 -109.5 H5.5" stroke="#6e3f2e" strokeWidth="2" strokeLinecap="round" />
+          <path className={c.smile} d="M-6 -110.5 Q0 -106.6 6 -110.5" fill="none" stroke="#6e3f2e" strokeWidth="2" strokeLinecap="round" />
         </g>
         <g className={c.zzz} aria-hidden="true">
           <text x="30" y="-160">z</text>
@@ -98,7 +111,14 @@ export const Chef = memo(function Chef({ act, talking }: { act: ChefAct; talking
 export type CatMood = "sleep" | "awake" | "purr" | "stretch" | "gone";
 
 /** The proprietor. Drawn asleep; everything else is a brief interruption. */
-export const Cat = memo(function Cat({ mood, sitting }: { mood: CatMood; sitting: boolean }) {
+export const Cat = memo(function Cat({ mood, sitting, hat = false }: { mood: CatMood; sitting: boolean; hat?: boolean }) {
+  const toque = hat && (
+    <g className={c.catHat} transform={sitting ? "translate(0 -62)" : "translate(-28 -31) rotate(-8)"}>
+      <rect x="-7" y="-4" width="14" height="5" rx="1" fill="#f6f1e6" />
+      <path d="M-7 -4 Q-11 -13 -4 -14 Q0 -19 4 -14 Q11 -13 7 -4 Z" fill="#fbf8f1" />
+      <path d="M-6 -1.5 H6" stroke="#ddd4c2" strokeWidth="0.8" />
+    </g>
+  );
   if (sitting) {
     return (
       <g className={c.cat} data-mood={mood} data-pose="sit">
@@ -116,6 +136,7 @@ export const Cat = memo(function Cat({ mood, sitting }: { mood: CatMood; sitting
           </g>
           <path className={c.catEyesShut} d="M-7.5 -50 Q-5 -48 -2.5 -50 M2.5 -50 Q5 -48 7.5 -50" fill="none" stroke={INK} strokeWidth="1.3" strokeLinecap="round" />
           <path d="M-1.2 -46 H1.2 L0 -44.6 Z" fill="#c9776a" />
+          {toque}
         </g>
       </g>
     );
@@ -142,6 +163,7 @@ export const Cat = memo(function Cat({ mood, sitting }: { mood: CatMood; sitting
         <path className={c.catEyesShut} d="M-36 -20 Q-33 -17.5 -30 -20 M-26 -20 Q-23 -17.5 -20 -20" fill="none" stroke={INK} strokeWidth="1.3" strokeLinecap="round" />
         <path d="M-29.3 -16 H-26.7 L-28 -14.5 Z" fill="#c9776a" />
         <path d="M-40 -15 L-47 -16 M-40 -13 L-46 -11 M-16 -15 L-9 -16 M-16 -13 L-10 -11" stroke="#fff" strokeWidth="0.6" opacity="0.5" />
+        {toque}
       </g>
       <g className={c.purr} aria-hidden="true">
         <path d="M-6 -40 q3 -3 6 0 t6 0" />
@@ -359,11 +381,13 @@ export const Bowl = memo(function Bowl({ dish, left, bite, served }: { dish: Dis
   );
 });
 
-export type WalkerKind = "umbrella" | "clear" | "couple" | "child" | "bike" | "cart" | "stray";
+export type WalkerKind = "umbrella" | "clear" | "couple" | "child" | "bike" | "cart" | "stray" | "guest";
 
 export interface Walker {
   id: number;
   kind: WalkerKind;
+  /** For a guest: which regular is walking in or out. */
+  regular?: RegularId;
   /** 1 walks left to right, -1 the other way. */
   dir: 1 | -1;
   from: number;
@@ -413,6 +437,130 @@ function Brolly({ x = 0, y = -150, colour, see, wide = 46 }: { x?: number; y?: n
   );
 }
 
+/** How each regular looks from behind: what they wear, and the one thing you'd know them by. */
+const LOOKS: Record<RegularId, { coat: string; hair: string; legs?: string }> = {
+  astronaut: { coat: "#2a2f3a", hair: "#1a1414" },
+  senior: { coat: "#3c4048", hair: "#2a2622" },
+  junior: { coat: "#c9622c", hair: "#1a1210", legs: "#22304a" },
+  pm: { coat: "#26365a", hair: "#2a1a12" },
+  maximalist: { coat: "#141418", hair: "#0e0c0c" },
+  consultant: { coat: "#2b2b30", hair: "#0f0d0c" },
+  mystic: { coat: "#2a1f3a", hair: "#151018" },
+  quiet: { coat: "#4a4f45", hair: "#1c1a18" },
+  nurse: { coat: "#3f8f88", hair: "#1a1210", legs: "#3f8f88" },
+  rider: { coat: "#1f5f3a", hair: "#111" },
+  tita: { coat: "#a8465f", hair: "#17100d", legs: "#2a2230" },
+};
+
+/**
+ * A regular, seen from the street: sitting at the counter with their back
+ * to us, or walking in and out. Drawn around their hips (sitting) or their
+ * feet (walking).
+ */
+export const Guest = memo(function Guest({ id, seated }: { id: RegularId; seated: boolean }) {
+  const look = LOOKS[id];
+  const hunch = id === "senior" ? 5 : 0;
+  const head = -84 + hunch;
+  const body = (
+    <g>
+      {id === "mystic" && <path d="M-20 -4 Q-24 30 -18 46 H18 Q24 30 20 -4 Z" fill={look.coat} />}
+      {/* back and shoulders */}
+      <path d={`M-16 2 Q-19 -40 -20 ${-58 + hunch} Q-18 ${-68 + hunch} -8 ${-70 + hunch} L8 ${-70 + hunch} Q18 ${-68 + hunch} 20 ${-58 + hunch} Q19 -40 16 2 Z`} fill={look.coat} />
+      {id === "senior" && <path d={`M-11 ${-68 + hunch} Q0 ${-58 + hunch} 11 ${-68 + hunch} Q0 ${-62 + hunch} -11 ${-68 + hunch} Z`} fill="#2f333a" />}
+      {id === "junior" && (
+        <g>
+          <rect x="-13" y="-60" width="26" height="40" rx="6" fill="#2e5a7a" />
+          <circle cx="-5" cy="-46" r="3" fill="#f2d36a" />
+          <circle cx="5" cy="-38" r="2.6" fill="#e86a9a" />
+          <rect x="-2" y="-32" width="7" height="4" rx="1" fill="#9fe07a" />
+          <path d="M-12 -58 L-16 -66 M12 -58 L16 -66" stroke="#1d3a50" strokeWidth="3" />
+        </g>
+      )}
+      {id === "astronaut" && (
+        <g transform="rotate(-38 0 -60)">
+          <rect x="-4.5" y="-104" width="9" height="62" rx="3" fill="#c9b48a" />
+          <rect x="-5" y="-104" width="10" height="5" rx="2" fill="#8a7a58" />
+        </g>
+      )}
+      {id === "pm" && <path d={`M-6 ${-69 + hunch} Q0 -52 6 ${-69 + hunch}`} fill="none" stroke="#d9573f" strokeWidth="1.6" />}
+      {id === "pm" && <rect x="15" y="-44" width="5" height="30" rx="1" fill="#8a93a3" />}
+      {id === "consultant" && <path d="M-7 -70 L0 -64 L7 -70 Z" fill="#f1ede4" />}
+      {id === "tita" && (
+        <g fill="#f6e3ea" opacity="0.75">
+          <circle cx="-9" cy="-50" r="2" />
+          <circle cx="6" cy="-42" r="2" />
+          <circle cx="-3" cy="-26" r="2" />
+          <circle cx="10" cy="-18" r="2" />
+          <circle cx="-11" cy="-12" r="2" />
+        </g>
+      )}
+      {id === "tita" && <path d="M18 -60 A12 12 0 0 1 34 -72 L22 -56 Z" fill="#e9c680" />}
+      {id === "nurse" && <path d="M-6 -70 L0 -62 L6 -70" fill="none" stroke="#2f6f69" strokeWidth="1.4" />}
+      {/* neck and head */}
+      <rect x="-4.5" y={head + 8} width="9" height="8" fill="#8f6a4e" />
+      <circle cx="0" cy={head} r="12" fill={look.hair} />
+      {id === "nurse" && <circle cx="0" cy={head - 11} r="5.5" fill={look.hair} />}
+      {id === "tita" && [-9, -3, 3, 9, -6, 6, 0].map((x, i) => <circle key={i} cx={x} cy={head - 8 + (i > 3 ? -4 : 0) + (i === 6 ? -6 : 0)} r="5" fill={look.hair} />)}
+      {id === "consultant" && <path d={`M-9 ${head - 6} Q0 ${head - 12} 9 ${head - 6}`} fill="none" stroke="#fff" strokeWidth="1" opacity="0.35" />}
+      {id === "maximalist" && (
+        <g>
+          <path d={`M-12 ${head - 1} H12`} stroke="#2b2b34" strokeWidth="4" />
+          <circle className={c.led} cx="10" cy={head - 1} r="1.6" fill="#6af0ff" />
+          <circle className={c.led} cx="-18" cy="-14" r="2" fill="#6af0ff" />
+        </g>
+      )}
+      {id === "mystic" && (
+        <g fill="#1a1222">
+          <ellipse cx="0" cy={head - 6} rx="24" ry="5" />
+          <path d={`M-12 ${head - 6} Q-12 ${head - 24} 0 ${head - 24} Q12 ${head - 24} 12 ${head - 6} Z`} />
+          <path d={`M-12 ${head - 9} H12`} stroke="#7b5cff" strokeWidth="1.6" opacity="0.7" />
+        </g>
+      )}
+      {id === "quiet" && (
+        <g fill="#3a3f37">
+          <path d={`M-12 ${head - 2} Q-12 ${head - 15} 0 ${head - 15} Q12 ${head - 15} 12 ${head - 2} Z`} />
+          <path d={`M-5 ${head - 2} H5`} stroke="#1c1e1a" strokeWidth="2" />
+        </g>
+      )}
+      {id === "rider" && (
+        <g>
+          <path d={`M-14 ${head + 3} Q-15 ${head - 17} 0 ${head - 17} Q15 ${head - 17} 14 ${head + 3} Z`} fill="#d9a62a" />
+          <path d={`M-14 ${head - 3} H14`} stroke="#8a6a18" strokeWidth="1.4" />
+        </g>
+      )}
+      {id === "senior" && <path d={`M-13 ${head + 10} Q0 ${head + 20} 13 ${head + 10}`} fill="none" stroke="#111" strokeWidth="2.6" />}
+      {/* the shop's light along the shoulders and the top of the head */}
+      <path d={`M-19 ${-56 + hunch} Q-17 ${-67 + hunch} -8 ${-69 + hunch} M8 ${-69 + hunch} Q17 ${-67 + hunch} 19 ${-56 + hunch}`} fill="none" stroke="#f2b46a" strokeWidth="1.3" opacity="0.5" />
+      <path d={`M-9 ${head - 8} A12 12 0 0 1 9 ${head - 8}`} fill="none" stroke="#f2b46a" strokeWidth="1.3" opacity="0.45" />
+    </g>
+  );
+  if (seated) {
+    return (
+      <g className={c.guest} data-who={id}>
+        <path d="M-12 2 L-14 22 M12 2 L14 22" stroke={look.legs ?? "#151821"} strokeWidth="7" strokeLinecap="round" />
+        {id === "rider" && (
+          <g transform="translate(40 0)">
+            <rect x="-15" y="30" width="34" height="34" rx="3" fill="#b8402c" />
+            <rect x="-15" y="30" width="34" height="6" rx="2" fill="#8a2a1f" />
+          </g>
+        )}
+        <g className={c.guestBody}>{body}</g>
+      </g>
+    );
+  }
+  return (
+    <g>
+      <g className={c.legs}>
+        <path className={c.legA} d="M-5 -56 L-6 0" stroke={look.legs ?? "#151821"} strokeWidth="9" strokeLinecap="round" />
+        <path className={c.legB} d="M5 -56 L6 0" stroke={look.legs ?? "#151821"} strokeWidth="9" strokeLinecap="round" />
+      </g>
+      <g className={c.bob} transform="translate(0 -54)">
+        {body}
+      </g>
+    </g>
+  );
+});
+
 /** Someone with somewhere to be. A silhouette, an umbrella, and then they are gone. */
 export const Passer = memo(function Passer({ walker, paused }: { walker: Walker; paused: boolean }) {
   const coat = COATS[walker.tone % COATS.length];
@@ -460,6 +608,13 @@ export const Passer = memo(function Passer({ walker, paused }: { walker: Walker;
             <path className={c.legB} d="M-6 -10 V0 M20 -10 V0" stroke="#0b0f1a" strokeWidth="5" strokeLinecap="round" />
           </g>
           <circle cx="27" cy="-29" r="1.2" fill="#d8e36a" />
+        </g>
+      );
+      break;
+    case "guest":
+      figure = (
+        <g transform="scale(1.2)">
+          <Guest id={walker.regular ?? "quiet"} seated={false} />
         </g>
       );
       break;

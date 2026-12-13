@@ -1,6 +1,7 @@
 import { memo, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { Bowl, Cat, Chef, Passer, Steam, type CatMood, type ChefAct, type Walker } from "./Cast";
+import { Bowl, Cat, Chef, Guest, Passer, Steam, type CatMood, type ChefAct, type Walker } from "./Cast";
 import type { Dish } from "./menu";
+import type { Face, RegularId } from "./types";
 import c from "./noodles.module.css";
 
 /**
@@ -272,9 +273,9 @@ function Hot({ label, onPress, box, children, className }: { label: string; onPr
   );
 }
 
-function Lantern({ x, onPress }: { x: number; onPress: () => void }) {
+function Lantern({ x, onPress, late = false }: { x: number; onPress: () => void; late?: boolean }) {
   return (
-    <Hot label="Paper lantern. Change how bright it is." onPress={onPress} box={[x - 26, 310, 52, 96]} className={c.lantern}>
+    <Hot label="Paper lantern. Change how bright it is." onPress={onPress} box={[x - 26, 310, 52, 96]} className={`${c.lantern} ${late ? c.lanternLate : ""}`}>
       <circle className={c.halo} cx={x} cy={362} r="96" fill="url(#n-halo)" />
       <path d={`M${x} 312 V330`} stroke="#1a1210" strokeWidth="2" />
       <g className={c.lanternSway} style={vars({ transformOrigin: `${x}px 312px` })}>
@@ -307,7 +308,21 @@ export interface SceneProps {
   paused: number | null;
   /** Goes up each time the bell is rung. */
   rung: number;
+  /** The look on the chef's face for the line being said, and where he's looking. */
+  face: Face | null;
+  look: "you" | "guest" | null;
+  /** A regular sitting at the counter. */
+  guest: RegularId | null;
+  /** A conversation was left hanging and can be picked back up by talking to him. */
+  waiting: boolean;
+  /** A warm cup of tea beside the bowl. */
+  tea: boolean;
   on: {
+    chef: () => void;
+    stool: () => void;
+    boat: () => void;
+    notice: () => void;
+    treat: () => void;
     bowl: () => void;
     cat: () => void;
     bell: () => void;
@@ -323,7 +338,7 @@ export interface SceneProps {
 
 const NOREN = ["ら", "ー", "め", "ん"];
 
-export default function Scene({ tall, dish, left, bite, served, big, chef, talking, cat, things, walkers, paused, rung, on }: SceneProps) {
+export default function Scene({ tall, dish, left, bite, served, big, chef, talking, cat, things, walkers, paused, rung, face, look, guest, waiting, tea, on }: SceneProps) {
   const frame = tall ? FRAME.tall : FRAME.wide;
   const catAt = cat.spot === "counter" ? "translate(622 548)" : cat.spot === "stool" ? "translate(530 626)" : "translate(742 690)";
 
@@ -349,6 +364,11 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
           <stop offset="0" stopColor="#ffd08a" stopOpacity="0.7" />
           <stop offset="1" stopColor="#ffb357" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="n-haze" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8ea2c8" stopOpacity="0" />
+          <stop offset="0.55" stopColor="#8ea2c8" stopOpacity="0.09" />
+          <stop offset="1" stopColor="#8ea2c8" stopOpacity="0" />
+        </linearGradient>
         <radialGradient id="n-cosmic">
           <stop offset="0" stopColor="#9d7bff" stopOpacity="0.55" />
           <stop offset="1" stopColor="#7b5cff" stopOpacity="0" />
@@ -384,8 +404,30 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
       </defs>
 
       <Backdrop />
+      {things.has("eggMoon") && (
+        // the moon, for a while, looking suspiciously like breakfast
+        <g className={c.eggMoon} aria-hidden="true">
+          <path d="M622 182 Q620 150 650 152 Q672 146 684 168 Q696 194 676 208 Q652 222 630 208 Q616 198 622 182 Z" fill="#f4f0e2" />
+          <circle cx="654" cy="182" r="13" fill="#f2b43a" />
+          <circle cx="650" cy="178" r="3.6" fill="#ffe08a" opacity="0.8" />
+        </g>
+      )}
+      {things.has("rival") && (
+        // across the street, someone else has opened a noodle shop. It has one lantern and ambition
+        <g className={c.rival} aria-hidden="true">
+          <circle cx="34" cy="470" r="60" fill="url(#n-halo)" opacity="0.7" />
+          <path d="M34 420 V438" stroke="#1a1210" strokeWidth="1.6" />
+          <ellipse cx="34" cy="456" rx="13" ry="18" fill="#d9442c" />
+          <rect x="-2" y="484" width="72" height="20" rx="2" fill="#1c130d" stroke="#c99a4a" strokeWidth="1" />
+          <text x="34" y="498" textAnchor="middle" className={c.propText} fill="#f2b866">
+            NOODLES 2.0
+          </text>
+        </g>
+      )}
       {things.has("star") && <path className={c.shooting} data-on d="M0 0 L74 -26" aria-hidden="true" />}
       <Hot label="The sky. Change the weather." onPress={on.sky} box={[590, 120, 124, 124]} className={c.skyHot} />
+      {/* a little haze between the city and the shop, so the distance reads as distance */}
+      <rect className={c.haze} x="-1400" y="300" width="3600" height="340" fill="url(#n-haze)" aria-hidden="true" />
       <Street />
 
       {/* ——— a vending machine, glowing at no one ——— */}
@@ -478,9 +520,20 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
           <circle className={c.bulb} cx="560" cy="392" r="5" />
         </g>
 
-        <g transform="translate(385 548)">
-          <Chef act={chef} talking={talking} />
-        </g>
+        <Hot label={waiting ? "The chef. Pick the conversation back up." : "The chef. Talk to him."} onPress={on.chef} box={[328, 382, 114, 166]} className={c.chefHot}>
+          <g transform="translate(385 548)">
+            <Chef act={chef} talking={talking} face={face} look={look} />
+          </g>
+          {waiting && (
+            // a conversation left on the counter, for whenever
+            <g className={c.waiting} aria-hidden="true">
+              <path d="M418 400 h28 a6 6 0 0 1 6 6 v4 a6 6 0 0 1 -6 6 h-20 l-7 6 l1 -6 a6 6 0 0 1 -8 -6 v-4 a6 6 0 0 1 6 -6 Z" fill="#f4ecd9" opacity="0.92" />
+              <circle cx="424" cy="408" r="1.9" />
+              <circle cx="432" cy="408" r="1.9" />
+              <circle cx="440" cy="408" r="1.9" />
+            </g>
+          )}
+        </Hot>
 
         {/* the pot, which has been going since before anyone asked */}
         <g aria-hidden="true">
@@ -490,13 +543,43 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
           </g>
           <rect x="230" y="478" width="76" height="76" fill="url(#n-steel)" />
           <ellipse cx="268" cy="478" rx="38" ry="7.5" fill="#9aa3b3" />
-          <ellipse cx="268" cy="478.5" rx="33.5" ry="5.6" fill="#c69a55" />
+          <ellipse className={c.broth} cx="268" cy="478.5" rx="33.5" ry="5.6" fill="#c69a55" />
           <ellipse className={c.simmer} cx="258" cy="478" rx="6" ry="1.6" fill="#f2d8a0" />
           <ellipse className={c.simmer} data-k="1" cx="280" cy="480" rx="5" ry="1.4" fill="#f2d8a0" />
           <path d="M230 498 q-9 0 -9 6 t9 6 M306 498 q9 0 9 6 t-9 6" fill="none" stroke="#59606d" strokeWidth="3" strokeLinecap="round" />
           <path d="M232 520 H304" stroke="#fff" strokeWidth="0.8" opacity="0.15" />
           <Steam x={268} y={468} width={44} rgb="255 240 214" count={6} tall={1.25} />
         </g>
+        {things.has("cloud") && (
+          // the broth, briefly, has opinions
+          <g className={c.cloud} aria-hidden="true">
+            {[
+              [268, 440, 34],
+              [236, 418, 28],
+              [300, 414, 30],
+              [262, 392, 36],
+              [216, 384, 22],
+              [314, 380, 24],
+              [280, 356, 28],
+            ].map(([x, y, r], i) => (
+              <circle key={i} cx={x} cy={y} r={r} fill="#f3ece0" style={vars({ "--i": i })} />
+            ))}
+          </g>
+        )}
+        {things.has("rack") && (
+          // a cluster, for the noodles. It has more uptime than the cook
+          <g className={c.prop} aria-hidden="true">
+            <rect x="192" y="462" width="32" height="86" rx="2" fill="#20242c" stroke="#3a404c" strokeWidth="1.4" />
+            {[470, 484, 498, 512, 526].map((y, i) => (
+              <g key={y}>
+                <rect x="196" y={y} width="24" height="10" rx="1" fill="#2c313b" />
+                <circle className={c.led} cx="200" cy={y + 5} r="1.4" fill={i % 2 ? "#9fe07a" : "#6ac0e8"} style={vars({ "--i": i })} />
+                <circle className={c.led} cx="205" cy={y + 5} r="1.4" fill="#9fe07a" style={vars({ "--i": i + 2 })} />
+              </g>
+            ))}
+            <path d="M224 500 Q240 520 236 548" fill="none" stroke="#1a1e26" strokeWidth="2" />
+          </g>
+        )}
 
         <rect className={c.dim} x="150" y="330" width="500" height="222" />
 
@@ -527,6 +610,21 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
           <rect x="216.5" y="514" width="5" height="8" fill="#b8402c" />
           <rect x="216" y="532" width="6" height="8" fill="#e9dcc0" opacity="0.8" />
         </g>
+        {/* a jar of cat-safe treats, labelled in the owner's hand */}
+        <Hot label="A jar of cat treats. Offer the cat one." onPress={on.treat} box={[228, 514, 28, 36]} className={c.jar}>
+          <rect x="232" y="522" width="20" height="25" rx="4" fill="rgb(220 232 240 / 35%)" stroke="rgb(240 248 255 / 45%)" strokeWidth="1" />
+          <rect x="231" y="518" width="22" height="6" rx="2" fill="#b8402c" />
+          <g fill="#c98a4a">
+            <circle cx="238" cy="542" r="2.4" />
+            <circle cx="244" cy="540" r="2.4" />
+            <circle cx="246" cy="544" r="2.2" />
+            <circle cx="240" cy="537" r="2" />
+          </g>
+          <rect x="235" y="528" width="14" height="6" fill="#efe6d0" />
+          <text x="242" y="533" textAnchor="middle" className={c.propText} fill="#3a2a20" style={vars({ fontSize: "4.4px" })}>
+            CAT
+          </text>
+        </Hot>
         <Hot label="Service bell. Ring it." onPress={on.bell} box={[178, 518, 32, 32]}>
           <g key={rung} className={c.bell} data-rung={rung || undefined}>
           <g className={c.bellDome}>
@@ -571,6 +669,76 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
           </Hot>
         )}
         {things.has("thief") && <path className={c.stolen} d="M0 0 q4 -6 8 0 t8 0 t8 0" />}
+        {tea && (
+          // a cup of tea, set down beside the bowl without a word
+          <g className={c.prop} aria-hidden="true">
+            <path d="M414 530 L416 547 Q424 550 432 547 L434 530 Z" fill="#cfd6cf" />
+            <ellipse cx="424" cy="530" rx="10" ry="2.6" fill="#b8862c" />
+            <Steam x={424} y={524} width={8} rgb="255 248 236" count={2} tall={0.7} />
+          </g>
+        )}
+
+        {things.has("robot") && (
+          // the autonomous noodle agent. It has produced a plan
+          <g className={c.prop} aria-hidden="true">
+            <path d="M358 498 V490" stroke="#8a93a3" strokeWidth="1.4" />
+            <circle className={c.led} cx="358" cy="488" r="2" fill="#f08a3c" />
+            <rect x="346" y="498" width="24" height="18" rx="4" fill="#c9ced8" />
+            <rect x="350" y="503" width="16" height="7" rx="2" fill="#20242c" />
+            <circle className={c.led} cx="354" cy="506.5" r="1.4" fill="#6af0ff" />
+            <circle className={c.led} cx="362" cy="506.5" r="1.4" fill="#6af0ff" style={vars({ "--i": 1 })} />
+            <rect x="344" y="518" width="28" height="22" rx="3" fill="#aab1bd" />
+            <rect x="350" y="523" width="16" height="10" rx="1" fill="#f4ecd6" />
+            <path d="M352 526 H364 M352 529 H361" stroke="#8a7a58" strokeWidth="0.8" />
+            <rect x="346" y="540" width="8" height="7" rx="1" fill="#6d7584" />
+            <rect x="362" y="540" width="8" height="7" rx="1" fill="#6d7584" />
+          </g>
+        )}
+        {things.has("dashboard") && (
+          // real-time noodle tracking. The line is going up. Nobody knows what it measures
+          <g className={c.prop} aria-hidden="true">
+            <path d="M290 547 V530 M282 547 H298" stroke="#3a404c" strokeWidth="2.4" />
+            <rect x="258" y="494" width="64" height="38" rx="3" fill="#12161e" stroke="#3a404c" strokeWidth="1.6" />
+            <path className={c.chart} d="M264 524 L274 520 L282 522 L292 512 L300 514 L314 500" fill="none" stroke="#9fe07a" strokeWidth="1.6" />
+            <text x="264" y="503" className={c.propText} fill="#6ac0e8" style={vars({ fontSize: "5px" })}>
+              NOODLES/SEC
+            </text>
+          </g>
+        )}
+        {things.has("chefBowl") && (
+          // the chef, for once, on the other side of a bowl
+          <g className={c.prop} aria-hidden="true">
+            <path d="M352 530 A24 7 0 0 0 400 530 C399 542 390 547 384 547 L368 547 C362 547 353 542 352 530 Z" fill="#f0e7d4" />
+            <ellipse cx="376" cy="530" rx="23" ry="5.5" fill="#c69a55" />
+            <path d="M362 529 q4 -3 8 0 t8 0 t8 0" fill="none" stroke="#e8c870" strokeWidth="1.4" />
+            <path d="M388 526 L404 500 M392 527 L407 502" stroke="#7b4a2b" strokeWidth="2" strokeLinecap="round" />
+            <Steam x={376} y={518} width={30} rgb="255 240 214" count={3} />
+          </g>
+        )}
+        {things.has("diagram") && (
+          // the architecture, unrolled. It continues onto the pavement
+          <g className={c.unroll} aria-hidden="true">
+            <path d="M150 546 H340 V652 Q330 664 340 676 V690 H150 Z" fill="#e8f0f8" />
+            <path d="M150 546 H340" stroke="#c9d4e2" strokeWidth="3" />
+            <g fill="none" stroke="#2d4b7c" strokeWidth="1.2">
+              <rect x="162" y="560" width="34" height="16" />
+              <rect x="218" y="560" width="34" height="16" />
+              <rect x="274" y="560" width="34" height="16" />
+              <rect x="190" y="600" width="34" height="16" />
+              <rect x="246" y="600" width="34" height="16" />
+              <rect x="300" y="600" width="28" height="16" />
+              <rect x="170" y="640" width="34" height="16" />
+              <rect x="226" y="640" width="34" height="16" />
+              <rect x="282" y="644" width="34" height="16" />
+              <path d="M196 568 H218 M252 568 H274 M179 576 L207 600 M235 576 L207 600 M291 576 L263 600 M291 576 L314 600 M207 616 L187 640 M263 616 L243 640 M263 616 L299 644 M314 616 L299 644 M187 656 Q240 684 299 660" />
+            </g>
+            <g fill="#c9412b">
+              <circle cx="207" cy="600" r="2" />
+              <circle cx="263" cy="600" r="2" />
+              <circle cx="299" cy="644" r="2" />
+            </g>
+          </g>
+        )}
 
         {things.has("duck") && (
           <Hot label="A rubber duck. Nobody put it there." onPress={on.duck} box={[556, 524, 30, 26]} className={c.duck}>
@@ -590,7 +758,7 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
         {cat.spot === "counter" && cat.mood !== "gone" && (
           <Hot label="The cat. Pet the cat." onPress={on.cat} box={[576, 502, 94, 76]} className={c.catSpot}>
             <g transform={catAt}>
-              <Cat mood={cat.mood} sitting={false} />
+              <Cat mood={cat.mood} sitting={false} hat={things.has("catHat")} />
             </g>
           </Hot>
         )}
@@ -643,6 +811,19 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
           </g>
         )}
 
+        {things.has("outage") && (
+          <g className={c.review} aria-hidden="true">
+            <path d="M274 332 V346 M338 332 V346" stroke="#1a1210" strokeWidth="1.2" />
+            <g transform="rotate(2 306 361)">
+              <rect x="262" y="346" width="88" height="30" rx="2" fill="#f2d36a" />
+              <text x="306" y="359" textAnchor="middle">TEMPORARY</text>
+              <text className={c.rejected} x="306" y="370" textAnchor="middle">
+                OUTAGE
+              </text>
+            </g>
+          </g>
+        )}
+
         {/* when the power goes, the whole front of the shop goes with it */}
         <path className={c.blackout} d="M86 212 H714 V692 H118 V330 H86 Z M92 216 H708" />
         {things.has("candle") && (
@@ -653,24 +834,74 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
           </g>
         )}
 
+        {/* a noticeboard on the post, for things people needed to say */}
+        <Hot label="The noticeboard. Read a notice." onPress={on.notice} box={[52, 424, 76, 78]} className={c.board}>
+          <rect x="58" y="430" width="66" height="66" rx="2" fill="#8a6038" stroke="#4a2f1b" strokeWidth="3" />
+          <path d="M64 438 L92 436 L93 462 L65 464 Z" fill="#f4ecd6" />
+          <path d="M98 440 L118 442 L116 466 L97 464 Z" fill="#f2d36a" />
+          <path d="M70 470 L110 468 L111 490 L71 491 Z" fill="#e9f0f6" />
+          <g stroke="#6b5a48" strokeWidth="0.9">
+            <path d="M69 446 H88 M69 451 H86 M69 456 H82" />
+            <path d="M101 450 H113 M101 455 H112" />
+            <path d="M76 477 H104 M76 482 H98" />
+          </g>
+          <circle cx="78" cy="438" r="1.8" fill="#c9412b" />
+          <circle cx="108" cy="442" r="1.8" fill="#2d4b7c" />
+          <circle cx="90" cy="469" r="1.8" fill="#c9412b" />
+        </Hot>
+        {things.has("sign") && (
+          <g className={c.review} aria-hidden="true">
+            <g transform="rotate(-3 717 451)">
+              <rect x="676" y="426" width="82" height="50" rx="2" fill="#efe6d0" />
+              <text x="717" y="442" textAnchor="middle">MEETINGS</text>
+              <text x="717" y="453" textAnchor="middle">PERMANENTLY</text>
+              <text className={c.rejected} x="717" y="465" textAnchor="middle">
+                DISCONTINUED
+              </text>
+            </g>
+          </g>
+        )}
         <Lantern x={108} onPress={on.lantern} />
-        <Lantern x={692} onPress={on.lantern} />
+        <Lantern x={692} onPress={on.lantern} late />
 
-        {/* stools */}
-        <g aria-hidden="true">
-          {[270, 400, 530].map((x) => (
-            <g key={x}>
+        {/* stools: the one in front of your bowl, and the one beside it, are free */}
+        {[270, 400, 530].map((x) => {
+          const stool = (
+            <g>
               <path d={`M${x - 20} 636 L${x - 25} 690 M${x + 20} 636 L${x + 25} 690`} stroke="#3b2516" strokeWidth="6" strokeLinecap="round" />
               <path d={`M${x - 22} 668 H${x + 22}`} stroke="#3b2516" strokeWidth="4" />
               <rect x={x - 30} y={626} width="60" height="12" rx="5" fill="#8a5c30" />
               <rect x={x - 30} y={626} width="60" height="3.5" rx="2" fill="#f0c079" opacity="0.55" />
             </g>
-          ))}
-        </g>
+          );
+          return x === 270 ? (
+            <g key={x} aria-hidden="true">
+              {stool}
+            </g>
+          ) : (
+            <Hot key={x} label="An empty stool. Take a seat at the counter." onPress={on.stool} box={[x - 34, 620, 68, 74]} className={c.stool}>
+              {stool}
+            </Hot>
+          );
+        })}
+        {guest && (
+          // a regular at the counter: their bowl, then their back
+          <g aria-hidden="true">
+            <g className={c.guestSeat}>
+              <path d="M246 534 A24 7 0 0 0 294 534 C293 543 284 547 278 547 L262 547 C256 547 247 543 246 534 Z" fill="#f0e7d4" />
+              <path d="M247 538 A23 6 0 0 0 293 538" fill="none" stroke="#2d4b7c" strokeWidth="2.4" />
+              <Steam x={270} y={524} width={30} rgb="255 240 214" count={3} />
+              {/* drawn a little larger than life, like everyone else at this counter */}
+              <g transform="translate(270 630) scale(1.32)">
+                <Guest id={guest} seated />
+              </g>
+            </g>
+          </g>
+        )}
         {cat.spot === "stool" && cat.mood !== "gone" && (
           <Hot label="The cat, on your stool. Pet the cat." onPress={on.cat} box={[502, 558, 56, 70]} className={c.catSpot}>
             <g transform={catAt}>
-              <Cat mood={cat.mood} sitting />
+              <Cat mood={cat.mood} sitting hat={things.has("catHat")} />
             </g>
           </Hot>
         )}
@@ -723,17 +954,21 @@ export default function Scene({ tall, dish, left, bite, served, big, chef, talki
         {cat.spot === "street" && cat.mood !== "gone" && (
           <Hot label="The cat, by the plant. Pet the cat." onPress={on.cat} box={[722, 628, 44, 66]} className={c.catSpot}>
             <g transform={catAt}>
-              <Cat mood={cat.mood} sitting />
+              <Cat mood={cat.mood} sitting hat={things.has("catHat")} />
             </g>
           </Hot>
         )}
       </g>
 
       {things.has("boat") && (
-        <g className={c.boat} aria-hidden="true">
-          <path d="M-13 0 H13 L8 7 H-8 Z" fill="#f4ecd6" />
-          <path d="M0 0 L0 -13 L9 0 Z" fill="#fff" />
-          <path d="M0 0 L0 -10 L-6 0 Z" fill="#e3dac4" />
+        // a paper boat, with something written inside the fold
+        <g className={c.boat}>
+          <Hot label="A paper boat drifting through the puddle. Something is written on it." onPress={on.boat} box={[-20, -20, 40, 32]}>
+            <path d="M-13 0 H13 L8 7 H-8 Z" fill="#f4ecd6" />
+            <path d="M0 0 L0 -13 L9 0 Z" fill="#fff" />
+            <path d="M0 0 L0 -10 L-6 0 Z" fill="#e3dac4" />
+            <path d="M-8 3 H6" stroke="#6b5a48" strokeWidth="0.7" />
+          </Hot>
         </g>
       )}
 

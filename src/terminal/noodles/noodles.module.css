@@ -567,6 +567,170 @@
 .mouth {
   transform-box: fill-box;
   transform-origin: center;
+  transition: opacity 0.3s;
+}
+
+/* the chef's face: one look per line, and the line decides */
+.browL,
+.browR {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s var(--ease);
+}
+
+.lids,
+.smile {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.pupils {
+  transition: transform 0.4s var(--ease);
+}
+
+.chef[data-look="you"] .pupils {
+  transform: translate(1.4px, 0.8px);
+  animation: none;
+}
+
+.chef[data-look="guest"] .pupils {
+  transform: translateX(-2px);
+  animation: none;
+}
+
+.chef[data-face="stare"] {
+  & .pupils {
+    transform: translate(1.2px, 0.6px);
+    animation: none;
+  }
+
+  & .eyes {
+    animation: none;
+  }
+}
+
+.chef[data-face="brow"] .browR {
+  transform: translateY(-3.2px) rotate(-9deg);
+}
+
+.chef[data-face="flat"] {
+  & .lids {
+    opacity: 1;
+  }
+
+  & .browL,
+  & .browR {
+    transform: translateY(1.4px);
+  }
+
+  & .pupils {
+    animation: none;
+  }
+}
+
+.chef[data-face="smile"] {
+  & .smile {
+    opacity: 1;
+  }
+
+  & .mouth {
+    opacity: 0;
+  }
+}
+
+.chef[data-face="shrug"] {
+  & .armL {
+    transform: rotate(32deg);
+  }
+
+  & .armR {
+    transform: rotate(-32deg);
+  }
+
+  & .chefHead {
+    transform: translateY(3px);
+  }
+
+  & .browL,
+  & .browR {
+    transform: translateY(-2px);
+  }
+}
+
+.chef[data-face="sigh"] {
+  & .chefLean {
+    transform: translateY(3px);
+  }
+
+  & .eyes {
+    opacity: 0;
+  }
+
+  & .shut {
+    opacity: 1;
+  }
+}
+
+.chef[data-face="cat"] .pupils {
+  transform: translateX(2.8px);
+  animation: none;
+}
+
+.chef[data-face="think"] {
+  & .pupils {
+    transform: translate(-2px, -1.6px);
+    animation: none;
+  }
+
+  & .chefHead {
+    transform: rotate(-5deg);
+  }
+}
+
+.chefHot {
+  cursor: pointer;
+}
+
+.waiting circle {
+  fill: #3a2a20;
+}
+
+/* things a conversation conjures, and puts away again */
+.propText {
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.broth {
+  transition: fill 1.5s ease;
+}
+
+.shop[data-glow] .broth {
+  fill: #9d7bff;
+  filter: drop-shadow(0 0 6px #9d7bff);
+}
+
+.cloud {
+  pointer-events: none;
+  filter: blur(4px);
+  opacity: 0.55;
+}
+
+.guestSeat,
+.prop,
+.unroll,
+.eggMoon,
+.rival {
+  pointer-events: none;
+}
+
+.eggMoon {
+  opacity: var(--moon);
+}
+
+.jar {
+  cursor: pointer;
 }
 
 .ladle {
@@ -826,10 +990,12 @@
   position: absolute;
   inset: auto 0 0;
   z-index: 3;
+  /* a little dusk under the words, so whoever walks past never gets in the way of reading */
+  background: linear-gradient(to bottom, transparent, rgb(5 7 12 / 42%) 38%, rgb(5 7 12 / 62%));
   display: grid;
   justify-items: center;
   gap: 0.55rem;
-  padding: 0 1rem calc(0.8rem + env(safe-area-inset-bottom));
+  padding: 2.5rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
   text-align: center;
   pointer-events: none;
 
@@ -908,6 +1074,224 @@
   font-size: 0.6875rem;
   letter-spacing: 0.04em;
   pointer-events: none !important;
+}
+
+/* a conversation: the line before steps back, the visitor's own words in brass, stage directions in italics */
+.line {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  transition: opacity 0.5s, transform 0.5s var(--ease);
+
+  &[data-old] {
+    opacity: 0.42;
+    transform: scale(0.94);
+
+    & .who {
+      display: none;
+    }
+  }
+
+  &[data-who="you"] .words {
+    color: var(--brass);
+  }
+
+  &[data-who="stage"] .words {
+    color: rgb(239 230 210 / 72%);
+    font-style: italic;
+  }
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.5rem;
+  max-width: min(46rem, 96vw);
+  animation: rise 0.45s var(--ease) both;
+  transition: opacity 1.6s ease;
+
+  & button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid rgb(233 198 128 / 30%);
+    border-radius: 0.4rem;
+    background: rgb(10 12 18 / 66%);
+    backdrop-filter: blur(4px);
+    color: var(--cream);
+    font-size: 0.8125rem;
+    text-align: left;
+    transition: border-color 0.2s, background 0.2s;
+
+    &:hover {
+      border-color: var(--brass);
+      background: rgb(30 24 16 / 80%);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--brass);
+      outline-offset: 2px;
+    }
+  }
+
+  & .hush {
+    border-color: transparent;
+    background: none;
+    backdrop-filter: none;
+    color: rgb(239 230 210 / 50%);
+    font-style: italic;
+  }
+
+  /* left a while, the answers step back; still there, still pressable */
+  &[data-faded] {
+    opacity: 0.38;
+
+    &:hover,
+    &:focus-within {
+      opacity: 1;
+    }
+  }
+}
+
+.num {
+  color: rgb(233 198 128 / 55%);
+  font-size: 0.6875rem;
+}
+
+@media (hover: none) {
+  .num {
+    display: none;
+  }
+}
+
+/* while there's something to answer, a little more dusk behind the words */
+.below:has(.choices) {
+  background: linear-gradient(to bottom, transparent, rgb(5 7 12 / 62%) 22%, rgb(5 7 12 / 78%));
+}
+
+/* small screens: the answers sit two by two and the picture stays in view */
+@media (max-width: 40rem) {
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    width: 100%;
+
+    & button {
+      justify-content: flex-start;
+      padding: 0.4rem 0.55rem;
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+
+    & .hush {
+      grid-column: 1 / -1;
+      justify-content: center;
+      padding: 0.15rem;
+    }
+  }
+
+  .below:has(.choices) .line[data-old] {
+    display: none;
+  }
+
+  .words {
+    font-size: 0.85rem;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.2rem 1.1rem;
+}
+
+.talk {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.action[data-soft] {
+  border-bottom-color: transparent;
+  color: rgb(239 230 210 / 55%);
+
+  &:hover,
+  &[aria-pressed="true"] {
+    color: var(--cream);
+  }
+}
+
+/* Nothing Mode: the interface steps away entirely; the shop carries on; one faint way back stays */
+.shop[data-quiet] {
+  & .bar,
+  & .actions,
+  & .objective,
+  & .choices {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.6s ease;
+  }
+
+  & .below {
+    background: none;
+  }
+
+  & .ring {
+    display: none;
+  }
+}
+
+.nothing {
+  position: absolute;
+  right: clamp(0.6rem, 2vw, 1.4rem);
+  bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  gap: 0.8rem;
+  font-size: 0.75rem;
+  opacity: 0.32;
+  transition: opacity 0.4s ease;
+  animation: enter 2.4s ease both;
+
+  &:hover,
+  &:focus-within {
+    opacity: 1;
+  }
+}
+
+/* the mixer: one slider per layer, tucked under the dial */
+.mixer {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: end;
+  padding-top: 0.35rem;
+  border-top: 1px solid rgb(233 198 128 / 14%);
+
+  & label {
+    font-size: 0.6875rem;
+  }
+
+  & input[type="range"] {
+    width: 7rem;
+  }
+}
+
+.check {
+  cursor: pointer;
+
+  & input {
+    accent-color: var(--brass);
+  }
+}
+
+.bar,
+.actions,
+.objective {
+  transition: opacity 0.6s ease;
 }
 
 /* the menu: a card somebody wrote by hand and then laminated, badly */
@@ -1238,6 +1622,62 @@
 
   .chef[data-talk] .mouth {
     animation: talk 0.3s steps(1) 5;
+  }
+
+  .chef[data-face="nod"] .chefHead {
+    animation: nodOnce 0.9s ease-in-out;
+  }
+
+  .chef[data-face="sigh"] .chefLean {
+    animation: sigh 1.6s ease-in-out;
+  }
+
+  .waiting circle {
+    animation: waiting 3.2s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.4s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.8s;
+    }
+  }
+
+  .prop,
+  .guestSeat,
+  .rival,
+  .eggMoon,
+  .catHat {
+    animation: fadeIn 1.4s ease both;
+  }
+
+  .unroll {
+    transform-origin: 245px 546px;
+    animation: unroll 1.6s var(--ease) both;
+  }
+
+  .cloud circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: billow 9s ease-out both;
+    animation-delay: calc(var(--i) * 0.18s);
+  }
+
+  .led {
+    animation: led 1.3s steps(1) infinite;
+    animation-delay: calc(var(--i, 0) * -0.37s);
+  }
+
+  .chart {
+    stroke-dasharray: 80;
+    animation: chart 4s linear infinite;
+  }
+
+  .guestBody {
+    animation: breathe 5.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
   }
 
   /* the cat */
@@ -1653,6 +2093,76 @@
   }
 }
 
+@keyframes nodOnce {
+  40% {
+    transform: rotate(6deg) translateY(2px);
+  }
+}
+
+@keyframes sigh {
+  30% {
+    transform: translateY(-2px);
+  }
+
+  70% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes waiting {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  40% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes unroll {
+  from {
+    transform: scaleY(0.04);
+  }
+}
+
+@keyframes billow {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(30px);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.5) translateY(-30px);
+  }
+}
+
+@keyframes led {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes chart {
+  from {
+    stroke-dashoffset: 80;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @keyframes blink {
   0%,
   93%,
@@ -1999,5 +2509,259 @@
 @keyframes wheel {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* "hold the picture": every drawn thing stops where it is; the sound, if any, carries on */
+.shop[data-hold] .scene,
+.shop[data-hold] .scene * {
+  animation-play-state: paused !important;
+}
+
+/* ——— sitting at the counter ——— */
+
+.scene {
+  transition: opacity 1.2s ease, transform 1.4s var(--ease), visibility 0s;
+  transform-origin: 62% 78%;
+}
+
+.rain {
+  transition: opacity 1.2s ease;
+}
+
+.shop[data-view="counter"] {
+  & .scene {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.35);
+    transition: opacity 1.2s ease, transform 1.4s var(--ease), visibility 0s 1.4s;
+  }
+
+  & .rain {
+    opacity: 0;
+  }
+}
+
+.counterView {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background: #1a0f08;
+  touch-action: none;
+  transition: opacity 1.2s ease, transform 1.4s var(--ease);
+
+  .shop[data-view="street"] & {
+    opacity: 0;
+    transform: scale(0.94);
+    pointer-events: none;
+  }
+}
+
+.fog {
+  fill: rgb(214 222 232 / 30%);
+}
+
+.glass {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.smudge {
+  stroke-opacity: 1;
+}
+
+.bokeh {
+  filter: url(#in-soft);
+}
+
+.headlights {
+  opacity: 0;
+}
+
+.runnels path {
+  opacity: 0;
+}
+
+.lampGlow,
+.pool {
+  opacity: calc(var(--lamp) * var(--power));
+  transition: opacity 1.2s ease;
+}
+
+.lampBulb {
+  opacity: calc(0.35 + 0.65 * var(--lamp) * var(--power));
+}
+
+.ripples ellipse {
+  fill: none;
+  stroke: rgb(255 248 230 / 92%);
+  stroke-width: 2.2;
+  opacity: 0;
+
+  &.rippleShade {
+    stroke: rgb(90 50 20 / 55%);
+  }
+}
+
+.teaSteam {
+  opacity: var(--warm);
+  transition: opacity 8s ease;
+}
+
+.pot {
+  transform-origin: 700px 620px;
+  transition: transform 0.6s var(--ease);
+
+  &[data-pouring] {
+    transform: rotate(-24deg);
+  }
+}
+
+.stream {
+  opacity: 0.85;
+}
+
+.inWash {
+  fill: #0a0e1c;
+  opacity: calc(0.18 - var(--lamp) * 0.08);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.renge,
+.teapot,
+.cup,
+.pendant {
+  cursor: pointer;
+}
+
+/* one lantern goes out, late */
+.shop[data-late] .lanternLate {
+  & .core,
+  & .halo {
+    opacity: 0.08;
+  }
+
+  & .paper {
+    fill: #5a2a1c;
+  }
+}
+
+.haze {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .smudge {
+    animation: defog 44s ease-in both;
+  }
+
+  .ripples ellipse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ripple 2.4s ease-out both;
+  }
+
+  .glint {
+    animation: glint 7s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -1.3s);
+  }
+
+  .headlights {
+    animation: headlights 37s linear infinite;
+  }
+
+  .runnels path {
+    animation: runnel var(--d) ease-in infinite;
+    animation-delay: calc(var(--i) * -1.1s);
+  }
+
+  .stream {
+    animation: fadeIn 0.3s ease both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .counterView {
+    transition: opacity 0.4s ease;
+  }
+
+  .shop[data-view="counter"] .scene,
+  .shop[data-view="street"] .counterView {
+    transform: none;
+  }
+
+  /* without motion, cleared glass stays clear until the fog is redrawn */
+  .smudge {
+    opacity: 1;
+  }
+}
+
+@keyframes defog {
+  0%,
+  35% {
+    stroke-opacity: 1;
+  }
+
+  100% {
+    stroke-opacity: 0;
+  }
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes glint {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes headlights {
+  0%,
+  82% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  86% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(380px);
+  }
+}
+
+@keyframes runnel {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(230px);
   }
 }

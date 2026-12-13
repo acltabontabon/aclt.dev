@@ -766,6 +766,28 @@ export const LINES: Lines = {
         ["chef", "He says you can have it back when he is done. He is never done."],
       ],
     ],
+    hat: [
+      "Don't look at him. He thinks it suits him.",
+      "I didn't give him that hat. I'm not going to ask.",
+      "He's not on the rota. He just likes the hat.",
+      "Head chef. Self-appointed. The paperwork is pending.",
+    ],
+    egg: [
+      "Look at the moon. No. Don't tell me you see it too.",
+      "The moon is doing the egg thing again. Soft-boiled, tonight.",
+      "Somebody up there is cooking. I respect that.",
+    ],
+    lunch: [
+      "Break. Even the kitchen gets one.",
+      "I'm on lunch. It's two in the morning. Lunch is a state of mind.",
+      "First bowl I've sat down with all week. Don't tell the cat.",
+      "Chef's tasting. Quality assurance. Very important. Do not disturb.",
+    ],
+    noMeetings: [
+      "There. Should have done that years ago. Should have done it at my old job.",
+      "I wrote it in pen. Pen means I'm serious.",
+      "The sign is permanent. The tape is not. We'll see.",
+    ],
   },
 
   outage: [
