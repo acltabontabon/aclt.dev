@@ -431,11 +431,10 @@ export default function Terminal() {
             }}
             aria-label={`${site.brand} — home`}
           >
-            {site.brand}
-            <span>.</span>
+            aclt<span>.dev</span>
           </a>
           <span className={s.runtime} aria-hidden="true">
-            / by aclt
+            / after hours
           </span>
           <span className={s.crumb} aria-hidden="true">
             {crumb(location.pathname)}

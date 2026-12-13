@@ -1,11 +1,11 @@
 export const site = {
   /** The site's name, always lowercase. */
-  brand: "afterhours",
+  brand: "aclt.dev",
   name: "Alvin Cris Tabontabon",
   shortName: "Alvin",
   tagline: "An Asian man who codes to eat noodles",
   description:
-    "afterhours: software made out of curiosity by Alvin Cris Tabontabon. Projects, experiments, what shipped lately, and a few genuinely useful side quests.",
+    "aclt.dev: software made after hours, out of curiosity, by Alvin Cris Tabontabon. Projects, experiments, what shipped lately, and a few genuinely useful side quests.",
   url: "https://aclt.dev",
   // mail still lives on the old domain
   email: "me@acltabontabon.com",

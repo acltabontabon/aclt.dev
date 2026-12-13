@@ -22,7 +22,7 @@
   }
 }
 
-/* afterhours. / by aclt ............................ ~/garage */
+/* aclt.dev / after hours ........................... ~/garage */
 .topbar {
   position: sticky;
   top: 0;
@@ -730,7 +730,7 @@
 /*
  *   portrait   │ ✓ CrisGPT ready.
  *   (dissolves │
- *    downward) │ afterhours
+ *    downward) │ aclt.dev
  *              │ Alvin Cris Tabontabon. An Asian man who codes to eat noodles.
  *              │ Think it through. Then act.
  *              │
@@ -843,6 +843,10 @@
   letter-spacing: -0.04em;
   line-height: 1.15;
   text-wrap: balance;
+
+  & span {
+    color: var(--accent);
+  }
 }
 
 .tagline {
