@@ -43,6 +43,8 @@ export type BlogEntry = Entry<BlogMeta>;
 export type GarageEntry = Entry<GarageMeta> & {
   /** Intrinsic size of `meta.screenshot`, read at build time. */
   screenshotSize?: { width: number; height: number };
+  /** The screenshot as a luminance grid (scripts/ascii.mjs), one string of digits per row. */
+  ascii?: string[];
 };
 
 /** Index pages need metadata, not the HTML of every article. */

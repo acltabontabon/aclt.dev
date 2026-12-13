@@ -29,13 +29,6 @@ export function entriesOfType(type) {
   return readDir(type);
 }
 
-/** Garage entries only get a detail route when they have a non-empty story. */
-export function garageDetailSlugs() {
-  return entriesOfType("garage")
-    .filter((e) => e.content.length > 0)
-    .map((e) => e.slug);
-}
-
 export function allTags() {
   const tags = new Set();
   for (const entry of allEntries()) {

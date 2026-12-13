@@ -63,6 +63,40 @@ export const garageFrontmatter = z.object({
   art: z.string().optional(),
 });
 
+// content/profile.yml: the facts CrisGPT has beyond the Garage and the posts.
+const sourceLink = z.object({ label: z.string(), command: z.string().startsWith("/") });
+
+export const profileFile = z.object({
+  experience: z
+    .array(
+      z.object({
+        org: z.string(),
+        when: z.string(),
+        lines: z.array(z.string()).min(1),
+        // shown from slow-cooked effort up
+        detail: z.array(z.string()).default([]),
+        quote: z.string().optional(),
+        // slug of the post these facts come from
+        source: z.string(),
+      }),
+    )
+    .default([]),
+  now: z.string().default(""),
+  topics: z
+    .array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        match: z.array(z.string()).min(1),
+        lines: z.array(z.string()).min(1),
+        quote: z.string().optional(),
+        quoteBy: z.string().optional(),
+        sources: z.array(sourceLink).default([]),
+      }),
+    )
+    .default([]),
+});
+
 export const schemaFor = {
   blog: blogFrontmatter,
   garage: garageFrontmatter,

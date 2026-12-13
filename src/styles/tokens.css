@@ -1,65 +1,132 @@
+/*
+ * The terminal's palette and type. One typeface, true black, a brass accent
+ * carried over from the previous identity, and one tint per noodle effort.
+ * A theme is nothing more than a different set of these values.
+ */
 :root {
   color-scheme: dark;
-  --color-text: #b1b1a7;
-  --color-heading: #ece9e1;
-  --color-text-strong: #cecbc3;
-  --color-accent: #c2ac82;
-  --color-accent-rgb: 194, 172, 130;
-  --color-accent-soft: rgb(194 172 130 / 10%);
-  --color-border: #363730;
-  --color-surface: #171816;
-  --color-surface-raised: #20211e;
-  --color-ink: #ece9e1;
-  --shadow-color: 0, 0, 0;
+  --bg: #000000;
+  --bg-raise: #0b0b0a;
+  --bg-hover: #171714;
+  --fg: #ebe8df;
+  --fg-2: #b0aea4;
+  --fg-3: #7f7e75;
+  --line: #24241f;
+  --hair: #3d3c37;
+  --accent: #c9b386;
+  --ash: #9c9b92;
+  --sage: #a8c69f;
+  --sand: #dcc893;
+  --terra: #dd9469;
+  --plum: #cf9cf2;
+  --mark: rgb(201 179 134 / 24%);
 
-  --font-sans: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-mono: "Geist Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --font-serif: Georgia, "Times New Roman", serif;
-  --font-display: var(--font-sans);
-  --font-display-mono: var(--font-mono);
-  --weight-thin: 300;
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-  --space-5: 32px;
-  --space-6: 40px;
-  --space-7: 56px;
-  --space-8: 80px;
-  --space-header: 125px;
-  --content-width: 560px;
-  --radius: 4px;
-  --radius-pill: 20px;
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
-
-  --ink-1: var(--color-heading);
-  --ink-2: #b1b1a7;
-  --ink-3: #94958a;
-  --rule: 1px solid var(--color-border);
-  --gutter: clamp(2rem, 5vw, 8rem);
-  --shell-max: 128rem;
-  --t-display: clamp(5.6rem, 7vw, 9.6rem);
-  --t-headline: clamp(3.2rem, 3.6vw, 5.6rem);
-  --t-title: clamp(1.9rem, 1.5vw, 2.3rem);
-  --t-body: 1.5rem;
-  --t-label: 1.1rem;
-  --w-prose: 68ch;
-  --w-index: 104rem;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --fs: 0.875rem;
+  --fs-s: 0.75rem;
+  --lh: 1.65;
+  --pad: clamp(1rem, 4vw, 2.5rem);
+  --col: 100ch;
+  --bar-h: 2.75rem;
+  --composer-h: 6.5rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --tint: var(--sage);
 }
 
-:root[data-theme="light"] {
+:root[data-theme="phosphor"] {
+  --bg: #050805;
+  --bg-raise: #0b110a;
+  --bg-hover: #131c12;
+  --fg: #c3ecb6;
+  --fg-2: #8fbf84;
+  --fg-3: #63895b;
+  --line: #172416;
+  --hair: #2f4a2b;
+  --accent: #e4f0a0;
+  --ash: #7fa877;
+  --sage: #9fe78f;
+  --sand: #d8e58c;
+  --terra: #ecc08a;
+  --plum: #b9f5e0;
+  --mark: rgb(228 240 160 / 22%);
+}
+
+:root[data-theme="midnight"] {
+  --bg: #0d1016;
+  --bg-raise: #141922;
+  --bg-hover: #1c2330;
+  --fg: #dce1ec;
+  --fg-2: #a6aec0;
+  --fg-3: #7b8498;
+  --line: #212838;
+  --hair: #3d475c;
+  --accent: #d3be93;
+  --ash: #99a1b3;
+  --sage: #a4cfb0;
+  --sand: #dfcb97;
+  --terra: #e39b78;
+  --plum: #c3a8f5;
+  --mark: rgb(211 190 147 / 22%);
+}
+
+:root[data-theme="paper"] {
   color-scheme: light;
-  --color-text: #62635b;
-  --color-heading: #262821;
-  --color-text-strong: #404238;
-  --color-accent: #75603b;
-  --color-accent-rgb: 117, 96, 59;
-  --color-accent-soft: rgb(117 96 59 / 8%);
-  --color-border: #d9d8cf;
-  --color-surface: #f3f1e9;
-  --color-surface-raised: #e9e7dd;
-  --color-ink: #262821;
-  --ink-2: #62635b;
-  --ink-3: #6d6f65;
+  --bg: #f3f1e9;
+  --bg-raise: #ebe8dd;
+  --bg-hover: #e1ded1;
+  --fg: #22231e;
+  --fg-2: #50514a;
+  --fg-3: #6b6c62;
+  --line: #d5d2c5;
+  --hair: #a9a79b;
+  --accent: #7a6233;
+  --ash: #6b6c62;
+  --sage: #47733f;
+  --sand: #806418;
+  --terra: #a34f29;
+  --plum: #7a3fa6;
+  --mark: rgb(122 98 51 / 20%);
+}
+
+:root[data-theme="broth"] {
+  --bg: #120806;
+  --bg-raise: #1c0e0a;
+  --bg-hover: #2a1610;
+  --fg: #f5dfc4;
+  --fg-2: #cfae8f;
+  --fg-3: #9c7d64;
+  --line: #321a12;
+  --hair: #5c3324;
+  --accent: #ff8552;
+  --ash: #b79a80;
+  --sage: #dcc878;
+  --sand: #f2b463;
+  --terra: #ff7043;
+  --plum: #ff9ad0;
+  --mark: rgb(255 133 82 / 24%);
+}
+
+/* a little more room to read on a big screen */
+@media (min-width: 90rem) {
+  :root {
+    --fs: 0.9375rem;
+    --fs-s: 0.8125rem;
+  }
+}
+
+/* The effort a response was cooked with colours its small details. */
+[data-effort="instant"] {
+  --tint: var(--ash);
+}
+[data-effort="aldente"] {
+  --tint: var(--sage);
+}
+[data-effort="slow"] {
+  --tint: var(--sand);
+}
+[data-effort="spicy"] {
+  --tint: var(--terra);
+}
+[data-effort="forbidden"] {
+  --tint: var(--plum);
 }

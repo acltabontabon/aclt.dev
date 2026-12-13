@@ -38,8 +38,8 @@ jobs:
           # read-only lookups of the projects' public releases; the token
           # just raises the API rate limit
           GITHUB_TOKEN: ${{ github.token }}
-      # Draft Canvas / Vortex / Scuttle hosting under /draft-canvas/, /vortex/
-      # and /scuttle/ is out of scope for this site — when that becomes real,
+      # Draft Canvas / Habi / Vortex / Scuttle hosting under /draft-canvas/,
+      # /habi/, /vortex/ and /scuttle/ is out of scope for this site — when that becomes real,
       # copy their build output into dist/<name>/ here, before the artifact upload.
       - uses: actions/upload-pages-artifact@v3
         with:

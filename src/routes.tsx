@@ -1,19 +1,23 @@
 import type { RouteRecord } from "vite-react-ssg";
-import Layout from "./components/Layout";
-import Home from "./pages/Home";
-import NotFound from "./pages/NotFound";
+import Terminal from "./terminal/Terminal";
 import { blogEntries, garageEntries, allTags } from "./content/loader";
 
+/**
+ * Every page is the terminal with one command already run; which command is
+ * worked out from the URL (see fromPath in src/terminal/registry.tsx). The
+ * routes below exist so each URL is prerendered to real HTML and so articles
+ * can load their body, not to choose a component.
+ */
 export const routes: RouteRecord[] = [
   {
     path: "/",
-    element: <Layout />,
+    element: <Terminal />,
     children: [
-      { index: true, element: <Home /> },
-      { path: "blog", lazy: () => import("./pages/Blog").then((page) => ({ Component: page.default })) },
+      { index: true, element: null },
+      { path: "blog", element: null },
       {
         path: "blog/:slug",
-        lazy: () => import("./pages/BlogPost").then((page) => ({ Component: page.default })),
+        element: null,
         loader: async ({ params }) => {
           // Production navigation reads SSG's per-route data files. Excluding
           // this branch from client builds also prevents article preloads.
@@ -24,27 +28,26 @@ export const routes: RouteRecord[] = [
         },
         getStaticPaths: () => blogEntries.map((e) => `blog/${e.slug}`),
       },
-      { path: "garage", lazy: () => import("./pages/Garage").then((page) => ({ Component: page.default })) },
+      { path: "garage", element: null },
       {
+        // Every project has a page now, with or without a write-up.
         path: "garage/:slug",
-        lazy: () => import("./pages/GarageDetail").then((page) => ({ Component: page.default })),
-        loader: async ({ params }) => {
-          if (import.meta.env.SSR || import.meta.env.DEV) {
-            return (await import("./content/detail")).loadGarageEntry(params.slug);
-          }
-          return null;
-        },
-        getStaticPaths: () => garageEntries.filter((e) => e.hasBody).map((e) => `garage/${e.slug}`),
+        element: null,
+        getStaticPaths: () => garageEntries.map((e) => `garage/${e.slug}`),
       },
-      { path: "about", lazy: () => import("./pages/About").then((page) => ({ Component: page.default })) },
-      { path: "tags", lazy: () => import("./pages/Tags").then((page) => ({ Component: page.default })) },
+      { path: "about", element: null },
+      { path: "experience", element: null },
+      { path: "stack", element: null },
+      { path: "now", element: null },
+      { path: "contact", element: null },
+      { path: "tags", element: null },
       {
         path: "tags/:tag",
-        lazy: () => import("./pages/TagDetail").then((page) => ({ Component: page.default })),
+        element: null,
         getStaticPaths: () => allTags().map((t) => `tags/${encodeURIComponent(t)}`),
       },
-      { path: "404", element: <NotFound /> },
-      { path: "*", element: <NotFound /> },
+      { path: "404", element: null },
+      { path: "*", element: null },
     ],
   },
 ];

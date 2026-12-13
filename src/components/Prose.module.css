@@ -1,487 +1,231 @@
-/* ---------------------------------------------------------------------------
-   The typography system for every pre-rendered markdown body on the site.
-   The h1 lives in the page header, so bodies start at h2.
+/*
+ * Long-form writing inside the terminal. The HTML comes from the build-time
+ * markdown pipeline (scripts/markdown.mjs), which also emits the figure
+ * variants styled here: data-media (wide | column | inset | portrait) and
+ * data-tone (photo | soft | mono).
+ */
 
-   Layout knobs the caller may set (see ArticleLayout.module.css):
-     --prose-measure  width of the reading column       (default: full width)
-     --prose-wide     width media is allowed to occupy  (default: the measure)
-
-   Text sits on the left edge of the box; media allowed to be wider than the
-   text grows rightward into the extra room, so the reading edge never moves.
-   Left at their defaults the extra track collapses to zero and this behaves
-   as a plain single-column block.
-
-   NOTE: this is a grid container, so child margins do NOT collapse. Every gap
-   below is the literal number, and adjacent margins add.
---------------------------------------------------------------------------- */
 .prose {
-  /* Resolved here rather than defaulted on .prose itself: a custom property
-     declared on an element beats the one it would inherit, so defaulting
-     --prose-measure here would shadow whatever the caller set. */
-  --_measure: min(100%, var(--prose-measure, 100%));
-  --_wide: min(100%, var(--prose-wide, var(--prose-measure, 100%)));
-  --_extra: max(0px, calc(var(--_wide) - var(--_measure)));
-
-  display: grid;
-  grid-template-columns:
-    [full-start wide-start content-start] var(--_measure)
-    [content-end] var(--_extra)
-    [wide-end] minmax(0, 1fr) [full-end];
-  /* The base vertical rhythm. A grid container doesn't collapse its children's
-     margins, so spacing block elements with margins made every gap the SUM of
-     two values — and left ornaments like the divider with more space above than
-     below. row-gap is uniform and symmetric; anything that wants more than the
-     base adds a margin on both sides. */
-  row-gap: 1.35em;
-
-  font-size: 1.85rem;
+  max-width: 74ch;
+  color: var(--fg-2);
+  font-size: 0.9375rem;
   line-height: 1.8;
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
-}
+  overflow-wrap: break-word;
 
-.prose > * {
-  grid-column: content;
-  min-width: 0; /* long code lines and wide tables shrink instead of overflowing */
-  margin-block: 0;
-}
-
-.prose > :global(figure.media),
-.prose > :global(figure[data-rehype-pretty-code-figure]),
-.prose > :global(table) {
-  grid-column: wide;
-}
-
-/* --- paragraphs ---------------------------------------------------------- */
-
-.prose > :global(p) {
-  text-wrap: pretty;
-}
-
-.prose :global(strong) {
-  color: var(--ink-1);
-  font-weight: 600;
-}
-
-/* --- headings ------------------------------------------------------------
-   Generous space above, tight space below: the heading binds to the text it
-   introduces instead of floating halfway between two blocks. */
-
-.prose > :global(h2) {
-  margin: var(--space-5) 0 0;
-  color: var(--ink-1);
-  font-size: 3rem;
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
-.prose > :global(h3) {
-  margin: var(--space-4) 0 0;
-  color: var(--ink-1);
-  font-size: 2.2rem;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.prose > :global(h4) {
-  margin: var(--space-3) 0 0;
-  color: var(--ink-1);
-  font-size: 1.8rem;
-  font-weight: 500;
-}
-
-.prose > :global(h2:first-child),
-.prose > :global(h3:first-child) {
-  margin-top: 0;
-}
-
-/* A set piece already owns the space below it. A heading that follows one
-   shouldn't stack its own margin on top of that, or a divider ends up with
-   noticeably more air beneath it than above. */
-.prose > :global(:is(figure, blockquote, table, .prose-divider) + :is(h2, h3, h4, .prose-divider)) {
-  margin-top: 0;
-}
-
-/* --- links ---------------------------------------------------------------
-   Monochrome, like every link on the site: full ink with a quiet underline
-   that firms up on hover. A decoration rather than a background gradient,
-   because prose links wrap across lines and a gradient only paints the last. */
-
-.prose :global(a) {
-  color: var(--ink-1);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-  text-decoration-color: var(--ink-3);
-}
-
-.prose :global(a:hover),
-.prose :global(a:focus-visible) {
-  text-decoration-color: var(--ink-1);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .prose :global(a) {
-    transition: text-decoration-color 0.2s var(--ease);
-  }
-}
-
-/* --- lists --------------------------------------------------------------- */
-
-.prose > :global(ul),
-.prose > :global(ol) {
-  padding-left: 1.5em;
-}
-
-.prose :global(li) {
-  margin-bottom: 0.45em;
-  padding-left: 0.15em;
-}
-
-.prose :global(li:last-child) {
-  margin-bottom: 0;
-}
-
-.prose :global(li > ul),
-.prose :global(li > ol) {
-  margin: 0.45em 0 0;
-  padding-left: 1.35em;
-}
-
-.prose :global(li > p) {
-  margin: 0 0 0.6em;
-}
-
-.prose :global(li)::marker {
-  color: var(--ink-3);
-}
-
-.prose > :global(ol) {
-  font-variant-numeric: tabular-nums;
-}
-
-/* --- blockquote ----------------------------------------------------------
-   An editorial aside, not a card: no background, no radius, no quote glyph.
-   One hairline down the side, and type stepped up to full ink and a touch
-   larger, so it reads as a lift out of the page. */
-
-.prose > :global(blockquote) {
-  position: relative;
-  margin: var(--space-3) 0;
-  padding-left: var(--space-4);
-  border: 0;
-  color: var(--ink-1);
-  font-family: var(--font-serif);
-  font-size: 2.6rem;
-  font-weight: 400;
-  line-height: 1.5;
-  letter-spacing: -0.015em;
-}
-
-.prose > :global(blockquote)::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.3em;
-  bottom: 0.25em;
-  width: 1px;
-  background: var(--ink-3);
-}
-
-.prose :global(blockquote p) {
-  margin: 0 0 0.7em;
-}
-
-.prose :global(blockquote p:last-child) {
-  margin-bottom: 0;
-}
-
-.prose :global(blockquote a) {
-  color: inherit;
-}
-
-/* --- figures and media ---------------------------------------------------
-   An artifact pulled out mid-story, not a block dropped into the page — and
-   always *in* the flow: nothing is ever positioned behind the prose.
-
-   Everything shares the prose column's left edge — image, mark and caption —
-   so the reading edge never moves and the media reads as *placed* rather than
-   centred by a renderer. A landscape image is the only thing allowed to break
-   out, and it grows rightward into the margin: one repeatable rule, no
-   alternating sides.
-
-   Scale comes from the file's own dimensions in scripts/markdown.mjs; tone
-   (what kind of picture it is) comes from the author's URL flag. */
-
-/* anything narrower than the column centres in it; anything wider is held to
-   the column (and never scaled up past its own width, below) */
-.prose > :global(figure.media) {
-  display: grid;
-  justify-items: center;
-  margin: var(--space-3) 0;
-}
-
-/* text's left edge → page's right edge: ~1.15x the reading width */
-.prose > :global(figure.media[data-media="wide"]) {
-  grid-column: content-start / wide-end;
-}
-
-.prose > :global(figure.media[data-media="column"]),
-.prose > :global(figure.media[data-media="portrait"]),
-.prose > :global(figure.media[data-media="inset"]) {
-  grid-column: content;
-}
-
-
-/* The image and its mark are sized by the same expression, so the drawn line
-   always spans exactly the picture — never the column it sits in. Capped at the
-   file's own width, so nothing is ever scaled up. */
-.prose :global(figure.media img),
-.prose :global(figure.media .media-mark) {
-  /* + 2px: the image's 1px frame sits outside its intrinsic width, so a GIF
-     is shown at exactly its own pixel size rather than squeezed by 2px */
-  width: min(100%, calc(var(--iw, 9999) * 1px + 2px));
-}
-
-/* A plain neutral frame for every image: a hairline and a raised backing, so
-   a bright or transparent image has an edge against the page without being
-   tinted, dimmed or boxed in. */
-.prose :global(figure.media img) {
-  height: auto;
-  border: var(--rule);
-  background: var(--color-surface-raised);
-}
-
-/* Media that fills the column reads as left aligned because its edge *is* the
-   text edge. Something much narrower doesn't — a 200px GIF held to the left
-   just looks stranded — so small media centres instead. */
-.prose > :global(figure.media[data-media="inset"]) :global(img),
-.prose > :global(figure.media[data-media="inset"]) :global(.media-mark) {
-  margin-inline: auto;
-}
-
-/* bounded by height instead of width — a tall photo at the full column width
-   would take over the page */
-.prose :global(figure.media[data-media="portrait"] img) {
-  width: auto;
-  max-width: 100%;
-  max-height: min(70vh, 560px);
-}
-
-/* a portrait is bounded by height, so its rendered width isn't known to CSS —
-   the mark falls back to the column rather than guessing */
-.prose :global(figure.media[data-media="portrait"] .media-mark) {
-  width: 100%;
-}
-
-/* --- tone -----------------------------------------------------------------
-   Purpose-specific, never global. Untoned images — screenshots, diagrams,
-   charts, GIFs — get no filter at all, so their colours, labels and detail are
-   exactly the file's. Tones come from the author's flag (#photo, #soft,
-   #mono), compose through custom properties, and stay gentle: nothing that
-   crushes shadows or flattens a face.
-
-     photo  personal/editorial photographs — quiet: well under half the
-            colour, a touch less brightness and contrast, so a vivid snapshot
-            recedes into a monochrome page without losing faces or midtones.
-            Photos also stay within the reading column rather than breaking
-            out, so they accompany the text instead of competing with it.
-     soft   bright artwork held a step further back
-     mono   colour drained out entirely */
-
-.prose :global(figure.media[data-tone] img) {
-  filter: saturate(var(--tone-saturate, 1)) contrast(var(--tone-contrast, 1))
-    brightness(var(--tone-brightness, 1)) grayscale(var(--tone-gray, 0));
-}
-
-.prose > :global(figure.media[data-tone~="photo"]) {
-  --tone-saturate: 0.42;
-  --tone-contrast: 0.94;
-  --tone-brightness: 0.86;
-  grid-column: content;
-}
-
-.prose > :global(figure.media[data-tone~="soft"]) {
-  --tone-saturate: 0.36;
-  --tone-brightness: 0.82;
-}
-
-.prose > :global(figure.media[data-tone~="mono"]) {
-  --tone-gray: 1;
-}
-
-/* The media mark: the rule the picture sits on and the caption hangs from —
-   a plain hairline the width of the image, drawn by the element itself. (The
-   markup still carries the old hand-drawn path; it's simply not painted.) */
-.prose :global(figure.media .media-mark) {
-  display: block;
-  height: 1px;
-  margin-top: 1rem;
-  background: var(--color-border);
-}
-
-.prose :global(figure.media .media-mark path) {
-  display: none;
-}
-
-
-/* back on the prose column, left aligned — a note under the artifact rather
-   than a second centred block */
-.prose :global(figcaption) {
-  margin-top: 0.8rem;
-  max-width: var(--_measure);
-  color: var(--ink-3);
-  font-size: 1.4rem;
-  line-height: 1.5;
-  text-align: left;
-  text-wrap: pretty;
-}
-
-/* --- code ---------------------------------------------------------------- */
-
-.prose :global(:not(pre) > code) {
-  background: var(--color-surface-raised);
-  color: var(--ink-1);
-  padding: 0.12em 0.36em;
-  border: var(--rule);
-  border-radius: 3px;
-  font-size: 0.87em;
-  word-break: break-word;
-}
-
-/* rehype-pretty-code wraps every block in a <figure>; without this it keeps the
-   browser default margin: 1em 40px. */
-.prose > :global(figure[data-rehype-pretty-code-figure]) {
-  margin: var(--space-3) 0;
-}
-
-.prose :global(figcaption[data-rehype-pretty-code-title]) {
-  margin: 0 0 -1px;
-  padding: 0.5em 1em;
-  max-width: none;
-  border: 1px solid var(--color-border);
-  border-bottom: 0;
-  background: var(--color-surface-raised);
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--t-label);
-  letter-spacing: 0.04em;
-  text-align: left;
-}
-
-/* square and ruled; long lines scroll inside the block, never the page */
-.prose :global(pre) {
-  margin: 0;
-  padding: var(--space-3) 0;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-wrap: normal;
-  border: var(--rule);
-  background: var(--color-surface-raised);
-  color: var(--color-heading);
-  font-size: 1.4rem;
-  line-height: 1.65;
-  tab-size: 2;
-}
-
-.prose :global(pre code) {
-  display: grid; /* so each data-line span is a full-width row */
-  padding: 0;
-  background: none;
-  font-size: inherit;
-}
-
-.prose :global(pre code span[data-line]) {
-  padding: 0 var(--space-3);
-}
-
-.prose :global(pre code [data-highlighted-line]) {
-  background: color-mix(in srgb, var(--color-heading) 7%, transparent);
-  box-shadow: inset 2px 0 0 var(--ink-3);
-}
-
-/* rehype-pretty-code's dual-theme output carries both colours on every token;
-   the page picks one. Replaces the old `filter: invert(1) hue-rotate(180deg)`,
-   which inverted the border, the background and anything else in the block. */
-.prose :global(pre code span) {
-  color: var(--shiki-dark, inherit);
-}
-
-/* --- rules and tables ---------------------------------------------------- */
-
-/* the `---` section break: a short hairline on the text's left edge (the
-   markup's hand-drawn path isn't painted) */
-.prose > :global(.prose-divider) {
-  width: 4.8rem;
-  height: 1px;
-  margin: var(--space-4) 0;
-  background: var(--ink-3);
-}
-
-.prose > :global(.prose-divider) :global(path) {
-  display: none;
-}
-
-.prose > :global(table) {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-  width: 100%;
-  border-collapse: collapse;
-  margin: var(--space-3) 0;
-  font-size: 1.5rem;
-}
-
-.prose :global(th),
-.prose :global(td) {
-  text-align: left;
-  padding: var(--space-2) var(--space-3) var(--space-2) 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.prose :global(th) {
-  color: var(--ink-1);
-  font-family: var(--font-mono);
-  font-size: 1.2rem;
-  font-weight: 400;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-:global(html[data-theme="light"]) .prose :global(pre code span) {
-  color: var(--shiki-light, inherit);
-}
-
-@media (max-width: 620px) {
-  .prose {
-    font-size: 1.7rem;
-    line-height: 1.75;
+  & > * + * {
+    margin-top: 1.25rem;
   }
 
-  .prose > :global(h2) {
-    margin-top: var(--space-4);
-    font-size: 2.3rem;
+  & h2,
+  & h3,
+  & h4 {
+    margin-top: 2.75rem;
+    color: var(--fg);
+    letter-spacing: -0.02em;
+    scroll-margin-top: calc(var(--bar-h) + 1rem);
+
+    /* headings keep their markdown marks, as a terminal would show them */
+    &::before {
+      color: var(--fg-3);
+      font-weight: 400;
+    }
   }
 
-  .prose > :global(h3) {
-    font-size: 1.9rem;
+  & h2 {
+    font-size: 1.1875rem;
+
+    &::before {
+      content: "## ";
+    }
   }
 
-  .prose > :global(blockquote) {
-    padding-left: 1.8rem;
-    font-size: 2.2rem;
+  & h3 {
+    font-size: 1.0625rem;
+
+    &::before {
+      content: "### ";
+    }
   }
 
-  .prose > :global(.prose-divider) {
-    margin: var(--space-3) 0;
+  & strong {
+    color: var(--fg);
+    font-weight: 600;
   }
 
-  .prose > :global(table) {
-    display: block;
+  & a {
+    color: var(--fg);
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  & ul,
+  & ol {
+    padding-left: 3ch;
+  }
+
+  & ul {
+    list-style: none;
+
+    & > li {
+      position: relative;
+
+      &::before {
+        content: "-";
+        position: absolute;
+        left: -2ch;
+        color: var(--fg-3);
+      }
+    }
+  }
+
+  & ol {
+    list-style: decimal;
+
+    & > li::marker {
+      color: var(--fg-3);
+    }
+  }
+
+  & li + li {
+    margin-top: 0.5rem;
+  }
+
+  & li > p + p {
+    margin-top: 0.75rem;
+  }
+
+  & blockquote {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 2ch;
+    border-left: 1px solid var(--accent);
+    color: var(--fg);
+
+    & > * + * {
+      margin-top: 0.75rem;
+    }
+  }
+
+  & code {
+    padding: 0.1em 0.5ch;
+    background: var(--bg-raise);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    font-size: 0.9em;
+  }
+
+  & pre {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 1rem 2ch;
     overflow-x: auto;
+    background: var(--bg-raise);
+    border: 1px solid var(--line);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+
+    & code {
+      padding: 0;
+      background: none;
+      border: 0;
+      font-size: inherit;
+    }
+
+    /* rehype-pretty-code ships both palettes; pick by theme */
+    & span {
+      color: var(--shiki-dark);
+    }
+  }
+
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs);
+  }
+
+  & th,
+  & td {
+    padding: 0.4rem 1ch;
+    border-bottom: 1px dashed var(--line);
+    text-align: left;
+  }
+
+  & th {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  & hr {
+    border: 0;
+    border-top: 1px dashed var(--line);
+    margin-block: 2.5rem;
+  }
+
+  & img {
+    height: auto;
+    border: 1px solid var(--line);
+  }
+
+  & figure {
+    margin: 2.25rem 0;
+  }
+
+  & figure img {
+    width: 100%;
+    max-width: min(100%, calc(var(--iw, 1200) * 1px));
+  }
+
+  & figure[data-media="inset"] img,
+  & figure[data-media="portrait"] img {
+    max-width: min(100%, 24rem);
+  }
+
+  /* narrative photographs sit back a little on a dark page */
+  & figure[data-tone="photo"] img {
+    filter: saturate(0.82) contrast(1.02);
+  }
+
+  & figure[data-tone="soft"] img {
+    filter: saturate(0.7) brightness(0.9);
+  }
+
+  & figure[data-tone="mono"] img {
+    filter: grayscale(1);
+  }
+
+  & figcaption {
+    margin-top: 0.5rem;
+    color: var(--fg-3);
+    font-size: var(--fs-s);
+  }
+
+  /* the old hand-drawn flourish under images has no place in a terminal */
+  & :global(.media-mark) {
+    display: none;
+  }
+
+  /* markdown's `---`: the pipeline emits an svg squiggle; draw a rule instead */
+  & :global(.prose-divider) {
+    display: block;
+    width: 100%;
+    height: 0;
+    margin-block: 2.5rem;
+    border-top: 1px dashed var(--line);
+    overflow: hidden;
+  }
+}
+
+:global(:root[data-theme="paper"]) .prose {
+  & pre span {
+    color: var(--shiki-light);
+  }
+
+  & figure[data-tone] img {
+    filter: none;
   }
 }

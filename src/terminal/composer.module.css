@@ -1,0 +1,396 @@
+/* The prompt composer: always at the bottom of the screen, never in the way. */
+
+.composer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--keyboard, 0px);
+  z-index: 10;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.inner {
+  max-width: calc(var(--col) + 2 * var(--pad));
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+/* ───────── input ───────── */
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  height: 3.25rem;
+}
+
+.mark {
+  flex: none;
+  color: var(--tint);
+  font-size: 1.125rem;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.mirror,
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 3.25rem;
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+.mirror {
+  overflow: hidden;
+  color: var(--fg);
+  pointer-events: none;
+}
+
+.input {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--accent);
+  caret-shape: block;
+
+  /* the field draws its own focus line; see .field below */
+  &:focus-visible {
+    outline: none;
+  }
+
+  &::selection {
+    background: var(--mark);
+    color: transparent;
+  }
+}
+
+.field:has(.input:focus-visible) {
+  box-shadow: 0 1px 0 0 var(--tint);
+}
+
+.tokCommand {
+  color: var(--accent);
+}
+
+.tokUnknown {
+  color: var(--terra);
+}
+
+.tokArg {
+  color: var(--fg);
+}
+
+.ghost,
+.placeholder {
+  color: var(--fg-3);
+}
+
+/* leave the block caret its own cell instead of sitting on the first letter */
+.field:focus-within .placeholder {
+  margin-left: 1.5ch;
+}
+
+/* an idle prompt still shows a cursor: it's ready, it just hasn't taken focus */
+.field:not(:focus-within) .placeholder::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1.15em;
+  margin-right: 0.9ch;
+  background: var(--fg-3);
+  vertical-align: text-bottom;
+  animation: idle 1.2s steps(1) infinite;
+}
+
+@keyframes idle {
+  50% {
+    opacity: 0;
+  }
+}
+
+.send {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--line);
+  color: var(--fg-3);
+  transition: border-color 0.15s, color 0.15s;
+
+  &:hover {
+    border-color: var(--fg-3);
+    color: var(--fg);
+  }
+}
+
+/* ───────── status row ───────── */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 2.5ch;
+  height: 2.25rem;
+  margin-top: -0.25rem;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pill {
+  color: var(--fg-2);
+  transition: color 0.15s;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    color: var(--fg);
+  }
+
+  &::after {
+    content: " ▾";
+    color: var(--fg-3);
+  }
+}
+
+.pillEffort {
+  color: var(--tint);
+}
+
+.pillBowl {
+  letter-spacing: -0.05em;
+}
+
+.pillMenu {
+  margin-left: auto;
+
+  &::after {
+    content: none;
+  }
+}
+
+.meterFull {
+  color: var(--terra);
+}
+
+/* ───────── menus and pickers ───────── */
+
+.panel {
+  margin-top: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  animation: lift 0.18s var(--ease) both;
+}
+
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 2ch;
+  padding: 0.75rem 2ch;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg);
+}
+
+.panelBrand {
+  color: var(--fg-3);
+}
+
+.panelFoot {
+  padding: 0.6rem 2ch;
+  border-top: 1px solid var(--line);
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.touchOnly {
+  display: none;
+}
+
+.options,
+.menu {
+  max-height: min(52vh, 26rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  padding: 0.35rem 0;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 2ch;
+  align-items: center;
+  gap: 0 3ch;
+  padding: 0.5rem 2ch;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+
+  &[data-active] {
+    background: var(--bg-hover);
+    border-left-color: var(--tint, var(--accent));
+  }
+}
+
+/* the highlighted row is the focus indicator */
+.options:focus-visible {
+  outline: none;
+}
+
+.optionBowl {
+  width: 7ch;
+  color: var(--tint);
+  font-size: var(--fs-s);
+}
+
+.optionText {
+  display: grid;
+}
+
+.optionLabel {
+  color: var(--fg);
+}
+
+.option[data-effort] .optionLabel {
+  color: var(--tint);
+}
+
+.optionNote {
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.check {
+  color: var(--sage);
+}
+
+/* a theme shows its own colours before it's chosen */
+.swatch {
+  width: 3ch;
+  height: 1.5rem;
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--sw-bg) 0 60%, var(--sw-fg) 60% 80%, var(--sw-accent) 80% 100%);
+}
+
+.option[data-theme-swatch="black"] { --sw-bg: #000000; --sw-fg: #ebe8df; --sw-accent: #c9b386; }
+.option[data-theme-swatch="phosphor"] { --sw-bg: #050805; --sw-fg: #c3ecb6; --sw-accent: #e4f0a0; }
+.option[data-theme-swatch="midnight"] { --sw-bg: #0d1016; --sw-fg: #dce1ec; --sw-accent: #d3be93; }
+.option[data-theme-swatch="paper"] { --sw-bg: #f3f1e9; --sw-fg: #22231e; --sw-accent: #7a6233; }
+.option[data-theme-swatch="broth"] { --sw-bg: #120806; --sw-fg: #f5dfc4; --sw-accent: #ff8552; }
+
+.suggestion {
+  display: grid;
+  grid-template-columns: 24ch minmax(0, 1fr);
+  gap: 0 2ch;
+  padding: 0.3rem 2ch;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+
+  &[data-active="true"] {
+    background: var(--bg-hover);
+    border-left-color: var(--accent);
+  }
+
+  /* group labels, drawn from the data so the list stays a flat listbox */
+  &[data-heading] {
+    margin-top: 0.5rem;
+
+    &::before {
+      content: attr(data-heading);
+      grid-column: 1 / -1;
+      padding-bottom: 0.2rem;
+      color: var(--fg-3);
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+}
+
+.sugLabel {
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sugArg {
+  color: var(--fg-3);
+}
+
+.sugHint {
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ───────── narrow and touch ───────── */
+
+@media (max-width: 40rem) {
+  .meter,
+  .placeholderMore {
+    display: none;
+  }
+
+  .status {
+    gap: 2ch;
+  }
+
+  .suggestion {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0.5rem;
+  }
+
+  .option {
+    gap: 0 2ch;
+  }
+}
+
+@media (pointer: coarse) {
+  /* 16px stops iOS zooming the page when the input takes focus */
+  .mirror,
+  .input {
+    font-size: 1rem;
+  }
+
+  .status {
+    height: 2.75rem;
+  }
+
+  .suggestion,
+  .option {
+    padding-block: 0.65rem;
+  }
+
+  .keysOnly {
+    display: none;
+  }
+
+  .touchOnly {
+    display: inline;
+  }
+}

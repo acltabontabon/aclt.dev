@@ -1,0 +1,169 @@
+import { memo, Suspense, useEffect, useMemo, useRef, type CSSProperties } from "react";
+import { Bowl } from "./art/Art";
+import { prefersReducedMotion } from "./art/motion";
+import { effortOf } from "./flavor/efforts";
+import { modelOf } from "./flavor/models";
+import { REPEATS } from "./flavor/runtime";
+import { BlockContext, type BlockCtx } from "./context";
+import { COMMANDS } from "./registry";
+import type { Block as BlockData, Depth, Prefs } from "./types";
+import s from "./terminal.module.css";
+
+interface BlockProps {
+  block: BlockData;
+  first: boolean;
+  last: boolean;
+  /** Scroll to it when it appears. False for the block the page loaded with. */
+  arrive: boolean;
+  prefs: Prefs;
+  noodles?: number;
+  onSettle: (id: string) => void;
+  onNoodles: (id: string, count: number) => void;
+  onRecook: (id: string) => void;
+}
+
+/** The line shown while a response cooks, and kept afterwards as its byline. */
+function Cooking({ block }: { block: BlockData }) {
+  const effort = effortOf(block.effort);
+  if (!block.cooking) return null;
+  return (
+    <div className={s.cooking} data-fresh={block.fresh} aria-hidden="true">
+      <Bowl className={s.cookingBowl} steam={effort.steam} bowl={effort.bowl} active={block.fresh} />
+      <div className={s.cookingText}>
+        <p className={s.cookingHead}>{block.cooking.head}</p>
+        {block.cooking.tail.map((line, i) => (
+          <p key={line} className={s.cookingTail} style={{ "--i": i + 1 } as CSSProperties}>
+            <span className={s.elbow}>└</span> {line}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoodles, onRecook }: BlockProps) {
+  const ref = useRef<HTMLElement>(null);
+  const response = useRef<HTMLDivElement>(null);
+  const def = COMMANDS[block.name] ?? COMMANDS.fallback;
+  const effort = effortOf(block.effort);
+  const model = modelOf(block.model);
+  const welcome = block.name === "home";
+
+  const ctx = useMemo<BlockCtx>(
+    () => ({
+      block,
+      depth: Math.max(0, Math.min(3, effort.depth + model.depthShift)) as Depth,
+      model,
+      effort,
+      first,
+    }),
+    [block, effort, model, first],
+  );
+
+  // Bring a new response to the top of the screen, like a fresh page.
+  useEffect(() => {
+    const el = ref.current;
+    if (!arrive || !el) return;
+    const frame = requestAnimationFrame(() =>
+      el.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" }),
+    );
+    // The page reflows as the previous response gives up its reserved height,
+    // which can leave a smooth scroll short. Check once, unless the visitor
+    // has started scrolling for themselves.
+    let touched = false;
+    const touch = () => (touched = true);
+    window.addEventListener("wheel", touch, { passive: true, once: true });
+    window.addEventListener("touchmove", touch, { passive: true, once: true });
+    const timer = window.setTimeout(() => {
+      const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const offset = el.getBoundingClientRect().top - bar;
+      if (!touched && Math.abs(offset) > 6) el.scrollIntoView({ block: "start", behavior: "auto" });
+    }, 650);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.removeEventListener("wheel", touch);
+      window.removeEventListener("touchmove", touch);
+    };
+  }, [arrive]);
+
+  // The reveal is decoration: the content is already in the page. End it on a
+  // timer so a response is never left half-lit.
+  useEffect(() => {
+    if (!block.fresh) return;
+    const lines = response.current?.childElementCount ?? 0;
+    const tails = block.cooking?.tail.length ?? 0;
+    const ms = prefersReducedMotion() ? 0 : Math.min(1600, 420 + lines * effort.step + tails * 320);
+    const timer = window.setTimeout(() => onSettle(block.id), ms);
+    return () => window.clearTimeout(timer);
+  }, [block.fresh, block.id, block.seed, block.cooking, effort.step, onSettle]);
+
+  // Noodles consumed: the words this response put on screen.
+  useEffect(() => {
+    const el = response.current;
+    if (!el || block.name === "home") return;
+    const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+    // character art is not reading material
+    let art = 0;
+    el.querySelectorAll<HTMLElement>('[aria-hidden="true"]').forEach((node) => {
+      if (!node.parentElement?.closest('[aria-hidden="true"]')) art += words(node.innerText ?? "");
+    });
+    onNoodles(block.id, Math.max(0, words(el.innerText ?? "") - art));
+  }, [block.id, block.name, block.seed, block.model, block.effort, onNoodles]);
+
+  const stale = last && !welcome && (block.model !== prefs.model || block.effort !== prefs.effort);
+  const repeat = REPEATS[Math.min(block.repeat, REPEATS.length - 1)];
+
+  return (
+    <BlockContext.Provider value={ctx}>
+      <article
+        ref={ref}
+        id={`b-${block.id}`}
+        className={s.block}
+        data-effort={block.effort}
+        data-last={last || undefined}
+        data-welcome={welcome || undefined}
+      >
+        {!welcome && (
+          <p className={s.prompt}>
+            <span className={s.promptMark} aria-hidden="true">
+              ›
+            </span>
+            <span className="visually-hidden">You asked: </span>
+            {block.input}
+          </p>
+        )}
+        {!welcome && <Cooking block={block} />}
+        <div
+          ref={response}
+          className={s.response}
+          data-fresh={block.fresh}
+          style={{ "--step": `${effort.step}ms` } as CSSProperties}
+        >
+          <Suspense fallback={<p className={s.dim}>Opening a drawer that is not usually opened…</p>}>
+            <def.View args={block.args} data={block.data} />
+          </Suspense>
+          {repeat && !welcome && <p className={s.aside}>{repeat}</p>}
+        </div>
+        {!welcome && (
+          <footer className={s.cooked}>
+            <span className={s.tint}>{effort.label.toLowerCase()}</span>
+            <span> · {model.label}</span>
+            {noodles !== undefined && noodles > 0 && <span> · {noodles} noodles</span>}
+            {stale && (
+              <>
+                {" · "}
+                <button type="button" className={s.cmd} onClick={() => onRecook(block.id)}>
+                  re-cook with {effortOf(prefs.effort).label.toLowerCase()}
+                  {block.model !== prefs.model ? `, ${modelOf(prefs.model).label}` : ""}
+                </button>
+              </>
+            )}
+          </footer>
+        )}
+      </article>
+    </BlockContext.Provider>
+  );
+}
+
+export default memo(BlockView);

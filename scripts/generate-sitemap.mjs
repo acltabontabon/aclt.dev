@@ -1,17 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { entriesOfType, garageDetailSlugs, allTags } from "./content.mjs";
+import { entriesOfType, allTags } from "./content.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SITE_URL = "https://acltabontabon.com";
 
-const staticRoutes = ["/", "/blog", "/garage", "/about", "/tags"];
+const staticRoutes = ["/", "/blog", "/garage", "/about", "/experience", "/stack", "/now", "/contact", "/tags"];
 
 const routes = [
   ...staticRoutes,
   ...entriesOfType("blog").map((e) => `/blog/${e.slug}`),
-  ...garageDetailSlugs().map((s) => `/garage/${s}`),
+  // every project has a page in the terminal, with or without a write-up
+  ...entriesOfType("garage").map((e) => `/garage/${e.slug}`),
   ...allTags().map((t) => `/tags/${encodeURIComponent(t)}`),
 ];
 

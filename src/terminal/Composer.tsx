@@ -1,0 +1,486 @@
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+import { Bowl } from "./art/Art";
+import { complete, ghostOf, type Suggestion } from "./complete";
+import { EFFORTS, effortOf } from "./flavor/efforts";
+import { MODELS, modelOf } from "./flavor/models";
+import { THEMES } from "./flavor/runtime";
+import { findCommand } from "./registry";
+import type { Prefs } from "./types";
+import s from "./composer.module.css";
+
+export type Panel = "effort" | "model" | "theme" | null;
+
+export interface ComposerHandle {
+  focus: () => void;
+  open: (panel: Exclude<Panel, null> | "commands") => void;
+}
+
+interface ComposerProps {
+  prefs: Prefs;
+  history: string[];
+  attention: number;
+  noodles: number;
+  onRun: (input: string) => void;
+  onUnlock: (secret: string) => void;
+  /** Lets the theme picker preview a theme without committing to it. */
+  onPreviewTheme: (theme: string | null) => void;
+}
+
+const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+const finePointer = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+interface Option {
+  id: string;
+  label: string;
+  note: string;
+  hidden?: boolean;
+}
+
+function optionsFor(panel: Exclude<Panel, null>, prefs: Prefs): Option[] {
+  const seen = (id: string) => prefs.unlocked.includes(id);
+  if (panel === "effort") {
+    return EFFORTS.filter((e) => !e.hidden || seen(e.id)).map((e) => ({ id: e.id, label: e.label, note: e.descriptions[0], hidden: e.hidden }));
+  }
+  if (panel === "model") {
+    return MODELS.filter((m) => !m.hidden || seen(m.id)).map((m) => ({ id: m.id, label: m.label, note: m.tagline, hidden: m.hidden }));
+  }
+  return THEMES.filter((t) => !t.hidden || seen(t.id)).map((t) => ({ id: t.id, label: t.label, note: t.note, hidden: t.hidden }));
+}
+
+const PANEL_TITLE = { effort: "Select noodle effort", model: "Select model", theme: "Select theme" };
+const PANEL_VERB = { effort: "cook", model: "switch", theme: "apply" };
+
+/** The model, effort and theme pickers: one listbox, three subjects. */
+function Selector({
+  panel,
+  prefs,
+  onChoose,
+  onClose,
+  onUnlock,
+  onPreviewTheme,
+}: {
+  panel: Exclude<Panel, null>;
+  prefs: Prefs;
+  onChoose: (id: string) => void;
+  onClose: () => void;
+  onUnlock: (secret: string) => void;
+  onPreviewTheme: (theme: string | null) => void;
+}) {
+  const options = optionsFor(panel, prefs);
+  const current = prefs[panel];
+  const [active, setActive] = useState(() => Math.max(0, options.findIndex((o) => o.id === current)));
+  const overshoot = useRef(0);
+  const list = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    list.current?.focus({ preventScroll: true });
+  }, [panel]);
+
+  // Arrowing through themes tries each one on.
+  useEffect(() => {
+    if (panel !== "theme") return;
+    onPreviewTheme(options[active]?.id ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, panel]);
+  useEffect(() => () => onPreviewTheme(null), [onPreviewTheme]);
+
+  const move = (delta: number) => {
+    setActive((index) => {
+      const next = index + delta;
+      if (next >= options.length) {
+        // Keep pressing down past the hottest setting and something answers.
+        if (panel === "effort" && !prefs.unlocked.includes("forbidden") && ++overshoot.current >= 3) onUnlock("forbidden");
+        return options.length - 1;
+      }
+      overshoot.current = 0;
+      return Math.max(0, next);
+    });
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "ArrowDown") move(1);
+    else if (event.key === "ArrowUp") move(-1);
+    else if (event.key === "Home") setActive(0);
+    else if (event.key === "End") setActive(options.length - 1);
+    else if (event.key === "Enter" || event.key === " ") onChoose(options[active].id);
+    else if (event.key === "Escape" || event.key === "Tab") onClose();
+    else return;
+    event.preventDefault();
+  };
+
+  return (
+    <div className={s.panel} data-panel={panel}>
+      <div className={s.panelHead}>
+        <span id="selector-title">{PANEL_TITLE[panel]}</span>
+        <span className={s.panelBrand}>CrisGPT</span>
+      </div>
+      <ul
+        ref={list}
+        className={s.options}
+        role="listbox"
+        tabIndex={0}
+        aria-labelledby="selector-title"
+        aria-activedescendant={`opt-${options[active]?.id}`}
+        onKeyDown={onKeyDown}
+        onBlur={(event) => {
+          if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) onClose();
+        }}
+      >
+        {options.map((option, index) => {
+          const effort = panel === "effort" ? effortOf(option.id as Prefs["effort"]) : undefined;
+          return (
+            <li
+              key={option.id}
+              id={`opt-${option.id}`}
+              role="option"
+              aria-selected={option.id === current}
+              className={s.option}
+              data-active={index === active || undefined}
+              data-effort={effort?.id}
+              data-theme-swatch={panel === "theme" ? option.id : undefined}
+              onPointerMove={() => setActive(index)}
+              onClick={() => onChoose(option.id)}
+            >
+              {effort && <Bowl className={s.optionBowl} steam={effort.steam} bowl={effort.bowl} active={index === active} />}
+              {panel === "theme" && <span className={s.swatch} aria-hidden="true" />}
+              <span className={s.optionText}>
+                <span className={s.optionLabel}>{option.label}</span>
+                <span className={s.optionNote}>{option.note}</span>
+              </span>
+              <span className={s.check} aria-hidden="true">
+                {option.id === current ? "✓" : ""}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className={s.panelFoot}>
+        <span className={s.keysOnly}>↑↓ to select · Enter to {PANEL_VERB[panel]} · Esc to cancel</span>
+        <span className={s.touchOnly}>Tap to {PANEL_VERB[panel]}</span>
+      </p>
+    </div>
+  );
+}
+
+const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
+  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme },
+  ref,
+) {
+  const [value, setValue] = useState("");
+  const [panel, setPanel] = useState<Panel>(null);
+  const [dismissed, setDismissed] = useState(false);
+  const [active, setActive] = useState(0);
+  const [cursor, setCursor] = useState<number | null>(null); // position in history, null = not browsing
+  const draft = useRef("");
+  const input = useRef<HTMLInputElement>(null);
+  const mirror = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLUListElement>(null);
+
+  const completion = useMemo(() => complete(value, prefs), [value, prefs]);
+  const menuOpen = !panel && !dismissed && value.startsWith("/") && completion.items.length > 0;
+  const ghost = panel || dismissed ? "" : ghostOf(value, completion);
+
+  useEffect(() => {
+    setActive(completion.initial);
+  }, [completion]);
+
+  useImperativeHandle(ref, () => ({
+    focus: () => input.current?.focus({ preventScroll: true }),
+    open: (which) => {
+      if (which === "commands") {
+        setPanel(null);
+        setDismissed(false);
+        setValue("/");
+        // the menu is a list of buttons: no need to summon a keyboard on touch
+        if (finePointer()) input.current?.focus({ preventScroll: true });
+      } else {
+        setPanel(which);
+      }
+    },
+  }));
+
+  // Keep the highlighted mirror scrolled with the real input on long lines.
+  useEffect(() => {
+    if (mirror.current && input.current) mirror.current.scrollLeft = input.current.scrollLeft;
+  });
+
+  useEffect(() => {
+    menu.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  const change = (next: string) => {
+    setValue(next);
+    setDismissed(false);
+    setCursor(null);
+  };
+
+  const submit = (text: string) => {
+    const trimmed = text.trim();
+    setValue("");
+    setCursor(null);
+    setDismissed(false);
+    if (!trimmed) return;
+    // on a phone, get the keyboard out of the way of the answer
+    if (!finePointer()) input.current?.blur();
+    onRun(trimmed);
+  };
+
+  const accept = (suggestion: Suggestion) => {
+    const def = findCommand(suggestion.insert.slice(1).split(" ")[0]);
+    const wantsArg = completion.mode === "command" && Boolean(def?.args);
+    change(wantsArg ? `${suggestion.insert} ` : suggestion.insert);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const { key } = event;
+
+    if (key === "l" && event.ctrlKey && !event.metaKey && !event.altKey && isMac()) {
+      event.preventDefault();
+      submit("/clear");
+      return;
+    }
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+    if (key === "Enter") {
+      event.preventDefault();
+      const chosen = menuOpen && active >= 0 ? completion.items[active] : undefined;
+      submit(chosen ? chosen.insert : value);
+      return;
+    }
+
+    if (key === "Tab" && !event.shiftKey) {
+      const target = menuOpen ? completion.items[Math.max(0, active)] : ghost ? completion.items[0] : undefined;
+      if (!target) return; // nothing to complete: let Tab move focus as usual
+      event.preventDefault();
+      accept(target);
+      return;
+    }
+
+    if (key === "ArrowRight" && ghost && input.current?.selectionStart === value.length) {
+      event.preventDefault();
+      accept(completion.items[Math.max(0, completion.initial)]);
+      return;
+    }
+
+    if (key === "ArrowDown" || key === "ArrowUp") {
+      const delta = key === "ArrowDown" ? 1 : -1;
+      if (menuOpen) {
+        event.preventDefault();
+        const count = completion.items.length;
+        setActive((index) => (index + delta + (index === -1 && delta === -1 ? 1 : 0) + count) % count);
+        return;
+      }
+      if (history.length === 0) return;
+      event.preventDefault();
+      if (cursor === null) {
+        if (delta === 1) return;
+        draft.current = value;
+        setCursor(history.length - 1);
+        setValue(history[history.length - 1]);
+      } else {
+        const next = cursor + delta;
+        if (next >= history.length) {
+          setCursor(null);
+          setValue(draft.current);
+        } else if (next >= 0) {
+          setCursor(next);
+          setValue(history[next]);
+        }
+      }
+      setDismissed(true);
+      return;
+    }
+
+    if (key === "Escape") {
+      if (menuOpen) setDismissed(true);
+      else if (value) change("");
+      else input.current?.blur();
+      event.preventDefault();
+    }
+  };
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    submit(value);
+  };
+
+  // What the input says, coloured: the command, its arguments, the ghost.
+  const space = value.indexOf(" ");
+  const head = value.startsWith("/") ? (space === -1 ? value : value.slice(0, space)) : "";
+  const known = head ? Boolean(findCommand(head.slice(1))) || (space === -1 && completion.items.length > 0) : false;
+  const effort = effortOf(prefs.effort);
+  const model = modelOf(prefs.model);
+  let lastGroup = "";
+
+  return (
+    <div className={s.composer} data-effort={prefs.effort}>
+      <div className={s.inner}>
+        {panel && (
+          <Selector
+            panel={panel}
+            prefs={prefs}
+            onUnlock={onUnlock}
+            onPreviewTheme={onPreviewTheme}
+            onClose={() => {
+              setPanel(null);
+              if (finePointer()) input.current?.focus({ preventScroll: true });
+            }}
+            onChoose={(id) => {
+              setPanel(null);
+              if (finePointer()) input.current?.focus({ preventScroll: true });
+              onRun(`/${panel} ${id}`);
+            }}
+          />
+        )}
+
+        {menuOpen && (
+          <div className={s.panel} data-panel="commands">
+            <ul ref={menu} id="command-menu" className={s.menu} role="listbox" aria-label="Commands">
+              {completion.items.map((item, index) => {
+                const heading = item.group && item.group !== lastGroup ? item.group : "";
+                if (item.group) lastGroup = item.group;
+                return (
+                  <li
+                    key={item.insert}
+                    id={`sug-${index}`}
+                    role="option"
+                    aria-selected={index === active}
+                    className={s.suggestion}
+                    data-active={index === active}
+                    data-heading={heading || undefined}
+                    onPointerMove={() => setActive(index)}
+                    onPointerDown={(event) => event.preventDefault()}
+                    onClick={() => submit(item.insert)}
+                  >
+                    <span className={s.sugLabel}>
+                      {item.label}
+                      {item.arg && <span className={s.sugArg}> {item.arg}</span>}
+                    </span>
+                    <span className={s.sugHint}>{item.hint}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className={s.panelFoot}>
+              <span className={s.keysOnly}>↑↓ to select · Tab to complete · Enter to run · Esc to dismiss</span>
+              <span className={s.touchOnly}>Tap a command to run it</span>
+            </p>
+          </div>
+        )}
+
+        <form className={s.form} onSubmit={onSubmit} role="search" aria-label="Ask CrisGPT">
+          <span className={s.mark} aria-hidden="true">
+            ›
+          </span>
+          <div className={s.field}>
+            <div ref={mirror} className={s.mirror} aria-hidden="true">
+              {head ? (
+                <>
+                  <span className={known ? s.tokCommand : s.tokUnknown}>{head}</span>
+                  <span className={s.tokArg}>{value.slice(head.length)}</span>
+                </>
+              ) : (
+                <span>{value}</span>
+              )}
+              {ghost && <span className={s.ghost}>{ghost}</span>}
+              {!value && (
+                <span className={s.placeholder}>
+                  Ask about the work<span className={s.placeholderMore}>, or type / for commands</span>
+                </span>
+              )}
+            </div>
+            <label htmlFor="prompt" className="visually-hidden">
+              Ask CrisGPT a question or type a command
+            </label>
+            <input
+              ref={input}
+              id="prompt"
+              className={s.input}
+              type="text"
+              value={value}
+              onChange={(event) => change(event.target.value)}
+              onKeyDown={onKeyDown}
+              onScroll={() => {
+                if (mirror.current && input.current) mirror.current.scrollLeft = input.current.scrollLeft;
+              }}
+              role="combobox"
+              aria-expanded={menuOpen}
+              aria-controls="command-menu"
+              aria-autocomplete="list"
+              aria-activedescendant={menuOpen && active >= 0 ? `sug-${active}` : undefined}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              enterKeyHint="go"
+            />
+          </div>
+          <button type="submit" className={s.send} aria-label="Run">
+            ↵
+          </button>
+        </form>
+
+        <div className={s.status}>
+          <button
+            type="button"
+            className={s.pill}
+            aria-haspopup="listbox"
+            aria-expanded={panel === "model"}
+            onClick={() => setPanel(panel === "model" ? null : "model")}
+          >
+            <span className="visually-hidden">Model: </span>
+            {model.label}
+          </button>
+          <button
+            type="button"
+            className={`${s.pill} ${s.pillEffort}`}
+            aria-haspopup="listbox"
+            aria-expanded={panel === "effort"}
+            onClick={() => setPanel(panel === "effort" ? null : "effort")}
+          >
+            <span className="visually-hidden">Noodle effort: </span>
+            <span className={s.pillBowl} aria-hidden="true">
+              {effort.bowl.trim()}
+            </span>{" "}
+            {effort.label}
+          </button>
+          <span className={s.meter} title="Attention span: how full this session's context window is">
+            <span className={s.meterLabel}>attention span </span>
+            {attention}%
+            {attention >= 100 && <span className={s.meterFull}> · exceeded. going outside recommended</span>}
+          </span>
+          <span className={s.meter}>
+            {noodles} <span className={s.meterLabel}>noodles consumed</span>
+          </span>
+          <button
+            type="button"
+            className={`${s.pill} ${s.pillMenu}`}
+            aria-label="Open the command menu"
+            onClick={() => {
+              setPanel(null);
+              if (menuOpen) change("");
+              else {
+                setDismissed(false);
+                setValue("/");
+                if (finePointer()) input.current?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            / <span className={s.meterLabel}>commands</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export default Composer;

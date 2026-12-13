@@ -1,0 +1,314 @@
+import { useEffect, useRef, useState } from "react";
+import { Art } from "../art/Art";
+import { prefersReducedMotion, useFrames } from "../art/motion";
+import { Cmd, KV, Lead, Next, P, Title } from "../present";
+import { useBlock } from "../context";
+import type { ViewProps } from "../types";
+import s from "../terminal.module.css";
+
+/**
+ * The hidden commands. None of these are in /help; they are for people who
+ * type things to see what happens. Loaded on first use.
+ */
+
+const STEAM = ["    ~    ~   ~    ", "   ~    ~    ~    ", "    ~   ~     ~   ", "     ~    ~  ~    "];
+const STEAM_2 = ["   ~    ~    ~    ", "    ~    ~  ~     ", "   ~   ~    ~     ", "    ~   ~   ~     "];
+
+function Noodles() {
+  const frame = useFrames(STEAM.length, 380, true);
+  return (
+    <>
+      <Art
+        className={s.eggArt}
+        label="A steaming bowl of noodles"
+        lines={[
+          STEAM[frame],
+          STEAM_2[frame],
+          " .______________. ",
+          "  \\ ≋≋≋≋≋≋≋≋≋≋ /  ",
+          "   \\ ≋≋≋≋≋≋≋≋ /   ",
+          "    `--------'    ",
+        ]}
+      />
+      <Lead>The reason behind all this engineering.</Lead>
+      <KV
+        rows={[
+          { k: "noodle dependency", v: "Critical" },
+          { k: "broth availability", v: "99.99%" },
+          { k: "production readiness", v: "Al dente" },
+          { k: "funding model", v: "Writing code" },
+          { k: "nutritional review", v: "Deferred indefinitely" },
+        ]}
+      />
+      <Next>
+        <Cmd chip to="why noodles?" />
+        <Cmd chip to="/effort" />
+      </Next>
+    </>
+  );
+}
+
+const SERVICES = ["problem", "gateway", "auth", "users", "orders", "cart", "billing", "email", "search", "notify", "audit", "config", "tracing"];
+const PER_ROW = 4;
+
+/** Draws the first `count` services as boxes, four to a row, wired together. */
+function diagram(count: number): string {
+  const box = (name: string) => `[${name.padStart(Math.floor((9 + name.length) / 2)).padEnd(9)}]`;
+  const lines: string[] = [];
+  for (let start = 0; start < count; start += PER_ROW) {
+    const row = SERVICES.slice(start, Math.min(count, start + PER_ROW));
+    if (start > 0) lines.push(row.map(() => "     │     ").join("  "));
+    lines.push(row.map(box).join("──"));
+  }
+  if (count >= 9) lines.push("", `   (db-1)${count >= 11 ? "   (db-2)" : ""}${count >= 13 ? "   (db-3)" : ""}`);
+  return lines.join("\n");
+}
+
+function Microservices() {
+  const [count, setCount] = useState(1);
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      setCount(SERVICES.length);
+      return;
+    }
+    const timer = window.setInterval(() => setCount((n) => (n >= SERVICES.length ? n : n + 1)), 320);
+    return () => window.clearInterval(timer);
+  }, []);
+  const done = count >= SERVICES.length;
+  return (
+    <>
+      <Lead>You had one problem.</Lead>
+      <pre className={s.diagram} aria-hidden="true">
+        {diagram(count)}
+      </pre>
+      <p className="visually-hidden">A diagram that grows from one box to thirteen connected services and three databases.</p>
+      <P dim>
+        services {String(count - 1).padStart(2, "0")} · databases {count >= 13 ? 3 : count >= 11 ? 2 : count >= 9 ? 1 : 0} · problems{" "}
+        {String(count).padStart(2, "0")}
+      </P>
+      {done && (
+        <P>
+          You now have twelve services, three databases, and a distributed tracing problem.
+          <br />
+          Congratulations.
+        </P>
+      )}
+      <Next>
+        <Cmd chip to="/kafka" />
+        <Cmd chip to="/rust" />
+        <Cmd chip to="what do you think about software architecture?">
+          a real opinion
+        </Cmd>
+      </Next>
+    </>
+  );
+}
+
+/** Three minutes of instant noodles, compressed into six seconds. */
+const SPEED = 30;
+const TARGET = 180;
+
+function verdict(seconds: number): string {
+  const off = seconds - TARGET;
+  if (Math.abs(off) <= 2) return "Al dente. Three minutes on the dot. This is the only estimate I have ever hit.";
+  if (off < -60) return "You are eating a dry brick. Technically edible.";
+  if (off < 0) return `${Math.abs(Math.round(off))} seconds early. Crunchy. Ship it anyway.`;
+  if (off > 45) return "This is soup now. Eventual consistency achieved.";
+  return `${Math.round(off)} seconds late. Soggy. That remains an unreliable estimate.`;
+}
+
+function Game() {
+  const [state, setState] = useState<"idle" | "running" | "done">("idle");
+  const [seconds, setSeconds] = useState(0);
+  const [best, setBest] = useState<number | null>(null);
+  const started = useRef(0);
+
+  useEffect(() => {
+    if (state !== "running") return;
+    let frame = 0;
+    const tick = () => {
+      const elapsed = ((performance.now() - started.current) / 1000) * SPEED;
+      if (elapsed >= 300) {
+        setSeconds(300);
+        setState("done");
+        return;
+      }
+      setSeconds(elapsed);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [state]);
+
+  const press = () => {
+    if (state === "running") {
+      setState("done");
+      const off = Math.abs(seconds - TARGET);
+      setBest((current) => (current === null || off < current ? off : current));
+    } else {
+      started.current = performance.now();
+      setSeconds(0);
+      setState("running");
+    }
+  };
+
+  const shown = Math.floor(seconds);
+  const clock = `${Math.floor(shown / 60)}:${String(shown % 60).padStart(2, "0")}`;
+  // the clock goes dark in the last stretch, or it would just be a reading test
+  const blind = state === "running" && seconds > 120;
+  const filled = Math.min(24, Math.round((seconds / TARGET) * 24));
+
+  return (
+    <div className={s.game} data-keys>
+      <Title kicker="a game about the only cooking I do">Three minutes</Title>
+      <P>Instant noodles take three minutes. Pour the water, then stop the clock at exactly 3:00. It runs fast, and it stops showing you the time after two minutes.</P>
+      <p className={s.gameClock} aria-live="off">
+        {blind ? "-:--" : clock}
+      </p>
+      <p className={s.gameBar} aria-hidden="true">
+        [{"≋".repeat(blind ? 16 : filled)}
+        {"·".repeat(Math.max(0, 24 - (blind ? 16 : filled)))}]
+      </p>
+      <button type="button" className={s.gameButton} onClick={press} autoFocus>
+        {state === "running" ? "eat" : state === "done" ? "pour again" : "pour hot water"}
+      </button>
+      <p role="status" className={s.p}>
+        {state === "done" && `Stopped at ${clock}. ${verdict(seconds)}`}
+      </p>
+      {best !== null && <P dim>Best this session: off by {best.toFixed(1)}s.</P>}
+    </div>
+  );
+}
+
+function Forbidden() {
+  return (
+    <>
+      <Art
+        className={s.eggArt}
+        lines={["  ~  ◉  ~  ◉  ~  ", " .______________. ", "  \\ ≋≋≋≋◉≋≋≋≋≋ /  ", "   `----------'   "]}
+        label="A bowl of broth. It is looking at you."
+      />
+      <Title kicker="not approved for production">Forbidden Broth</Title>
+      <Lead>You weren't supposed to find this.</Lead>
+      <P>
+        Noodle effort is now set past the recommended dosage. The facts stay the same. The commentary no longer answers
+        to anyone.
+      </P>
+      <P dim>A theme came with it. Reasoning without adult supervision.</P>
+      <Next label="proceed">
+        <Cmd chip to="/theme broth">
+          wear the theme
+        </Cmd>
+        <Cmd chip to="/projects">
+          ask it something
+        </Cmd>
+        <Cmd chip to="/effort al dente">
+          return to safety
+        </Cmd>
+      </Next>
+    </>
+  );
+}
+
+/** Eggs that are only a few lines. `[lead, ...rest]`, with later runs getting later variants. */
+const LINES: Record<string, string[][]> = {
+  sudo: [
+    ["Permission denied.", "Even I don't have root access to my life."],
+    ["Permission denied.", "This incident will be reported. To me. I will ignore it."],
+    ["Still no. Asking louder is not a privilege escalation."],
+  ],
+  coffee: [
+    ["Dependency missing.", "Application continues in degraded mode."],
+    ["Dependency still missing.", "Retrying with exponential backoff. Next attempt: morning."],
+  ],
+  therapy: [
+    ["Have you tried creating another side project?", "Warning: this is not a sustainable solution."],
+    ["Session notes: patient opened a new repository mid-sentence."],
+  ],
+  rust: [
+    ["Rewriting the kitchen in Rust…", "The noodles are now memory-safe.", "The chef is still questionable."],
+    ["The borrow checker has rejected the broth.", "It was borrowed mutably by two spoons."],
+  ],
+  kafka: [
+    ["Producing noodle.cooked.v1", "Consumer group: hungry-developers", "Lag: concerning."],
+    ["Producing noodle.cooked.v2", "Schema registry: unreachable.", "Lag: you are the lag now."],
+  ],
+  "touch-grass": [
+    ["Feature not implemented.", "Outdoor environment not detected."],
+    ["Outdoor environment still not detected.", "Have you tried turning the sun off and on again?"],
+  ],
+  exit: [
+    ["You're free to leave.", "The side quests will still be here."],
+    ["There is no process to exit. This is a web page. The tab has an ×."],
+  ],
+  "2am": [
+    ["It's that magical hour where you're too tired to code but too stubborn to stop.", "A model has been unlocked. It is not a good idea. It is 2 AM."],
+  ],
+  vim: [["You are now in vim.", "To exit, type /exit. It will not help."]],
+  rm: [["Nice try.", "Everything here is static HTML. The only thing you can delete is your own cache."]],
+  git: [
+    ["git blame: it was me. It is always me."],
+    ["git push --force: rejected. Not on a Friday."],
+  ],
+  ping: [["pong.", "64 bytes of noodles. time=3min"]],
+  pwd: [["/home/alvin/garage", "You are here. So is everything else."]],
+  konami: [["↑ ↑ ↓ ↓ ← → ← → B A", "Thirty extra noodles awarded. They are not redeemable."]],
+};
+
+const NEXT: Record<string, string[]> = {
+  sudo: ["/whoami", "/hire"],
+  coffee: ["/noodles", "/now"],
+  therapy: ["/projects", "/touch-grass"],
+  rust: ["/stack rust", "/microservices"],
+  kafka: ["/microservices", "/stack"],
+  "touch-grass": ["/exit", "/game"],
+  exit: ["/home", "/projects"],
+  "2am": ["/model 2am", "/writing building-something"],
+  vim: ["/exit"],
+  rm: ["/sudo"],
+  git: ["/github"],
+  ping: ["/now"],
+  pwd: ["ls"],
+  konami: ["/game", "/forbidden"],
+};
+
+function Text({ name, args }: { name: string; args: string[] }) {
+  const { block } = useBlock();
+  if (name === "echo") {
+    return <pre className={s.output}>{args.join(" ") || "…"}</pre>;
+  }
+  if (name === "date") {
+    return (
+      <>
+        <pre className={s.output}>{new Date().toString()}</pre>
+        <P dim>Your clock, not mine. I have no backend to ask.</P>
+      </>
+    );
+  }
+  const variants = LINES[name] ?? [["Nothing happens.", "That is also a result."]];
+  const pool = name === "git" && /push|force/.test(args.join(" ")) ? [variants[1]] : variants;
+  const [lead, ...rest] = pool[Math.min(block.repeat, pool.length - 1)];
+  return (
+    <>
+      <Lead>{lead}</Lead>
+      {rest.map((line) => (
+        <P key={line}>{line}</P>
+      ))}
+      {NEXT[name] && (
+        <Next>
+          {NEXT[name].map((to) => (
+            <Cmd chip key={to} to={to} />
+          ))}
+        </Next>
+      )}
+    </>
+  );
+}
+
+export default function Eggs({ name, args }: ViewProps & { name: string }) {
+  if (name === "noodles") return <Noodles />;
+  if (name === "microservices") return <Microservices />;
+  if (name === "game") return <Game />;
+  if (name === "forbidden") return <Forbidden />;
+  return <Text name={name} args={args} />;
+}

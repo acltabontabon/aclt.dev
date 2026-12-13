@@ -1,0 +1,445 @@
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useLocation, useMatches, useNavigate, useNavigation, type Location } from "react-router-dom";
+import { Head } from "vite-react-ssg";
+import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import Seo from "@/components/Seo";
+import Block from "./Block";
+import Composer, { type ComposerHandle } from "./Composer";
+import { DEFAULT_PREFS, usePrefs } from "./prefs";
+import { effortOf } from "./flavor/efforts";
+import { RUNTIME_LINES } from "./flavor/runtime";
+import { hash } from "./lib/seed";
+import type { Expression } from "./Portrait";
+import { TerminalContext, type TerminalApi } from "./context";
+import { COMMANDS, fromPath } from "./registry";
+import { canonical, hrefFor, resolve, tokens } from "./resolve";
+import { attention, cook, EMPTY, reducer, totalNoodles, type Session } from "./session";
+import type { Block as BlockData, EffortId, ModelId, Prefs, ThemeId } from "./types";
+import type { SearchData, SearchHit } from "./views/System";
+import s from "./terminal.module.css";
+
+interface NavState {
+  /** What the visitor typed, shown as the prompt instead of the canonical command. */
+  input?: string;
+  /** /home: start the transcript over. */
+  reset?: boolean;
+  /** /clear: an empty transcript, nothing run. */
+  bare?: boolean;
+}
+
+// The block the page was rendered with. The server and the browser must give
+// it the same id, and the browser's history key isn't known on the server.
+const INITIAL = "initial";
+
+function routeBlock(location: Location, data: unknown, prefs: Prefs, session: Session, id: string, fresh: boolean): BlockData {
+  const route = fromPath(location.pathname);
+  // 404.html is prerendered once and served for every unknown URL, so the
+  // block the page loads with can't name the path. It is filled in after
+  // hydration (see the effect in Terminal).
+  const generic = !fresh && route.name === "notfound";
+  const { name, args } = generic ? { name: "notfound", args: ["", ""] } : route;
+  const state = location.state as NavState | null;
+  // the first block is seeded by its URL alone, so the prerendered joke and the hydrated one agree
+  // (GitHub Pages serves /garage/ where the build rendered /garage, hence the trim)
+  const here = generic ? "/404" : location.pathname.replace(/\/+$/, "") || "/";
+  const seed = fresh ? hash(`${location.key}${here}`) : hash(here);
+  const key = `${name} ${args.join(" ")}`.trim();
+  return {
+    id,
+    // history state survives a reload, but the server never saw it: only trust it for new blocks
+    input: (fresh ? state?.input : undefined) ?? (name === "notfound" ? args[0] || here : canonical(name, args)),
+    name,
+    args,
+    model: prefs.model,
+    effort: prefs.effort,
+    data,
+    cooking: name === "home" ? undefined : cook(prefs.effort, COMMANDS[name].topic, seed, session.recent),
+    seed,
+    fresh,
+    repeat: fresh ? (session.counts[key] ?? 0) : 0,
+  };
+}
+
+/** Paragraphs of the notebook that contain the words asked about. */
+async function search(query: string): Promise<SearchData> {
+  const index = (await import("../../generated/search-index.json")).default as { slug: string; title: string; paragraphs: string[] }[];
+  const terms = [...new Set(tokens(query).filter((word) => word.length >= 3))];
+  if (terms.length === 0) return { query, terms, hits: [] };
+  const scored: (SearchHit & { score: number })[] = [];
+  for (const post of index) {
+    post.paragraphs.forEach((text, i) => {
+      const lower = text.toLowerCase();
+      const found = terms.filter((term) => lower.includes(term)).length;
+      if (found > 0) scored.push({ slug: post.slug, title: post.title, line: i + 1, text, score: found });
+    });
+  }
+  // every word beats some of the words; otherwise keep the notebook's order
+  const best = Math.max(0, ...scored.map((hit) => hit.score));
+  const hits = scored
+    .filter((hit) => hit.score === best)
+    .map((hit): SearchHit => ({ slug: hit.slug, title: hit.title, line: hit.line, text: hit.text }));
+  return { query, terms, hits };
+}
+
+const MOODS: Record<string, Expression> = {
+  sudo: "brow",
+  microservices: "squint",
+  kafka: "squint",
+  forbidden: "wide",
+  rm: "wide",
+  hire: "brow",
+};
+
+export default function Terminal() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const navigation = useNavigation();
+  const matches = useMatches();
+  const data = matches[matches.length - 1]?.data;
+
+  const [prefs, setPrefs] = usePrefs();
+  const initialKey = useRef(location.key);
+  const blockId = (key: string) => (key === initialKey.current ? INITIAL : key);
+
+  const [session, dispatch] = useReducer(reducer, undefined, () => ({
+    ...EMPTY,
+    blocks: [routeBlock(location, data, DEFAULT_PREFS, EMPTY, INITIAL, false)],
+  }));
+
+  const [mood, setMood] = useState<Expression>("neutral");
+  const [announcement, setAnnouncement] = useState("");
+  const [runtime, setRuntime] = useState(RUNTIME_LINES[0]);
+  const [busy, setBusy] = useState(false);
+  const composer = useRef<ComposerHandle>(null);
+  const counter = useRef(0);
+
+  // Latest values for callbacks that shouldn't be rebuilt on every keystroke.
+  const live = useRef({ session, prefs, location });
+  live.current = { session, prefs, location };
+
+  useEffect(() => {
+    setRuntime(RUNTIME_LINES[Math.floor(Math.random() * RUNTIME_LINES.length)]);
+    // Now that the page is live, tell a lost visitor what they actually asked for.
+    const { location: here, session: current } = live.current;
+    const route = fromPath(here.pathname);
+    const first = current.blocks[0];
+    if (first?.name === "notfound" && route.name === "notfound" && route.args[0]) {
+      dispatch({ type: "reset", blocks: [{ ...first, args: route.args, input: route.args[0] }] });
+    }
+  }, []);
+
+  const react = useCallback((expression: Expression | undefined) => {
+    if (!expression) return;
+    setMood(expression);
+    window.setTimeout(() => setMood("neutral"), 2600);
+  }, []);
+
+  /** Adds a response for a command that has no page of its own. */
+  const addLocal = useCallback(
+    async (input: string, name: string, args: string[]) => {
+      const { session: current, prefs: now } = live.current;
+      const def = COMMANDS[name] ?? COMMANDS.fallback;
+      let blockData: unknown;
+      let finalName = def.name;
+      if (def.name === "search") {
+        setBusy(true);
+        try {
+          blockData = await search(args[0] ?? input);
+        } catch {
+          blockData = undefined;
+        }
+        setBusy(false);
+        if (!(blockData as SearchData | undefined)?.hits.length) finalName = "fallback";
+      }
+      const seed = hash(`${input}${Date.now()}${counter.current}`);
+      const key = `${finalName} ${args.join(" ")}`.trim();
+      dispatch({
+        type: "add",
+        entity: def.entity?.(args),
+        block: {
+          id: `local-${++counter.current}`,
+          input,
+          name: finalName,
+          args,
+          model: now.model,
+          effort: now.effort,
+          data: blockData,
+          // a settings change gets one line in the new voice, not the whole routine
+          cooking: { ...cook(now.effort, COMMANDS[finalName].topic, seed, current.recent), ...(finalName === "set" ? { tail: [] } : {}) },
+          seed,
+          fresh: true,
+          repeat: current.counts[key] ?? 0,
+        },
+      });
+      setAnnouncement(`Response ready: ${input}`);
+      react(MOODS[finalName]);
+    },
+    [react],
+  );
+
+  const unlock = useCallback(
+    (secret: string) => {
+      const { prefs: now } = live.current;
+      if (now.unlocked.includes(secret)) return;
+      if (secret === "forbidden") {
+        // found by pressing down past Extra spicy: switch to it and say so
+        setPrefs({ unlocked: [...new Set([...now.unlocked, "forbidden", "broth"])], effort: "forbidden" });
+        live.current = { ...live.current, prefs: { ...now, effort: "forbidden" } };
+        void addLocal("↓ ↓ ↓", "forbidden", []);
+        return;
+      }
+      setPrefs({ unlocked: [...now.unlocked, secret] });
+    },
+    [addLocal, setPrefs],
+  );
+
+  const run = useCallback(
+    (raw: string) => {
+      const input = raw.trim();
+      if (!input) return;
+      const { session: current, prefs: now, location: here } = live.current;
+      dispatch({ type: "settle" });
+      dispatch({ type: "history", input });
+      const { name, args } = resolve(input, { entity: current.entity });
+
+      if (name === "clear") {
+        dispatch({ type: "reset", blocks: [] });
+        navigate("/", { state: { bare: true } satisfies NavState, replace: here.pathname === "/" });
+        setAnnouncement("Session cleared");
+        return;
+      }
+      if (name === "home") {
+        navigate("/", { state: { reset: true } satisfies NavState });
+        return;
+      }
+
+      if (name === "effort" || name === "model" || name === "theme") {
+        const value = args[0];
+        if (!value) {
+          composer.current?.open(name);
+          return;
+        }
+        if (value.startsWith("?")) {
+          void addLocal(input, "set", [`unknown-${name}`, value.slice(1)]);
+          return;
+        }
+        if (name === "effort") {
+          const unlocked = value === "forbidden" ? [...new Set([...now.unlocked, "forbidden", "broth"])] : now.unlocked;
+          setPrefs({ effort: value as EffortId, unlocked });
+          react(value === "forbidden" ? "wide" : effortOf(value as EffortId).depth >= 3 ? "brow" : undefined);
+        } else if (name === "model") {
+          setPrefs({ model: value as ModelId, unlocked: value === "2am" ? [...new Set([...now.unlocked, "2am"])] : now.unlocked });
+        } else {
+          setPrefs({ theme: value as ThemeId, unlocked: value === "broth" ? [...new Set([...now.unlocked, "broth"])] : now.unlocked });
+        }
+        // the confirmation is cooked with the new setting, which is the point
+        live.current = { ...live.current, prefs: { ...now, [name]: value } };
+        void addLocal(input, "set", [name, value]);
+        return;
+      }
+
+      if (name === "forbidden") {
+        setPrefs({ unlocked: [...new Set([...now.unlocked, "forbidden", "broth"])], effort: "forbidden" });
+        live.current = { ...live.current, prefs: { ...now, effort: "forbidden" } };
+      }
+      if (name === "2am") setPrefs({ unlocked: [...new Set([...now.unlocked, "2am"])] });
+
+      const path = COMMANDS[name]?.path?.(args);
+      if (path) {
+        navigate(path, { state: { input } satisfies NavState });
+        return;
+      }
+      void addLocal(input, name, args);
+    },
+    [addLocal, navigate, react, setPrefs],
+  );
+
+  // A new history entry is a new block; an old one is a place to scroll back to.
+  useEffect(() => {
+    const state = location.state as NavState | null;
+    const { session: current, prefs: now } = live.current;
+    if (state?.bare) {
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    const id = blockId(location.key);
+    if (current.blocks.some((block) => block.id === id)) {
+      if (id !== INITIAL || current.blocks.length > 1) {
+        document.getElementById(`b-${id}`)?.scrollIntoView({ block: "start" });
+      }
+      return;
+    }
+    const block = routeBlock(location, data, now, current, id, true);
+    const def = COMMANDS[block.name];
+    if (state?.reset) {
+      dispatch({ type: "reset", blocks: [{ ...block, fresh: false }] });
+      window.scrollTo({ top: 0 });
+    } else {
+      dispatch({ type: "add", block, entity: def.entity?.(block.args) });
+    }
+    setAnnouncement(`Response ready: ${block.input}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+
+  // A shared link can carry a hidden command: acltabontabon.com/#noodles
+  useEffect(() => {
+    const word = decodeURIComponent(window.location.hash.slice(1));
+    const def = /^[a-z0-9-]+$/.test(word) ? COMMANDS[word] : undefined;
+    if (def && !def.path && def.group === "hidden" && def.summary === "") {
+      const timer = window.setTimeout(() => run(`/${word}`), 600);
+      return () => window.clearTimeout(timer);
+    }
+  }, [run]);
+
+  // The undocumented model only exists in the small hours.
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour >= 1 && hour < 4) unlock("2am");
+  }, [unlock]);
+
+  // Any key or tap ends a reveal; a printable key anywhere starts a prompt.
+  useEffect(() => {
+    const settle = () => dispatch({ type: "settle" });
+    const onKey = (event: KeyboardEvent) => {
+      settle();
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable], [role=listbox]")) return;
+      if (event.key.length !== 1 || event.key === " ") return;
+      composer.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", settle, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", settle);
+    };
+  }, []);
+
+  // Keep the composer above the on-screen keyboard.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const update = () => {
+      const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      document.documentElement.style.setProperty("--keyboard", `${covered}px`);
+    };
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  const onSettle = useCallback((id: string) => dispatch({ type: "settle", id }), []);
+  const onNoodles = useCallback((id: string, count: number) => dispatch({ type: "noodles", id, count }), []);
+  const onRecook = useCallback((id: string) => {
+    const { prefs: now, session: current } = live.current;
+    const block = current.blocks.find((b) => b.id === id);
+    if (!block) return;
+    dispatch({
+      type: "recook",
+      id,
+      model: now.model,
+      effort: now.effort,
+      cooking: cook(now.effort, COMMANDS[block.name].topic, block.seed + 1, current.recent),
+    });
+  }, []);
+
+  const previewTheme = useCallback((theme: string | null) => {
+    document.documentElement.dataset.theme = theme ?? live.current.prefs.theme;
+  }, []);
+
+  const api = useMemo<TerminalApi>(
+    () => ({
+      run,
+      hrefFor,
+      prefs,
+      setPrefs,
+      openPanel: (panel) => composer.current?.open(panel),
+      mood,
+    }),
+    [run, prefs, setPrefs, mood],
+  );
+
+  const route = fromPath(location.pathname);
+  const seo = COMMANDS[route.name].seo?.(route.args, data) ?? { path: location.pathname };
+  const bare = session.blocks.length === 0;
+  const waiting = navigation.state === "loading" || busy;
+
+  return (
+    <TerminalContext.Provider value={api}>
+      <Seo {...seo} />
+      {/* The art is drawn in this font's metrics; fetch it before the first paint needs it. */}
+      <Head>
+        <link rel="preload" as="font" type="font/woff2" href={geistMono} crossOrigin="anonymous" />
+      </Head>
+      <div className={s.terminal}>
+        <a className={s.skip} href="#main-content">
+          Skip to content
+        </a>
+        <header className={s.topbar}>
+          <a
+            className={s.wordmark}
+            href="/"
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+              event.preventDefault();
+              run("/home");
+            }}
+            aria-label="act. — home"
+          >
+            act<span>.</span>
+          </a>
+          <span className={s.barPath}>/ personal runtime</span>
+          <span className={s.barStatus}>{runtime}</span>
+        </header>
+
+        <main id="main-content" className={s.main} tabIndex={-1} aria-busy={waiting}>
+          {session.blocks.map((block, index) => (
+            <Block
+              key={block.id}
+              block={block}
+              first={index === 0}
+              last={index === session.blocks.length - 1}
+              arrive={block.id !== INITIAL}
+              prefs={prefs}
+              noodles={session.noodles[block.id]}
+              onSettle={onSettle}
+              onNoodles={onNoodles}
+              onRecook={onRecook}
+            />
+          ))}
+          {bare && !waiting && (
+            <p className={s.ready}>
+              Session cleared. The side quests will still be here.
+              <span className={s.caret} aria-hidden="true" />
+            </p>
+          )}
+          {waiting && (
+            <p className={s.ready}>
+              Consulting the broth…
+              <span className={s.caret} aria-hidden="true" />
+            </p>
+          )}
+        </main>
+
+        <Composer
+          ref={composer}
+          prefs={prefs}
+          history={session.history}
+          attention={attention(session)}
+          noodles={totalNoodles(session)}
+          onRun={run}
+          onUnlock={unlock}
+          onPreviewTheme={previewTheme}
+        />
+        <div className="visually-hidden" role="status" aria-live="polite">
+          {announcement}
+        </div>
+      </div>
+    </TerminalContext.Provider>
+  );
+}

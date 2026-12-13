@@ -8,7 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
-import { schemaFor } from "./schema.mjs";
+import { profileFile, schemaFor } from "./schema.mjs";
+import { screenshotGrid } from "./ascii.mjs";
 import { intrinsicSize, renderMarkdown } from "./markdown.mjs";
 import { resolveVersion } from "./releases.mjs";
 
@@ -21,6 +22,29 @@ function readingTime(text) {
   if (words < 360) return "1 min read";
   return `${Math.floor(words / 180)} min read`;
 }
+
+/**
+ * A post's body as plain paragraphs, for the terminal's grep-style search.
+ * Kept out of the index the app loads eagerly: fetched on the first question
+ * the resolver can't place.
+ */
+function plainParagraphs(markdown) {
+  return markdown
+    .replace(/```[\s\S]*?```/g, "")
+    .split(/\n\s*\n/)
+    .map((block) =>
+      block
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/^\s*(?:>+|#{1,6}|[-*]|\d+\.)\s?/gm, "")
+        .replace(/[*_`]+/g, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
+    .filter((text) => text && !/^-{3,}$/.test(text));
+}
+
+const searchIndex = [];
 
 async function buildType(type) {
   const schema = schemaFor[type];
@@ -53,6 +77,11 @@ async function buildType(type) {
     if (meta.screenshot) {
       const size = intrinsicSize(meta.screenshot);
       if (size) entry.screenshotSize = size;
+      // The terminal shows this while the real image loads (see scripts/ascii.mjs).
+      entry.ascii = await screenshotGrid(meta.screenshot);
+    }
+    if (type === "blog") {
+      searchIndex.push({ slug, title: meta.title, paragraphs: plainParagraphs(content) });
     }
     fs.writeFileSync(path.join(outDir, `${slug}.json`), JSON.stringify(entry));
     const { html: body, ...summary } = entry;
@@ -66,7 +95,19 @@ async function buildType(type) {
   console.log(`Built ${count} ${type} entries`);
 }
 
+function buildProfile() {
+  const file = path.join(CONTENT_DIR, "profile.yml");
+  // gray-matter is already here for frontmatter; a profile is just frontmatter with no body.
+  const { data } = matter(`---\n${fs.readFileSync(file, "utf-8")}\n---\n`);
+  const result = profileFile.safeParse(data);
+  if (!result.success) throw new Error(`Invalid content/profile.yml: ${result.error.message}`);
+  fs.writeFileSync(path.join(OUT_DIR, "profile.json"), JSON.stringify(result.data));
+  console.log(`Built profile (${result.data.experience.length} experience, ${result.data.topics.length} topics)`);
+}
+
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
 for (const type of Object.keys(schemaFor)) {
   await buildType(type);
 }
+buildProfile();
+fs.writeFileSync(path.join(OUT_DIR, "search-index.json"), JSON.stringify(searchIndex));
