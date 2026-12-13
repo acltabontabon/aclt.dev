@@ -91,7 +91,16 @@ export type RegularId =
   | "quiet" // the quiet regular
   | "nurse" // a night-shift nurse, nothing to do with software
   | "rider" // a delivery rider between orders
-  | "tita"; // runs the sari-sari store two doors down
+  | "tita" // runs the sari-sari store two doors down
+  | "office" // an office worker on the last train home, one of many
+  | "student" // a university student with a thesis and no money
+  | "elder" // Mang Ramon, who has been coming here since before the sign
+  | "baker" // left software for bread two years ago
+  | "dad" // a father, on his night with his daughter
+  | "kid" // his daughter, seven, very serious about noodles
+  | "bea" // two old friends from a company that no longer exists…
+  | "carlo" // …who still meet here after work
+  | "solo"; // someone who simply likes eating ramen alone
 
 /** Who can say something. "stage" is a stage direction: shown in italics, with no name. */
 export type Who = "chef" | "you" | "cat" | "stage" | RegularId;
@@ -208,28 +217,3 @@ export interface Scenario {
   nodes: Readonly<Record<string, Node>>;
 }
 
-/** The small pools around conversations. */
-export interface TalkPools {
-  /** The chef asked something and got no answer: said at most once, then he goes back to work. */
-  silence: Line[];
-  /** Picking a paused conversation back up. */
-  resume: Line[];
-  /** The visitor chose to say nothing. Never a question. */
-  decline: Line[];
-  /** The visitor sits down to be quiet. Said once. */
-  quietOn: Line[];
-  /** The visitor comes back from sitting quietly. */
-  quietOff: Line[];
-  /** The visitor wants to talk; the chef has a question ready. Leads straight into a chat. */
-  open: Line[];
-  /** Pinned to the noticeboard. */
-  notices: string[];
-  /** Said about the cat when petted (on top of LINES.cat). */
-  cat: Line[];
-  /** The cat-safe treat jar. */
-  treat: Line[];
-  /** Found at the bottom of the soup, now and then. */
-  soup: Line[];
-  /** The rubber duck. */
-  duck: Line[];
-}

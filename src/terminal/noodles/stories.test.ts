@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { check, checkAll, createBook, final } from "./talk";
+import { check, checkAll, final } from "./talk";
 import type { Scenario } from "./types";
 
 /**
@@ -15,7 +15,8 @@ const storiesIn = (mod: Record<string, unknown>) => Object.values(mod).filter(Ar
 
 describe("the conversation corpus", () => {
   for (const [path, load] of Object.entries(files)) {
-    if (path.endsWith("index.ts") || path.endsWith("pools.ts")) continue;
+    // pools are lines, not stories; evenings and scripts are the director's (director.test.ts)
+    if (["index.ts", "pools.ts", "evenings.ts", "scripts.ts"].some((name) => path.endsWith(name))) continue;
     it(`${path} is coherent`, async () => {
       const stories = storiesIn(await load());
       expect(stories.length).toBeGreaterThan(0);
@@ -38,40 +39,7 @@ describe("the conversation corpus", () => {
   });
 });
 
-describe("the book of stories", () => {
-  const story = (id: string, extra: Partial<Scenario> = {}): Scenario => ({ id, kind: "chat", theme: "life", start: "a", nodes: { a: { say: [["chef", id]] } }, ...extra });
-
-  it("tells every story before repeating one", () => {
-    const all = ["a", "b", "c", "d"].map((id) => story(id));
-    const book = createBook(all);
-    const told = [book.next("chat", "rain"), book.next("chat", "rain"), book.next("chat", "rain"), book.next("chat", "rain")].map((s) => s?.id);
-    expect(new Set(told).size).toBe(4);
-    expect(book.next("chat", "rain")).toBeDefined();
-  });
-
-  it("puts stories from earlier visits last", () => {
-    const all = ["a", "b", "c"].map((id) => story(id));
-    const book = createBook(all, ["a", "b"]);
-    expect(book.next("chat", "rain")?.id).toBe("c");
-  });
-
-  it("keeps to the weather", () => {
-    const book = createBook([story("dawn-only", { sky: ["dawn"] })]);
-    expect(book.next("chat", "rain")).toBeUndefined();
-    expect(book.next("chat", "dawn")?.id).toBe("dawn-only");
-  });
-
-  it("tells a regular's story in order, one chapter a visit", () => {
-    const scene = (id: string, chapter?: number): Scenario => ({ ...story(id), kind: "scene", guest: "junior", chapter });
-    const all = [scene("one", 1), scene("two", 2), scene("plain")];
-    const first = createBook(all, [], {}, () => 0);
-    expect(first.scene("junior", "rain")?.id).toBe("one");
-    expect(first.scene("junior", "rain")?.id).toBe("plain");
-    expect(first.met()).toEqual({ junior: 1 });
-    const next = createBook(all, first.seen(), first.met(), () => 0);
-    expect(next.scene("junior", "rain")?.id).toBe("two");
-  });
-
+describe("the checks", () => {
   it("finds broken stories", () => {
     const broken: Scenario = {
       id: "broken",

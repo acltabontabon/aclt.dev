@@ -13,6 +13,15 @@ export const REGULARS: Record<RegularId, string> = {
   nurse: "the nurse",
   rider: "the rider",
   tita: "tita",
+  office: "the office worker",
+  student: "the student",
+  elder: "Mang Ramon",
+  baker: "the baker",
+  dad: "the father",
+  kid: "his daughter",
+  bea: "Bea",
+  carlo: "Carlo",
+  solo: "someone eating alone",
 };
 
 /** The name over a line of dialogue. Stage directions have none. */

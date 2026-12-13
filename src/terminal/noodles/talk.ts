@@ -1,12 +1,9 @@
-import type { Node, RegularId, Said, Scenario, Sky } from "./types";
+import type { Node, Said, Scenario } from "./types";
 
 /**
- * A Bowl of Perspective: the pure half of the conversations. What a node
- * says, which story comes up next, and the checks that keep the authored
- * corpus coherent. The half that keeps time lives in Shop.tsx.
- *
- * Nothing here reads anything about the visitor beyond the buttons they
- * pressed in this visit. No profile, no scores, no guessing.
+ * The older conversation corpus (stories/*.ts, as Scenario graphs): what a
+ * beat says, and the checks that keep the corpus coherent. The director
+ * (director.ts) retells these stories between a customer and the chef.
  */
 
 /** One of a beat's interchangeable wordings. */
@@ -16,91 +13,8 @@ export function wording(said: Said, random: () => number = Math.random): string 
   return words[Math.floor(random() * words.length)] ?? words[0];
 }
 
-/** What a node says, given what the visitor has said so far this visit. */
-export const lines = (node: Node, flags: ReadonlySet<string>): readonly Said[] => (node.recall && flags.has(node.recall.if) ? node.recall.say : node.say);
-
 /** True when nothing follows this node: no question, no carrying on. */
 export const final = (node: Node) => !node.ask?.length && !node.next;
-
-// ——— picking what comes up next ———
-
-export interface Book {
-  /** The next story of this kind, or nothing if none fits right now. */
-  next: (kind: Scenario["kind"], sky: Sky) => Scenario | undefined;
-  /** A scene for a particular regular, if there is one. */
-  scene: (guest: RegularId, sky: Sky) => Scenario | undefined;
-  /** Ids of stories told this visit and before, oldest first, for next time. */
-  seen: () => string[];
-  /** How far along each regular's small story is, for next time. */
-  met: () => Partial<Record<RegularId, number>>;
-}
-
-/** How many story ids are remembered between visits. */
-export const STORY_MEMORY = 160;
-
-export function createBook(
-  all: readonly Scenario[],
-  remembered: readonly string[] = [],
-  met: Partial<Record<RegularId, number>> = {},
-  random: () => number = Math.random,
-): Book {
-  const before = new Set(remembered);
-  const order = [...remembered];
-  const now = new Set<string>();
-  const chapters = { ...met };
-  const advanced = new Set<RegularId>();
-  let lastTheme = "";
-
-  const eligible = (story: Scenario, sky: Sky) => {
-    if (story.sky && !story.sky.includes(sky)) return false;
-    if (story.chapter !== undefined) {
-      const guest = story.guest as RegularId;
-      if (advanced.has(guest)) return false;
-      return story.chapter === (chapters[guest] ?? 0) + 1;
-    }
-    return true;
-  };
-
-  const choose = (pool: Scenario[]): Scenario | undefined => {
-    if (!pool.length) return undefined;
-    // never heard on any visit first, then heard before, then (once the visit has used everything) anything
-    const fresh = pool.filter((story) => !now.has(story.id) && !before.has(story.id));
-    const old = pool.filter((story) => !now.has(story.id));
-    let bag = fresh.length ? fresh : old.length ? old : pool;
-    if (!old.length) for (const story of pool) now.delete(story.id);
-    // a different flavour from last time, when there is one
-    const varied = bag.filter((story) => story.theme !== lastTheme);
-    if (varied.length) bag = varied;
-    let roll = random() * bag.reduce((sum, story) => sum + (story.weight ?? 1), 0);
-    const pick = bag.find((story) => (roll -= story.weight ?? 1) <= 0) ?? bag[bag.length - 1];
-    now.add(pick.id);
-    if (!before.has(pick.id)) {
-      before.add(pick.id);
-      order.push(pick.id);
-    }
-    lastTheme = pick.theme;
-    if (pick.chapter !== undefined && pick.guest) {
-      chapters[pick.guest] = pick.chapter;
-      advanced.add(pick.guest);
-    }
-    return pick;
-  };
-
-  return {
-    next: (kind, sky) => {
-      const pool = all.filter((story) => story.kind === kind && eligible(story, sky));
-      // a regular's next chapter, when one is due, comes before their ordinary visits
-      if (kind === "scene") {
-        const due = pool.filter((story) => story.chapter !== undefined);
-        if (due.length && random() < 0.45) return choose(due);
-      }
-      return choose(pool);
-    },
-    scene: (guest, sky) => choose(all.filter((story) => story.kind === "scene" && story.guest === guest && eligible(story, sky))),
-    seen: () => order.slice(-STORY_MEMORY),
-    met: () => ({ ...chapters }),
-  };
-}
 
 // ——— keeping the corpus honest ———
 

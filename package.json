@@ -6,6 +6,7 @@
   "scripts": {
     "content": "node scripts/build-content.mjs",
     "portrait": "node scripts/portrait.mjs",
+    "noodle-art": "node scripts/noodle-art.mjs",
     "dev": "npm run content && vite",
     "build": "npm run content && vite-react-ssg build && node scripts/generate-sitemap.mjs && node scripts/finalize-404.mjs",
     "preview": "vite preview",
