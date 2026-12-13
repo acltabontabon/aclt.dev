@@ -76,6 +76,41 @@ function withBrow(grid: Grid, which: number[]) {
   }
 }
 
+/**
+ * Headphones, drawn as their own layer: a band hugging the outline of the
+ * hair and a cup on each side of the face. Used by the focus timer.
+ */
+function headphones(): string {
+  const rows = PORTRAIT.length;
+  const cols = PORTRAIT[0].length;
+  const out: string[][] = Array.from({ length: rows }, () => Array(cols).fill(" "));
+  const put = (y: number, x: number, ch: string) => {
+    if (y >= 0 && y < rows && x >= 0 && x < cols) out[y][x] = ch;
+  };
+  for (let y = 0; y <= 13; y++) {
+    const row = PORTRAIT[y];
+    const first = row.search(/\S/);
+    const last = row.length - 1 - [...row].reverse().join("").search(/\S/);
+    if (first < 0) continue;
+    if (y === 0) for (let x = first + 2; x <= last - 2; x++) put(0, x, "▄");
+    put(y, first, "█");
+    put(y, first + 1, y === 0 ? "▄" : "▐");
+    put(y, last, "█");
+    put(y, last - 1, y === 0 ? "▄" : "▌");
+  }
+  for (const [left, right] of [
+    [0, 4],
+    [cols - 5, cols - 1],
+  ]) {
+    for (let x = left; x <= right; x++) {
+      put(14, x, "▄");
+      for (let y = 15; y <= 26; y++) put(y, x, "█");
+      put(27, x, "▀");
+    }
+  }
+  return out.map((row) => row.join("")).join("\n");
+}
+
 function render(grid: Grid, light: boolean, shimmer: number): { skin: string; hair: string } {
   const skin: string[] = [];
   const hair: string[] = [];
@@ -108,7 +143,20 @@ function render(grid: Grid, light: boolean, shimmer: number): { skin: string; ha
   return { skin: skin.join("\n"), hair: hair.join("\n") };
 }
 
-export default function Portrait({ expression = "neutral" }: { expression?: Expression }) {
+export default function Portrait({
+  expression = "neutral",
+  asleep = false,
+  gear,
+  className,
+  label = "A portrait of Alvin in characters: dark hair, heavy brows and eyes, peeking over the edge of the terminal.",
+}: {
+  expression?: Expression;
+  /** Eyes shut, no blinking: the focus timer's idle state. */
+  asleep?: boolean;
+  gear?: "headphones";
+  className?: string;
+  label?: string;
+}) {
   const [blink, setBlink] = useState<"open" | "half" | "closed">("open");
   const [glance, setGlance] = useState(0);
   const [shimmer, setShimmer] = useState(0);
@@ -117,7 +165,7 @@ export default function Portrait({ expression = "neutral" }: { expression?: Expr
 
   // Blinks, the occasional double blink, and once in a while a raised brow.
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || asleep) return;
     let timers: number[] = [];
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
     const once = (at: number) => {
@@ -143,7 +191,7 @@ export default function Portrait({ expression = "neutral" }: { expression?: Expr
       timers.forEach((t) => window.clearTimeout(t));
       window.clearInterval(drift);
     };
-  }, []);
+  }, [asleep]);
 
   // The eyes follow the pointer, by one character at most.
   useEffect(() => {
@@ -165,17 +213,18 @@ export default function Portrait({ expression = "neutral" }: { expression?: Expr
     withGlance(grid, glance);
     if (mood === "brow") withBrow(grid, [1]);
     if (mood === "wide") withBrow(grid, [0, 1]);
-    if (blink === "closed") withBlink(grid, "full");
+    if (blink === "closed" || asleep) withBlink(grid, "full");
     else if (blink === "half" || mood === "squint") withBlink(grid, "half");
     return { dark: render(grid, false, shimmer), light: render(grid, true, shimmer) };
-  }, [blink, glance, mood, shimmer]);
+  }, [blink, glance, mood, shimmer, asleep]);
+  const band = useMemo(() => (gear === "headphones" ? headphones() : ""), [gear]);
 
   return (
     <div
       ref={ref}
-      className={s.portrait}
+      className={[s.portrait, className].filter(Boolean).join(" ")}
       role="img"
-      aria-label="A portrait of Alvin in characters: dark hair, heavy brows and eyes, peeking over the edge of the terminal."
+      aria-label={label}
     >
       <pre className={`${s.portraitLayer} ${s.portraitHair} ${s.onDark}`} aria-hidden="true">
         {layers.dark.hair}
@@ -186,6 +235,11 @@ export default function Portrait({ expression = "neutral" }: { expression?: Expr
       <pre className={`${s.portraitLayer} ${s.portraitSkin} ${s.onLight}`} aria-hidden="true">
         {layers.light.skin}
       </pre>
+      {band && (
+        <pre className={`${s.portraitLayer} ${s.portraitGear}`} aria-hidden="true">
+          {band}
+        </pre>
+      )}
     </div>
   );
 }

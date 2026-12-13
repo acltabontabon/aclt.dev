@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useLocation, useMatches, useNavigate, useNavigation, type Location } from "react-router-dom";
 import { Head } from "vite-react-ssg";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
@@ -9,9 +9,10 @@ import { DEFAULT_PREFS, usePrefs } from "./prefs";
 import { effortOf } from "./flavor/efforts";
 import { RUNTIME_LINES } from "./flavor/runtime";
 import { hash } from "./lib/seed";
+import { useFocusClock } from "@/skills/focus/clock";
 import type { Expression } from "./Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
-import { COMMANDS, fromPath } from "./registry";
+import { COMMANDS, fromPath, SECRETS } from "./registry";
 import { canonical, hrefFor, resolve, tokens } from "./resolve";
 import { attention, cook, EMPTY, reducer, totalNoodles, type Session } from "./session";
 import type { Block as BlockData, EffortId, ModelId, Prefs, ThemeId } from "./types";
@@ -53,7 +54,7 @@ function routeBlock(location: Location, data: unknown, prefs: Prefs, session: Se
     model: prefs.model,
     effort: prefs.effort,
     data,
-    cooking: name === "home" ? undefined : cook(prefs.effort, COMMANDS[name].topic, seed, session.recent),
+    cooking: name === "home" ? undefined : cook(prefs.effort, COMMANDS[name].topic, seed, session.recent, COMMANDS[name].skill),
     seed,
     fresh,
     repeat: fresh ? (session.counts[key] ?? 0) : 0,
@@ -98,6 +99,8 @@ export default function Terminal() {
   const data = matches[matches.length - 1]?.data;
 
   const [prefs, setPrefs] = usePrefs();
+  // the focus timer keeps running while other commands do
+  const focus = useFocusClock();
   const initialKey = useRef(location.key);
   const blockId = (key: string) => (key === initialKey.current ? INITIAL : key);
 
@@ -165,7 +168,7 @@ export default function Terminal() {
           effort: now.effort,
           data: blockData,
           // a settings change gets one line in the new voice, not the whole routine
-          cooking: { ...cook(now.effort, COMMANDS[finalName].topic, seed, current.recent), ...(finalName === "set" ? { tail: [] } : {}) },
+          cooking: { ...cook(now.effort, COMMANDS[finalName].topic, seed, current.recent, COMMANDS[finalName].skill), ...(finalName === "set" ? { tail: [] } : {}) },
           seed,
           fresh: true,
           repeat: current.counts[key] ?? 0,
@@ -201,6 +204,9 @@ export default function Terminal() {
       dispatch({ type: "settle" });
       dispatch({ type: "history", input });
       const { name, args } = resolve(input, { entity: current.entity });
+      // a hidden skill, once found, gets its row in /skills
+      const found = COMMANDS[name];
+      if (found?.skill && found.group === "hidden") unlock(`skill:${found.skill.id}`);
 
       if (name === "clear") {
         dispatch({ type: "reset", blocks: [] });
@@ -251,7 +257,7 @@ export default function Terminal() {
       }
       void addLocal(input, name, args);
     },
-    [addLocal, navigate, react, setPrefs],
+    [addLocal, navigate, react, setPrefs, unlock],
   );
 
   // A new history entry is a new block; an old one is a place to scroll back to.
@@ -283,9 +289,16 @@ export default function Terminal() {
 
   // A shared link can carry a hidden command: acltabontabon.com/#noodles
   useEffect(() => {
-    const word = decodeURIComponent(window.location.hash.slice(1));
+    // a greeting link carries its payload in the hash: that is never a command
+    if (fromPath(window.location.pathname).name === "greet") return;
+    let word = "";
+    try {
+      word = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return;
+    }
     const def = /^[a-z0-9-]+$/.test(word) ? COMMANDS[word] : undefined;
-    if (def && !def.path && def.group === "hidden" && def.summary === "") {
+    if (def && !def.path && def.group === "hidden" && SECRETS.includes(def.name)) {
       const timer = window.setTimeout(() => run(`/${word}`), 600);
       return () => window.clearTimeout(timer);
     }
@@ -305,7 +318,7 @@ export default function Terminal() {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable], [role=listbox]")) return;
+      if (target?.closest("input, textarea, select, [contenteditable], [role=listbox], [data-keys]")) return;
       if (event.key.length !== 1 || event.key === " ") return;
       composer.current?.focus();
     };
@@ -334,7 +347,7 @@ export default function Terminal() {
   }, []);
 
   const onSettle = useCallback((id: string) => dispatch({ type: "settle", id }), []);
-  const onNoodles = useCallback((id: string, count: number) => dispatch({ type: "noodles", id, count }), []);
+  const onNoodles = useCallback((id: string, count: number) => startTransition(() => dispatch({ type: "noodles", id, count })), []);
   const onRecook = useCallback((id: string) => {
     const { prefs: now, session: current } = live.current;
     const block = current.blocks.find((b) => b.id === id);
@@ -344,7 +357,7 @@ export default function Terminal() {
       id,
       model: now.model,
       effort: now.effort,
-      cooking: cook(now.effort, COMMANDS[block.name].topic, block.seed + 1, current.recent),
+      cooking: cook(now.effort, COMMANDS[block.name].topic, block.seed + 1, current.recent, COMMANDS[block.name].skill),
     });
   }, []);
 
@@ -435,6 +448,7 @@ export default function Terminal() {
           onRun={run}
           onUnlock={unlock}
           onPreviewTheme={previewTheme}
+          focus={focus}
         />
         <div className="visually-hidden" role="status" aria-live="polite">
           {announcement}

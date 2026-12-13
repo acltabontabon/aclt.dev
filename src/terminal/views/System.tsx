@@ -25,6 +25,16 @@ const HELP: { group: string; rows: [string, string][] }[] = [
     ],
   },
   {
+    group: "skills",
+    rows: [
+      ["/skills", "Useful side quests that run in your browser"],
+      ["/escape [year]", "Plan leave around Philippine holidays"],
+      ["/focus [minutes]", "A focus timer that keeps running"],
+      ["/json [json]", "Format, validate and compare JSON"],
+      ["/greet [occasion]", "Make a greeting someone opens as a link"],
+    ],
+  },
+  {
     group: "runtime",
     rows: [
       ["/model [name]", "Change CrisGPT's personality"],
@@ -37,6 +47,7 @@ const HELP: { group: string; rows: [string, string][] }[] = [
     rows: [
       ["/home", "Back to the welcome"],
       ["/clear", "Clear the session"],
+      ["/privacy", "What this site keeps in your browser"],
       ["/help", "This list"],
     ],
   },

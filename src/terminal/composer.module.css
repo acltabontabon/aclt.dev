@@ -152,6 +152,24 @@
   overflow: hidden;
 }
 
+.pillFocus {
+  color: var(--tint);
+  font-variant-numeric: tabular-nums;
+
+  &[data-phase="short"],
+  &[data-phase="long"] {
+    color: var(--sand);
+  }
+
+  &[data-paused] {
+    color: var(--fg-3);
+  }
+
+  &::after {
+    content: none !important;
+  }
+}
+
 .pill {
   color: var(--fg-2);
   transition: color 0.15s;

@@ -4,7 +4,8 @@ import { parseEffort } from "./flavor/efforts";
 import { parseModel } from "./flavor/models";
 import { parseTheme } from "./flavor/runtime";
 import { distance } from "./lib/seed";
-import { COMMANDS, EGGS, findCommand, KNOWN_WORDS } from "./registry";
+import { SKILLS } from "@/skills/catalog";
+import { COMMANDS, findCommand, KNOWN_WORDS, SECRETS } from "./registry";
 
 /**
  * Turns what a visitor typed into a command and its arguments.
@@ -116,6 +117,8 @@ function nearest(word: string): string {
 function withArgs(name: string, rest: string): Resolved {
   const text = rest.trim();
   if (!text) return { name, args: [] };
+  // pasted JSON, a regex, a token: passed through exactly as typed
+  if (COMMANDS[name]?.raw) return { name, args: [text] };
   switch (name) {
     case "projects": {
       const found = matchProject(text);
@@ -159,7 +162,7 @@ function slash(input: string): Resolved {
   const word = (head ?? "").toLowerCase();
   if (!word) return { name: "help", args: [] };
   const def = findCommand(word);
-  if (def) return withArgs(def.name, rest.join(" "));
+  if (def) return withArgs(def.name, def.raw ? input.slice(1).trim().slice(head.length) : rest.join(" "));
   return { name: "notfound", args: [`/${word}`, nearest(word)] };
 }
 
@@ -184,8 +187,10 @@ function shell(text: string): Resolved | undefined {
   }
   // a bare command word, with or without its argument: "projects", "projects habi", "help"
   const def = findCommand(head);
+  // the text has been normalised by now, which would mangle a raw argument
+  if (def?.raw && rest.length > 0) return undefined;
   if (def && (rest.length === 0 || (def.args && rest.length <= 3 && !STOP.has(rest[0])))) {
-    if (rest.length === 0 && def.group === "hidden" && !EGGS.includes(def.name) && !["whoami", "ls", "hire", "meta"].includes(def.name)) {
+    if (rest.length === 0 && def.group === "hidden" && !SECRETS.includes(def.name) && !["whoami", "ls", "hire", "meta"].includes(def.name)) {
       return undefined;
     }
     return withArgs(def.name, arg);
@@ -220,6 +225,13 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
   if (namedPost) return { name: "writing", args: [namedPost.slug] };
 
   if (META.some((pattern) => pattern.test(text))) return { name: "meta", args: [] };
+
+  // Questions a skill can answer: "best time to take a vacation next year?"
+  for (const skill of SKILLS) {
+    for (const intent of skill.intents ?? []) {
+      if (intent.pattern.test(text)) return { name: intent.command, args: intent.args?.(text) ?? [] };
+    }
+  }
 
   // "How does it work?" after looking at a project.
   if (context.entity && refersBack) {

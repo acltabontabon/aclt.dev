@@ -103,13 +103,32 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
     const el = response.current;
     if (!el || block.name === "home") return;
     const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
-    // character art is not reading material
-    let art = 0;
-    el.querySelectorAll<HTMLElement>('[aria-hidden="true"]').forEach((node) => {
-      if (!node.parentElement?.closest('[aria-hidden="true"]')) art += words(node.innerText ?? "");
-    });
-    onNoodles(block.id, Math.max(0, words(el.innerText ?? "") - art));
+    const count = () => {
+      // character art is not reading material
+      let art = 0;
+      el.querySelectorAll<HTMLElement>('[aria-hidden="true"]').forEach((node) => {
+        if (!node.parentElement?.closest('[aria-hidden="true"]')) art += words(node.innerText ?? "");
+      });
+      onNoodles(block.id, Math.max(0, words(el.innerText ?? "") - art));
+    };
+    count();
+    // a skill's interface loads a moment later; count it once it has arrived
+    const timer = window.setTimeout(count, 1500);
+    return () => window.clearTimeout(timer);
   }, [block.id, block.name, block.seed, block.model, block.effort, onNoodles]);
+
+  // The response, built once per block and cooking. Keeping the element the
+  // same across the block's other re-renders (noodle counts, "last") means a
+  // lazily loaded view that is still hydrating never receives an update.
+  const View = def.View;
+  const content = useMemo(
+    () => (
+      <Suspense fallback={<p className={s.dim}>Opening a drawer that is not usually opened…</p>}>
+        <View args={block.args} data={block.data} />
+      </Suspense>
+    ),
+    [View, block.args, block.data],
+  );
 
   const stale = last && !welcome && (block.model !== prefs.model || block.effort !== prefs.effort);
   const repeat = REPEATS[Math.min(block.repeat, REPEATS.length - 1)];
@@ -140,9 +159,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
           data-fresh={block.fresh}
           style={{ "--step": `${effort.step}ms` } as CSSProperties}
         >
-          <Suspense fallback={<p className={s.dim}>Opening a drawer that is not usually opened…</p>}>
-            <def.View args={block.args} data={block.data} />
-          </Suspense>
+          {content}
           {repeat && !welcome && <p className={s.aside}>{repeat}</p>}
         </div>
         {!welcome && (

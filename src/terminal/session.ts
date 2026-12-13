@@ -42,7 +42,7 @@ export function reducer(state: Session, action: Action): Session {
         blocks: [...state.blocks.map((b) => (b.fresh ? { ...b, fresh: false } : b)), action.block],
         entity: action.entity ?? state.entity,
         counts: { ...state.counts, [key]: (state.counts[key] ?? 0) + 1 },
-        recent: action.block.cooking ? [...state.recent, action.block.cooking.head].slice(-8) : state.recent,
+        recent: action.block.cooking ? [...state.recent, action.block.cooking.head, ...action.block.cooking.tail].slice(-12) : state.recent,
       };
     }
     case "reset":
@@ -75,9 +75,29 @@ export function reducer(state: Session, action: Action): Session {
  * Picks the line shown while a response "cooks": by effort and topic, seeded
  * so the server and the browser agree, and steering clear of recent ones.
  */
-export function cook(effortId: EffortId, topic: Topic, seed: number, recent: readonly string[] = []): Cooking {
+export function cook(
+  effortId: EffortId,
+  topic: Topic,
+  seed: number,
+  recent: readonly string[] = [],
+  skill?: { id: string; cooking: string[] },
+): Cooking {
   const effort = effortOf(effortId);
   const random = rng(seed);
+  // A skill announces itself; how much of its status it narrates grows with effort.
+  if (skill) {
+    const count = Math.min(skill.cooking.length, [0, 1, 2, 3][effort.depth] ?? 1);
+    const pool = [...skill.cooking];
+    const tail: string[] = [];
+    while (tail.length < count && pool.length > 0) {
+      const fresh = pool.filter((line) => !recent.includes(line));
+      const from = fresh.length > 0 ? fresh : pool;
+      const line = from[Math.floor(random() * from.length) % from.length];
+      tail.push(line);
+      pool.splice(pool.indexOf(line), 1);
+    }
+    return { head: `Invoking skill: ${skill.id}`, tail };
+  }
   // half the time, prefer a line about the subject at hand
   const specific = effort.messages[topic];
   const pool = specific && specific.length > 0 && random() < 0.55 ? specific : effort.messages.general;

@@ -233,10 +233,6 @@ const LINES: Record<string, string[][]> = {
     ["Producing noodle.cooked.v1", "Consumer group: hungry-developers", "Lag: concerning."],
     ["Producing noodle.cooked.v2", "Schema registry: unreachable.", "Lag: you are the lag now."],
   ],
-  "touch-grass": [
-    ["Feature not implemented.", "Outdoor environment not detected."],
-    ["Outdoor environment still not detected.", "Have you tried turning the sun off and on again?"],
-  ],
   exit: [
     ["You're free to leave.", "The side quests will still be here."],
     ["There is no process to exit. This is a web page. The tab has an ×."],
@@ -261,7 +257,6 @@ const NEXT: Record<string, string[]> = {
   therapy: ["/projects", "/touch-grass"],
   rust: ["/stack rust", "/microservices"],
   kafka: ["/microservices", "/stack"],
-  "touch-grass": ["/exit", "/game"],
   exit: ["/home", "/projects"],
   "2am": ["/model 2am", "/writing building-something"],
   vim: ["/exit"],

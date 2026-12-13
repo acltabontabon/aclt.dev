@@ -1,4 +1,7 @@
-import { createElement, lazy, type ComponentType } from "react";
+import { createElement, Fragment, lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { SKILL_COMMANDS, SKILL_PAGES, type Skill, type SkillViewProps } from "@/skills/catalog";
+import SkillHeading from "@/skills/SkillHeading";
+import SkillsView from "@/skills/SkillsView";
 import { allTags } from "@/content/loader";
 import type { BlogEntry } from "@/content/types";
 import { site } from "@/site";
@@ -51,7 +54,6 @@ export const EGGS = [
   "microservices",
   "rust",
   "kafka",
-  "touch-grass",
   "exit",
   "game",
   "forbidden",
@@ -65,6 +67,43 @@ export const EGGS = [
   "pwd",
   "konami",
 ];
+
+// Each skill's interface is its own chunk, fetched the first time it is invoked.
+const skillChunks = new Map<Skill["load"], LazyExoticComponent<ComponentType<SkillViewProps>>>();
+function skillView(skill: Skill, command: string): ComponentType<ViewProps> {
+  let Chunk = skillChunks.get(skill.load);
+  if (!Chunk) {
+    Chunk = lazy(skill.load);
+    skillChunks.set(skill.load, Chunk);
+  }
+  const Loaded = Chunk;
+  const View = (props: ViewProps) =>
+    createElement(Fragment, null, createElement(SkillHeading, { name: skill.name }), createElement(Loaded, { command, args: props.args }));
+  View.displayName = `Skill(${command})`;
+  return View;
+}
+
+const skillCommands: CommandDef[] = SKILL_COMMANDS.map(({ skill, command }) => ({
+  name: command.name,
+  aliases: command.aliases,
+  summary: command.summary,
+  group: command.hidden || skill.hidden ? "hidden" : "skills",
+  argHint: command.argHint,
+  args: command.args,
+  topic: "general",
+  raw: command.raw,
+  skill: { id: skill.id, cooking: skill.cooking },
+  ...(command.page
+    ? {
+        path: (args: string[]) => (args.length === 0 ? `/${command.name}` : null),
+        seo: () => ({ title: skill.seo.title, description: skill.seo.description, image: skill.seo.image, path: `/${command.name}` }),
+      }
+    : {}),
+  View: skillView(skill, command.name),
+}));
+
+/** Hidden skills behave like the eggs: found by typing, shareable as /#name. */
+export const SECRETS = [...EGGS, ...SKILL_COMMANDS.filter(({ command, skill }) => command.hidden || skill.hidden).map(({ command }) => command.name)];
 
 const ProjectsOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ProjectView, props) : createElement(ProjectsView));
 const WritingOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ArticleView, props) : createElement(WritingView));
@@ -156,7 +195,7 @@ const list: CommandDef[] = [
   },
   {
     name: "stack",
-    aliases: ["tech", "tools", "skills"],
+    aliases: ["tech"],
     summary: "What the work is made of",
     group: "explore",
     argHint: "[tech]",
@@ -262,6 +301,21 @@ const list: CommandDef[] = [
       })),
     View: OptionsView,
   },
+  {
+    name: "skills",
+    aliases: ["skill", "tools", "toolbox", "apps"],
+    summary: "Useful side quests: tools that run in your browser",
+    group: "skills",
+    topic: "general",
+    path: () => "/skills",
+    seo: () => ({
+      title: "Skills",
+      path: "/skills",
+      description: "CrisGPT Skills: a vacation planner for Philippine holidays, a focus timer, a JSON formatter, greetings and more. Everything runs in your browser.",
+    }),
+    View: SkillsView,
+  },
+  ...skillCommands,
   { name: "help", aliases: ["?", "commands", "man"], summary: "Every command", group: "session", topic: "system", View: HelpView },
   { name: "clear", aliases: ["cls", "reset"], summary: "Clear the session", group: "session", topic: "system", View: FallbackView },
 
@@ -310,14 +364,14 @@ export function findCommand(word: string): CommandDef | undefined {
 }
 
 /** The commands shown in the menu and in /help. */
-const GROUP_ORDER = ["explore", "runtime", "session"];
+const GROUP_ORDER = ["explore", "skills", "runtime", "session"];
 export const VISIBLE = list
   .filter((def) => def.group !== "hidden")
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
 
 /** Every name and alias a visitor could have meant, for "did you mean". */
 export const KNOWN_WORDS = [...byAlias.entries()]
-  .filter(([, def]) => def.summary !== "" || EGGS.includes(def.name) || ["whoami", "hire", "ls"].includes(def.name))
+  .filter(([, def]) => def.summary !== "" || SECRETS.includes(def.name) || ["whoami", "hire", "ls"].includes(def.name))
   .map(([word]) => word);
 
 /** The command a URL stands for: the reverse of `path`. */
@@ -336,6 +390,7 @@ export function fromPath(pathname: string): { name: string; args: string[] } {
     if (head === "blog") return arg === undefined || post(arg) ? { name: "writing", args: arg ? [arg] : [] } : unknown(path);
     if (head === "tags") return { name: "tags", args: arg ? [arg] : [] };
     if (arg === undefined && ["about", "experience", "stack", "now", "contact"].includes(head)) return { name: head, args: [] };
+    if (arg === undefined && SKILL_PAGES.includes(head)) return { name: head, args: [] };
   }
   return unknown(path);
 }

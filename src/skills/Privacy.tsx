@@ -1,0 +1,111 @@
+import { useEffect, useState } from "react";
+import { useBlock } from "@/terminal/context";
+import { Cmd, Next, P, Section } from "@/terminal/present";
+import { STORED } from "./lib/storage";
+import { Button, Note, Toolbar } from "./ui";
+import k from "./skills.module.css";
+
+interface Entry {
+  key: string;
+  label: string;
+  what: string;
+  bytes: number;
+}
+
+function scan(): Entry[] {
+  const known = new Map(STORED.map((s) => [s.key, s]));
+  const found: Entry[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key || !key.startsWith("act.")) continue;
+    const info = known.get(key);
+    found.push({ key, label: info?.label ?? "Unknown", what: info?.what ?? "Something an older version of this site left behind.", bytes: (localStorage.getItem(key) ?? "").length });
+  }
+  return found.sort((a, b) => a.key.localeCompare(b.key));
+}
+
+/** /privacy: everything this site keeps in the browser, and a way to clear it. */
+export default function PrivacyView() {
+  const { depth } = useBlock();
+  const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [cleared, setCleared] = useState(false);
+
+  useEffect(() => {
+    try {
+      setEntries(scan());
+    } catch {
+      setEntries([]);
+    }
+  }, []);
+
+  const clear = (key?: string) => {
+    for (const entry of entries ?? []) if (!key || entry.key === key) localStorage.removeItem(entry.key);
+    setEntries(scan());
+    if (!key) setCleared(true);
+  };
+
+  return (
+    <>
+      <div>
+        <p className={k.banner}>WHAT THIS BROWSER REMEMBERS</p>
+        <p className={k.muted}>No accounts. No analytics. No cookies. No server that knows you were here.</p>
+      </div>
+
+      <Section label="kept in this browser" meta={entries ? `${entries.length} item${entries.length === 1 ? "" : "s"}` : undefined}>
+        {entries === null ? (
+          <P dim>Looking…</P>
+        ) : entries.length === 0 ? (
+          <P dim>{cleared ? "Cleared. This browser now remembers nothing about this site." : "Nothing. This browser remembers nothing about this site."}</P>
+        ) : (
+          <ul className={k.catalog}>
+            {entries.map((entry) => (
+              <li key={entry.key} className={k.skillRow}>
+                <span className={k.mono}>{entry.key}</span>
+                <span>
+                  <span className={k.skillName}>{entry.label}</span> <span className={k.muted}>· {entry.bytes} bytes</span>
+                  <br />
+                  <span className={k.skillSummary}>{entry.what}</span>{" "}
+                  <button type="button" className={k.accent} onClick={() => clear(entry.key)}>
+                    forget
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {entries && entries.length > 0 && (
+          <Toolbar>
+            <Button primary onClick={() => clear()}>
+              forget everything
+            </Button>
+          </Toolbar>
+        )}
+      </Section>
+
+      <Section label="never kept">
+        <ul className={k.catalog}>
+          <li>JSON you paste, tokens you decode, text you diff or hash, regex test strings.</li>
+          <li>Greeting names and messages. A greeting lives only inside its link, after the #, which browsers never send to a server.</li>
+          <li>Rubber duck notes, decision matrices, anything typed into a skill.</li>
+          <li>What you type into the prompt. The session history is in memory and gone when you close the tab.</li>
+        </ul>
+      </Section>
+
+      {depth >= 1 && (
+        <Note>
+          Everything here runs in your browser. The site is static files; like any web host, the host sees ordinary requests for those files. What you
+          paste into a skill, and the messages you write, are never part of one.
+        </Note>
+      )}
+
+      <Next>
+        <Cmd chip to="/skills">
+          skills
+        </Cmd>
+        <Cmd chip to="/clear">
+          clear this session
+        </Cmd>
+      </Next>
+    </>
+  );
+}

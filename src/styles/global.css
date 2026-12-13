@@ -114,3 +114,20 @@ mark {
     scroll-behavior: auto !important;
   }
 }
+
+/* A greeting link is being decoded: show a quiet line instead of the composer. */
+:root[data-transmission] #main-content > * {
+  visibility: hidden;
+}
+
+:root[data-transmission] #main-content::before {
+  content: "INCOMING HUMAN TRANSMISSION\A Decoding unsolicited human affection…";
+  position: fixed;
+  top: 40%;
+  left: 0;
+  right: 0;
+  color: var(--fg-3);
+  letter-spacing: 0.08em;
+  text-align: center;
+  white-space: pre;
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import { DEFAULT_EFFORT, EFFORTS } from "./flavor/efforts";
 import { DEFAULT_MODEL, MODELS } from "./flavor/models";
 import { DEFAULT_THEME, THEMES } from "./flavor/runtime";
@@ -46,7 +46,8 @@ export function usePrefs(): [Prefs, (patch: Partial<Prefs>) => void] {
 
   useEffect(() => {
     const saved = read();
-    setPrefs(saved);
+    // a transition, so it can't interrupt a lazily loaded view that is still hydrating
+    startTransition(() => setPrefs(saved));
     applyTheme(saved);
   }, []);
 

@@ -14,6 +14,8 @@ import { EFFORTS, effortOf } from "./flavor/efforts";
 import { MODELS, modelOf } from "./flavor/models";
 import { THEMES } from "./flavor/runtime";
 import { findCommand } from "./registry";
+import { clock } from "@/skills/focus/engine";
+import type { FocusClock } from "@/skills/focus/clock";
 import type { Prefs } from "./types";
 import s from "./composer.module.css";
 
@@ -33,6 +35,8 @@ interface ComposerProps {
   onUnlock: (secret: string) => void;
   /** Lets the theme picker preview a theme without committing to it. */
   onPreviewTheme: (theme: string | null) => void;
+  /** A focus timer running somewhere in the session. */
+  focus?: FocusClock | null;
 }
 
 const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -172,7 +176,7 @@ function Selector({
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme },
+  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus },
   ref,
 ) {
   const [value, setValue] = useState("");
@@ -430,6 +434,19 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
         </form>
 
         <div className={s.status}>
+          {focus?.state && (
+            <button
+              type="button"
+              className={`${s.pill} ${s.pillFocus}`}
+              data-phase={focus.state.phase}
+              data-paused={focus.state.status === "paused" || undefined}
+              onClick={() => onRun("/focus")}
+              aria-label={`${focus.state.phase === "focus" ? "Focus" : "Break"} timer: ${clock(focus.left)} left${focus.state.status === "paused" ? ", paused" : ""}. Open the timer.`}
+            >
+              <span className={s.meterLabel}>{focus.state.status === "paused" ? "paused" : focus.state.phase === "focus" ? "focus" : "break"} </span>
+              {clock(focus.left)}
+            </button>
+          )}
           <button
             type="button"
             className={s.pill}

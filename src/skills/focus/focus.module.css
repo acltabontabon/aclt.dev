@@ -1,0 +1,149 @@
+.stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  align-items: center;
+}
+
+.face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.portrait {
+  font-size: 0.3rem;
+  line-height: 1.2;
+  transition: opacity 0.6s var(--ease);
+}
+
+.stage[data-phase="idle"] .portrait {
+  opacity: 0.85;
+}
+
+.zzz {
+  position: absolute;
+  top: -0.25rem;
+  right: -1.5rem;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zzz {
+    animation: drift 3s ease-in-out infinite;
+  }
+}
+
+@keyframes drift {
+  50% {
+    transform: translate(3px, -4px);
+    opacity: 0.5;
+  }
+}
+
+.slurp {
+  margin: -0.1rem 0 0;
+  color: var(--sand);
+  font: inherit;
+  font-size: var(--fs-s);
+  line-height: 1.15;
+  white-space: pre;
+}
+
+.panel {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.phase {
+  color: var(--tint);
+  font-size: var(--fs-s);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stage[data-phase="short"] .phase,
+.stage[data-phase="long"] .phase {
+  color: var(--sand);
+}
+
+.digits {
+  margin: 0;
+  color: var(--fg);
+  font: inherit;
+  font-size: clamp(1.4rem, 5.5vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+.stage[data-phase="idle"] .digits {
+  color: var(--fg-3);
+}
+
+.bowl {
+  margin: 0;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--fs-s);
+  line-height: 1.2;
+  white-space: pre;
+}
+
+.line {
+  color: var(--fg-2);
+  font-style: italic;
+}
+
+.details {
+  & summary {
+    color: var(--fg-3);
+    font-size: var(--fs-s);
+    cursor: pointer;
+    list-style: none;
+
+    &::before {
+      content: "▸ ";
+    }
+
+    &:hover {
+      color: var(--fg);
+    }
+  }
+
+  &[open] summary::before {
+    content: "▾ ";
+  }
+}
+
+.settings {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.week {
+  display: grid;
+  gap: 0.1rem;
+  font-size: var(--fs-s);
+}
+
+.weekRow {
+  display: flex;
+  gap: 2ch;
+  white-space: pre;
+}
+
+@media (max-width: 40rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .portrait {
+    font-size: 0.26rem;
+  }
+}

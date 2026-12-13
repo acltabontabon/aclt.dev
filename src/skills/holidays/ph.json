@@ -1,0 +1,66 @@
+{
+  "dataset": "Philippine national holidays",
+  "version": "2026-12-13",
+  "notes": "Taken only from official proclamations published in the Official Gazette. Regional and local holidays are not included. Eid'l Fitr and Eid'l Adha are declared by separate proclamations; until one is issued they are listed as pending, without a date, and never counted as days off.",
+  "years": {
+    "2026": {
+      "proclamation": "Proclamation No. 1006, s. 2025",
+      "signed": "2025-09-03",
+      "url": "https://www.officialgazette.gov.ph/2025/09/03/proclamation-no-1006-s-2025/",
+      "verified": "2026-12-13",
+      "complete": true
+    },
+    "2027": {
+      "proclamation": "Proclamation No. 1427, s. 2026",
+      "signed": "2026-09-08",
+      "url": "https://www.officialgazette.gov.ph/2026/09/08/proclamation-no-1427-s-2026/",
+      "verified": "2026-12-13",
+      "complete": false
+    }
+  },
+  "holidays": [
+    { "date": "2026-01-01", "name": "New Year's Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-02-17", "name": "Chinese New Year", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-02-25", "name": "EDSA People Power Revolution Anniversary", "type": "special-working", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025", "note": "A working day." },
+    { "date": "2026-03-20", "name": "Eid'l Fitr", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1189, s. 2026", "url": "https://www.officialgazette.gov.ph/2026/03/12/proclamation-no-1189-s-2026/" },
+    { "date": "2026-04-02", "name": "Maundy Thursday", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-04-03", "name": "Good Friday", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-04-04", "name": "Black Saturday", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-04-09", "name": "Araw ng Kagitingan", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-05-01", "name": "Labor Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-05-27", "name": "Eid'l Adha", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1264, s. 2026", "url": "https://www.officialgazette.gov.ph/2026/05/21/proclamation-no-1264-s-2026/" },
+    { "date": "2026-06-12", "name": "Independence Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-08-21", "name": "Ninoy Aquino Day", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-08-31", "name": "National Heroes Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025", "note": "Last Monday of August." },
+    { "date": "2026-11-01", "name": "All Saints' Day", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-11-02", "name": "All Souls' Day", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-11-30", "name": "Bonifacio Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-12-08", "name": "Feast of the Immaculate Conception of Mary", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-12-24", "name": "Christmas Eve", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-12-25", "name": "Christmas Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-12-30", "name": "Rizal Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+    { "date": "2026-12-31", "name": "Last Day of the Year", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1006, s. 2025" },
+
+    { "date": "2027-01-01", "name": "New Year's Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-02-06", "name": "Chinese New Year", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-02-25", "name": "EDSA People Power Revolution Anniversary", "type": "special-working", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026", "note": "A working day." },
+    { "date": "2027-03-25", "name": "Maundy Thursday", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-03-26", "name": "Good Friday", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-03-27", "name": "Black Saturday", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-04-09", "name": "Araw ng Kagitingan", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-05-01", "name": "Labor Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-06-12", "name": "Independence Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-08-21", "name": "Ninoy Aquino Day", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-08-30", "name": "National Heroes Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026", "note": "Last Monday of August." },
+    { "date": "2027-11-01", "name": "All Saints' Day", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-11-02", "name": "All Souls' Day", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-11-30", "name": "Bonifacio Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-12-08", "name": "Feast of the Immaculate Conception of Mary", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-12-24", "name": "Christmas Eve", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-12-25", "name": "Christmas Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-12-30", "name": "Rizal Day", "type": "regular", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "date": "2027-12-31", "name": "Last Day of the Year", "type": "special-non-working", "status": "confirmed", "source": "Proclamation No. 1427, s. 2026" },
+    { "year": 2027, "name": "Eid'l Fitr", "type": "regular", "status": "pending", "source": "Proclamation No. 1427, s. 2026", "note": "To be declared by a separate proclamation. Not issued yet, so not counted." },
+    { "year": 2027, "name": "Eid'l Adha", "type": "regular", "status": "pending", "source": "Proclamation No. 1427, s. 2026", "note": "To be declared by a separate proclamation. Not issued yet, so not counted." }
+  ]
+}

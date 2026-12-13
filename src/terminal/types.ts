@@ -68,7 +68,7 @@ export interface CommandDef {
   name: string;
   aliases?: string[];
   summary: string;
-  group: "explore" | "runtime" | "session" | "hidden";
+  group: "explore" | "skills" | "runtime" | "session" | "hidden";
   argHint?: string;
   args?: (prefs: Prefs) => ArgOption[];
   /** The URL this command owns, if any. Returning null means "no page for these args". */
@@ -80,4 +80,8 @@ export interface CommandDef {
   prepare?: (args: string[]) => Promise<unknown>;
   /** Remembered so "how does it work?" has something to refer to. */
   entity?: (args: string[]) => string | undefined;
+  /** Set for CrisGPT Skills: the invocation line and its status messages. */
+  skill?: { id: string; cooking: string[] };
+  /** Arguments are passed through as one untouched string (JSON, regexes, tokens). */
+  raw?: boolean;
 }

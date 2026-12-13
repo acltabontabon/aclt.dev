@@ -1,6 +1,7 @@
 import type { RouteRecord } from "vite-react-ssg";
 import Terminal from "./terminal/Terminal";
 import { blogEntries, garageEntries, allTags } from "./content/loader";
+import { SKILL_PAGES } from "./skills/catalog";
 
 /**
  * Every page is the terminal with one command already run; which command is
@@ -41,6 +42,8 @@ export const routes: RouteRecord[] = [
       { path: "now", element: null },
       { path: "contact", element: null },
       { path: "tags", element: null },
+      // CrisGPT Skills with a landing page: /skills, /escape, /focus, /json, /greet, …
+      ...SKILL_PAGES.map((page) => ({ path: page, element: null })),
       {
         path: "tags/:tag",
         element: null,
