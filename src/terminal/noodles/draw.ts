@@ -2,14 +2,13 @@ import { MOUTH, surface, type Bowl, type Piece, type Strand } from "./sim";
 import type { Variety } from "./varieties";
 
 /**
- * The bowl, as type. Everything is drawn on one canvas from characters and
- * a few vector strokes: the ceramic shaded in characters with a meander
- * band of box-drawing glyphs round it, the broth a field of dots lit by its
- * ripples, the noodles soft golden strokes written over with glyphs, the
- * steam rising as glyphs too. No images.
+ * The bowl, as a cartoon: everything drawn on one canvas with thick ink
+ * outlines and flat, glossy colour, like a sticker. A white bowl with a
+ * navy band, cream noodles, toppings, curly steam, a starry navy sky
+ * behind it. No images: paths and gradients only.
  */
 
-export const FONT = '"Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace';
+export const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif';
 
 export interface View {
   w: number;
@@ -19,14 +18,14 @@ export interface View {
   cy: number;
   S: number;
   k: number;
-  /** Base glyph size. */
+  /** Base size for lines and details. */
   fs: number;
 }
 
 export function layout(w: number, h: number): View {
-  // a phone held upright has width to spare below the bowl, not beside it
-  const S = Math.max(90, Math.min(w * (w < 560 ? 0.38 : 0.32), h * 0.3, 270));
-  return { w, h, cx: w / 2, cy: h * 0.5, S, k: 0.36, fs: Math.max(8, Math.round(S * 0.055)) };
+  // a phone held upright has room below the bowl, not beside it
+  const S = Math.max(90, Math.min(w * (w < 560 ? 0.36 : 0.3), h * 0.28, 260));
+  return { w, h, cx: w / 2, cy: h * 0.56, S, k: 0.42, fs: Math.max(8, S * 0.055) };
 }
 
 export const project = (v: View, x: number, z: number, y: number): [number, number] => [v.cx + x * v.S, v.cy + z * v.k * v.S - y * v.S];
@@ -62,24 +61,18 @@ export const palette = (from: Variety, to: Variety, t: number): Palette => ({
   noodle: [mix(from.noodle[0], to.noodle[0], t), mix(from.noodle[1], to.noodle[1], t), mix(from.noodle[2], to.noodle[2], t)],
 });
 
-const IVORY = "#efe6d2";
-const GOLD = "#d4ad62";
-const MUTED = "#8c7446";
+const INK = "#131a2c";
+const WHITE = "#f7f9fc";
 
-// ——— what only the drawing keeps: steam, drips, specks, the cat ———
+// ——— what only the drawing keeps: steam, drips, the sky, the cat ———
 
 interface Wisp {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
   life: number;
   max: number;
-  glyph: string;
   size: number;
-  /** Steam drawing a shape: where it wants to be. */
-  tx?: number;
-  ty?: number;
+  phase: number;
 }
 
 interface Drip {
@@ -92,185 +85,273 @@ interface Drip {
 export interface Air {
   wisps: Wisp[];
   drips: Drip[];
-  /** Oil on the broth: angle, distance from the centre, size. */
-  oil: [number, number, number][];
-  specks: [number, number, string][];
+  /** Sparkles in the sky: x, y (0–1 of the screen), kind (dot or plus), phase. */
+  stars: [number, number, number, number][];
   /** The cat: when it came, and how long it stays. */
   cat: { at: number; stay: number } | null;
   /** Steam briefly writing something. */
   word: { text: string; at: number } | null;
-  /** The bowl body, drawn once per size and variety. */
-  body?: { key: string; canvas: HTMLCanvasElement };
 }
 
 export function createAir(random = Math.random): Air {
   return {
     wisps: [],
     drips: [],
-    oil: Array.from({ length: 14 }, () => [random() * Math.PI * 2, Math.sqrt(random()) * 0.85, 0.5 + random()]),
-    specks: Array.from({ length: 26 }, () => [random() * Math.PI * 2, Math.sqrt(random()) * 0.88, "·"]),
+    stars: Array.from({ length: 34 }, () => [random(), random(), random() < 0.3 ? 1 : 0, random() * 6]),
     cat: null,
     word: null,
   };
 }
 
-// ——— the ceramic ———
+// ——— little helpers for the cartoon line ———
 
-/** The bowl's outside, below the rim: its outline. */
+/** Fill, then a thick ink outline, so every shape sits like a sticker. */
+function inked(ctx: CanvasRenderingContext2D, v: View, fill: string | CanvasGradient, weight = 1) {
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = v.fs * 0.36 * weight;
+  ctx.strokeStyle = INK;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+}
+
+function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, rot = 0) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), rot, 0, Math.PI * 2);
+}
+
+// ——— the sky ———
+
+function sky(ctx: CanvasRenderingContext2D, v: View, air: Air, t: number, lift: number) {
+  const bg = ctx.createRadialGradient(v.cx, v.cy * 0.9, 0, v.cx, v.cy, Math.max(v.w, v.h) * 0.75);
+  bg.addColorStop(0, lift ? "#2a2160" : "#22406e");
+  bg.addColorStop(0.55, lift ? "#171238" : "#152846");
+  bg.addColorStop(1, lift ? "#0b0820" : "#0b1426");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, v.w, v.h);
+  // a big faint ring round the bowl
+  ctx.beginPath();
+  ctx.arc(v.cx, v.cy - v.S * 0.15, v.S * 2.15, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(190,215,255,0.16)";
+  ctx.lineWidth = v.fs * 0.25;
+  ctx.stroke();
+  // dots and little plus signs, twinkling slowly
+  for (const [x, y, kind, phase] of air.stars) {
+    const sx = x * v.w;
+    const sy = y * v.h;
+    const a = 0.25 + 0.25 * Math.sin(t * 0.6 + phase);
+    ctx.fillStyle = `rgba(200,220,255,${a})`;
+    ctx.strokeStyle = `rgba(200,220,255,${a})`;
+    if (kind) {
+      const r = v.fs * 0.45;
+      ctx.lineWidth = v.fs * 0.14;
+      ctx.beginPath();
+      ctx.moveTo(sx - r, sy);
+      ctx.lineTo(sx + r, sy);
+      ctx.moveTo(sx, sy - r);
+      ctx.lineTo(sx, sy + r);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(sx, sy, v.fs * (0.12 + (phase % 1) * 0.16), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+// ——— the bowl ———
+
 function bodyPath(ctx: CanvasRenderingContext2D, v: View) {
   const { cx, cy, S, k } = v;
-  const RX = S * 1.14;
-  const rimY = cy - S * 0.05;
-  const footY = cy + S * 0.86;
+  const RX = S * 1.16;
+  const rimY = cy - S * 0.04;
+  const footY = cy + S * 0.9;
   const footX = S * 0.46;
   ctx.beginPath();
   ctx.moveTo(cx - RX, rimY);
-  ctx.bezierCurveTo(cx - RX, rimY + S * 0.5, cx - S * 0.86, footY - S * 0.06, cx - footX, footY - S * 0.02);
-  ctx.lineTo(cx - footX * 0.96, footY + S * 0.08);
-  ctx.ellipse(cx, footY + S * 0.08, footX * 0.96, footX * 0.96 * k * 0.5, 0, Math.PI, 0, true);
-  ctx.lineTo(cx + footX, footY - S * 0.02);
-  ctx.bezierCurveTo(cx + S * 0.86, footY - S * 0.06, cx + RX, rimY + S * 0.5, cx + RX, rimY);
+  ctx.bezierCurveTo(cx - RX, rimY + S * 0.55, cx - S * 0.9, footY - S * 0.04, cx - footX, footY);
+  ctx.lineTo(cx + footX, footY);
+  ctx.bezierCurveTo(cx + S * 0.9, footY - S * 0.04, cx + RX, rimY + S * 0.55, cx + RX, rimY);
   ctx.ellipse(cx, rimY, RX, RX * k, 0, 0, Math.PI, false);
   ctx.closePath();
 }
 
-// a stipple, like an engraving: light is more dots and brighter ones, never heavier letters
-const RAMP = " ..·:::";
+function bowlBack(ctx: CanvasRenderingContext2D, v: View) {
+  const { cx, cy, S, k } = v;
+  const RX = S * 1.16;
+  const rimY = cy - S * 0.04;
+  // the shadow on the table
+  ellipse(ctx, cx, cy + S * 1.0, S * 1.05, S * 0.16);
+  ctx.fillStyle = "rgba(4,8,20,0.45)";
+  ctx.fill();
+  // the foot
+  const footY = cy + S * 0.9;
+  ctx.beginPath();
+  ctx.moveTo(cx - S * 0.44, footY - S * 0.02);
+  ctx.lineTo(cx - S * 0.4, footY + S * 0.08);
+  ctx.ellipse(cx, footY + S * 0.08, S * 0.4, S * 0.4 * k * 0.45, 0, Math.PI, 0, true);
+  ctx.lineTo(cx + S * 0.44, footY - S * 0.02);
+  ctx.closePath();
+  inked(ctx, v, "#aeb8c9");
+  // the inside of the bowl, behind the broth
+  ellipse(ctx, cx, rimY, RX, RX * k);
+  const inner = ctx.createLinearGradient(0, rimY - RX * k, 0, rimY + RX * k);
+  inner.addColorStop(0, "#cfd7e4");
+  inner.addColorStop(1, "#f3f6fa");
+  ctx.fillStyle = inner;
+  ctx.fill();
+}
 
-/** The outside of the bowl in characters, lit from the upper left, with a meander band round it. Drawn once per size. */
-function bowlBody(v: View, dpr: number, accent: string): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(v.w * dpr);
-  canvas.height = Math.ceil(v.h * dpr);
-  const ctx = canvas.getContext("2d")!;
-  ctx.scale(dpr, dpr);
+function bowlFront(ctx: CanvasRenderingContext2D, v: View, t: number) {
   const { cx, cy, S, k, fs } = v;
-  const RX = S * 1.14;
-  const rimY = cy - S * 0.05;
-  const bottom = cy + S * 0.96;
-
+  const RX = S * 1.16;
+  const rimY = cy - S * 0.04;
+  // the outside: glossy white going to silver, like a sticker
+  bodyPath(ctx, v);
+  const glaze = ctx.createLinearGradient(0, rimY, 0, cy + S * 0.95);
+  glaze.addColorStop(0, WHITE);
+  glaze.addColorStop(0.55, "#dfe5ee");
+  glaze.addColorStop(1, "#97a3b7");
+  inked(ctx, v, glaze, 1.1);
+  // a navy band round it, with little white swirls riding round
   ctx.save();
   bodyPath(ctx, v);
   ctx.clip();
-  // a dark glaze under the characters, so nothing behind shows through
-  const glaze = ctx.createLinearGradient(cx - RX, 0, cx + RX, 0);
-  glaze.addColorStop(0, "#17140f");
-  glaze.addColorStop(0.45, "#0e0c09");
-  glaze.addColorStop(1, "#060505");
-  ctx.fillStyle = glaze;
-  ctx.fillRect(cx - RX - 2, rimY - RX * k - 2, RX * 2 + 4, bottom - rimY + RX * k + 4);
-
-  const size = Math.max(7, fs * 0.9);
-  ctx.font = `${size}px ${FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const cw = size * 0.62;
-  const ch = size * 1.02;
-  for (let y = rimY - RX * k; y < bottom; y += ch) {
-    for (let x = cx - RX; x <= cx + RX; x += cw) {
-      const u = (x - cx) / RX;
-      if (Math.abs(u) > 1) continue;
-      const front = rimY + Math.sqrt(1 - u * u) * RX * k;
-      if (y < front) continue;
-      const t = (y - front) / (bottom - front);
-      // a rounded body: light from the upper left, falling off to the right and towards the foot
-      const n = Math.sqrt(1 - u * u);
-      let light = 0.15 + 0.62 * Math.max(0, n * 0.75 - u * 0.45) * (1 - t * 0.7);
-      // a soft highlight on the shoulder
-      light += Math.exp(-((u + 0.45) ** 2) / 0.02 - ((t - 0.22) ** 2) / 0.03) * 0.4;
-      const i = Math.max(0, Math.min(RAMP.length - 1, Math.round(light * (RAMP.length - 1))));
-      if (RAMP[i] === " ") continue;
-      ctx.fillStyle = rgba(IVORY, 0.1 + light * 0.75);
-      ctx.fillText(RAMP[i], x, y);
-    }
+  const bandTop = rimY + S * 0.13;
+  const bandH = S * 0.17;
+  ctx.beginPath();
+  ctx.ellipse(cx, bandTop, RX * 1.02, RX * k, 0, 0, Math.PI);
+  ctx.ellipse(cx, bandTop + bandH, RX * 0.98, RX * k * 0.96, 0, Math.PI, 0, true);
+  ctx.closePath();
+  ctx.fillStyle = "#24457e";
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = fs * 0.18;
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(240,246,255,0.9)";
+  ctx.lineWidth = fs * 0.18;
+  ctx.lineCap = "round";
+  const count = 9;
+  for (let i = 0; i < count; i++) {
+    const a = -Math.PI / 2 + ((i + 0.5) / count) * Math.PI + Math.sin(t * 0.05) * 0.02;
+    const u = Math.sin(a);
+    const depth = Math.cos(a);
+    const x = cx + u * RX * 0.97;
+    const y = bandTop + bandH * 0.5 + depth * RX * k * 0.98;
+    const r = bandH * 0.24 * Math.max(0.3, depth);
+    ctx.beginPath();
+    ctx.arc(x, y, r, Math.PI, Math.PI * 2.6);
+    ctx.stroke();
   }
+  // a shine down the left of the bowl
+  ctx.beginPath();
+  ctx.ellipse(cx - RX * 0.62, cy + S * 0.42, S * 0.07, S * 0.26, -0.5, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,0.75)";
+  ctx.fill();
+  ctx.restore();
+  // the rim, thick, all the way round
+  ellipse(ctx, cx, rimY, RX, RX * k);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = fs * 0.42;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(cx, rimY, RX * 0.94, RX * k * 0.86, 0, Math.PI * 1.1, Math.PI * 1.45);
+  ctx.strokeStyle = "rgba(255,255,255,0.9)";
+  ctx.lineWidth = fs * 0.2;
+  ctx.stroke();
+}
 
-  // the meander band, wrapping round the curve of the bowl
-  const KEY = ["┌─┐ ", "┘ └─"];
-  const steps = Math.round((Math.PI * RX) / cw);
-  for (let row = 0; row < 2; row++) {
-    for (let j = 0; j <= steps; j++) {
-      const a = -Math.PI / 2 + (j / steps) * Math.PI;
-      const u = Math.sin(a);
-      const x = cx + u * RX * 0.985;
-      const n = Math.cos(a);
-      const y = rimY + n * RX * k + S * 0.13 + row * ch * 0.92;
-      const glyph = KEY[row][j % 4];
-      if (glyph === " ") continue;
-      ctx.save();
-      ctx.translate(x, y);
-      // foreshortened as it turns away
-      ctx.scale(Math.max(0.15, n), 1);
-      ctx.fillStyle = rgba(accent, 0.35 + n * 0.5);
-      ctx.fillText(glyph, 0, 0);
-      ctx.restore();
+// ——— broth ———
+
+function broth(ctx: CanvasRenderingContext2D, v: View, bowl: Bowl, pal: Palette, t: number, calm: boolean) {
+  const { cx, cy, S, k, fs } = v;
+  ellipse(ctx, cx, cy, S, S * k);
+  const base = ctx.createRadialGradient(cx - S * 0.3, cy - S * k * 0.4, 0, cx, cy, S * 1.05);
+  // a cartoon broth: the variety's colour, warmed and brightened
+  base.addColorStop(0, mix(mix(pal.broth[1], "#ffb35c", 0.3), "#ffffff", 0.12));
+  base.addColorStop(1, mix(pal.broth[0], "#c87a2c", 0.25));
+  ctx.fillStyle = base;
+  ctx.fill();
+  ctx.lineWidth = fs * 0.22;
+  ctx.strokeStyle = mix(pal.broth[0], INK, 0.5);
+  ctx.stroke();
+  ctx.save();
+  ellipse(ctx, cx, cy, S, S * k);
+  ctx.clip();
+  // a cartoon shine on the broth
+  ellipse(ctx, cx - S * 0.42, cy - S * k * 0.46, S * 0.22, S * k * 0.12, -0.15);
+  ctx.fillStyle = "rgba(255,255,255,0.28)";
+  ctx.fill();
+  // rings where it was touched: drawn from the ripple field
+  if (!calm) {
+    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+    ctx.lineWidth = fs * 0.14;
+    for (let gz = -0.9; gz <= 0.9; gz += 0.22) {
+      for (let gx = -0.9; gx <= 0.9; gx += 0.16) {
+        if (gx * gx + gz * gz > 0.85) continue;
+        const h = surface(bowl, gx, gz);
+        if (h < 0.025) continue;
+        const [x, y] = project(v, gx, gz, 0);
+        ctx.beginPath();
+        ctx.ellipse(x, y, fs * (0.5 + h * 8), fs * (0.5 + h * 8) * k, 0, 0, Math.PI * 2);
+        ctx.globalAlpha = Math.min(1, h * 10);
+        ctx.stroke();
+      }
     }
+    ctx.globalAlpha = 1;
+  }
+  // little oil circles, drifting with the broth
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.39 + t * 0.04;
+    const d = 0.25 + ((i * 0.37) % 0.6);
+    const [x, y] = project(v, Math.cos(a) * d, Math.sin(a) * d, 0);
+    ellipse(ctx, x, y, fs * (0.35 + (i % 3) * 0.15), fs * (0.35 + (i % 3) * 0.15) * k * 1.4);
+    ctx.fillStyle = rgba(pal.oil, 0.5);
+    ctx.fill();
   }
   ctx.restore();
-
-  // the foot's edge, and a shadow on the table
-  ctx.strokeStyle = rgba(IVORY, 0.18);
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + S * 0.94, S * 0.44, S * 0.44 * k * 0.5, 0, 0, Math.PI);
-  ctx.stroke();
-  const shadow = ctx.createRadialGradient(cx, cy + S * 0.98, 0, cx, cy + S * 0.98, S * 1.1);
-  shadow.addColorStop(0, "rgba(0,0,0,0.6)");
-  shadow.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.globalCompositeOperation = "destination-over";
-  ctx.fillStyle = shadow;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + S * 0.98, S * 1.1, S * 0.16, 0, 0, Math.PI * 2);
-  ctx.fill();
-  return canvas;
 }
 
 // ——— noodles ———
 
-/** Points along a strand, smoothed (Catmull-Rom), with their height. */
-function smooth(v: View, s: Strand, wave: number, t: number): { x: number; y: number; h: number; i: number }[] {
-  const out: { x: number; y: number; h: number; i: number }[] = [];
-  const P = (i: number) => {
-    const j = Math.max(0, Math.min(s.n - 1, i));
-    const [x, y] = project(v, s.x[j], s.z[j], s.y[j]);
-    return [x, y, s.y[j]];
-  };
-  for (let i = 0; i < s.n - 1; i++) {
-    const p0 = P(i - 1);
-    const p1 = P(i);
-    const p2 = P(i + 1);
-    const p3 = P(i + 2);
-    for (let q = 0; q < 2; q++) {
-      const u = q / 2;
-      const u2 = u * u;
-      const u3 = u2 * u;
-      const c = (a: number, b: number, c2: number, d: number) => 0.5 * (2 * b + (-a + c2) * u + (2 * a - 5 * b + 4 * c2 - d) * u2 + (-a + 3 * b - 3 * c2 + d) * u3);
-      out.push({ x: c(p0[0], p1[0], p2[0], p3[0]), y: c(p0[1], p1[1], p2[1], p3[1]), h: c(p0[2], p1[2], p2[2], p3[2]), i: i + u });
-    }
+function points(v: View, s: Strand, wave: number) {
+  const out: { x: number; y: number; h: number }[] = [];
+  for (let i = 0; i < s.n; i++) {
+    const [x, y] = project(v, s.x[i], s.z[i], s.y[i]);
+    out.push({ x, y, h: s.y[i] });
   }
-  const last = P(s.n - 1);
-  out.push({ x: last[0], y: last[1], h: last[2], i: s.n - 1 });
-  // instant noodles have their kinks
   if (wave > 0) {
     for (let j = 1; j < out.length - 1; j++) {
       const dx = out[j + 1].x - out[j - 1].x;
       const dy = out[j + 1].y - out[j - 1].y;
       const d = Math.hypot(dx, dy) || 1;
-      const off = Math.sin(j * 1.9 + s.seed) * v.fs * 0.28 * wave;
+      const off = Math.sin(j * 2.1 + s.seed) * v.fs * 0.45 * wave;
       out[j].x += (-dy / d) * off;
       out[j].y += (dx / d) * off;
     }
   }
-  void t;
   return out;
 }
 
-function noodle(ctx: CanvasRenderingContext2D, v: View, s: Strand, p: Palette, va: Variety, t: number, lifted: boolean) {
-  const pts = smooth(v, s, va.wave, t);
+/** A smooth path through the points (midpoint curves). */
+function curve(ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[], dy = 0) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y + dy);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i].x + pts[i + 1].x) / 2;
+    const my = (pts[i].y + pts[i + 1].y) / 2 + dy;
+    ctx.quadraticCurveTo(pts[i].x, pts[i].y + dy, mx, my);
+  }
+  const last = pts[pts.length - 1];
+  ctx.lineTo(last.x, last.y + dy);
+}
+
+function noodle(ctx: CanvasRenderingContext2D, v: View, s: Strand, pal: Palette, va: Variety, lifted: boolean) {
+  const all = points(v, s, va.wave);
   // only the part in the broth, or only the part in the air
-  const runs: (typeof pts)[] = [];
-  let run: typeof pts = [];
-  for (const q of pts) {
+  const runs: (typeof all)[] = [];
+  let run: typeof all = [];
+  for (const q of all) {
     if (lifted === q.h > 0.1) run.push(q);
     else if (run.length) {
       run.push(q);
@@ -279,195 +360,138 @@ function noodle(ctx: CanvasRenderingContext2D, v: View, s: Strand, p: Palette, v
     }
   }
   if (run.length > 1) runs.push(run);
-  if (!runs.length) return;
   const fade = s.eaten !== undefined ? 1 - s.eaten : 1;
-  const w = v.fs * 0.5;
-  const path = (r: typeof pts, dy = 0) => {
-    ctx.beginPath();
-    ctx.moveTo(r[0].x, r[0].y + dy);
-    for (let j = 1; j < r.length; j++) ctx.lineTo(r[j].x, r[j].y + dy);
-  };
+  const w = v.fs * 0.9;
+  const body = mix(pal.noodle[0], "#ffdf6e", 0.5);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  ctx.globalAlpha = fade;
   for (const r of runs) {
-    // a darker edge, the body, then a thread of gloss along the top
-    path(r);
-    ctx.strokeStyle = rgba(p.noodle[1], 0.75 * fade);
-    ctx.lineWidth = w * 1.45;
+    if (r.length < 2) continue;
+    curve(ctx, r);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = w + v.fs * 0.42;
     ctx.stroke();
-    path(r);
-    ctx.strokeStyle = rgba(p.noodle[0], fade);
+    curve(ctx, r);
+    ctx.strokeStyle = body;
     ctx.lineWidth = w;
     ctx.stroke();
-    path(r, -w * 0.22);
-    ctx.strokeStyle = rgba(p.noodle[2], 0.5 * fade);
-    ctx.lineWidth = Math.max(0.8, w * 0.22);
+    curve(ctx, r, -w * 0.18);
+    ctx.strokeStyle = "rgba(255,255,255,0.75)";
+    ctx.lineWidth = Math.max(1, w * 0.24);
     ctx.stroke();
   }
-  // wet light along the top of each noodle: a few fine glyphs catching it
-  ctx.font = `${Math.round(v.fs * 0.55)}px ${FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  for (const r of runs) {
-    for (let j = 2; j < r.length - 2; j += 3) {
-      const glint = Math.sin(j * 0.9 + s.seed + t * 0.6 * va.pace);
-      if (glint < 0.55) continue;
-      ctx.fillStyle = rgba(p.noodle[2], (glint - 0.55) * 1.6 * fade);
-      ctx.fillText("·", r[j].x, r[j].y - w * 0.3);
-    }
-  }
-  // dipping under the broth here and there
-  if (!lifted) {
-    ctx.strokeStyle = rgba(p.broth[1], 0.42);
-    ctx.lineWidth = w * 1.6;
-    for (const r of runs) {
-      ctx.beginPath();
-      let open = false;
-      for (const q of r) {
-        const under = Math.sin(q.i * 0.23 + s.seed + t * 0.12 * va.pace) > 0.78 && q.h < 0.02;
-        if (under && !open) {
-          ctx.moveTo(q.x, q.y);
-          open = true;
-        } else if (under) ctx.lineTo(q.x, q.y);
-        else open = false;
-      }
-      ctx.stroke();
-    }
-  }
+  ctx.globalAlpha = 1;
 }
 
 // ——— toppings ———
 
-function pieceShape(ctx: CanvasRenderingContext2D, v: View, p: Piece, pal: Palette, t: number) {
+function pieceShape(ctx: CanvasRenderingContext2D, v: View, p: Piece, t: number) {
   const [x, y] = project(v, p.x, p.z, p.y);
   const R = p.r * v.S;
-  const ry = R * v.k * 1.7;
+  const ry = R * v.k * 1.5;
   const fade = p.eaten !== undefined ? 1 - p.eaten : 1;
   ctx.save();
   ctx.globalAlpha = fade;
-  ctx.translate(x, y);
-  const bob = p.y <= 0 ? Math.sin(t * 1.3 + p.id) * v.fs * 0.06 : 0;
-  ctx.translate(0, bob);
+  ctx.translate(x, y + (p.y <= 0 ? Math.sin(t * 1.3 + p.id) * v.fs * 0.08 : 0));
   switch (p.kind) {
     case "egg": {
-      ctx.rotate(p.angle);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, R, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "#f2eadb";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(120,96,60,0.5)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      const yolk = ctx.createRadialGradient(-R * 0.08, -ry * 0.1, 0, 0, 0, R * 0.55);
-      yolk.addColorStop(0, "#b8621a");
-      yolk.addColorStop(0.6, "#e39b34");
-      yolk.addColorStop(1, "#efc26a");
-      ctx.beginPath();
-      ctx.ellipse(R * 0.05, 0, R * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
-      ctx.fillStyle = yolk;
+      ctx.rotate(p.angle * 0.6);
+      ellipse(ctx, 0, 0, R, ry);
+      inked(ctx, v, WHITE);
+      ellipse(ctx, R * 0.04, 0, R * 0.55, ry * 0.58);
+      const yolk = ctx.createRadialGradient(-R * 0.1, -ry * 0.15, 0, 0, 0, R * 0.6);
+      yolk.addColorStop(0, "#ffb347");
+      yolk.addColorStop(1, "#f08a1c");
+      inked(ctx, v, yolk, 0.6);
+      ellipse(ctx, -R * 0.15, -ry * 0.18, R * 0.14, ry * 0.1);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
       ctx.fill();
       break;
     }
     case "nori": {
-      // a sheet leaning on the back wall, its foot in the broth
+      ctx.rotate(-0.1 + p.angle * 0.1);
       const w = R * 0.85;
-      const top = -R * 1.05;
-      ctx.rotate(-0.08 + p.angle * 0.1);
-      const sheet = ctx.createLinearGradient(-w, 0, w, 0);
-      sheet.addColorStop(0, "#1b241c");
-      sheet.addColorStop(0.5, "#0f1711");
-      sheet.addColorStop(1, "#090e0a");
+      const top = -R * 1.15;
       ctx.beginPath();
       ctx.moveTo(-w, ry * 0.2);
       ctx.quadraticCurveTo(0, ry * 0.45, w, ry * 0.2);
       ctx.lineTo(w * 0.92, top);
-      ctx.quadraticCurveTo(0, top - ry * 0.2, -w * 0.96, top + R * 0.04);
+      ctx.quadraticCurveTo(0, top - ry * 0.15, -w * 0.95, top + R * 0.05);
       ctx.closePath();
-      ctx.fillStyle = sheet;
-      ctx.fill();
-      ctx.strokeStyle = "rgba(212,173,98,0.28)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      // its texture, in type
-      ctx.font = `${Math.round(v.fs * 0.6)}px ${FONT}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(150,185,150,0.16)";
-      for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) ctx.fillText("≡", (col - 1) * w * 0.55, top * (0.2 + row * 0.22));
-      // wet where it meets the broth
-      ctx.fillStyle = rgba(pal.broth[1], 0.45);
-      ctx.fillRect(-w, ry * 0.05, w * 2, ry * 0.25);
+      inked(ctx, v, "#1f3a2a");
+      ctx.strokeStyle = "rgba(140,200,150,0.35)";
+      ctx.lineWidth = v.fs * 0.12;
+      for (let i = 1; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.7, top * (i / 4.2));
+        ctx.lineTo(w * 0.7, top * (i / 4.2));
+        ctx.stroke();
+      }
       break;
     }
     case "negi": {
-      ctx.font = `${Math.round(v.fs * 0.85)}px ${FONT}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
       for (const [bx, bz] of p.bits ?? []) {
         const c = Math.cos(p.angle);
-        const s = Math.sin(p.angle);
-        const sx = (bx * c - bz * s) * v.S;
-        const sy = (bx * s + bz * c) * v.S * v.k;
-        ctx.fillStyle = "#a9c27a";
-        ctx.fillText("○", sx, sy);
-        ctx.fillStyle = "rgba(225,240,190,0.55)";
-        ctx.fillText("·", sx, sy);
+        const sn = Math.sin(p.angle);
+        const sx = (bx * c - bz * sn) * v.S;
+        const sy = (bx * sn + bz * c) * v.S * v.k;
+        ellipse(ctx, sx, sy, v.fs * 0.55, v.fs * 0.42);
+        inked(ctx, v, "#8fd16a", 0.45);
+        ellipse(ctx, sx, sy, v.fs * 0.2, v.fs * 0.15);
+        ctx.fillStyle = "#e8f8c8";
+        ctx.fill();
       }
       break;
     }
     case "chili": {
-      ctx.font = `${Math.round(v.fs * 0.75)}px ${FONT}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
       for (const [bx, bz] of p.bits ?? []) {
-        ctx.fillStyle = bx > 0 ? "#d8432a" : "#a8321f";
-        ctx.fillText(bz > 0 ? "∗" : "·", bx * v.S, bz * v.S * v.k);
+        ctx.save();
+        ctx.translate(bx * v.S, bz * v.S * v.k);
+        ctx.rotate(bx * 9);
+        ctx.beginPath();
+        ctx.rect(-v.fs * 0.3, -v.fs * 0.14, v.fs * 0.6, v.fs * 0.28);
+        inked(ctx, v, bz > 0 ? "#ff4a32" : "#d82e1c", 0.35);
+        ctx.restore();
       }
       break;
     }
     case "chashu": {
       ctx.rotate(p.angle * 0.5);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, R, ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "#e3c39d";
+      ellipse(ctx, 0, 0, R, ry);
+      inked(ctx, v, "#f3d2b0");
+      ellipse(ctx, 0, 0, R * 0.8, ry * 0.8);
+      ctx.fillStyle = "#c56d55";
       ctx.fill();
+      ctx.strokeStyle = "#f6dcc4";
+      ctx.lineWidth = v.fs * 0.2;
       ctx.beginPath();
-      ctx.ellipse(0, 0, R * 0.86, ry * 0.86, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "#a9634a";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(240,215,185,0.55)";
-      ctx.lineWidth = Math.max(1, v.fs * 0.1);
-      ctx.beginPath();
-      for (let a = 0; a < Math.PI * 5; a += 0.2) {
-        const rr = (a / (Math.PI * 5)) * R * 0.75;
-        const px = Math.cos(a) * rr;
-        const py = Math.sin(a) * rr * (ry / R);
-        if (a === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+      for (let a = 0; a < Math.PI * 4; a += 0.2) {
+        const rr = (a / (Math.PI * 4)) * R * 0.62;
+        if (a === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr * (ry / R));
+        else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * (ry / R));
       }
       ctx.stroke();
       break;
     }
     case "naruto": {
       ctx.beginPath();
-      const teeth = 18;
+      const teeth = 14;
       for (let j = 0; j <= teeth * 2; j++) {
         const a = (j / (teeth * 2)) * Math.PI * 2;
-        const rr = j % 2 ? 1 : 0.92;
-        const px = Math.cos(a) * R * rr;
-        const py = Math.sin(a) * ry * rr;
-        if (j === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        const rr = j % 2 ? 1 : 0.88;
+        if (j === 0) ctx.moveTo(Math.cos(a) * R * rr, Math.sin(a) * ry * rr);
+        else ctx.lineTo(Math.cos(a) * R * rr, Math.sin(a) * ry * rr);
       }
-      ctx.fillStyle = "#f6efe4";
-      ctx.fill();
-      ctx.strokeStyle = "#e0607e";
-      ctx.lineWidth = Math.max(1.2, v.fs * 0.16);
+      inked(ctx, v, WHITE);
+      ctx.strokeStyle = "#ff5c8a";
+      ctx.lineWidth = v.fs * 0.28;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      for (let a = 0; a < Math.PI * 4.5; a += 0.15) {
-        const rr = (a / (Math.PI * 4.5)) * R * 0.72;
-        const px = Math.cos(a + t * 0.05) * rr;
-        const py = Math.sin(a + t * 0.05) * rr * (ry / R);
+      for (let a = 0; a < Math.PI * 3.6; a += 0.15) {
+        const rr = (a / (Math.PI * 3.6)) * R * 0.66;
+        const px = Math.cos(a + t * 0.2) * rr;
+        const py = Math.sin(a + t * 0.2) * rr * (ry / R);
         if (a === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -475,20 +499,16 @@ function pieceShape(ctx: CanvasRenderingContext2D, v: View, p: Piece, pal: Palet
       break;
     }
     case "duck": {
-      ctx.fillStyle = "#f2c94c";
+      ellipse(ctx, 0, 0, R, R * 0.6);
+      inked(ctx, v, "#ffd23f");
       ctx.beginPath();
-      ctx.ellipse(0, 0, R, R * 0.62, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(R * 0.55, -R * 0.72, R * 0.42, 0, Math.PI * 2);
+      inked(ctx, v, "#ffd23f");
+      ellipse(ctx, R * 1.02, -R * 0.62, R * 0.24, R * 0.12, 0.15);
+      inked(ctx, v, "#ff8a1f", 0.5);
       ctx.beginPath();
-      ctx.arc(R * 0.55, -R * 0.7, R * 0.42, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#e07b2c";
-      ctx.beginPath();
-      ctx.ellipse(R * 1.0, -R * 0.62, R * 0.22, R * 0.1, 0.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#1b1308";
-      ctx.beginPath();
-      ctx.arc(R * 0.68, -R * 0.8, R * 0.06, 0, Math.PI * 2);
+      ctx.arc(R * 0.7, -R * 0.82, R * 0.07, 0, Math.PI * 2);
+      ctx.fillStyle = INK;
       ctx.fill();
       break;
     }
@@ -508,8 +528,8 @@ export interface Hand {
 
 function chopsticks(ctx: CanvasRenderingContext2D, v: View, hand: Hand) {
   if (hand.on <= 0.01) return;
-  const L = v.S * 2.1;
-  const gap = hand.holding ? v.fs * 0.08 : v.fs * 0.55;
+  const L = v.S * 1.9;
+  const gap = hand.holding ? v.fs * 0.1 : v.fs * 0.7;
   ctx.save();
   ctx.globalAlpha = hand.on;
   ctx.lineCap = "round";
@@ -517,38 +537,34 @@ function chopsticks(ctx: CanvasRenderingContext2D, v: View, hand: Hand) {
     [-0.03, -gap],
     [0.05, gap],
   ]) {
-    const a = -Math.PI * 0.32 + da;
-    const tipX = hand.x + off * 0.5;
-    const tipY = hand.y + off * 0.3;
-    const endX = tipX + Math.cos(a) * L;
-    const endY = tipY + Math.sin(a) * L;
-    // tapered: drawn as a few strokes from fine at the tip to full at the end
-    const steps = 6;
-    for (let i = 0; i < steps; i++) {
-      const t0 = i / steps;
-      const t1 = (i + 1) / steps;
+    const a = -Math.PI * 0.3 + da;
+    const tx = hand.x + off * 0.5;
+    const ty = hand.y + off * 0.3;
+    const ex = tx + Math.cos(a) * L;
+    const ey = ty + Math.sin(a) * L;
+    for (const [width, colour] of [
+      [v.fs * 1.15, INK],
+      [v.fs * 0.62, "#e3b072"],
+    ] as const) {
       ctx.beginPath();
-      ctx.moveTo(tipX + (endX - tipX) * t0, tipY + (endY - tipY) * t0);
-      ctx.lineTo(tipX + (endX - tipX) * t1, tipY + (endY - tipY) * t1);
-      ctx.strokeStyle = i === 0 ? "#8a6236" : "#c99c63";
-      ctx.lineWidth = v.fs * (0.14 + t1 * 0.32);
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(ex, ey);
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = width;
       ctx.stroke();
     }
-    // a lacquered end
+    // lacquered ends
     ctx.beginPath();
-    ctx.moveTo(tipX + (endX - tipX) * 0.78, tipY + (endY - tipY) * 0.78);
-    ctx.lineTo(endX, endY);
-    ctx.strokeStyle = "#5c1f16";
-    ctx.lineWidth = v.fs * 0.48;
+    ctx.moveTo(tx + (ex - tx) * 0.7, ty + (ey - ty) * 0.7);
+    ctx.lineTo(ex, ey);
+    ctx.strokeStyle = "#d8443a";
+    ctx.lineWidth = v.fs * 0.62;
     ctx.stroke();
   }
   ctx.restore();
 }
 
-const CAT = [" /\\_/\\ ", "( o.o )", " > ^ < "];
-const CAT_BLINK = [" /\\_/\\ ", "( -.- )", " > ^ < "];
-
-/** The cat comes up behind the bowl, has a look, and goes. */
+/** A cat comes up behind the bowl, has a look, blinks, and goes. */
 function cat(ctx: CanvasRenderingContext2D, v: View, air: Air, t: number) {
   if (!air.cat) return;
   const age = t - air.cat.at;
@@ -556,227 +572,121 @@ function cat(ctx: CanvasRenderingContext2D, v: View, air: Air, t: number) {
     air.cat = null;
     return;
   }
-  const rise = Math.min(1, age / 2.5, (air.cat.stay - age) / 2.5);
-  const eased = rise * rise * (3 - 2 * rise);
-  const size = Math.round(v.fs * 1.05);
-  const x = v.cx + v.S * 1.02;
-  const base = v.cy - v.S * 0.05 - v.S * v.k * 0.55;
-  const y = base - eased * size * 2.4;
-  ctx.save();
-  ctx.font = `${size}px ${FONT}`;
-  ctx.textAlign = "center";
-  ctx.fillStyle = rgba(IVORY, 0.75 * eased);
-  const blink = Math.sin(age * 1.7) > 0.96;
-  (blink ? CAT_BLINK : CAT).forEach((line, i) => ctx.fillText(line, x, y + i * size * 1.05));
-  ctx.restore();
+  const rise = Math.min(1, age / 2, (air.cat.stay - age) / 2);
+  const e = rise * rise * (3 - 2 * rise);
+  const R = v.S * 0.24;
+  const x = v.cx + v.S * 0.78;
+  const y = v.cy - v.S * 0.04 - v.S * v.k * 0.75 + (1 - e) * R * 2.2;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(x + side * R * 0.85, y - R * 0.3);
+    ctx.lineTo(x + side * R * 0.75, y - R * 1.15);
+    ctx.lineTo(x + side * R * 0.2, y - R * 0.75);
+    ctx.closePath();
+    inked(ctx, v, "#ffb35c");
+  }
+  ellipse(ctx, x, y, R, R * 0.85);
+  inked(ctx, v, "#ffb35c");
+  const blink = Math.sin(age * 1.6) > 0.95;
+  for (const side of [-1, 1]) {
+    if (blink) {
+      ctx.beginPath();
+      ctx.moveTo(x + side * R * 0.45 - R * 0.12, y - R * 0.05);
+      ctx.lineTo(x + side * R * 0.45 + R * 0.12, y - R * 0.05);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = v.fs * 0.22;
+      ctx.stroke();
+    } else {
+      ellipse(ctx, x + side * R * 0.45, y - R * 0.05, R * 0.11, R * 0.16);
+      ctx.fillStyle = INK;
+      ctx.fill();
+    }
+  }
+  ctx.beginPath();
+  ctx.arc(x, y + R * 0.2, R * 0.08, 0, Math.PI * 2);
+  ctx.fillStyle = "#ff7a8a";
+  ctx.fill();
 }
 
 // ——— steam ———
 
-const sample = new Map<string, [number, number][]>();
-/** Points that spell a word, to give the steam something to be. */
-function spell(text: string): [number, number][] {
-  const cached = sample.get(text);
-  if (cached) return cached;
-  const c = document.createElement("canvas");
-  c.width = 220;
-  c.height = 80;
-  const g = c.getContext("2d")!;
-  g.font = `bold 56px ${FONT}`;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillText(text, 110, 40);
-  const data = g.getImageData(0, 0, 220, 80).data;
-  const pts: [number, number][] = [];
-  for (let y = 0; y < 80; y += 5) for (let x = 0; x < 220; x += 5) if (data[(y * 220 + x) * 4 + 3] > 128) pts.push([(x - 110) / 110, (y - 40) / 110]);
-  sample.set(text, pts);
-  return pts;
-}
-
 function steam(ctx: CanvasRenderingContext2D, v: View, va: Variety, air: Air, dt: number, t: number, random: () => number, calm: boolean) {
-  const glyphs = va.steamGlyphs.split(" ");
-  // held still: a few wisps, where steam would be, not moving
   if (calm && !air.wisps.length) {
-    for (let i = 0; i < 16; i++) {
-      const a = random() * Math.PI * 2;
-      const [x, y] = project(v, Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0);
-      air.wisps.push({ x: x + (random() - 0.5) * v.S * 0.4, y: y - random() * v.S * 0.9, vx: 0, vy: 0, life: 2 + random() * 2, max: 6, glyph: glyphs[Math.floor(random() * glyphs.length)], size: v.fs * (0.8 + random() * 0.8) });
-    }
+    for (let i = 0; i < 3; i++) air.wisps.push({ x: v.cx + (i - 1) * v.S * 0.35, y: v.cy - v.S * 0.75, life: 2.5, max: 6, size: v.fs * 2.4, phase: i });
   }
   if (calm) dt = 0;
-  // new wisps from the broth
-  const rate = va.steam * 14 * (calm ? 0 : 1);
-  if (air.wisps.length < 90 && random() < dt * rate) {
-    const a = random() * Math.PI * 2;
-    const d = Math.sqrt(random()) * 0.7;
-    const [x, y] = project(v, Math.cos(a) * d, Math.sin(a) * d, 0.05);
-    const max = 4.5 + random() * 4;
-    air.wisps.push({ x, y, vx: (random() - 0.5) * v.S * 0.03, vy: -v.S * (0.1 + random() * 0.07) * va.pace, life: 0, max, glyph: glyphs[Math.floor(random() * glyphs.length)], size: v.fs * (0.8 + random() * 0.9) });
+  if (!calm && air.wisps.length < 7 && random() < dt * 0.9 * va.steam) {
+    const [x, y] = project(v, (random() - 0.5) * 1.2, (random() - 0.5) * 0.6, 0.15);
+    air.wisps.push({ x, y, life: 0, max: 5 + random() * 2.5, size: v.fs * (2 + random() * 1.4), phase: random() * 6 });
   }
-  // and now and then, the steam writes something
-  if (air.word && t - air.word.at < 0.05) {
-    const pts = spell(air.word.text);
-    const top = v.cy - v.S * 1.15;
-    for (const [px, py] of pts) {
-      if (air.wisps.length > 260) break;
-      const [x, y] = project(v, (random() - 0.5) * 1.4, (random() - 0.5) * 1.4, 0);
-      air.wisps.push({ x, y, vx: 0, vy: 0, life: 0, max: 9, glyph: glyphs[Math.floor(random() * glyphs.length)], size: v.fs * 0.9, tx: v.cx + px * v.S * 0.75, ty: top + py * v.S * 0.75 });
-    }
-  }
-  if (air.word && t - air.word.at > 10) air.word = null;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
   air.wisps = air.wisps.filter((w) => {
     w.life += dt;
+    w.y -= dt * v.S * 0.09 * va.pace;
     if (w.life > w.max) return false;
-    if (w.tx !== undefined && w.ty !== undefined) {
-      // drawn towards its place in the word, held, then let go
-      const pull = w.life < 6 ? 1.6 : 0;
-      w.x += (w.tx - w.x) * Math.min(1, dt * pull) + Math.sin(t * 2 + w.ty) * 0.1;
-      w.y += (w.ty - w.y) * Math.min(1, dt * pull) - (w.life > 6 ? dt * v.S * 0.15 : 0);
-    } else {
-      // a slow sway, the way steam curls in still air
-      w.x += (w.vx + Math.sin(t * 0.8 + w.y * 0.015 + w.max) * v.S * 0.04) * dt;
-      w.y += w.vy * dt;
-    }
     const k = w.life / w.max;
-    const alpha = Math.sin(Math.PI * k) * (w.tx !== undefined ? 0.55 : 0.36);
-    ctx.font = `${Math.round(w.size * (1 + k * 0.6))}px ${FONT}`;
-    ctx.fillStyle = va.lift ? rgba(k < 0.5 ? "#c9b8ff" : "#9fd8ff", alpha * 1.4) : rgba(IVORY, alpha);
-    ctx.fillText(w.glyph, w.x, w.y);
+    const alpha = Math.sin(Math.PI * k) * 0.55;
+    // a curl of steam: a soft S, swaying
+    const sway = Math.sin(t * 0.9 + w.phase) * w.size * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(w.x + sway, w.y + w.size);
+    ctx.bezierCurveTo(w.x - w.size * 0.6 + sway, w.y + w.size * 0.4, w.x + w.size * 0.6 + sway, w.y - w.size * 0.2, w.x + sway * 0.5, w.y - w.size);
+    ctx.strokeStyle = va.lift ? `rgba(210,190,255,${alpha})` : `rgba(255,255,255,${alpha})`;
+    ctx.lineWidth = v.fs * 0.42;
+    ctx.lineCap = "round";
+    ctx.stroke();
     return true;
   });
+  // now and then, the steam writes something
+  if (air.word) {
+    const age = t - air.word.at;
+    if (age > 8) air.word = null;
+    else {
+      const a = Math.min(1, age / 1.5, (8 - age) / 2);
+      ctx.save();
+      ctx.globalAlpha = a * 0.9;
+      ctx.font = `900 ${Math.round(v.fs * 3.2)}px ${FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const y = v.cy - v.S * 1.1 - age * v.S * 0.03;
+      ctx.lineWidth = v.fs * 0.5;
+      ctx.strokeStyle = "rgba(19,26,44,0.6)";
+      ctx.strokeText(air.word.text, v.cx, y);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(air.word.text, v.cx, y);
+      ctx.restore();
+    }
+  }
 }
 
 // ——— the frame ———
 
 export function draw(ctx: CanvasRenderingContext2D, v: View, dpr: number, bowl: Bowl, va: Variety, pal: Palette, air: Air, hand: Hand, dt: number, calm: boolean) {
   const t = bowl.time;
-  const { cx, cy, S, k, fs } = v;
-  const RX = S * 1.14;
-  const rimY = cy - S * 0.05;
-
+  void dpr;
   ctx.clearRect(0, 0, v.w, v.h);
-  // a little warmth behind the bowl
-  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, S * 2.6);
-  glow.addColorStop(0, va.lift ? "rgba(60,40,110,0.22)" : "rgba(120,80,30,0.16)");
-  glow.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, v.w, v.h);
-
+  sky(ctx, v, air, t, va.lift);
   cat(ctx, v, air, t);
+  bowlBack(ctx, v);
+  broth(ctx, v, bowl, pal, t, calm);
 
-  // the inside of the bowl, behind the broth
-  ctx.beginPath();
-  ctx.ellipse(cx, rimY, RX, RX * k, 0, 0, Math.PI * 2);
-  const inner = ctx.createLinearGradient(0, rimY - RX * k, 0, cy);
-  inner.addColorStop(0, "#1d1913");
-  inner.addColorStop(1, "#0b0907");
-  ctx.fillStyle = inner;
-  ctx.fill();
-
-  // the broth: a colour, then a field of dots lit by its ripples and a soft glint
+  // the noodles in the broth, the toppings on them
   ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, S, S * k, 0, 0, Math.PI * 2);
+  ellipse(ctx, v.cx, v.cy, v.S, v.S * v.k);
   ctx.clip();
-  const base = ctx.createRadialGradient(cx - S * 0.25, cy - S * k * 0.4, 0, cx, cy, S * 1.05);
-  base.addColorStop(0, pal.broth[1]);
-  base.addColorStop(1, pal.broth[0]);
-  ctx.fillStyle = base;
-  ctx.fillRect(cx - S, cy - S * k, S * 2, S * k * 2);
-  const size = Math.max(7, Math.round(fs * 0.8));
-  ctx.font = `${size}px ${FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const cw = size * 0.72;
-  const ch = size * 0.95;
-  const DOTS = " ·∙:•";
-  for (let sy = cy - S * k; sy < cy + S * k; sy += ch) {
-    for (let sx = cx - S; sx < cx + S; sx += cw) {
-      const x = (sx - cx) / S;
-      const z = (sy - cy) / (S * k);
-      if (x * x + z * z > 1) continue;
-      const h = surface(bowl, x, z);
-      const glint = Math.exp(-((x + 0.32) ** 2 + (z + 0.42) ** 2) / 0.06);
-      const shimmer = Math.sin(x * 9 + t * 0.7 * va.pace) * Math.sin(z * 7 - t * 0.5 * va.pace) * 0.12;
-      const light = 0.18 + h * 9 + glint * 0.55 + shimmer;
-      const i = Math.max(0, Math.min(DOTS.length - 1, Math.floor(light * DOTS.length)));
-      if (i === 0) continue;
-      ctx.fillStyle = rgba(mix(pal.broth[1], IVORY, 0.35 + glint * 0.4), 0.12 + light * 0.4);
-      ctx.fillText(DOTS[i], sx, sy);
-    }
-  }
-  // oil, drifting round
-  for (const o of air.oil) {
-    o[0] += dt * 0.05 * va.pace * (calm ? 0 : 1);
-    const [ox, oy] = project(v, Math.cos(o[0]) * o[1], Math.sin(o[0]) * o[1], 0);
-    ctx.beginPath();
-    ctx.ellipse(ox, oy, fs * 0.22 * o[2], fs * 0.22 * o[2] * k * 1.6, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = rgba(pal.oil, 0.45);
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-  if (va.specks) {
-    ctx.font = `${Math.round(fs * 0.8)}px ${FONT}`;
-    for (const [i, sp] of air.specks.entries()) {
-      sp[0] += dt * 0.045 * va.pace * (calm ? 0 : 1);
-      const [sx, sy] = project(v, Math.cos(sp[0]) * sp[1], Math.sin(sp[0]) * sp[1], va.lift ? 0.05 + 0.04 * Math.sin(t + i) : 0);
-      ctx.fillStyle = rgba(va.specks[1], 0.5 + 0.3 * Math.sin(t * 1.3 + i));
-      ctx.fillText(va.specks[0][i % va.specks[0].length], sx, sy);
-    }
-  }
-  // shadows of whatever is lifted, on the broth below it
-  for (const s of bowl.strands) {
-    for (let i = 0; i < s.n; i += 3) {
-      if (s.y[i] < 0.08) continue;
-      const [x, y] = project(v, s.x[i], s.z[i], 0);
-      ctx.beginPath();
-      ctx.ellipse(x, y, fs * 0.5, fs * 0.5 * k, 0, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(0,0,0,${Math.max(0, 0.22 - s.y[i] * 0.12)})`;
-      ctx.fill();
-    }
-  }
-  // the noodles, and what's served on top of them
-  for (const s of bowl.strands) noodle(ctx, v, s, pal, va, t, false);
-  for (const p of bowl.pieces) if (p.y <= 0.02 && p.kind !== "nori") pieceShape(ctx, v, p, pal, t);
+  for (const s of bowl.strands) noodle(ctx, v, s, pal, va, false);
+  for (const p of bowl.pieces) if (p.y <= 0.02 && p.kind !== "nori") pieceShape(ctx, v, p, t);
   ctx.restore();
+  for (const p of bowl.pieces) if (p.y <= 0.02 && p.kind === "nori") pieceShape(ctx, v, p, t);
 
-  // nori leans on the back wall, above the broth
-  for (const p of bowl.pieces) if (p.y <= 0.02 && p.kind === "nori") pieceShape(ctx, v, p, pal, t);
+  bowlFront(ctx, v, t);
 
-  // the rim, all the way round; the bowl's outside below it
-  const key = `${v.w}x${v.h}@${dpr}`;
-  if (!air.body || air.body.key !== key) air.body = { key, canvas: bowlBody(v, dpr, GOLD) };
-  ctx.drawImage(air.body.canvas, 0, 0, v.w, v.h);
-  // the rim's top: a band between the inside wall and the outer edge, catching the light
-  ctx.beginPath();
-  ctx.ellipse(cx, rimY, RX, RX * k, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = rgba(IVORY, 0.85);
-  ctx.lineWidth = Math.max(1.2, fs * 0.16);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(cx, rimY + fs * 0.12, RX * 0.985, RX * k * 0.96, 0, 0.15, Math.PI - 0.15);
-  ctx.strokeStyle = rgba(GOLD, 0.55);
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  // a glint on the rim, travelling very slowly
-  const ga = Math.PI * (0.65 + 0.12 * Math.sin(t * 0.08));
-  const [gx, gy] = [cx + Math.cos(ga) * RX, rimY + Math.sin(ga) * RX * k];
-  const spark = ctx.createRadialGradient(gx, gy, 0, gx, gy, fs * 2.4);
-  spark.addColorStop(0, "rgba(255,248,230,0.5)");
-  spark.addColorStop(1, "rgba(255,248,230,0)");
-  ctx.fillStyle = spark;
-  ctx.fillRect(gx - fs * 2.4, gy - fs * 2.4, fs * 4.8, fs * 4.8);
-
-  // what's lifted: noodles in the air, drips, things falling in
-  for (const s of bowl.strands) noodle(ctx, v, s, pal, va, t, true);
-  for (const p of bowl.pieces) if (p.y > 0.02) pieceShape(ctx, v, p, pal, t);
-  // broth dripping off lifted noodles
+  // what's lifted: noodles in the air, things falling in, drips
+  for (const s of bowl.strands) noodle(ctx, v, s, pal, va, true);
+  for (const p of bowl.pieces) if (p.y > 0.02) pieceShape(ctx, v, p, t);
   if (!calm) {
     for (const s of bowl.strands) {
-      for (let i = 0; i < s.n; i += 5) {
-        if (s.y[i] > 0.2 && bowl.random() < dt * 0.7) {
+      for (let i = 0; i < s.n; i += 6) {
+        if (s.y[i] > 0.25 && bowl.random() < dt * 0.6) {
           const [x, y] = project(v, s.x[i], s.z[i], s.y[i]);
           const [, floor] = project(v, s.x[i], s.z[i], 0);
           air.drips.push({ x, y, vy: 0, floor });
@@ -784,12 +694,11 @@ export function draw(ctx: CanvasRenderingContext2D, v: View, dpr: number, bowl: 
       }
     }
   }
-  ctx.font = `${Math.round(fs * 0.8)}px ${FONT}`;
-  ctx.fillStyle = rgba(pal.broth[1], 0.9);
   air.drips = air.drips.filter((d) => {
-    d.vy += S * 3.4 * dt;
+    d.vy += v.S * 3.4 * dt;
     d.y += d.vy * dt;
-    ctx.fillText("·", d.x, d.y);
+    ellipse(ctx, d.x, d.y, v.fs * 0.28, v.fs * 0.38);
+    inked(ctx, v, mix(pal.broth[1], "#ffffff", 0.3), 0.4);
     return d.y < d.floor;
   });
 
@@ -798,18 +707,19 @@ export function draw(ctx: CanvasRenderingContext2D, v: View, dpr: number, bowl: 
   // where a mouth would be: lift a noodle up to here
   if (bowl.hold) {
     const [, my] = project(v, 0, 0, MOUTH);
-    const near = Math.max(0, 1 - Math.abs(hand.y - my) / (S * 0.6));
+    const near = Math.max(0, 1 - Math.abs(hand.y - my) / (v.S * 0.6));
     if (near > 0) {
       ctx.save();
-      ctx.setLineDash([2, 7]);
-      ctx.strokeStyle = rgba(MUTED, near * 0.5);
+      ctx.setLineDash([v.fs * 0.4, v.fs * 0.9]);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = `rgba(255,255,255,${near * 0.55})`;
+      ctx.lineWidth = v.fs * 0.25;
       ctx.beginPath();
-      ctx.moveTo(cx - S * 0.5, my);
-      ctx.lineTo(cx + S * 0.5, my);
+      ctx.moveTo(v.cx - v.S * 0.5, my);
+      ctx.lineTo(v.cx + v.S * 0.5, my);
       ctx.stroke();
       ctx.restore();
     }
   }
-
   chopsticks(ctx, v, hand);
 }

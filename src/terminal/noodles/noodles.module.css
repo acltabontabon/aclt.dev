@@ -1,20 +1,23 @@
 /*
- * Just Noodles: a black room, a bowl in the middle of it, a few quiet words
- * at the edges that step back when nothing is touched.
+ * Just Noodles, as a cartoon: a starry navy room, a bowl in the middle,
+ * chunky pill buttons, bubbly lettering, yellow stickers for remarks. The
+ * controls step back when nothing is touched.
  */
 
 .room {
-  --ivory: #efe6d2;
-  --gold: #d4ad62;
-  --dim: rgb(239 230 210 / 46%);
+  --ink: #131a2c;
+  --white: #f7f9fc;
+  --sky: #2f5da8;
+  --sun: #ffd23f;
+  --round: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif;
 
   position: fixed;
   inset: 0;
   z-index: 60;
   overflow: hidden;
-  background: #050505;
-  color: var(--ivory);
-  font-family: var(--font-mono);
+  background: #0b1426;
+  color: var(--white);
+  font-family: var(--round);
   outline: none;
 
   &[data-leaving] {
@@ -39,49 +42,65 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: max(0.9rem, env(safe-area-inset-top)) clamp(1rem, 3vw, 2rem) 0.9rem;
+  gap: 0.8rem;
+  padding: max(0.9rem, env(safe-area-inset-top)) clamp(0.8rem, 3vw, 1.6rem) 0.9rem;
   transition: opacity 1.2s ease;
 }
 
 .tools {
   display: flex;
   align-items: center;
-  gap: clamp(0.6rem, 2vw, 1.4rem);
+  gap: clamp(0.4rem, 1.4vw, 0.7rem);
 }
 
+/* chunky stickers for buttons */
 .plain {
-  padding: 0.35rem 0.1rem;
-  border: 0;
-  background: none;
-  color: var(--dim);
+  padding: 0.42rem 0.9rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: rgb(247 249 252 / 92%);
+  box-shadow: 0 3px 0 var(--ink);
+  color: var(--ink);
   font: inherit;
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
+  font-size: 0.875rem;
+  font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.3s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.2s ease;
 
   &:hover,
-  &:focus-visible,
+  &:focus-visible {
+    background: var(--white);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  &:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+
   &[aria-pressed="true"] {
-    color: var(--ivory);
+    background: var(--sun);
   }
 
   &:focus-visible {
-    outline: 1px solid var(--gold);
-    outline-offset: 3px;
+    outline: 3px solid var(--sun);
+    outline-offset: 2px;
   }
 
-  /* an empty bowl: the refill is there, if wanted */
+  /* an empty bowl: the refill is right there, if wanted */
   &[data-glow] {
-    color: var(--gold);
+    background: var(--sun);
   }
 }
 
 .volume {
   width: 5.5rem;
-  accent-color: var(--gold);
+  accent-color: var(--sun);
 }
 
 /* on a phone: shorter words, and the phone's own volume */
@@ -89,6 +108,11 @@
   .long,
   .volume {
     display: none;
+  }
+
+  .plain {
+    padding: 0.36rem 0.65rem;
+    font-size: 0.8rem;
   }
 }
 
@@ -98,22 +122,32 @@
   z-index: 2;
   display: grid;
   justify-items: center;
-  gap: 0.8rem;
+  gap: 0.9rem;
   padding: 0 1rem max(1.2rem, env(safe-area-inset-bottom));
   pointer-events: none;
 }
 
+/* what the bowl says: a yellow sticker, a little crooked */
 .remark {
-  min-height: 1.6em;
+  min-height: 2.6em;
   margin: 0;
-  max-width: 36rem;
-  color: rgb(239 230 210 / 78%);
-  font-size: clamp(0.8rem, 1.8vw, 0.95rem);
-  text-align: center;
-  text-wrap: balance;
+  display: grid;
+  place-items: center;
 
   & span {
     display: inline-block;
+    max-width: min(34rem, 88vw);
+    padding: 0.45rem 1rem;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: var(--sun);
+    box-shadow: 0 4px 0 var(--ink);
+    color: var(--ink);
+    font-size: clamp(0.82rem, 1.9vw, 0.98rem);
+    font-weight: 800;
+    text-align: center;
+    text-wrap: balance;
+    transform: rotate(-2deg);
   }
 }
 
@@ -121,14 +155,14 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.2rem clamp(0.7rem, 2.4vw, 1.4rem);
+  gap: 0.45rem;
   pointer-events: auto;
   transition: opacity 1.2s ease;
 }
 
 .room[data-calm] .bar,
 .room[data-calm] .toppings {
-  opacity: 0.18;
+  opacity: 0.35;
 }
 
 .room[data-calm] .bar:focus-within,
@@ -136,7 +170,7 @@
   opacity: 1;
 }
 
-/* the welcome: a few lines, then the bowl on its own */
+/* the welcome: bubbly letters, a sticker, then the bowl on its own */
 .welcome {
   position: absolute;
   inset: 0;
@@ -144,30 +178,44 @@
   display: grid;
   place-content: start center;
   justify-items: center;
-  gap: 0.9rem;
-  padding-top: 13vh;
+  gap: 0.5rem;
+  padding-top: 7vh;
   text-align: center;
   pointer-events: none;
   transition: opacity 1.6s ease;
 
   & h2 {
     margin: 0;
-    color: var(--gold);
-    font-size: clamp(1rem, 2.6vw, 1.3rem);
-    font-weight: 500;
-    letter-spacing: 0.3em;
-    text-indent: 0.3em;
+    color: var(--white);
+    font-size: clamp(1.8rem, 6vw, 3.2rem);
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.16em var(--sky);
+    text-shadow: 0 0.09em 0 var(--ink);
   }
 
   & p {
     margin: 0;
-    color: var(--dim);
-    font-size: clamp(0.8rem, 2vw, 0.9rem);
-    line-height: 1.85;
+    color: rgb(214 228 255 / 85%);
+    font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+    font-weight: 700;
+    line-height: 1.5;
   }
 
   & em {
-    color: var(--ivory);
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.35rem 1rem;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: var(--sun);
+    box-shadow: 0 4px 0 var(--ink);
+    color: var(--ink);
+    font-style: normal;
+    font-weight: 900;
+    text-transform: uppercase;
+    transform: rotate(-4deg);
   }
 
   &[data-done] {
@@ -177,15 +225,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .welcome > * {
-    animation: appear 2.2s ease both;
+    animation: pop 0.7s cubic-bezier(0.3, 1.5, 0.6, 1) both;
   }
 
   .welcome > :nth-child(2) {
-    animation-delay: 1.2s;
+    animation-delay: 0.6s;
   }
 
   .welcome > :nth-child(3) {
-    animation-delay: 2.8s;
+    animation-delay: 1.4s;
   }
 
   .remark span {
@@ -193,25 +241,33 @@
   }
 }
 
-@keyframes appear {
+@keyframes pop {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: scale(0.8);
   }
 }
 
 @keyframes remark {
   0% {
     opacity: 0;
+    transform: rotate(-2deg) scale(0.85);
   }
 
-  12%,
-  80% {
+  8% {
     opacity: 1;
+    transform: rotate(-2deg) scale(1.04);
+  }
+
+  14%,
+  82% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(1);
   }
 
   100% {
     opacity: 0;
+    transform: rotate(-2deg) scale(1);
   }
 }
 
@@ -226,7 +282,7 @@
 
 .remnantArt {
   margin: 0;
-  color: var(--accent, #d4ad62);
+  color: var(--accent, #e2bd6c);
   font-size: 0.8125rem;
   line-height: 1.25;
 }
