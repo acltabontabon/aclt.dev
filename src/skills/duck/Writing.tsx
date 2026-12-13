@@ -1,0 +1,187 @@
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { KINDS, PROMPT, type Kind } from "./prompts";
+import { cycleKind, inlineCode, MAX_TEXT, piecesOf, type Entry } from "./thinking";
+import s from "./duck.module.css";
+
+/**
+ * The notebook's parts: a writing surface that grows with what's in it, a
+ * written note set as prose and code, and the label in its margin.
+ */
+
+/** Layout effects in the browser; nothing to measure while prerendering. */
+const useMeasure = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+export interface SurfaceHandle {
+  focus: () => void;
+  el: () => HTMLTextAreaElement | null;
+}
+
+/** A borderless textarea that is always exactly as tall as its text. */
+export const Surface = forwardRef<
+  SurfaceHandle,
+  {
+    id: string;
+    value: string;
+    onChange: (value: string) => void;
+    onSubmit: () => void;
+    onEscape?: () => void;
+    onFocus?: () => void;
+    onBlur?: () => void;
+    placeholder?: string;
+    describedBy?: string;
+    label?: string;
+    rows?: number;
+    className?: string;
+  }
+>(function Surface({ id, value, onChange, onSubmit, onEscape, onFocus, onBlur, placeholder, describedBy, label, rows = 2, className }, ref) {
+  const area = useRef<HTMLTextAreaElement>(null);
+  useImperativeHandle(ref, () => ({ focus: () => area.current?.focus({ preventScroll: true }), el: () => area.current }), []);
+
+  useMeasure(() => {
+    const el = area.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      onSubmit();
+    } else if (event.key === "Escape" && onEscape) {
+      event.preventDefault();
+      onEscape();
+    }
+  };
+
+  return (
+    <textarea
+      ref={area}
+      id={id}
+      className={`${s.surface} ${className ?? ""}`}
+      value={value}
+      rows={rows}
+      maxLength={MAX_TEXT}
+      placeholder={placeholder}
+      aria-label={label}
+      aria-describedby={describedBy}
+      spellCheck
+      autoComplete="off"
+      onChange={(event) => onChange(event.target.value)}
+      onKeyDown={onKeyDown}
+      onFocus={onFocus}
+      onBlur={onBlur}
+    />
+  );
+});
+
+/** A note's text: paragraphs as written, code set as code. */
+export function Written({ text }: { text: string }) {
+  return (
+    <>
+      {piecesOf(text).map((piece, i) =>
+        piece.type === "code" ? (
+          <pre key={i} className={s.code} data-lang={piece.lang}>
+            <code>{piece.text}</code>
+          </pre>
+        ) : (
+          <p key={i} className={s.para}>
+            {inlineCode(piece.text).map((part, j) => (part.code ? <code key={j}>{part.text}</code> : part.text))}
+          </p>
+        ),
+      )}
+    </>
+  );
+}
+
+const LABEL: Record<Kind, string> = Object.fromEntries(KINDS.map((k) => [k.id, k.label])) as Record<Kind, string>;
+
+/** One thing written: its label in the margin, the question it answered, the text, editable in place. */
+export function Note({
+  entry,
+  lit,
+  onHover,
+  onEdit,
+  onKind,
+  children,
+}: {
+  entry: Entry;
+  lit: boolean;
+  onHover: (id: number | null) => void;
+  onEdit: (text: string) => void;
+  onKind: (kind: Kind) => void;
+  children?: ReactNode;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(entry.text);
+  const surface = useRef<SurfaceHandle>(null);
+
+  useEffect(() => {
+    if (editing) surface.current?.focus();
+  }, [editing]);
+
+  const open = () => {
+    // selecting text to copy it is not asking to edit it
+    if (window.getSelection()?.toString()) return;
+    setDraft(entry.text);
+    setEditing(true);
+  };
+  const save = () => {
+    setEditing(false);
+    if (draft !== entry.text) onEdit(draft);
+  };
+  const next = cycleKind(entry.kind);
+
+  return (
+    <article
+      id={`duck-note-${entry.id}`}
+      className={s.note}
+      data-kind={entry.kind}
+      data-lit={lit || undefined}
+      onPointerEnter={() => onHover(entry.id)}
+      onPointerLeave={() => onHover(null)}
+      onFocus={() => onHover(entry.id)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) onHover(null);
+      }}
+    >
+      <button type="button" className={s.kind} onClick={() => onKind(next)} aria-label={`Labelled “${LABEL[entry.kind]}”. Change to “${LABEL[next]}”`}>
+        {LABEL[entry.kind]}
+      </button>
+      <div className={s.noteBody}>
+        {entry.prompt && <p className={s.answered}>{PROMPT[entry.prompt]?.text}</p>}
+        {editing ? (
+          <Surface
+            ref={surface}
+            id={`duck-edit-${entry.id}`}
+            value={draft}
+            onChange={setDraft}
+            onSubmit={save}
+            onEscape={() => setEditing(false)}
+            onBlur={save}
+            label="Edit this note. Empty it to remove it."
+            rows={1}
+            className={s.editing}
+          />
+        ) : (
+          <div
+            className={s.written}
+            role="button"
+            tabIndex={0}
+            title="Edit"
+            onClick={open}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                open();
+              }
+            }}
+          >
+            <Written text={entry.text} />
+          </div>
+        )}
+        {children}
+      </div>
+    </article>
+  );
+}

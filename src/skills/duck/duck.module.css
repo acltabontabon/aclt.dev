@@ -1,0 +1,689 @@
+/*
+ * Rubber Duck Therapy. A night pond in braille stipple beside a quiet page.
+ * The duck speaks in a book face; you write in the terminal's own. Amber is
+ * the duck and the problem, sand an assumption, sage a next step; the rest is
+ * ivory, grey and space. Labels in the margin, never boxes round things.
+ */
+
+.duck {
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --indent: 0.95rem;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.spread {
+  /* the page's margin, where labels live (in rem: ch would change with each line's size) */
+  --gutter: 4.75rem;
+  --gap: 1.1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "top" "pond" "page";
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.top {
+  grid-area: top;
+}
+
+.pondHold {
+  grid-area: pond;
+  min-width: 0;
+}
+
+.page {
+  grid-area: page;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 2rem;
+  min-width: 0;
+  max-width: 70ch;
+}
+
+/* side by side: the page on the left, the pond beside it and always in view */
+@container (min-width: 54rem) {
+  .spread {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.78fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "top pond" "page pond";
+    column-gap: clamp(2rem, 4cqi, 3.5rem);
+    row-gap: 2.25rem;
+    align-items: start;
+  }
+
+  .pondHold {
+    position: sticky;
+    top: calc(var(--bar-h) + 1.25rem);
+  }
+}
+
+/* a phone: no margin, labels sit over what they label */
+@container (max-width: 34rem) {
+  .spread {
+    --gutter: 0rem;
+    --gap: 0rem;
+  }
+}
+
+/* ── the pond ─────────────────────────────────────────────────────────── */
+
+.pond {
+  position: relative;
+  height: clamp(15rem, 56cqi, 18rem);
+  overflow: hidden;
+  /* a little depth in the dark: the water holds a faint light of its own */
+  background: radial-gradient(ellipse 48% 42% at var(--duck-x, 55%) 58%, color-mix(in srgb, var(--sage) 5%, transparent), transparent 96%);
+  border-radius: 2px;
+}
+
+/* beside the page it stands tall, as much of the screen as it can have */
+@container (min-width: 54rem) {
+  .pond {
+    height: clamp(24rem, calc(100svh - 14rem), 38rem);
+  }
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+}
+
+.pond[data-ready] .canvas {
+  opacity: 1;
+}
+
+/* the duck's words, over its head */
+.voice {
+  position: absolute;
+  left: clamp(14ch, var(--duck-x, 50%), calc(100% - 14ch));
+  top: var(--duck-top, 30%);
+  width: max-content;
+  max-width: min(28ch, 92%);
+  margin: 0;
+  transform: translate(-50%, calc(-100% - 1.1rem));
+  color: var(--fg-2);
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  font-style: italic;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.said {
+  display: inline-block;
+  animation: say 8s var(--ease) forwards;
+}
+
+.said[data-hold] {
+  animation: arrive 1.6s 0.4s var(--ease) both;
+}
+
+@keyframes say {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  6% {
+    opacity: 1;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* poking the duck from the keyboard: the button sits over it, the canvas takes the pointer */
+.poke {
+  position: absolute;
+  left: calc(var(--duck-x) - var(--duck-w) / 2);
+  top: var(--duck-top);
+  width: var(--duck-w);
+  height: var(--duck-h);
+  padding: 0;
+  border: 0;
+  border-radius: 45%;
+  background: none;
+  pointer-events: none;
+
+  &:focus-visible {
+    outline: 1px dashed var(--accent);
+    outline-offset: 8px;
+  }
+}
+
+/* ── the page ─────────────────────────────────────────────────────────── */
+
+.question {
+  display: block;
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 1.05rem + 1.1cqi, 1.65rem);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.004em;
+  text-wrap: balance;
+}
+
+.aside {
+  margin: 0.45rem 0 0;
+  color: var(--fg-3);
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.link {
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 0.28em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+
+  &:hover {
+    color: var(--fg);
+    text-decoration-color: var(--fg-3);
+  }
+}
+
+/* small actions set as words, not buttons */
+.act {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: var(--fs-s);
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 0.32em;
+  cursor: pointer;
+  transition: color 0.15s, text-decoration-color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--fg);
+    text-decoration-color: var(--fg-3);
+  }
+
+  &[data-strong] {
+    color: var(--fg-2);
+  }
+}
+
+.kbd {
+  margin-left: 0.5em;
+  color: var(--fg-3);
+  font: inherit;
+  text-decoration: none;
+  display: inline-block;
+}
+
+@media (hover: none) {
+  .kbd {
+    display: none;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+  padding-left: var(--indent);
+}
+
+.lead {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+}
+
+/* ── what's been written ──────────────────────────────────────────────── */
+
+.notes {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.note {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: start;
+  animation: land 0.7s var(--ease) both;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+.kind {
+  justify-self: end;
+  padding: 0.42em 0 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+  text-align: right;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline dotted;
+    text-underline-offset: 0.3em;
+  }
+}
+
+.note[data-kind="problem"] .kind {
+  color: var(--accent);
+}
+
+.note[data-kind="assumption"] .kind {
+  color: var(--sand);
+}
+
+.note[data-kind="next"] .kind {
+  color: var(--sage);
+}
+
+.noteBody {
+  min-width: 0;
+  padding-left: calc(var(--indent) - 1px);
+  border-left: 1px solid transparent;
+  transition: border-color 0.3s;
+}
+
+.note[data-lit] .noteBody {
+  border-left-color: var(--fg-3);
+}
+
+.answered {
+  margin: 0 0 0.25rem;
+  color: var(--fg-3);
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.written {
+  color: var(--fg-2);
+  line-height: 1.75;
+  border-radius: 2px;
+  cursor: text;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--fg);
+  }
+
+  &:focus-visible {
+    outline: 1px dashed var(--hair);
+    outline-offset: 5px;
+  }
+}
+
+.note[data-lit] .written {
+  color: var(--fg);
+}
+
+.para {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+
+  & + .para,
+  & + .code,
+  .code + & {
+    margin-top: 0.65rem;
+  }
+
+  & code {
+    padding: 0.05em 0.35em;
+    border-radius: 3px;
+    background: var(--bg-raise);
+    color: var(--fg);
+  }
+}
+
+.code {
+  margin: 0.55rem 0 0;
+  padding: 0.6rem 0.85rem;
+  overflow-x: auto;
+  border-radius: 3px;
+  background: var(--bg-raise);
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+  line-height: 1.6;
+  white-space: pre;
+  tab-size: 2;
+
+  &[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--fg-3);
+    font-size: var(--fs-xs);
+  }
+}
+
+@container (max-width: 34rem) {
+  .note {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.1rem;
+  }
+
+  .kind {
+    justify-self: start;
+    padding: 0 0 0 var(--indent);
+  }
+}
+
+/* ── writing ──────────────────────────────────────────────────────────── */
+
+.compose,
+.closing,
+.resolution,
+.privacy {
+  margin-left: calc(var(--gutter) + var(--gap));
+}
+
+.compose {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.ask {
+  display: grid;
+  padding-left: var(--indent);
+  animation: arrive 0.8s var(--ease) both;
+}
+
+.compose > .question {
+  padding-left: var(--indent);
+}
+
+.phrase {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75ch;
+}
+
+.about {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75ch;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+/* the subject of the next question: a word you can change, not a form field */
+.select {
+  field-sizing: content;
+  max-width: 18ch;
+  padding: 0.25rem 1.3ch 0.25rem 0;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--fg-2);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-style: dotted;
+  text-underline-offset: 0.32em;
+  cursor: pointer;
+  /* a small caret after the word */
+  background-image: linear-gradient(45deg, transparent 50%, var(--fg-3) 50%), linear-gradient(135deg, var(--fg-3) 50%, transparent 50%);
+  background-position: calc(100% - 0.55ch) 55%, calc(100% - 0.1ch) 55%;
+  background-size: 0.45ch 0.45ch;
+  background-repeat: no-repeat;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--fg);
+    outline: none;
+  }
+
+  & option {
+    background: var(--bg-raise);
+    color: var(--fg);
+  }
+}
+
+.surface {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0.3rem 0 0.3rem calc(var(--indent) - 1px);
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--hair);
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  line-height: 1.75;
+  resize: none;
+  caret-color: var(--accent);
+  outline: none;
+  transition: border-color 0.3s;
+
+  &:focus {
+    border-left-color: var(--accent);
+  }
+
+  &::placeholder {
+    color: var(--fg-3);
+    opacity: 0.85;
+  }
+}
+
+.editing {
+  padding-left: calc(var(--indent) - 1px);
+  margin-left: calc(1px - var(--indent));
+}
+
+/* ── the end ──────────────────────────────────────────────────────────── */
+
+.closing {
+  display: grid;
+  gap: 0.7rem;
+  padding-left: var(--indent);
+  animation: arrive 0.7s var(--ease) both;
+
+  & .actions {
+    padding-left: 0;
+  }
+}
+
+.endings {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.2rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.endingChoice {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s, transform 0.3s var(--ease);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+    transform: translateX(0.3rem);
+  }
+
+  &:focus-visible {
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}
+
+.resolution {
+  display: grid;
+  gap: 0.85rem;
+  animation: arrive 1s 0.3s var(--ease) both;
+
+  & > .question,
+  & > .aside,
+  & > .onward {
+    padding-left: var(--indent);
+  }
+
+  & > .aside {
+    margin-top: -0.55rem;
+  }
+}
+
+.handover {
+  display: grid;
+  gap: 1.1rem;
+  margin: 1.2rem 0 0 calc(-1 * (var(--gutter) + var(--gap)));
+}
+
+.section {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: start;
+}
+
+.sectionHead {
+  justify-self: end;
+  margin: 0;
+  padding-top: 0.42em;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+  text-align: right;
+}
+
+.sectionBody {
+  min-width: 0;
+  padding-left: var(--indent);
+  color: var(--fg-2);
+  line-height: 1.75;
+}
+
+.items {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0 0 0 1.4ch;
+  list-style: "– ";
+
+  & li::marker {
+    color: var(--fg-3);
+  }
+}
+
+.handover > .actions {
+  margin-left: calc(var(--gutter) + var(--gap));
+}
+
+@container (max-width: 34rem) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sectionHead {
+    justify-self: start;
+    padding: 0 0 0 var(--indent);
+  }
+}
+
+.onward {
+  margin: 0.4rem 0 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.onward:empty {
+  display: none;
+}
+
+/* ── the small print ──────────────────────────────────────────────────── */
+
+.privacy {
+  padding-left: var(--indent);
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+
+  & p {
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  & .act {
+    font-size: inherit;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .said,
+  .said[data-hold],
+  .note,
+  .ask,
+  .closing,
+  .resolution {
+    animation: none;
+  }
+
+  .canvas {
+    transition: none;
+  }
+}

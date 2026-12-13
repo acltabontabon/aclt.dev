@@ -74,7 +74,7 @@ function crumb(pathname: string): string {
 const GiftPage = lazy(() => import("@/skills/greet/Stage"));
 
 /** Skills that are a workspace of their own: the prompt collapses while they're the latest block. */
-const WORKSHOPS = new Set(["greet"]);
+const WORKSHOPS = new Set(["greet", "duck"]);
 
 const MOODS: Record<string, Expression> = {
   sudo: "brow",
@@ -393,7 +393,7 @@ export default function Terminal() {
   // The welcome on its own: the prompt sits right under it. After the first
   // answer it settles at the bottom of the screen for the rest of the visit.
   const stage = session.blocks.length === 1 && session.blocks[0].name === "home" ? "welcome" : "session";
-  // a workshop skill (the greeting maker) has its own inputs: the prompt steps aside while it's the latest thing on screen
+  // a workshop skill (the greeting maker, the duck) has its own inputs: the prompt steps aside while it's the latest thing on screen
   const workshop = WORKSHOPS.has(session.blocks[session.blocks.length - 1]?.name ?? "");
   const waiting = navigation.state === "loading";
 
