@@ -14,7 +14,7 @@ export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.payday", label: "Financial Respawn", what: "Your pay schedule rule. No amounts, no employer." },
   { key: "act.tz", label: "Meeting Without Borders", what: "The places you compare and your working hours." },
   { key: "act.greet", label: "Human Connection Protocol", what: "Preferred language and tone. Never the names or the message." },
-  { key: "act.noodles", label: "Midnight Noodle Shop", what: "How many times you have dropped by; how you like to watch (words with the people saying them, as subtitles or not at all, text size, whether the camera wanders or stays inside); the radio's volume, station and your own sound mix, and whether it may play in a background tab; which scenes and remarks have had their turn (as short codes, not words); and how far each regular's story has got." },
+  { key: "act.noodles", label: "Just Noodles", what: "How many bowls you have had; whether you turned the sound off, and its volume; which noodles you had last; and which remarks have had their turn (as short codes, not words)." },
   { key: "act.github", label: "Project releases", what: "Public release facts from GitHub, so the site asks GitHub at most every six hours." },
 ];
 

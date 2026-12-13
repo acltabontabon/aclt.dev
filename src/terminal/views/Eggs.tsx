@@ -12,8 +12,8 @@ import s from "../terminal.module.css";
  */
 
 
-/** /noodles is a whole small place of its own; it loads only when someone walks in. */
-const NoodleShop = lazy(() => import("../noodles/Shop"));
+/** /noodles is a bowl of noodles to play with; it loads only when someone asks for it. */
+const JustNoodles = lazy(() => import("../noodles/JustNoodles"));
 
 const SERVICES = ["problem", "gateway", "auth", "users", "orders", "cart", "billing", "email", "search", "notify", "audit", "config", "tracing"];
 const PER_ROW = 4;
@@ -268,7 +268,7 @@ function Text({ name, args }: { name: string; args: string[] }) {
 }
 
 export default function Eggs({ name, args }: ViewProps & { name: string }) {
-  if (name === "noodles") return <NoodleShop />;
+  if (name === "noodles") return <JustNoodles />;
   if (name === "microservices") return <Microservices />;
   if (name === "game") return <Game />;
   if (name === "forbidden") return <Forbidden />;

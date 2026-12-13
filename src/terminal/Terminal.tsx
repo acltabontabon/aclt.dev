@@ -17,6 +17,7 @@ import type { Expression } from "./Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
 import { COMMANDS, fromPath, SECRETS } from "./registry";
 import { canonical, hrefFor, resolve } from "./resolve";
+import { unlockSound } from "./noodles/unlock";
 import { attention, cook, EMPTY, reducer, totalNoodles, type Session } from "./session";
 import type { Block as BlockData, EffortId, ModelId, Prefs, ThemeId } from "./types";
 import s from "./terminal.module.css";
@@ -200,6 +201,8 @@ export default function Terminal() {
       dispatch({ type: "settle" });
       dispatch({ type: "history", input });
       const { name, args } = resolve(input, { entity: current.entity });
+      // the noodle bowl's sound may start from this very keypress or click
+      if (name === "noodles") unlockSound();
       // a hidden skill, once found, gets its row in /skills
       const found = COMMANDS[name];
       if (found?.skill && found.group === "hidden") unlock(`skill:${found.skill.id}`);
