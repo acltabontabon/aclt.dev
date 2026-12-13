@@ -24,22 +24,29 @@ export function publicFile(src) {
 
 /**
  * @param {string} file absolute path of the image
- * @param {{ cols: number, crop?: { left: number, top: number, width: number, height: number }, gamma?: number }} options
+ * @param {{ cols: number, crop?: { left: number, top: number, width: number, height: number }, gamma?: number, clahe?: number }} options
+ *   clahe: local contrast, as a window size in source pixels (before the grid is sampled)
  * @returns {Promise<{ cols: number, rows: number, cells: Uint8Array }>} luminance 0–255 per cell
  */
-export async function luminance(file, { cols, crop, gamma = 1 }) {
+export async function luminance(file, { cols, crop, gamma = 1, clahe }) {
   let image = sharp(file);
   const meta = await image.metadata();
   const width = crop?.width ?? meta.width;
   const height = crop?.height ?? meta.height;
   if (crop) image = image.extract(crop);
   const rows = Math.max(1, Math.round(cols * CELL_ASPECT * (height / width)));
-  const { data } = await image
-    .flatten({ background: "#000000" })
-    .greyscale()
+  let grey = image.flatten({ background: "#000000" }).greyscale();
+  if (clahe) {
+    // sharp applies the pipeline in a fixed order; materialise first so the
+    // contrast works on the full-resolution photo, not on the tiny grid
+    const full = await grey.png().toBuffer();
+    grey = sharp(await sharp(full).clahe({ width: clahe, height: clahe, maxSlope: 3 }).png().toBuffer());
+  }
+  const { data } = await grey
     .resize(cols, rows, { fit: "fill", kernel: "lanczos3" })
     .normalise()
     .gamma(gamma === 1 ? undefined : gamma)
+    .extractChannel(0)
     .raw()
     .toBuffer({ resolveWithObject: true });
   return { cols, rows, cells: new Uint8Array(data.buffer, data.byteOffset, cols * rows) };

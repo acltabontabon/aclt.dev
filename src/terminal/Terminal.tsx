@@ -6,7 +6,6 @@ import Seo from "@/components/Seo";
 import Block from "./Block";
 import Composer, { type ComposerHandle } from "./Composer";
 import { DEFAULT_PREFS, usePrefs } from "./prefs";
-import { effortOf } from "./flavor/efforts";
 import { hash } from "./lib/seed";
 import { useFocusClock } from "@/skills/focus/clock";
 import { GithubProvider } from "@/github/provider";
@@ -61,18 +60,9 @@ function routeBlock(location: Location, data: unknown, prefs: Prefs, session: Se
   };
 }
 
-/** The header's few destinations. The rest is one / away. */
-const NAV: [string, string, string[]][] = [
-  ["/projects", "projects", ["projects", "how", "stack"]],
-  ["/skills", "skills", ["skills"]],
-  ["/releases", "releases", ["releases", "now"]],
-  ["/about", "about", ["about", "experience", "contact"]],
-];
-
 /** Where you are, as a working directory: "/garage/habi" → "~/garage/habi". */
 function crumb(pathname: string): string {
-  const clean = pathname.replace(/\/+$/, "");
-  return clean ? `~${clean}` : "";
+  return `~${pathname.replace(/\/+$/, "")}`;
 }
 
 const MOODS: Record<string, Expression> = {
@@ -82,6 +72,18 @@ const MOODS: Record<string, Expression> = {
   forbidden: "wide",
   rm: "wide",
   hire: "brow",
+  coffee: "wide",
+  noodles: "brow",
+  therapy: "drowsy",
+  "touch-grass": "squint",
+};
+
+/** How the portrait takes a new noodle effort. */
+const EFFORT_MOODS: Partial<Record<EffortId, Expression>> = {
+  instant: "drowsy",
+  slow: "brow",
+  spicy: "squint",
+  forbidden: "wide",
 };
 
 export default function Terminal() {
@@ -212,7 +214,7 @@ export default function Terminal() {
         if (name === "effort") {
           const unlocked = value === "forbidden" ? [...new Set([...now.unlocked, "forbidden", "broth"])] : now.unlocked;
           setPrefs({ effort: value as EffortId, unlocked });
-          react(value === "forbidden" ? "wide" : effortOf(value as EffortId).depth >= 3 ? "brow" : undefined);
+          react(EFFORT_MOODS[value as EffortId]);
         } else if (name === "model") {
           setPrefs({ model: value as ModelId, unlocked: value === "2am" ? [...new Set([...now.unlocked, "2am"])] : now.unlocked });
         } else {
@@ -370,6 +372,9 @@ export default function Terminal() {
   const route = fromPath(location.pathname);
   const seo = COMMANDS[route.name].seo?.(route.args, data) ?? { path: location.pathname };
   const bare = session.blocks.length === 0;
+  // The welcome on its own: the prompt sits right under it. After the first
+  // answer it settles at the bottom of the screen for the rest of the visit.
+  const stage = session.blocks.length === 1 && session.blocks[0].name === "home" ? "welcome" : "session";
   const waiting = navigation.state === "loading";
 
   return (
@@ -380,7 +385,7 @@ export default function Terminal() {
       <Head>
         <link rel="preload" as="font" type="font/woff2" href={geistMono} crossOrigin="anonymous" />
       </Head>
-      <div className={s.terminal}>
+      <div className={s.terminal} data-stage={stage}>
         <a className={s.skip} href="#main-content">
           Skip to content
         </a>
@@ -397,25 +402,12 @@ export default function Terminal() {
           >
             act<span>.</span>
           </a>
+          <span className={s.runtime} aria-hidden="true">
+            / personal runtime
+          </span>
           <span className={s.crumb} aria-hidden="true">
             {crumb(location.pathname)}
           </span>
-          <nav className={s.nav} aria-label="Sections">
-            {NAV.map(([command, label, names]) => (
-              <a
-                key={command}
-                href={hrefFor(command)}
-                aria-current={names.includes(route.name) ? "page" : undefined}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-                  event.preventDefault();
-                  run(command);
-                }}
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
         </header>
 
         <main id="main-content" className={s.main} tabIndex={-1} aria-busy={waiting}>
@@ -457,6 +449,7 @@ export default function Terminal() {
           onUnlock={unlock}
           onPreviewTheme={previewTheme}
           focus={focus}
+          stage={stage}
         />
         <div className="visually-hidden" role="status" aria-live="polite">
           {announcement}

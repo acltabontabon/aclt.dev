@@ -15,6 +15,8 @@
         var t = JSON.parse(localStorage.getItem("act.prefs") || "{}").theme;
         if (/^(black|phosphor|midnight|paper|broth)$/.test(t)) document.documentElement.dataset.theme = t;
       } catch (e) {}
+      // Motion is welcome: the portrait may wait for the page to come alive and assemble itself (src/terminal/Portrait.tsx).
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.motion = "";
       // A greeting link: keep the page quiet until the greeting is decoded (src/skills/greet/View.tsx).
       if (/^\/greet\/?$/.test(location.pathname) && /^#\d+z?\.[A-Za-z0-9_-]{8,}$/.test(location.hash)) {
         document.documentElement.dataset.transmission = "1";

@@ -2,6 +2,7 @@ import {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -10,7 +11,7 @@ import {
 } from "react";
 import { Art, Bowl } from "./art/Art";
 import { KITCHEN } from "./art/kitchen";
-import { useFrames } from "./art/motion";
+import { prefersReducedMotion, useFrames } from "./art/motion";
 import { complete, ghostOf, type Suggestion } from "./complete";
 import { EFFORTS, effortOf } from "./flavor/efforts";
 import { MODELS, modelOf } from "./flavor/models";
@@ -39,7 +40,13 @@ interface ComposerProps {
   onPreviewTheme: (theme: string | null) => void;
   /** A focus timer running somewhere in the session. */
   focus?: FocusClock | null;
+  /** "welcome": right under the welcome, as its last line. "session": docked at the bottom. */
+  stage: "welcome" | "session";
 }
+
+const WELCOME_PLACEHOLDER = "What are we cooking today?";
+// layout effects only mean something in the browser
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const isMac = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 const finePointer = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -269,9 +276,11 @@ function Typed({ value, head, known, caret, ghost }: { value: string; head: stri
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus },
+  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage },
   ref,
 ) {
+  const root = useRef<HTMLDivElement>(null);
+  const lastTop = useRef<number | null>(null);
   const [value, setValue] = useState("");
   const [panel, setPanel] = useState<Panel>(null);
   const [dismissed, setDismissed] = useState(false);
@@ -346,6 +355,35 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   useEffect(() => {
     menu.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: "nearest" });
   }, [active]);
+
+  // Where the prompt sits under the welcome, kept current so the move below starts from the right place.
+  useEffect(() => {
+    if (stage !== "welcome") return;
+    const measure = () => {
+      if (root.current) lastTop.current = root.current.getBoundingClientRect().top;
+    };
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [stage]);
+
+  // From under the welcome to the bottom of the screen: one short glide, not a jump.
+  useClientLayoutEffect(() => {
+    const el = root.current;
+    const before = lastTop.current;
+    if (stage !== "session" || !el || before === null) return;
+    lastTop.current = null;
+    const delta = before - el.getBoundingClientRect().top;
+    if (Math.abs(delta) < 4 || prefersReducedMotion()) return;
+    el.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], {
+      duration: 560,
+      easing: "cubic-bezier(0.2, 0.7, 0.1, 1)",
+    });
+  }, [stage]);
 
   const change = (next: string) => {
     setValue(next);
@@ -452,9 +490,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   let lastGroup = "";
 
   return (
-    <div className={s.composer} data-effort={prefs.effort}>
+    <div ref={root} className={s.composer} data-effort={prefs.effort} data-stage={stage}>
       <div className={s.inner}>
-        <div className={s.surface}>
+        <div className={s.dock}>
         {panel && (
           <Selector
             panel={panel}
@@ -508,14 +546,20 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           </div>
         )}
 
+        <div className={s.surface}>
         <form className={s.form} onSubmit={onSubmit} role="search" aria-label="Ask CrisGPT">
           <span className={s.mark} aria-hidden="true">
             ›
           </span>
           <div className={s.field}>
             <div ref={mirror} className={s.mirror} aria-hidden="true">
-              <Typed value={value} head={head} known={known} caret={caret} ghost={ghost} />
-              {!value && <span className={s.placeholder}>{placeholder}</span>}
+              {/* an empty prompt's cursor is drawn by its placeholder, so there is only ever one */}
+              <Typed value={value} head={head} known={known} caret={value ? caret : null} ghost={ghost} />
+              {!value && (
+                <span className={s.placeholder} data-idle={placeholder === IDLE_PLACEHOLDER || undefined}>
+                  {stage === "welcome" && placeholder !== IDLE_PLACEHOLDER ? WELCOME_PLACEHOLDER : placeholder}
+                </span>
+              )}
             </div>
             <label htmlFor="prompt" className="visually-hidden">
               Ask CrisGPT a question or type a command
@@ -550,6 +594,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
             <span className={s.sendLabel}>run</span> ↵
           </button>
         </form>
+        </div>
+        </div>
 
         <div className={s.status}>
           {focus?.state && (
@@ -617,7 +663,6 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           >
             <kbd>/</kbd> <span className={s.meterLabel}>commands</span>
           </button>
-        </div>
         </div>
       </div>
     </div>

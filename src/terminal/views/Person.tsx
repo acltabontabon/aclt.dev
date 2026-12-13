@@ -1,45 +1,77 @@
+import { useEffect, useState } from "react";
 import { latestShipped } from "@/github/facts";
 import { useGithub } from "@/github/state";
 import { site } from "@/site";
 import { inProgress, post, profile, projectOf, projects, REPO_NAMES, shortUrl } from "../content";
 import { WELCOME_LINES } from "../flavor/runtime";
 import Portrait from "../Portrait";
+import { Art } from "../art/Art";
+import { useFrames } from "../art/motion";
+import { effortOf } from "../flavor/efforts";
 import { Aside, Cmd, Depth, Ext, KV, Lead, Next, P, Quote, Section, Title } from "../present";
 import { useBlock, useTerminal } from "../context";
 import s from "../terminal.module.css";
 import { Provenance, Version } from "./github";
-import { day } from "./release-facts";
+import { day, useProvenance } from "./release-facts";
 
 /** The four ways in, offered on the welcome. Everything else is a / away. */
 const STARTS: [string, string][] = [
-  ["/projects", "Explore my side quests"],
-  ["/skills", "Discover questionable capabilities"],
-  ["/escape", "Plan your strategic disappearance"],
-  ["/greet", "Attempt human connection"],
+  ["/projects", "explore my side quests"],
+  ["/skills", "discover questionable capabilities"],
+  ["/escape", "plan your strategic disappearance"],
+  ["/greet", "attempt human connection"],
 ];
 
-/** The most recent stable release across the Garage, from GitHub. */
-function Transmission() {
+/** Steam that rises for a while when the page opens, and again whenever someone leans in. */
+function Steam({ steam, bowl }: { steam: readonly string[]; bowl: string }) {
+  const [warm, setWarm] = useState(true);
+  useEffect(() => {
+    if (!warm) return;
+    const timer = window.setTimeout(() => setWarm(false), 16_000);
+    return () => window.clearTimeout(timer);
+  }, [warm]);
+  const frame = useFrames(steam.length, 760, warm);
+  return (
+    <span className={s.freshBowl} onPointerEnter={() => setWarm(true)} aria-hidden="true">
+      <Art lines={[steam[frame] ?? steam[0], bowl]} />
+    </span>
+  );
+}
+
+/** The most recent stable release across the Garage, from GitHub, served like a dish. */
+function Fresh() {
   const { facts } = useGithub();
+  const { prefs } = useTerminal();
+  const { text, syncing } = useProvenance(REPO_NAMES);
   const shipped = latestShipped(facts, REPO_NAMES);
   const entry = shipped && projectOf(shipped.repo);
   if (!shipped || !entry) return null;
+  const effort = effortOf(prefs.effort);
   return (
-    <section className={s.transmission} aria-labelledby="welcome-shipped">
-      <h2 id="welcome-shipped" className={s.label}>
-        latest transmission
-      </h2>
-      <p className={s.txTitle}>
-        <Cmd to={`/projects ${entry.slug}`} className={s.itemName}>
-          {entry.meta.title}
-        </Cmd>{" "}
-        <a className={s.txVersion} href={shipped.release.url} target="_blank" rel="noreferrer" key={shipped.release.tag}>
-          <Version release={shipped.release} />
-        </a>
-      </p>
-      {entry.meta.hook && <p className={s.txHook}>{entry.meta.hook}</p>}
-      <p className={s.txMeta}>shipped {day(shipped.release.publishedAt)}</p>
-      <Provenance repos={REPO_NAMES} />
+    <section className={s.fresh} aria-labelledby="welcome-fresh">
+      <Steam steam={effort.steam} bowl={effort.bowl} />
+      <div className={s.freshText}>
+        <h2 id="welcome-fresh" className={s.freshLabel}>
+          fresh from the kitchen
+        </h2>
+        <p className={s.freshTitle}>
+          <Cmd to={`/projects ${entry.slug}`} className={s.freshName}>
+            {entry.meta.title}
+          </Cmd>{" "}
+          <a className={s.txVersion} href={shipped.release.url} target="_blank" rel="noreferrer" key={shipped.release.tag}>
+            <Version release={shipped.release} plain />
+          </a>
+          {entry.meta.hook && <span className={s.freshHook}> — {entry.meta.hook}</span>}
+        </p>
+        <p className={s.freshMeta}>
+          served{" "}
+          <time dateTime={shipped.release.publishedAt} title={text}>
+            {day(shipped.release.publishedAt)}
+          </time>
+          <span className="visually-hidden">. {text}</span>
+          {syncing && <span className={s.spinner} aria-hidden="true" title={text} />}
+        </p>
+      </div>
     </section>
   );
 }
@@ -52,32 +84,29 @@ export function WelcomeView() {
   return (
     <section className={s.welcome} aria-labelledby="welcome-title">
       <figure className={s.welcomeArt}>
-        <Portrait expression={expression} />
+        <Portrait expression={expression} assemble idle />
         <figcaption className={s.caption}>fig. 01 — human, allegedly.</figcaption>
       </figure>
 
       <div className={s.welcomeIntro}>
-        <Name id="welcome-title" className={s.welcomeName}>
-          {site.name}
-          <span className={s.welcomeRole}> · software &amp; side quests</span>
-        </Name>
-        <p className={s.motto}>
-          Think it through.
-          <br />
-          Then <em>act.</em>
-        </p>
-        <p className={s.tagline}>{site.tagline}.</p>
         <ul className={s.boot} aria-label="Runtime status">
           {WELCOME_LINES.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
+        <Name id="welcome-title" className={s.welcomeName}>
+          {site.name}
+          <span className={s.welcomeRole}> · software &amp; side quests</span>
+        </Name>
+        <p className={s.motto}>
+          <span>Think it through.</span> <span className={s.mottoTwo}>Then <em>act.</em></span>
+        </p>
+        <p className={s.tagline}>{site.tagline}.</p>
+        <p className={s.signature}>Powered by noodles, not neural networks.</p>
+        <Fresh />
       </div>
 
-      <nav className={s.starts} aria-labelledby="welcome-starts">
-        <h2 id="welcome-starts" className={s.label}>
-          start here
-        </h2>
+      <nav className={s.starts} aria-label="Suggested commands">
         <ul>
           {STARTS.map(([command, text]) => (
             <li key={command}>
@@ -89,10 +118,6 @@ export function WelcomeView() {
           ))}
         </ul>
       </nav>
-
-      <Transmission />
-
-      <p className={s.signature}>Powered by noodles. Not neural networks.</p>
     </section>
   );
 }
