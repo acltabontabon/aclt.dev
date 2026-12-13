@@ -3,7 +3,7 @@
  * after #), which browsers never send to the server. No database, no
  * shortener, nothing to revoke: the link *is* the greeting.
  *
- *   https://acltabontabon.com/greet#2z.<base64url of deflated JSON>
+ *   https://aclt.dev/greet#2z.<base64url of deflated JSON>
  *
  * The number is the format, "z" means deflated. The approved wording is
  * always reproduced exactly, so changing the templates later never changes a

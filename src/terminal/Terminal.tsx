@@ -3,6 +3,7 @@ import { useLocation, useMatches, useNavigate, useNavigation, type Location } fr
 import { Head } from "vite-react-ssg";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import Seo from "@/components/Seo";
+import { site } from "@/site";
 import Block from "./Block";
 import { Art, Bowl } from "./art/Art";
 import { effortOf } from "./flavor/efforts";
@@ -286,7 +287,7 @@ export default function Terminal() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
 
-  // A shared link can carry a hidden command: acltabontabon.com/#noodles
+  // A shared link can carry a hidden command: aclt.dev/#noodles
   useEffect(() => {
     // a greeting link carries its payload in the hash: that is never a command
     if (fromPath(window.location.pathname).name === "greet") return;
@@ -428,12 +429,13 @@ export default function Terminal() {
               event.preventDefault();
               run("/home");
             }}
-            aria-label="act. — home"
+            aria-label={`${site.brand} — home`}
           >
-            act<span>.</span>
+            {site.brand}
+            <span>.</span>
           </a>
           <span className={s.runtime} aria-hidden="true">
-            / personal runtime
+            / by aclt
           </span>
           <span className={s.crumb} aria-hidden="true">
             {crumb(location.pathname)}

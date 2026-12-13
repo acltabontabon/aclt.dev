@@ -57,7 +57,7 @@ export const GREETINGS = [
   "Welcome. Productivity is entirely optional here.",
   "Hey. What questionable side quest brings you here?",
   "Hi. The kettle's on.",
-  "Hello. You've reached a personal runtime. Mostly noodles.",
+  "Hello. You've reached afterhours. Mostly noodles.",
 ];
 
 /** Said when the same command is run again and again. Index = repeat count - 1. */

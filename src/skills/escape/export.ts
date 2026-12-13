@@ -33,7 +33,7 @@ export function icsFor(breaks: readonly Window[], longestBreak: Window | undefin
           ? `File leave on ${leaveList(w)}. ${w.leave.length} leave credit${w.leave.length > 1 ? "s" : ""}.`
           : "No leave needed.") +
         (w.tentative ? " Depends on a holiday that isn't proclaimed yet." : "") +
-        " Planned with acltabontabon.com/escape",
+        " Planned with aclt.dev/escape",
     })),
     now,
   );

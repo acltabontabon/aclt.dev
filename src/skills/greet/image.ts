@@ -119,7 +119,7 @@ export async function greetingImage(greeting: Greeting, year: number): Promise<B
 
   ctx.font = `400 19px ${MONO}`;
   ctx.fillStyle = INK.fg3;
-  ctx.fillText("acltabontabon.com/greet", pad, height - pad);
+  ctx.fillText("aclt.dev/greet", pad, height - pad);
 
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("canvas"))), "image/png"));
 }

@@ -8,7 +8,7 @@ featured: false
 tags: [open-source, java, spring-boot, k6]
 tech: [Java, Spring Boot, k6]
 github: https://github.com/acltabontabon/vortex
-liveUrl: https://acltabontabon.com/vortex/
+liveUrl: https://aclt.dev/vortex/
 screenshot: /images/garage/vortex-evidence.webp
 art: vortex
 accent: "#0f6e6e"

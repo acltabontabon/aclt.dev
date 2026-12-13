@@ -102,5 +102,5 @@ local-first? Describe your current thinking without promising a feature.]
 ## Where it is now
 
 [EDITOR: a short close. What you'd like readers to try, or what you're
-working on next. Link to the live app at https://acltabontabon.com/draft-canvas/
+working on next. Link to the live app at https://aclt.dev/draft-canvas/
 and the repo at https://github.com/acltabontabon/draft-canvas if you want.]

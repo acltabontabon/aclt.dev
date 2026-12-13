@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DIST = path.join(ROOT, "dist");
-const SITE_URL = "https://acltabontabon.com";
+const SITE_URL = "https://aclt.dev";
 
 /**
  * The sitemap is every prerendered page in dist/, so a new command with a

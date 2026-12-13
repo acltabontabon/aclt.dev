@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  Source of public/images/social.png (the default link preview). Render it with:
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+    --window-size=1200,630 --screenshot=public/images/social.png scripts/social.html
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Geist Mono";
+        src: url("../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #000;
+        color: #efe8d9;
+        font-family: "Geist Mono", monospace;
+      }
+      main {
+        box-sizing: border-box;
+        height: 100%;
+        padding: 72px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .prompt {
+        color: #918a7a;
+        font-size: 26px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 132px;
+        font-weight: 600;
+        letter-spacing: -0.05em;
+        line-height: 1;
+      }
+      h1 span {
+        color: #d8b878;
+      }
+      .caret {
+        display: inline-block;
+        width: 0.5em;
+        height: 0.9em;
+        margin-left: 0.04em;
+        vertical-align: -0.08em;
+        background: #d8b878;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        padding-top: 28px;
+        border-top: 1px solid #1f1d18;
+        color: #918a7a;
+        font-size: 24px;
+      }
+      footer b {
+        color: #c4bcab;
+        font-weight: 400;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="prompt">~ $</div>
+      <h1>afterhours<span>.</span><i class="caret"></i></h1>
+      <footer>
+        <b>Alvin Cris Tabontabon</b>
+        <span>aclt.dev</span>
+      </footer>
+    </main>
+  </body>
+</html>

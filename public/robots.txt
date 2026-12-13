@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://acltabontabon.com/sitemap.xml
+Sitemap: https://aclt.dev/sitemap.xml

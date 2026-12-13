@@ -8,7 +8,7 @@ featured: true
 tags: [open-source, rust, tauri, react, typescript]
 tech: [Tauri, Rust, React, TypeScript]
 github: https://github.com/acltabontabon/scuttle
-liveUrl: https://acltabontabon.com/scuttle/
+liveUrl: https://aclt.dev/scuttle/
 screenshot: /images/garage/scuttle-findings.webp
 art: scuttle
 accent: "#a16207"

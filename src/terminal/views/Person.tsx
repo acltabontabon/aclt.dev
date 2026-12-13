@@ -109,9 +109,11 @@ export function WelcomeView() {
       <div className={s.welcomeIntro}>
         <Boot />
         <Name id="welcome-title" className={s.welcomeName}>
-          {site.name}
+          {site.brand}
         </Name>
-        <p className={s.tagline}>{site.tagline}.</p>
+        <p className={s.tagline}>
+          {site.name}. {site.tagline}.
+        </p>
         <p className={s.motto}>
           Think it through. Then <span>act.</span>
         </p>
@@ -190,6 +192,9 @@ export function AboutView() {
       <Aside topic="personal" />
       <Depth min={1}>
         <Section label="about this site">
+          <P dim>
+            {site.brand} is a small, independent place for software made out of curiosity, mostly after hours.
+          </P>
           <P dim>
             CrisGPT is not a language model. Nothing is generated: what you type is matched against this site's own
             content by hand-written rules, and if the answer isn't here, it says so. Release facts come from GitHub. The

@@ -8,6 +8,6 @@ featured: true
 tags: [open-source, rust, tauri, react, typescript, agent-skills]
 tech: [Tauri, Rust, React, TypeScript]
 github: https://github.com/acltabontabon/habi
-liveUrl: https://acltabontabon.com/habi/
+liveUrl: https://aclt.dev/habi/
 screenshot: /images/garage/habi-og.png
 ---

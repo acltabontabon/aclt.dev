@@ -54,11 +54,12 @@ const compactTime = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, 
 function uid(seed: string): string {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  // The UID domain stays the old one on purpose: re-importing a plan must update its events, not duplicate them.
   return `${(h >>> 0).toString(16)}-${seed.length}@acltabontabon.com`;
 }
 
 export function calendar(name: string, events: (AllDayEvent | TimedEvent)[], stampMs: number): string {
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//acltabontabon.com//CrisGPT Skills//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${escapeText(name)}`];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//aclt.dev//CrisGPT Skills//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${escapeText(name)}`];
   for (const event of events) {
     const timed = "startMs" in event;
     const key = timed ? `${event.startMs}-${event.endMs}-${event.summary}` : `${event.start}-${event.end}-${event.summary}`;

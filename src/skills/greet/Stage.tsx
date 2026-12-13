@@ -76,7 +76,7 @@ export default function GiftPage() {
       <p className={st.occasion}>a greeting, almost</p>
       <p>{BROKEN[state.error]}</p>
       <p>
-        <a href="/greet/">make a new one</a> · <a href="/">acltabontabon.com</a>
+        <a href="/greet/">make a new one</a> · <a href="/">aclt.dev</a>
       </p>
     </main>
   );
