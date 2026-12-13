@@ -605,7 +605,7 @@ export function compose(input: ComposeInput): Composed {
   return { headline, body: lines.map(fill).join("\n").replace(/\n{3,}/g, "\n\n").trim(), softened: tone !== input.tone };
 }
 
-function lowerFirst(text: string): string {
+export function lowerFirst(text: string): string {
   // keep "I" and names capitalised
   return /^(I\b|I'|[A-Z][a-z]+[A-Z])/.test(text) ? text : text.charAt(0).toLowerCase() + text.slice(1);
 }
@@ -616,4 +616,22 @@ export function transmissionLabel(occasion: Occasion, custom: string, tone: Tone
   if (occasion === "custom") return custom || "Something worth marking";
   if (tone === "sincere" || tone === "wholesome") return info.label.replace(/^\w/, (c) => c.toUpperCase());
   return info.transmission;
+}
+
+/**
+ * Every sentence the templates can produce, placeholders and all, in a stable
+ * order. phrases.ts freezes this list so a link can say "sentence 12" instead
+ * of spelling it out (payload.ts, version 2); this function is only used to
+ * check that the frozen list still covers the templates.
+ */
+export function templatePhrases(): string[] {
+  const out: string[] = [];
+  const walk = (value: unknown) => {
+    if (typeof value === "string") out.push(value);
+    else if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object") Object.values(value).forEach(walk);
+  };
+  walk(COPY);
+  walk(SHARED);
+  return [...new Set(out)];
 }

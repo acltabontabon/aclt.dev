@@ -16,6 +16,16 @@ import n from "./noodles.module.css";
 export interface SteamHandle {
   /** A burst of steam: someone touched the bowl. */
   puff: (strength?: number) => void;
+  /** Rings spreading across the broth from a point (fractions of the frame). */
+  ripple: (x: number, y: number) => void;
+  /** Held down over the bowl: the steam billows until let go. */
+  hold: (on: boolean) => void;
+}
+
+interface Ring {
+  x: number;
+  y: number;
+  age: number;
 }
 
 interface Puff {
@@ -49,12 +59,24 @@ function sprite(tint: string): HTMLCanvasElement {
 const Steam = forwardRef<SteamHandle, { intensity: number; tint?: string }>(function Steam({ intensity, tint = "rgba(255, 246, 232" }, ref) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const bursts = useRef(0);
+  const rings = useRef<Ring[]>([]);
+  const held = useRef(false);
   const level = useRef(intensity);
   level.current = intensity;
 
   useImperativeHandle(ref, () => ({
     puff: (strength = 1) => {
-      bursts.current += Math.round(18 * strength);
+      bursts.current += Math.round(10 * strength);
+    },
+    ripple: (x, y) => {
+      // only on the broth itself, and kept inside it
+      const dx = (x - BROTH.x) / BROTH.rx;
+      const dy = (y - BROTH.y) / BROTH.ry;
+      if (dx * dx + dy * dy > 1.1) return;
+      rings.current.push({ x, y, age: 0 });
+    },
+    hold: (on) => {
+      held.current = on;
     },
   }));
 
@@ -80,7 +102,8 @@ const Steam = forwardRef<SteamHandle, { intensity: number; tint?: string }>(func
 
     const spawn = (burst: boolean): Puff => {
       const a = Math.random() * Math.PI * 2;
-      const r = Math.sqrt(Math.random()) * 0.85;
+      // spread across the whole surface, so a burst never piles up in one place
+      const r = 0.25 + Math.sqrt(Math.random()) * 0.7;
       return {
         x: (BROTH.x + Math.cos(a) * BROTH.rx * r) * w,
         y: (BROTH.y + Math.sin(a) * BROTH.ry * r) * h,
@@ -89,7 +112,7 @@ const Steam = forwardRef<SteamHandle, { intensity: number; tint?: string }>(func
         age: 0,
         life: burst ? 3 + Math.random() * 2 : 5 + Math.random() * 4,
         size: (burst ? 0.07 : 0.05 + Math.random() * 0.04) * w,
-        alpha: burst ? 0.5 : 0.22 + Math.random() * 0.2,
+        alpha: burst ? 0.2 : 0.14 + Math.random() * 0.12,
         seed: Math.random() * 1000,
       };
     };
@@ -130,7 +153,7 @@ const Steam = forwardRef<SteamHandle, { intensity: number; tint?: string }>(func
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       // a steady supply, more with intensity, plus whatever bursts were asked for
-      carry += dt * 9 * level.current;
+      carry += dt * 9 * level.current * (held.current ? 3.2 : 1);
       while (carry > 1) {
         puffs.push(spawn(false));
         carry -= 1;
@@ -141,7 +164,36 @@ const Steam = forwardRef<SteamHandle, { intensity: number; tint?: string }>(func
       }
 
       ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "lighter";
+
+      // ripples: thin bright rings, squashed to lie on the broth, fading as they spread
+      ctx.globalCompositeOperation = "source-over";
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(BROTH.x * w, BROTH.y * h, BROTH.rx * w * 0.97, BROTH.ry * h * 1.9, 0, 0, Math.PI * 2);
+      ctx.clip();
+      for (let i = rings.current.length - 1; i >= 0; i--) {
+        const ring = rings.current[i];
+        ring.age += dt;
+        if (ring.age > 2.4) {
+          rings.current.splice(i, 1);
+          continue;
+        }
+        for (let k = 0; k < 3; k++) {
+          const age = ring.age - k * 0.22;
+          if (age <= 0) continue;
+          const r = age * w * 0.07;
+          ctx.globalAlpha = Math.max(0, 0.35 * (1 - age / 2.2)) * (1 - k * 0.25);
+          ctx.strokeStyle = "rgb(255, 240, 215)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(ring.x * w, ring.y * h, r, r * 0.34, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // screen, not add: overlapping puffs thicken into fog instead of burning white
+      ctx.globalCompositeOperation = "screen";
       const reach = w * 0.12;
       for (let i = puffs.length - 1; i >= 0; i--) {
         const p = puffs[i];
@@ -171,7 +223,7 @@ const Steam = forwardRef<SteamHandle, { intensity: number; tint?: string }>(func
         // in, then a long fade
         const fade = k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85;
         const size = p.size * (1 + k * 2.6);
-        ctx.globalAlpha = Math.max(0, p.alpha * fade * 0.55);
+        ctx.globalAlpha = Math.max(0, p.alpha * fade * 0.5);
         ctx.drawImage(blob, p.x - size / 2, p.y - size * 0.9, size, size * 1.8);
       }
       pointer.vx *= 0.8;

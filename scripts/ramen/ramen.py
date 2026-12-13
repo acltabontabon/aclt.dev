@@ -213,11 +213,12 @@ pt.links.new(fat.outputs["Color"], pmix.inputs["Factor"])
 pt.links.new(pmix.outputs["Result"], pb.inputs["Base Color"])
 bump(pt, pb, 700, 0.35)
 
-def radial(tree, bsdf, stops, scale=1.0):
-    """Colour by distance from the object's centre, in its own (unscaled) coordinates."""
+def radial(tree, bsdf, stops, scale=1.0, flat=False):
+    """Colour by distance from the object's centre, in its own (unscaled) coordinates.
+    flat: measure across the object only, ignoring height (for a domed surface seen from above)."""
     coord = tree.nodes.new("ShaderNodeTexCoord")
     mapping = tree.nodes.new("ShaderNodeMapping")
-    mapping.inputs["Scale"].default_value = (scale, scale, scale)
+    mapping.inputs["Scale"].default_value = (scale, scale, 0.0 if flat else scale)
     grad = tree.nodes.new("ShaderNodeTexGradient")
     grad.gradient_type = "SPHERICAL"
     ramp = tree.nodes.new("ShaderNodeValToRGB")
@@ -247,11 +248,12 @@ yolk, yb, yt = material(
 )
 yb.inputs["Subsurface Radius"].default_value = (1.0, 0.5, 0.2)
 if BROTH == "forbidden":
-    radial(yt, yb, [(0.0, "#bdfdf5"), (0.4, "#5fe0d2"), (1.0, "#0e8f93")])
+    radial(yt, yb, [(0.0, "#bdfdf5"), (0.4, "#5fe0d2"), (1.0, "#0e8f93")], flat=True)
     yb.inputs["Emission Color"].default_value = (*hexc("#7ffcf0"), 1)
     yb.inputs["Emission Strength"].default_value = 1.2
 else:
-    radial(yt, yb, [(0.0, "#f7c25a"), (0.18, "#f29a26"), (0.6, "#e06a12"), (1.0, "#c8480a")])
+    # pale where it meets the white, jammy and dark orange at the heart
+    radial(yt, yb, [(0.0, "#f4ad3c"), (0.12, "#f08a1a"), (0.45, "#e2600e"), (1.0, "#c63c06")], flat=True)
 bump(yt, yb, 90, 0.12)
 
 nori, nob, ntree = material("nori", hexc("#060a07"), 0.32, **{"Coat Weight": 0.3, "Coat Roughness": 0.3})

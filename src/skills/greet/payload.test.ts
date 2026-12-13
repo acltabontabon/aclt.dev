@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanText, decode, encode, looksLikeGreeting, validate, type Greeting } from "./payload";
+import { compose } from "./templates";
+import { deflateRawSync } from "node:zlib";
 
 const sample: Greeting = {
   v: 1,
@@ -20,7 +22,7 @@ const sample: Greeting = {
 describe("greeting links", () => {
   it("round-trips exactly, Unicode included", async () => {
     const fragment = await encode(sample);
-    expect(fragment).toMatch(/^1z?\.[A-Za-z0-9_-]+$/);
+    expect(fragment).toMatch(/^2z?\.[A-Za-z0-9_-]+$/);
     expect(looksLikeGreeting(`#${fragment}`)).toBe(true);
     const result = await decode(`#${fragment}`);
     expect(result).toEqual({ ok: true, greeting: sample });
@@ -33,7 +35,7 @@ describe("greeting links", () => {
 
   it("refuses other versions, junk and oversized fragments", async () => {
     expect(await decode("")).toEqual({ ok: false, error: "empty" });
-    expect(await decode("2.abc")).toEqual({ ok: false, error: "version" });
+    expect(await decode("3.abc")).toEqual({ ok: false, error: "version" });
     expect(await decode("1.***")).toEqual({ ok: false, error: "malformed" });
     expect(await decode("1z.AAAA")).toEqual({ ok: false, error: "malformed" });
     expect(await decode(`1.${"A".repeat(7000)}`)).toEqual({ ok: false, error: "too-large" });
@@ -75,5 +77,48 @@ describe("greeting links", () => {
     expect(cleanText("a\r\n\n\n\nb", 100, true)).toBe("a\n\nb");
     expect(cleanText("line\nbreak", 100, false)).toBe("line break");
     expect([...cleanText("🍜".repeat(100), 10, false)]).toHaveLength(10);
+  });
+});
+
+describe("short links (version 2)", () => {
+  const composed = (occasion: Greeting["o"], tone: Greeting["p"], seed: number, m = ""): Greeting => {
+    const c = compose({ occasion, custom: "", to: "Maya", lang: "en", tone, relation: "friend", seed });
+    return { v: 1, o: occasion, c: "", to: "Maya", from: "Cris", h: c.headline, b: c.body, m, l: "en", p: tone, a: "cake", d: "", s: seed };
+  };
+
+  it("reproduces generated wording exactly, for every personality", async () => {
+    for (const tone of ["wholesome", "witty", "unhinged", "spicy", "sincere"] as const) {
+      for (const occasion of ["birthday", "christmas", "thank-you", "custom"] as const) {
+        const greeting = composed(occasion, tone, 4242);
+        expect(await decode(await encode(greeting))).toEqual({ ok: true, greeting });
+      }
+    }
+  });
+
+  it("keeps edits and the personal message, character for character", async () => {
+    const edited = { ...composed("birthday", "witty", 7), b: `${composed("birthday", "witty", 7).b}\nOne more line, mine. 🍜`, m: "Para sa'yo." };
+    expect(await decode(await encode(edited))).toEqual({ ok: true, greeting: edited });
+  });
+
+  it("is several times shorter than spelling the wording out", async () => {
+    const greeting = composed("birthday", "spicy", 99);
+    const v1 = `1z.${deflateRawSync(Buffer.from(JSON.stringify(greeting))).toString("base64url")}`;
+    const v2 = await encode(greeting);
+    expect(v2.length * 2.5).toBeLessThan(v1.length);
+    expect(v2.length).toBeLessThan(120);
+  });
+
+  it("still opens version 1 links made before", async () => {
+    const greeting = composed("christmas", "unhinged", 3);
+    const v1 = `1z.${deflateRawSync(Buffer.from(JSON.stringify(greeting))).toString("base64url")}`;
+    expect(await decode(v1)).toEqual({ ok: true, greeting });
+  });
+
+  it("refuses sentence numbers that don't exist, and wrong shapes", async () => {
+    const link = (value: unknown) => `2.${Buffer.from(JSON.stringify(value)).toString("base64url")}`;
+    expect(await decode(link([2, 0, 0, 1, 0, 5, "Maya", 999999, [""]]))).toEqual({ ok: false, error: "invalid" });
+    expect(await decode(link([2, 99, 0, 1, 0, 5, "Maya", "Hi", [""]]))).toEqual({ ok: false, error: "invalid" });
+    expect(await decode(link([2, 0, 0, 1, 0, 5, "Maya", "Hi", [[1.5]]]))).toEqual({ ok: false, error: "invalid" });
+    expect(await decode(link({ v: 2 }))).toEqual({ ok: false, error: "invalid" });
   });
 });

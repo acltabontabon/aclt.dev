@@ -3,16 +3,27 @@
  * after #), which browsers never send to the server. No database, no
  * shortener, nothing to revoke: the link *is* the greeting.
  *
- *   https://acltabontabon.com/greet#1z.<base64url of deflated JSON>
+ *   https://acltabontabon.com/greet#2z.<base64url of deflated JSON>
  *
- * "1." is schema version 1, uncompressed; "1z." is the same, deflated. The
- * approved wording is stored in full, so changing the templates later never
- * changes a greeting someone already received.
+ * The number is the format, "z" means deflated. The approved wording is
+ * always reproduced exactly, so changing the templates later never changes a
+ * greeting someone already received.
+ *
+ *   1: an object with the wording spelled out in full. Still read, never written.
+ *   2: a compact array. Sentences that come from the templates travel as their
+ *      position in the frozen PHRASES table (phrases.ts, append-only), so only
+ *      what the sender typed or edited is spelled out. Several times shorter.
  *
  * Everything decoded is untrusted: lengths are bounded before and after
  * decompression, every field is checked against a strict schema, and the
  * result is only ever rendered as text.
  */
+
+import { MAX_FRAGMENT } from "./link";
+import { PHRASES } from "./phrases";
+import { lowerFirst } from "./templates";
+
+export { giftFragment, looksLikeGreeting, MAX_FRAGMENT } from "./link";
 
 export const OCCASIONS = [
   "birthday",
@@ -64,8 +75,7 @@ export interface Greeting {
 }
 
 export const LIMITS = { to: 60, from: 60, c: 60, h: 90, b: 900, m: 900 } as const;
-/** The longest fragment accepted, and the most bytes a fragment may inflate to. */
-export const MAX_FRAGMENT = 6000;
+/** The most bytes a fragment may inflate to. */
 const MAX_INFLATED = 16 * 1024;
 
 export type DecodeError = "empty" | "version" | "malformed" | "too-large" | "invalid";
@@ -173,11 +183,112 @@ async function inflate(bytes: Uint8Array, limit: number): Promise<Uint8Array | "
   return out;
 }
 
+// ───────── version 2: sentences by number ─────────
+
+type Token = number | string;
+/** A line of wording: one sentence by number, plain text, or a mix. */
+type Line = number | string | Token[];
+
+const fillFor = (to: string, custom: string) => {
+  const name = to.trim() || "you";
+  const what = custom.trim() || "this";
+  return (text: string) => text.replace(/\{to\}/g, name).replace(/\{what\}/g, what).replace(/\{WHAT\}/g, what.toUpperCase());
+};
+
+/** Template sentences as they read in this greeting, longest first, so the longest match wins. */
+function candidates(fill: (text: string) => string): { token: number; text: string }[] {
+  const out: { token: number; text: string }[] = [];
+  PHRASES.forEach((phrase, i) => {
+    const text = fill(phrase);
+    // short phrases would match by accident inside someone's own words
+    if (text.length < 6) return;
+    out.push({ token: i, text });
+    const lowered = lowerFirst(text);
+    if (lowered !== text) out.push({ token: -(i + 1), text: lowered });
+  });
+  return out.sort((a, b) => b.text.length - a.text.length);
+}
+
+function tokenize(line: string, known: { token: number; text: string }[]): Line {
+  const tokens: Token[] = [];
+  let literal = "";
+  let at = 0;
+  while (at < line.length) {
+    const hit = known.find((c) => line.startsWith(c.text, at));
+    if (hit) {
+      if (literal) tokens.push(literal);
+      literal = "";
+      tokens.push(hit.token);
+      at += hit.text.length;
+    } else {
+      literal += line[at++];
+    }
+  }
+  if (literal) tokens.push(literal);
+  if (tokens.length === 0) return "";
+  return tokens.length === 1 ? tokens[0] : tokens;
+}
+
+function pack(greeting: Greeting): unknown[] {
+  const known = candidates(fillFor(greeting.to, greeting.c));
+  const packed: unknown[] = [
+    2,
+    OCCASIONS.indexOf(greeting.o),
+    LANGS.indexOf(greeting.l),
+    TONES.indexOf(greeting.p),
+    ARTS.indexOf(greeting.a),
+    greeting.s,
+    greeting.to,
+    tokenize(greeting.h, known),
+    greeting.b.split("\n").map((line) => tokenize(line, known)),
+    greeting.from,
+    greeting.c,
+    greeting.d,
+    greeting.m,
+  ];
+  // the optional fields are at the end: drop the empty ones
+  while (packed.length > 9 && packed[packed.length - 1] === "") packed.pop();
+  return packed;
+}
+
+/** Reads a version 2 array back into a greeting, or null if anything is off. */
+function unpack(raw: unknown): Greeting | null {
+  if (!Array.isArray(raw) || raw.length < 9 || raw.length > 13 || raw[0] !== 2) return null;
+  const [, o, l, p, a, s, to, h, b, from = "", c = "", d = "", m = ""] = raw as unknown[];
+  const index = (value: unknown, list: readonly string[]) => (Number.isInteger(value) && (value as number) >= 0 && (value as number) < list.length ? list[value as number] : null);
+  const occasion = index(o, OCCASIONS);
+  const lang = index(l, LANGS);
+  const tone = index(p, TONES);
+  const art = index(a, ARTS);
+  if (!occasion || !lang || !tone || !art) return null;
+  if (![to, from, c, d, m].every((x) => typeof x === "string")) return null;
+  if (!Array.isArray(b) || b.length > 60) return null;
+  const fill = fillFor(to as string, c as string);
+  let budget = 4000;
+  const expand = (line: unknown): string | null => {
+    const tokens = Array.isArray(line) ? line : [line];
+    if (tokens.length > 40) return null;
+    let text = "";
+    for (const token of tokens) {
+      if (typeof token === "string") text += token;
+      else if (Number.isInteger(token) && token >= 0 && token < PHRASES.length) text += fill(PHRASES[token]);
+      else if (Number.isInteger(token) && token < 0 && -token - 1 < PHRASES.length) text += lowerFirst(fill(PHRASES[-token - 1]));
+      else return null;
+    }
+    budget -= text.length;
+    return budget < 0 ? null : text;
+  };
+  const headline = expand(h);
+  const lines = b.map(expand);
+  if (headline === null || lines.some((line) => line === null)) return null;
+  return validate({ v: 1, o: occasion, c, to, from, h: headline, b: lines.join("\n"), m, l: lang, p: tone, a: art, d, s });
+}
+
 export async function encode(greeting: Greeting): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(greeting));
-  const plain = `1.${toBase64Url(json)}`;
+  const json = new TextEncoder().encode(JSON.stringify(pack(greeting)));
+  const plain = `2.${toBase64Url(json)}`;
   if (!canCompress()) return plain;
-  const packed = `1z.${toBase64Url(await deflate(json))}`;
+  const packed = `2z.${toBase64Url(await deflate(json))}`;
   return packed.length < plain.length ? packed : plain;
 }
 
@@ -187,7 +298,7 @@ export async function decode(fragment: string): Promise<{ ok: true; greeting: Gr
   if (text.length > MAX_FRAGMENT) return { ok: false, error: "too-large" };
   const match = /^(\d+)(z?)\.(.*)$/.exec(text);
   if (!match) return { ok: false, error: "malformed" };
-  if (match[1] !== "1") return { ok: false, error: "version" };
+  if (match[1] !== "1" && match[1] !== "2") return { ok: false, error: "version" };
   const bytes = fromBase64Url(match[3]);
   if (!bytes) return { ok: false, error: "malformed" };
   let json: Uint8Array = bytes;
@@ -205,21 +316,6 @@ export async function decode(fragment: string): Promise<{ ok: true; greeting: Gr
   } catch {
     return { ok: false, error: "malformed" };
   }
-  const greeting = validate(raw);
+  const greeting = match[1] === "2" ? unpack(raw) : validate(raw);
   return greeting ? { ok: true, greeting } : { ok: false, error: "invalid" };
-}
-
-/** Whether a URL fragment looks like a greeting at all (cheap, synchronous). */
-export function looksLikeGreeting(fragment: string): boolean {
-  return /^#?\d+z?\.[A-Za-z0-9_-]{8,}$/.test(fragment) && fragment.length <= MAX_FRAGMENT + 1;
-}
-
-/**
- * Where a greeting link's payload is: in the address bar when the link is
- * first opened, in this tab's history entry once the page has tidied the
- * address (Stage.tsx). Browser only.
- */
-export function giftFragment(): string {
-  const kept = (window.history.state as { gift?: unknown } | null)?.gift;
-  return window.location.hash || (typeof kept === "string" ? `#${kept}` : "");
 }

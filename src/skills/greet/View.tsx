@@ -99,7 +99,8 @@ export default function GreetView({ command, args }: SkillViewProps) {
   const [artChoice, setArt] = useState<ArtId | null>(null);
   const [date, setDate] = useState("");
   const [message, setMessage] = useState("");
-  const [seed, setSeed] = useState(() => (block.seed >>> 0) || 1);
+  // five digits are plenty of variety, and keep the link short
+  const [seed, setSeed] = useState(() => ((block.seed >>> 0) % 99999) + 1);
   const [edited, setEdited] = useState<{ headline: string; body: string } | null>(null);
   const [regens, setRegens] = useState(0);
   const [link, setLink] = useState<{ url: string; key: string } | null>(null);
@@ -130,7 +131,7 @@ export default function GreetView({ command, args }: SkillViewProps) {
 
   const regenerate = () => {
     setEdited(null);
-    setSeed((Math.random() * 0xffffffff) >>> 0 || 1);
+    setSeed(1 + Math.floor(Math.random() * 99999));
     setRegens((n) => n + 1);
   };
 

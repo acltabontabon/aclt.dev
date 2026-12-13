@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Renders every bowl /noodles shows (scripts/ramen/ramen.py) and writes them
-# as transparent WebP to public/noodles/. Manual: the output is committed.
+# as transparent WebP to public/images/noodles/. Manual: the output is committed.
 # Needs Blender 4.2+ (Cycles; uses the GPU where there is one) and cwebp.
 #
 #   scripts/ramen/render.sh            # everything (a few minutes on a GPU)
@@ -8,14 +8,15 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-OUT="$ROOT/public/noodles"
+OUT="$ROOT/public/images/noodles"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT"
 
-BROTHS=("${@:-tonkotsu spicy forbidden}")
+BROTHS=("${@:-tonkotsu}")
 for broth in ${BROTHS[@]}; do
-  for state in full lifted half low; do
+  # resting, and a mouthful up on the chopsticks: all the toy needs
+  for state in full lifted; do
     png="$TMP/$broth-$state.png"
     blender -b --factory-startup --python "$ROOT/scripts/ramen/ramen.py" -- \
       --state "$state" --broth "$broth" --out "$png" --width 1600 --height 1200 --samples 256 >/dev/null

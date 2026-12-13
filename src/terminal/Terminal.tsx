@@ -11,7 +11,7 @@ import { DEFAULT_PREFS, usePrefs } from "./prefs";
 import { hash } from "./lib/seed";
 import { useFocusClock } from "@/skills/focus/clock";
 import { GithubProvider } from "@/github/provider";
-import { giftFragment, looksLikeGreeting } from "@/skills/greet/payload";
+import { giftFragment, looksLikeGreeting } from "@/skills/greet/link";
 import { REPO_NAMES } from "./content";
 import type { Expression } from "./Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
