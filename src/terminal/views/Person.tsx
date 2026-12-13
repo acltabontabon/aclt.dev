@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { latestShipped } from "@/github/facts";
 import { useGithub } from "@/github/state";
 import { site } from "@/site";
 import { inProgress, post, profile, projectOf, projects, REPO_NAMES, shortUrl } from "../content";
-import { WELCOME_LINES } from "../flavor/runtime";
+import { useMounted } from "@/skills/hooks";
+import { BOOT_LINES, READY_LINE } from "../flavor/runtime";
 import Portrait from "../Portrait";
 import { Art } from "../art/Art";
 import { useFrames } from "../art/motion";
@@ -12,7 +13,7 @@ import { Aside, Cmd, Depth, Ext, KV, Lead, Next, P, Quote, Section, Title } from
 import { useBlock, useTerminal } from "../context";
 import s from "../terminal.module.css";
 import { Provenance, Version } from "./github";
-import { day, useProvenance } from "./release-facts";
+import { day } from "./release-facts";
 
 /** The four ways in, offered on the welcome. Everything else is a / away. */
 const STARTS: [string, string][] = [
@@ -38,41 +39,59 @@ function Steam({ steam, bowl }: { steam: readonly string[]; bowl: string }) {
   );
 }
 
-/** The most recent stable release across the Garage, from GitHub, served like a dish. */
+/**
+ * The most recent stable release across the Garage, from GitHub, served like a
+ * dish: one line, like a notification. The date, the story and where the facts
+ * came from are in the project's own answer, one click away.
+ */
 function Fresh() {
   const { facts } = useGithub();
   const { prefs } = useTerminal();
-  const { text, syncing } = useProvenance(REPO_NAMES);
   const shipped = latestShipped(facts, REPO_NAMES);
   const entry = shipped && projectOf(shipped.repo);
   if (!shipped || !entry) return null;
   const effort = effortOf(prefs.effort);
   return (
-    <section className={s.fresh} aria-labelledby="welcome-fresh">
+    <p className={s.fresh}>
       <Steam steam={effort.steam} bowl={effort.bowl} />
-      <div className={s.freshText}>
-        <h2 id="welcome-fresh" className={s.freshLabel}>
-          fresh from the kitchen
-        </h2>
-        <p className={s.freshTitle}>
-          <Cmd to={`/projects ${entry.slug}`} className={s.freshName}>
-            {entry.meta.title}
-          </Cmd>{" "}
-          <a className={s.txVersion} href={shipped.release.url} target="_blank" rel="noreferrer" key={shipped.release.tag}>
-            <Version release={shipped.release} plain />
-          </a>
-          {entry.meta.hook && <span className={s.freshHook}> — {entry.meta.hook}</span>}
-        </p>
-        <p className={s.freshMeta}>
-          served{" "}
-          <time dateTime={shipped.release.publishedAt} title={text}>
-            {day(shipped.release.publishedAt)}
-          </time>
-          <span className="visually-hidden">. {text}</span>
-          {syncing && <span className={s.spinner} aria-hidden="true" title={text} />}
-        </p>
-      </div>
-    </section>
+      <Cmd
+        to={`/projects ${entry.slug}`}
+        className={s.freshLink}
+        label={`${entry.meta.title} ${shipped.release.version}, fresh from the kitchen`}
+      >
+        <span className={s.freshName}>{entry.meta.title}</span>{" "}
+        <span className={s.txVersion} key={shipped.release.tag}>
+          <Version release={shipped.release} plain />
+        </span>
+        <span className={s.freshNote}> fresh from the kitchen</span>
+        <span className={s.freshArrow} aria-hidden="true">
+          →
+        </span>
+      </Cmd>
+    </p>
+  );
+}
+
+/**
+ * A few lines pass through one line of the screen, then it settles on
+ * "✓ CrisGPT ready." Prerendered settled; the passing lines are CSS, once the
+ * page is live, so nothing waits and nothing moves.
+ */
+function Boot() {
+  const mounted = useMounted();
+  const [lines, setLines] = useState(BOOT_LINES[0]);
+  useEffect(() => setLines(BOOT_LINES[Math.floor(Math.random() * BOOT_LINES.length)]), []);
+  return (
+    <p className={s.boot} data-live={mounted || undefined}>
+      {lines.map((line, i) => (
+        <span key={`${i}-${line}`} className={s.bootPass} style={{ "--i": i } as CSSProperties} aria-hidden="true">
+          {line}
+        </span>
+      ))}
+      <span className={s.bootReady} style={{ "--i": lines.length } as CSSProperties}>
+        {READY_LINE}
+      </span>
+    </p>
   );
 }
 
@@ -85,24 +104,17 @@ export function WelcomeView() {
     <section className={s.welcome} aria-labelledby="welcome-title">
       <figure className={s.welcomeArt}>
         <Portrait expression={expression} assemble idle />
-        <figcaption className={s.caption}>fig. 01 — human, allegedly.</figcaption>
       </figure>
 
       <div className={s.welcomeIntro}>
-        <ul className={s.boot} aria-label="Runtime status">
-          {WELCOME_LINES.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
+        <Boot />
         <Name id="welcome-title" className={s.welcomeName}>
           {site.name}
-          <span className={s.welcomeRole}> · software &amp; side quests</span>
         </Name>
-        <p className={s.motto}>
-          <span>Think it through.</span> <span className={s.mottoTwo}>Then <em>act.</em></span>
-        </p>
         <p className={s.tagline}>{site.tagline}.</p>
-        <p className={s.signature}>Powered by noodles, not neural networks.</p>
+        <p className={s.motto}>
+          Think it through. Then <span>act.</span>
+        </p>
         <Fresh />
       </div>
 

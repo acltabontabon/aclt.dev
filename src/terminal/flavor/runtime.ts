@@ -1,7 +1,19 @@
 import type { ThemeId } from "../types";
 
-/** The welcome's runtime introduction: three lines, then quiet. */
-export const WELCOME_LINES = ["CrisGPT initialized.", "Side quests indexed.", "Nutritional concerns ignored."];
+/**
+ * The welcome's boot: a few lines that pass through one line of the screen,
+ * then settle on READY_LINE. One set per page load, the first one for prerendering.
+ */
+export const BOOT_LINES: string[][] = [
+  ["CrisGPT initialized.", "Side quests indexed.", "Nutritional concerns ignored."],
+  ["Broth reheated.", "Side quests indexed.", "Sleep schedule ignored."],
+  ["Chopsticks located.", "Repositories counted.", "Scope creep anticipated."],
+  ["CrisGPT initialized.", "Kettle on.", "Deadlines respectfully ignored."],
+  ["Noodles rehydrated.", "Side quests indexed.", "Work-life balance not found."],
+];
+
+/** Where the boot settles, every time. */
+export const READY_LINE = "CrisGPT ready.";
 
 /** Shown only while GitHub is actually being asked. Never as decoration. */
 export const SYNC_LINES = [

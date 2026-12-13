@@ -728,24 +728,27 @@
 /* ───────── welcome ───────── */
 
 /*
- *   portrait   │ boot log
- *   (dissolves │ name
- *    downward) │ Think it through.
- *              │         Then act.
- *              │ tagline
- *              │ fresh from the kitchen
- *   /projects    /skills    /escape    /greet
+ *   portrait   │ ✓ CrisGPT ready.
+ *   (dissolves │
+ *    downward) │ Alvin Cris Tabontabon
+ *              │ An Asian man who codes to eat noodles.
+ *              │ Think it through. Then act.
+ *              │
+ *              │ ≋ Draft Canvas 1.2.0  fresh from the kitchen →
+ *
+ *   › four suggestions, in the prompt's own margin
  *   [ the prompt, as the last line ]
  */
 .welcome {
-  --art-w: clamp(14rem, 25vw, 20rem);
+  --art-w: clamp(13rem, 23vw, 19rem);
+  --gap-x: clamp(2.5rem, 6vw, 5.5rem);
   display: grid;
   grid-template-columns: var(--art-w) minmax(0, 1fr);
   grid-template-areas:
     "art intro"
     "start start";
   align-items: center;
-  gap: clamp(1.5rem, 4vh, 2.75rem) clamp(3ch, 6vw, 10ch);
+  gap: clamp(2rem, 6vh, 3.5rem) var(--gap-x);
 }
 
 .welcomeArt {
@@ -755,16 +758,8 @@
 
   /* 84 columns at 0.6em fill the column; a short screen shrinks him to fit */
   & .portrait {
-    font-size: max(4.2px, min(calc(100cqi / 50.4), calc((100dvh - 26rem) / 52)));
+    font-size: max(4.2px, min(calc(100cqi / 50.4), calc((100dvh - 24rem) / 52)));
   }
-}
-
-.caption {
-  margin-top: 0.35rem;
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-  font-style: italic;
-  letter-spacing: 0.02em;
 }
 
 .welcomeIntro {
@@ -772,189 +767,189 @@
   min-width: 0;
 }
 
+/* One line of runtime: a few lines pass through it, then it settles. */
 .boot {
+  display: grid;
   color: var(--fg-3);
   font-size: var(--fs-xs);
-  line-height: 1.8;
   letter-spacing: 0.01em;
 
-  & li::before {
-    content: "✓";
-    display: inline-block;
-    width: 2.5ch;
-    color: var(--sage);
+  & > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+
+    &::before {
+      display: inline-block;
+      width: 2.5ch;
+    }
   }
+}
+
+.bootPass {
+  visibility: hidden;
+
+  &::before {
+    content: "·";
+  }
+}
+
+.bootReady::before {
+  content: "✓";
+  color: var(--sage);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .boot li {
-    animation: print 0.45s steps(22, end) both;
+  /* prerendered settled; it waits for the page to come alive, or appears anyway */
+  :global(:root[data-motion]) .boot:not([data-live]) .bootReady {
+    visibility: hidden;
+    animation: appear 0s 2.2s forwards;
   }
-  .boot li:nth-child(1) { animation-delay: 0.25s; }
-  .boot li:nth-child(2) { animation-delay: 0.55s; }
-  .boot li:nth-child(3) { animation-delay: 0.85s; }
+
+  .boot[data-live] .bootPass {
+    animation: bootPass 0.62s calc(0.2s + var(--i) * 0.55s) both;
+  }
+
+  .boot[data-live] .bootReady {
+    animation: print 0.4s steps(16, end) calc(0.2s + var(--i) * 0.55s) both;
+  }
+}
+
+@keyframes bootPass {
+  0% {
+    visibility: visible;
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: steps(18, end);
+  }
+  40% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    visibility: hidden;
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 .welcomeName {
-  margin-top: clamp(1.25rem, 3.5vh, 2rem);
-  color: var(--fg-2);
-  font-size: var(--fs-s);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.welcomeRole {
-  color: var(--fg-3);
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  text-transform: none;
-}
-
-/* Two lines, the second answering the first from under its end. */
-.motto {
-  margin-top: 0.9rem;
+  margin-top: clamp(1.5rem, 4.5vh, 2.5rem);
   color: var(--fg);
-  font-size: clamp(2rem, 3.7vw, 3.5rem);
-  font-weight: 640;
-  letter-spacing: -0.05em;
-  line-height: 1.04;
-
-  & > span {
-    display: block;
-    white-space: nowrap;
-  }
-
-  & em {
-    color: var(--accent);
-    font-style: italic;
-    font-weight: 520;
-  }
-}
-
-/* "Think it through." is 17 characters, "Then act." 9: the second ends under the first */
-.mottoTwo {
-  /* 8 characters at this size, each 1ch less the tightened letter-spacing */
-  padding-left: calc(8 * (1ch - 0.05em));
+  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .tagline {
-  margin-top: 1.1rem;
-  color: var(--fg);
+  margin-top: 0.55rem;
+  color: var(--fg-2);
 }
 
-.signature {
+/* the signature, said quietly */
+.motto {
   margin-top: 0.2rem;
   color: var(--fg-3);
   font-size: var(--fs-s);
+
+  & span {
+    color: var(--accent);
+  }
 }
 
-/* fresh from the kitchen: the newest stable release, as a dish */
+/* fresh from the kitchen: the newest stable release, one line, like a notification */
 .fresh {
-  display: grid;
-  grid-template-columns: 6ch minmax(0, 1fr);
-  align-items: start;
-  margin-top: clamp(1.5rem, 4vh, 2.25rem);
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
-  max-width: 62ch;
+  display: flex;
+  align-items: center;
+  gap: 1.25ch;
+  margin-top: clamp(1.5rem, 4.5vh, 2.5rem);
+  font-size: var(--fs-s);
 }
 
 .freshBowl {
-  padding-top: 0.1rem;
+  flex: none;
   color: var(--tint);
-  font-size: var(--fs-s);
-  line-height: 1.25;
+  font-size: 0.56rem;
+  line-height: 1.05;
 }
 
-.freshText > * + * {
-  margin-top: 0.2rem;
-}
-
-.freshLabel {
+.freshLink {
+  position: relative;
+  min-width: 0;
   color: var(--fg-3);
-  font-size: var(--fs-xs);
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
+  text-decoration: none;
 
-.freshTitle {
-  color: var(--fg-2);
+  &:hover,
+  &:focus-visible {
+    & .freshName,
+    & .version {
+      color: var(--accent);
+    }
+
+    & .freshArrow {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 .freshName {
   color: var(--fg);
-  font-weight: 500;
-  text-decoration: none;
-
-  &:hover {
-    color: var(--accent);
-  }
+  transition: color 0.2s;
 }
 
-.freshHook {
+.freshLink .version {
   color: var(--fg-2);
-  font-style: italic;
+  transition: color 0.2s;
 }
 
-.freshMeta {
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-
-  & time {
-    cursor: help;
-    text-decoration: underline dotted transparent;
-    text-underline-offset: 0.25em;
-    transition: text-decoration-color 0.2s;
-
-    &:hover {
-      text-decoration-color: var(--fg-3);
-    }
-  }
-
-  & .spinner {
-    margin-left: 0.5ch;
-    color: var(--tint);
-  }
+/* hangs after the line without taking room in it, so it never wraps on its own */
+.freshArrow {
+  position: absolute;
+  margin-left: 1ch;
+  white-space: nowrap;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateX(-0.5ch);
+  transition: opacity 0.2s, transform 0.2s var(--ease);
 }
 
 .txVersion {
   text-decoration: none;
-
-  &:hover .version {
-    color: var(--accent);
-  }
 }
 
-/* the four ways in: suggestions for the prompt right under them */
+/*
+ * The four ways in, right above the prompt: the first column starts at the
+ * prompt's own mark, the second under the words beside the portrait.
+ */
 .starts {
   grid-area: start;
+  padding-inline: calc(1.75ch + 1px);
 
   & ul {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.1rem 4ch;
+    grid-template-columns: calc(var(--art-w) + var(--gap-x) - 1.75ch - 1px) minmax(0, 1fr);
   }
 }
 
 .start {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 2ch;
-  width: 100%;
-  padding: 0.35rem 0;
-  border-bottom: 1px dotted var(--line);
+  gap: 1.5ch;
+  padding: 0.3rem 0;
   color: var(--fg-2);
+  font-size: var(--fs-s);
   text-align: left;
   text-decoration: none;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color 0.2s;
 
   &:hover,
   &:focus-visible {
     color: var(--fg);
-    border-bottom-color: var(--accent);
 
     & .startMark {
       color: var(--accent);
@@ -971,15 +966,16 @@
 }
 
 .startMark {
+  display: inline-block;
+  width: 2ch;
   color: var(--fg-3);
   transition: color 0.2s;
 }
 
 .startCmd {
-  flex: none;
   color: var(--fg-3);
   font-size: var(--fs-xs);
-  opacity: 0.6;
+  opacity: 0;
   transition: opacity 0.2s;
 }
 
@@ -1640,11 +1636,14 @@ a.itemMeta {
 
 /* ───────── narrower screens ───────── */
 
-@media (max-width: 60rem) {
+@media (max-width: 72rem) {
   .starts ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 3ch;
   }
+}
 
+@media (max-width: 60rem) {
   .feature {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1662,11 +1661,11 @@ a.itemMeta {
       "art"
       "intro"
       "start";
-    gap: 1.75rem;
+    gap: 1.5rem;
   }
 
   .welcomeArt {
-    width: min(100%, 19rem);
+    width: min(100%, 15rem);
 
     & .portrait {
       font-size: calc(100cqi / 50.4);
@@ -1674,15 +1673,15 @@ a.itemMeta {
   }
 
   .welcomeName {
-    margin-top: 1.1rem;
+    margin-top: 1rem;
+  }
+
+  .fresh {
+    margin-top: 1.25rem;
   }
 
   .starts ul {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .motto {
-    font-size: clamp(1.7rem, 8.4vw, 2.4rem);
   }
 }
 
