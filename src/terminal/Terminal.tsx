@@ -71,6 +71,9 @@ function crumb(pathname: string): string {
 /** A greeting link is a gift, not a terminal session: it gets the whole page (src/skills/greet/Stage.tsx). */
 const GiftPage = lazy(() => import("@/skills/greet/Stage"));
 
+/** Skills that are a workspace of their own: the prompt collapses while they're the latest block. */
+const WORKSHOPS = new Set(["greet"]);
+
 const MOODS: Record<string, Expression> = {
   sudo: "brow",
   microservices: "squint",
@@ -386,6 +389,8 @@ export default function Terminal() {
   // The welcome on its own: the prompt sits right under it. After the first
   // answer it settles at the bottom of the screen for the rest of the visit.
   const stage = session.blocks.length === 1 && session.blocks[0].name === "home" ? "welcome" : "session";
+  // a workshop skill (the greeting maker) has its own inputs: the prompt steps aside while it's the latest thing on screen
+  const workshop = WORKSHOPS.has(session.blocks[session.blocks.length - 1]?.name ?? "");
   const waiting = navigation.state === "loading";
 
   if (gift) {
@@ -476,6 +481,7 @@ export default function Terminal() {
           onPreviewTheme={previewTheme}
           focus={focus}
           stage={stage}
+          collapsed={workshop}
         />
         <div className="visually-hidden" role="status" aria-live="polite">
           {announcement}

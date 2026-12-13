@@ -42,6 +42,8 @@ interface ComposerProps {
   focus?: FocusClock | null;
   /** "welcome": right under the welcome, as its last line. "session": docked at the bottom. */
   stage: "welcome" | "session";
+  /** A workshop is open: just a small way back, until asked for. */
+  collapsed?: boolean;
 }
 
 const WELCOME_PLACEHOLDER = "What are we cooking today?";
@@ -276,9 +278,13 @@ function Typed({ value, head, known, caret, ghost }: { value: string; head: stri
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage },
+  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage, collapsed = false },
   ref,
 ) {
+  // collapsed until the visitor asks for the prompt; a new workshop collapses it again
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => setExpanded(false), [collapsed]);
+  const tucked = collapsed && !expanded;
   const root = useRef<HTMLDivElement>(null);
   const lastTop = useRef<number | null>(null);
   const [value, setValue] = useState("");
@@ -333,7 +339,11 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   }, [value]);
 
   useImperativeHandle(ref, () => ({
-    focus: () => input.current?.focus({ preventScroll: true }),
+    focus: () => {
+      setExpanded(true);
+      // after it has been drawn again
+      window.setTimeout(() => input.current?.focus({ preventScroll: true }), 0);
+    },
     open: (which) => {
       if (which === "commands") {
         setPanel(null);
@@ -490,8 +500,20 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   let lastGroup = "";
 
   return (
-    <div ref={root} className={s.composer} data-effort={prefs.effort} data-stage={stage}>
-      <div className={s.inner}>
+    <div ref={root} className={s.composer} data-effort={prefs.effort} data-stage={stage} data-tucked={tucked || undefined}>
+      {tucked && (
+        <button
+          type="button"
+          className={s.tuck}
+          onClick={() => {
+            setExpanded(true);
+            window.setTimeout(() => input.current?.focus({ preventScroll: true }), 0);
+          }}
+        >
+          <span aria-hidden="true">›</span> back to the terminal
+        </button>
+      )}
+      <div className={s.inner} hidden={tucked}>
         <div className={s.dock}>
         {panel && (
           <Selector

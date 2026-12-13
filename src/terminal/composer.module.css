@@ -24,6 +24,48 @@
   }
 }
 
+/* tucked away while a workshop is open: one small way back */
+.composer[data-tucked] {
+  display: flex;
+  /* under the workshop's own controls, never over what's being made */
+  justify-content: flex-start;
+  width: min(100%, calc(var(--col) + 2 * var(--pad)));
+  margin-inline: auto;
+  padding: 0.75rem var(--pad) calc(0.75rem + env(safe-area-inset-bottom));
+  background: none;
+  pointer-events: none;
+
+  & .tuck {
+    pointer-events: auto;
+  }
+}
+
+.tuck {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-raise);
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  transition: color 0.15s, border-color 0.15s;
+
+  & span {
+    color: var(--accent);
+  }
+
+  &:hover {
+    color: var(--fg);
+    border-color: var(--hair);
+  }
+}
+
+@media (max-width: 60rem) {
+  /* the workshop's own actions own the bottom of a phone screen */
+  .composer[data-tucked] {
+    position: static;
+  }
+}
+
 .inner {
   max-width: calc(var(--col) + 2 * var(--pad));
   margin: 0 auto;

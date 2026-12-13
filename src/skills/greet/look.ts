@@ -119,6 +119,27 @@ const STAMPS: Partial<Record<Occasion, string>> = {
 
 const FUNNY: Tone[] = ["witty", "unhinged", "spicy"];
 
+/** The artwork that suits each occasion, its usual one first. "Another version" moves through these. */
+const ARTS_FOR: Record<Occasion, ArtId[]> = {
+  birthday: ["cake", "gift", "fireworks", "hearts"],
+  christmas: ["tree", "gift", "sky"],
+  "new-year": ["fireworks", "sky", "trophy"],
+  congratulations: ["trophy", "fireworks", "gift"],
+  "thank-you": ["flowers", "hearts", "gift"],
+  anniversary: ["hearts", "flowers", "sky"],
+  farewell: ["sky", "flowers"],
+  "get-well": ["flowers", "sky"],
+  "good-luck": ["sky", "trophy", "gift"],
+  encouragement: ["sky", "flowers"],
+  friendship: ["gift", "hearts", "flowers"],
+  "just-because": ["gift", "flowers", "hearts", "sky"],
+  custom: ["gift", "trophy", "fireworks", "flowers"],
+};
+
+export function artsFor(occasion: Occasion): ArtId[] {
+  return ARTS_FOR[occasion];
+}
+
 export function lookOf(greeting: Greeting): Look {
   const random = rng((greeting.s ^ 0x5bd1e995) >>> 0);
   const sensitive = Boolean(occasionInfo(greeting.o).sensitive);

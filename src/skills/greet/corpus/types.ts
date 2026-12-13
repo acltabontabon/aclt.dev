@@ -1,0 +1,43 @@
+import type { Occasion, Relation } from "../payload";
+
+/**
+ * The greeting corpus: hand-picked sentence fragments, per language, that
+ * generate.ts assembles into a greeting. One file per language (en.ts,
+ * fil.ts, taglish.ts), each written natively, not translated.
+ *
+ * Placeholders: {to} is the recipient's name, {what} a custom occasion
+ * ("passing the bar"), {WHAT} the same in capitals (headlines only).
+ *
+ * A line may be limited to some relationships: { t: "…", rel: ["partner"] }.
+ * Everything else suits anyone: friend, colleague, family, partner, someone.
+ *
+ * Sentences that ship become part of every link ever made (phrases.ts is
+ * append-only), so fix a typo by adding the corrected line, not by editing.
+ */
+export type Line = string | { t: string; rel: Relation[] };
+
+export interface OccasionCorpus {
+  /** Short, in capitals, ≤ 40 characters. sincere: warm. playful: light. absurd: deadpan. */
+  headlines: { sincere: string[]; playful: string[]; absurd: string[] };
+  /** The first line, addressing {to} by name. */
+  openings: Line[];
+  /** Light, everyday, relatable humour about the occasion. No jargon needed. */
+  observations: Line[];
+  /** Deadpan, absurd, occasionally unhinged humour. Mostly not about software. Never mean. */
+  absurd: Line[];
+  /** Sincere wishes for the occasion. Must read naturally after "All jokes aside," with the first letter lowered. */
+  wishes: Line[];
+}
+
+export interface LanguageCorpus {
+  /** Turns from a joke to sincerity, ending in a comma: "All jokes aside,". */
+  turns: string[];
+  /** Unusually heartfelt lines, for the rare Emotionally Available personality. */
+  sincere: Line[];
+  /** One warm line about the relationship itself. */
+  relation: Record<Relation, string[]>;
+  closings: { warm: string[]; playful: string[]; absurd: string[] };
+  /** Postscripts for Extra Spicy, starting "P.S.". */
+  ps: string[];
+  occasions: Record<Occasion, OccasionCorpus>;
+}

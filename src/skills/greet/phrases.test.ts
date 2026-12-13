@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { EN } from "./corpus/en";
+import { FIL } from "./corpus/fil";
+import { TAGLISH } from "./corpus/taglish";
+import { corpusPhrases } from "./generate";
 import { PHRASES } from "./phrases";
-import { templatePhrases } from "./templates";
 
 describe("the phrase table", () => {
-  it("covers every sentence the templates can write (add new ones at the end)", () => {
-    const missing = templatePhrases().filter((phrase) => !PHRASES.includes(phrase));
+  it("covers every sentence the corpus can write (add new ones at the end)", () => {
+    const missing = [EN, FIL, TAGLISH].flatMap(corpusPhrases).filter((phrase) => !PHRASES.includes(phrase));
     expect(missing).toEqual([]);
   });
 

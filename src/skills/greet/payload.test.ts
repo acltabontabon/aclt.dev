@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanText, decode, encode, looksLikeGreeting, validate, type Greeting } from "./payload";
-import { compose } from "./templates";
+import { EN } from "./corpus/en";
+import { generate } from "./generate";
 import { deflateRawSync } from "node:zlib";
 
 const sample: Greeting = {
@@ -82,7 +83,7 @@ describe("greeting links", () => {
 
 describe("short links (version 2)", () => {
   const composed = (occasion: Greeting["o"], tone: Greeting["p"], seed: number, m = ""): Greeting => {
-    const c = compose({ occasion, custom: "", to: "Maya", lang: "en", tone, relation: "friend", seed });
+    const c = generate(EN, { occasion, custom: "", to: "Maya", tone, relation: "friend", seed });
     return { v: 1, o: occasion, c: "", to: "Maya", from: "Cris", h: c.headline, b: c.body, m, l: "en", p: tone, a: "cake", d: "", s: seed };
   };
 

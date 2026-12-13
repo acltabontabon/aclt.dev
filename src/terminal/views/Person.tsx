@@ -16,10 +16,10 @@ import { day, useProvenance } from "./release-facts";
 
 /** The four ways in, offered on the welcome. Everything else is a / away. */
 const STARTS: [string, string][] = [
-  ["/projects", "explore my side quests"],
-  ["/skills", "discover questionable capabilities"],
-  ["/escape", "plan your strategic disappearance"],
-  ["/greet", "attempt human connection"],
+  ["/projects", "show me the side quests"],
+  ["/skills", "lend me a questionable skill"],
+  ["/escape", "plan my strategic disappearance"],
+  ["/greet", "help me make someone smile"],
 ];
 
 /** Steam that rises for a while when the page opens, and again whenever someone leans in. */
@@ -110,9 +110,12 @@ export function WelcomeView() {
         <ul>
           {STARTS.map(([command, text]) => (
             <li key={command}>
-              <Cmd to={command} className={s.start}>
-                <span className={s.startCmd}>{command}</span>
-                <span className={s.startText}>{text}</span>
+              {/* an invitation, in words you could type yourself; the command it runs is a quiet aside */}
+              <Cmd to={command} className={s.start} label={`${text} (${command})`}>
+                <span className={s.startText}>
+                  <span className={s.startMark} aria-hidden="true">›</span> {text}
+                </span>
+                <span className={s.startCmd} aria-hidden="true">{command}</span>
               </Cmd>
             </li>
           ))}

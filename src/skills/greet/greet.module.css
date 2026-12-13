@@ -1,57 +1,320 @@
-.composer {
+/*
+ * The greeting workshop: a few questions on one side, the greeting itself,
+ * large and live, on the other. On a phone the two stack and the main
+ * actions stay within reach at the bottom.
+ */
+
+.workshop {
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: minmax(17rem, 25rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
 }
 
-.options {
+.controls {
   display: grid;
-  gap: 1rem;
+  gap: 1.15rem;
+  align-content: start;
+  min-width: 0;
 }
 
-.status {
-  margin-left: 1ch;
+.forLine {
+  display: grid;
+  gap: 0.35rem;
   color: var(--fg-3);
-  font-style: italic;
-  letter-spacing: 0;
-  text-transform: none;
+  font-size: var(--fs-s);
 }
 
-.draft {
-  display: grid;
-  gap: 0.75rem;
-  padding: 1rem;
-  border: 1px dashed var(--line);
-}
-
-/* the recipient's page, drawn in place (Stage.tsx, embedded) */
-.previewFrame {
-  margin-inline: -0.5rem;
-}
-
-.share {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.link {
+.name {
   width: 100%;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--accent);
-  background: var(--bg-raise);
+  padding: 0.15rem 0 0.35rem;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  background: none;
   color: var(--fg);
   font: inherit;
-  font-size: max(16px, var(--fs-s));
-  text-overflow: ellipsis;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &::placeholder {
+    color: var(--fg-3);
+    opacity: 0.6;
+  }
 
   &:focus {
-    outline: none;
-    border-color: var(--fg);
+    border-bottom-color: var(--accent);
   }
 }
 
-@media (pointer: fine) {
-  .link {
+.question {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ask {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  padding: 0.38rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background-color 0.15s;
+
+  &:hover {
+    border-color: var(--hair);
+    color: var(--fg);
+  }
+
+  &[aria-checked="true"] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--fg);
+  }
+}
+
+.more {
+  justify-self: start;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
+.aside {
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  font-style: italic;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.3rem;
+}
+
+.primary {
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #0b0906;
+  font-weight: 600;
+  transition: filter 0.15s;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.secondary {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--fg);
+  transition: border-color 0.15s;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    border-color: var(--accent);
+  }
+}
+
+.shared {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--sage) 50%, transparent);
+  border-radius: 10px;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+}
+
+.quiet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.8ch;
+
+  & button {
+    color: var(--fg-2);
     font-size: var(--fs-s);
+    border-bottom: 1px dotted var(--line);
+
+    &:hover {
+      color: var(--accent);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+}
+
+.details {
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+
+  & summary {
+    cursor: pointer;
+  }
+
+  &[open] {
+    display: grid;
+    gap: 0.5rem;
+  }
+}
+
+.personal {
+  display: grid;
+  gap: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.field,
+.message,
+.date {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-raise);
+  color: var(--fg);
+  font: inherit;
+  font-size: max(16px, var(--fs));
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+}
+
+.message {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.date {
+  width: auto;
+  color-scheme: dark;
+}
+
+/* the greeting itself, as they'll see it */
+.preview {
+  position: sticky;
+  top: calc(var(--bar-h) + 1rem);
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  max-height: calc(100dvh - var(--bar-h) - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 4px;
+}
+
+.fullscreen {
+  justify-self: end;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.waiting {
+  display: grid;
+  place-items: center;
+  min-height: 30rem;
+  border: 1px dashed var(--line);
+  color: var(--fg-3);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow-y: auto;
+  background: #050505;
+}
+
+.close {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 71;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid #3a342c;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 60%);
+  color: #efe8d9;
+  font-size: 0.8125rem;
+}
+
+.wish {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+/* a phone: one column; share and friends stay at the bottom of the screen */
+@media (max-width: 60rem) {
+  .workshop {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+  }
+
+  /* the questions, then the greeting, then what to do with it */
+  .controls {
+    display: contents;
+  }
+
+  .preview {
+    order: 1;
+  }
+
+  .actions,
+  .shared,
+  .personal {
+    order: 2;
+  }
+
+  .preview {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .actions {
+    position: sticky;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    z-index: 4;
+    padding: 0.6rem;
+    margin-inline: -0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(8px);
   }
 }
 

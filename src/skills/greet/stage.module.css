@@ -22,6 +22,8 @@
   min-height: 100vh;
   min-height: 100dvh;
   overflow: hidden;
+  /* the compositions answer to the stage's own width: full screen, or a preview column */
+  container-type: inline-size;
   background:
     radial-gradient(ellipse 70% 55% at 50% 38%, color-mix(in srgb, var(--g-accent) 7%, transparent), transparent 70%),
     var(--s-bg);
@@ -49,7 +51,7 @@
   width: 100%;
   max-width: 46rem;
   margin: auto;
-  padding: clamp(3rem, 9vh, 6rem) clamp(1.25rem, 5vw, 3rem) clamp(2rem, 5vh, 3rem);
+  padding: clamp(3rem, 9vh, 6rem) clamp(1.25rem, 5cqi, 3rem) clamp(2rem, 5vh, 3rem);
 }
 
 /* ───────── the pieces ───────── */
@@ -68,7 +70,7 @@
 
   /* the scene: bigger here than in the terminal */
   & > button {
-    font-size: clamp(0.62rem, 3.3vw, 1.08rem);
+    font-size: clamp(0.62rem, 3.3cqi, 1.08rem);
   }
 }
 
@@ -87,7 +89,7 @@
 
 .headline {
   color: var(--s-fg);
-  font-size: clamp(1.6rem, 4.6vw, 2.6rem);
+  font-size: clamp(1.6rem, 4.6cqi, 2.6rem);
   font-weight: 640;
   letter-spacing: -0.04em;
   line-height: 1.12;
@@ -107,7 +109,7 @@
   border-left: 2px solid var(--g-accent);
   color: var(--s-fg);
   font-family: var(--serif);
-  font-size: clamp(1.15rem, 2.6vw, 1.35rem);
+  font-size: clamp(1.15rem, 2.6cqi, 1.35rem);
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -187,12 +189,12 @@
   }
 
   & .art > button {
-    font-size: clamp(0.5rem, 2.2vw, 0.72rem);
+    font-size: clamp(0.5rem, 2.2cqi, 0.72rem);
     opacity: 0.9;
   }
 
   & .headline {
-    font-size: clamp(1.8rem, 5.2vw, 3rem);
+    font-size: clamp(1.8rem, 5.2cqi, 3rem);
   }
 }
 
@@ -204,7 +206,7 @@
     "art letter"
     "stamp stamp";
   align-items: center;
-  column-gap: clamp(2rem, 5vw, 4rem);
+  column-gap: clamp(2rem, 5cqi, 4rem);
   max-width: 72rem;
 
   & .kicker { grid-area: kicker; }
@@ -221,12 +223,12 @@
     "letter art"
     "stamp stamp";
   align-items: start;
-  column-gap: clamp(2rem, 5vw, 4rem);
+  column-gap: clamp(2rem, 5cqi, 4rem);
   max-width: 72rem;
 
   & .kicker {
     grid-area: kicker;
-    font-size: clamp(2rem, 6.4vw, 5rem);
+    font-size: clamp(2rem, 6.4cqi, 5rem);
     font-weight: 700;
     letter-spacing: -0.05em;
     line-height: 0.98;
@@ -238,7 +240,7 @@
   & .stamp { grid-area: stamp; }
 
   & .headline {
-    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    font-size: clamp(1.3rem, 3cqi, 1.8rem);
     color: var(--g-tint);
   }
 }
@@ -390,7 +392,7 @@
 
 /* ───────── a phone: one column, always ───────── */
 
-@media (max-width: 48rem) {
+@container (max-width: 52rem) {
   .stage[data-composition="split"] .inner,
   .stage[data-composition="poster"] .inner {
     grid-template-columns: minmax(0, 1fr);
@@ -402,6 +404,6 @@
   }
 
   .stage[data-composition="poster"] .inner .kicker {
-    font-size: clamp(2rem, 11vw, 3.2rem);
+    font-size: clamp(2rem, 9cqi, 3.2rem);
   }
 }

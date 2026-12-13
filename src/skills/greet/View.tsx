@@ -1,37 +1,50 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useBlock, useTerminal } from "@/terminal/context";
-import { Cmd, Next, P } from "@/terminal/present";
-import { pick } from "@/terminal/lib/seed";
 import type { SkillViewProps } from "../catalog";
 import { copyText, download, useMounted } from "../hooks";
 import { isRecord, useStored } from "../lib/storage";
-import { Button, Choice, CopyButton, Note, TextField, Toolbar } from "../ui";
+import { Note } from "../ui";
+import { EN } from "./corpus/en";
+import type { LanguageCorpus } from "./corpus/types";
+import { generate } from "./generate";
 import { greetingImage } from "./image";
-import { ARTS, encode, LANGS, LIMITS, looksLikeGreeting, MAX_FRAGMENT, OCCASIONS, RELATIONS, TONES, validate, type ArtId, type DecodeError, type Greeting, type Lang, type Occasion, type Relation, type Tone } from "./payload";
+import { artsFor } from "./look";
+import { encode, LANGS, LIMITS, looksLikeGreeting, MAX_FRAGMENT, RELATIONS, TONES, validate, type ArtId, type DecodeError, type Greeting, type Lang, type Occasion, type Relation, type Tone } from "./payload";
 import { GreetingStage } from "./Stage";
-import { ART_LABEL, compose, LANG_LABEL, OCCASION_INFO, occasionInfo, TONE_INFO } from "./templates";
+import { ART_LABEL, LANG_LABEL, OCCASION_INFO, TONE_INFO } from "./templates";
 import k from "../skills.module.css";
 import g from "./greet.module.css";
 
-const WORKING = [
-  "Attempting to express human emotions…",
-  "Emotional intelligence module loaded. Unexpectedly.",
-  "Translating feelings into machine-readable format…",
-  "Compiling unsolicited affection…",
-  "Searching for appropriate human words…",
-  "Deploying positive sentiment to production…",
-  "Discovering that not everything requires a technical specification…",
-  "Performing sentiment deployment without a rollback strategy…",
-  "Feelings have passed integration testing. Somehow.",
-];
+/**
+ * Human Connection Protocol: a small greeting workshop. Three questions (who,
+ * what for, what kind of personality), and the greeting is already there,
+ * drawn exactly as the recipient will see it. Everything else is optional,
+ * behind "make it personal". Sharing is one button: the link is made and
+ * copied in the same click.
+ *
+ * The wording is generated from the corpus (generate.ts) and travels in the
+ * link as approved text, so nothing about a sent greeting depends on this
+ * page staying the same.
+ */
 
 const BROKEN: Record<DecodeError, string> = {
-  empty: "This link has no greeting in it.",
-  version: "This greeting was made by a newer version of this page. Try reloading.",
-  malformed: "This greeting link is damaged. Some apps cut long links short; ask the sender to send it again, or as an image.",
-  "too-large": "This link is larger than any greeting this page makes, so it wasn't opened.",
-  invalid: "This link isn't a greeting this page made, so it wasn't opened.",
+  empty: "That link has no greeting in it.",
+  version: "That greeting was made by a newer version of this page. Try reloading.",
+  malformed: "That greeting link is damaged. Some apps cut long links short; ask the sender to send it again.",
+  "too-large": "That link is larger than any greeting this page makes, so it wasn't opened.",
+  invalid: "That link isn't a greeting this page made, so it wasn't opened.",
 };
+
+/** The other languages load when chosen; English is always here. */
+const CORPORA: Record<Lang, () => Promise<LanguageCorpus>> = {
+  en: async () => EN,
+  fil: () => import("./corpus/fil").then((m) => m.FIL),
+  taglish: () => import("./corpus/taglish").then((m) => m.TAGLISH),
+};
+
+/** The occasions on show; the rest are one tap away. */
+const FIRST: Occasion[] = ["birthday", "thank-you", "congratulations", "christmas", "new-year", "just-because"];
 
 const PREFS = { lang: "en" as Lang, tone: "witty" as Tone };
 function cleanPrefs(raw: unknown) {
@@ -42,31 +55,40 @@ function cleanPrefs(raw: unknown) {
   };
 }
 
+const newSeed = () => 1 + Math.floor(Math.random() * 99999);
+
 /** /wish: a symbolic wish. Nothing is kept. */
 function Wish() {
-  const [wish, setWish] = useState("");
   const [made, setMade] = useState(false);
   return (
-    <>
+    <div className={g.wish}>
       <p className={k.banner}>WISH PROTOCOL</p>
       {!made ? (
         <>
-          <p className={k.muted}>Close your eyes. Type it, or don't. Either way it stays between you and the candles.</p>
-          <TextField label="your wish" value={wish} onChange={setWish} placeholder="(optional)" maxLength={200} mono={false} />
-          <Toolbar>
-            <Button primary onClick={() => (setMade(true), setWish(""))}>
-              blow out the candles
-            </Button>
-          </Toolbar>
+          <p className={k.muted}>Close your eyes. Think of it. It stays between you and the candles.</p>
+          <button type="button" className={g.primary} onClick={() => setMade(true)}>
+            blow out the candles
+          </button>
         </>
       ) : (
         <>
           <pre className={g.smoke} aria-hidden="true">{"   ~   ~   ~\n   '   '   '\n   |   |   |\n.~~~~~~~~~~~~~."}</pre>
-          <p className={k.big}>Wish received.</p>
-          <p className={k.muted}>It was not stored, sent or read. I checked. Delivery timeline: unknown, but people say these work.</p>
+          <p className={k.big}>Wish submitted. Fulfillment remains eventually consistent.</p>
         </>
       )}
-    </>
+    </div>
+  );
+}
+
+function Chips<T extends string>({ value, options, onChange, label }: { value: T; options: readonly { id: T; label: string; note?: string }[]; onChange: (id: T) => void; label: string }) {
+  return (
+    <div className={g.chips} role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <button key={option.id} type="button" role="radio" aria-checked={option.id === value} className={g.chip} onClick={() => onChange(option.id)} title={option.note}>
+          {option.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -74,215 +96,318 @@ export default function GreetView({ command, args }: SkillViewProps) {
   const { block } = useBlock();
   const { prefs: runtime, setPrefs: setRuntime } = useTerminal();
   const mounted = useMounted();
-  const [received, setReceived] = useState<{ error: DecodeError } | null>(null);
+  const [broken, setBroken] = useState<DecodeError | null>(null);
 
-  // A greeting link opens on its own page (Terminal hands it to Stage.tsx).
-  // One that is only shaped like one gets a note here.
+  // A greeting link opens on its own page (Terminal hands it to Stage.tsx); one only shaped like one gets a note here.
   useEffect(() => {
     if (command !== "greet" || !block.id.startsWith("initial")) return;
     const fragment = window.location.hash;
-    if (!looksLikeGreeting(fragment) && fragment.length > 1 && /^#\d/.test(fragment)) setReceived({ error: "malformed" });
+    if (!looksLikeGreeting(fragment) && fragment.length > 1 && /^#\d/.test(fragment)) setBroken("malformed");
   }, [command, block.id]);
 
   const word = (args[0] ?? "").toLowerCase();
-  const toFlag = /--to\s+(\S+)/.exec(args.join(" "))?.[1];
   const sincereAsked = /^(sincere|emotionally-available|vulnerable)$/.test(word);
   const [stored, setStored] = useStored("act.greet", PREFS, cleanPrefs);
 
-  const [occasion, setOccasion] = useState<Occasion>(OCCASIONS.includes(word as Occasion) ? (word as Occasion) : "birthday");
-  const [custom, setCustom] = useState("");
-  const [to, setTo] = useState(toFlag ? toFlag.charAt(0).toUpperCase() + toFlag.slice(1) : "");
-  const [from, setFrom] = useState("");
-  const [relation, setRelation] = useState<Relation>("friend");
-  const [langChoice, setLang] = useState<Lang | null>(null);
+  // the three questions
+  const [to, setTo] = useState("");
+  const [occasion, setOccasion] = useState<Occasion>(OCCASION_INFO.some((o) => o.id === word) ? (word as Occasion) : "birthday");
   const [toneChoice, setTone] = useState<Tone | null>(sincereAsked ? "sincere" : null);
+  // everything else, optional
+  const [custom, setCustom] = useState("");
+  const [from, setFrom] = useState("");
+  const [message, setMessage] = useState("");
+  const [langChoice, setLang] = useState<Lang | null>(null);
+  const [relation, setRelation] = useState<Relation>("friend");
   const [artChoice, setArt] = useState<ArtId | null>(null);
   const [date, setDate] = useState("");
-  const [message, setMessage] = useState("");
-  // five digits are plenty of variety, and keep the link short
-  const [seed, setSeed] = useState(() => ((block.seed >>> 0) % 99999) + 1);
+  // the variation: wording and look move separately
+  const [wordSeed, setWordSeed] = useState(() => ((block.seed >>> 0) % 99999) + 1);
+  const [lookSeed, setLookSeed] = useState(() => ((block.seed >>> 7) % 99999) + 1);
   const [edited, setEdited] = useState<{ headline: string; body: string } | null>(null);
-  const [regens, setRegens] = useState(0);
-  const [link, setLink] = useState<{ url: string; key: string } | null>(null);
-  const [preview, setPreview] = useState(false);
+  const [personal, setPersonal] = useState(false);
+  const [moreOccasions, setMoreOccasions] = useState(!FIRST.includes(occasion));
+  const [corpus, setCorpus] = useState<LanguageCorpus>(EN);
+  const [shared, setShared] = useState<{ url: string; key: string; copied: boolean } | null>(null);
   const [problem, setProblem] = useState("");
+  const [full, setFull] = useState(false);
+  const recent = useRef(new Set<string>());
+  // what to steer away from, fixed when a new version is asked for, so typing a name never reshuffles the words
+  const [avoid, setAvoid] = useState<ReadonlySet<string>>(() => new Set());
 
   const lang = langChoice ?? stored.lang;
   const tone = toneChoice ?? stored.tone;
-  const art = artChoice ?? occasionInfo(occasion).art;
   const sincereUnlocked = runtime.unlocked.includes("sincere") || sincereAsked;
+  const arts = artsFor(occasion);
+  const art = artChoice ?? arts[lookSeed % arts.length];
 
   useEffect(() => {
     if (sincereAsked && !runtime.unlocked.includes("sincere")) setRuntime({ unlocked: [...runtime.unlocked, "sincere"] });
   }, [sincereAsked, runtime.unlocked, setRuntime]);
 
-  const generated = useMemo(() => compose({ occasion, custom, to, lang, tone, relation, seed }), [occasion, custom, to, lang, tone, relation, seed]);
+  useEffect(() => {
+    let live = true;
+    void CORPORA[lang]().then((loaded) => live && setCorpus(loaded));
+    return () => {
+      live = false;
+    };
+  }, [lang]);
+
+  // Esc leaves the full-screen preview
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setFull(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [full]);
+
+  const generated = useMemo(
+    () => generate(corpus, { occasion, custom, to, tone, relation, seed: wordSeed, avoid }),
+    [corpus, occasion, custom, to, tone, relation, wordSeed, avoid],
+  );
+  useEffect(() => {
+    generated.used.forEach((text) => recent.current.add(text));
+    // remember a few dozen, so the oldest come back eventually
+    if (recent.current.size > 60) recent.current = new Set([...recent.current].slice(-40));
+  }, [generated]);
+
   const headline = edited?.headline ?? generated.headline;
   const body = edited?.body ?? generated.body;
+  const name = to.trim();
 
   const draft: Greeting | null = useMemo(
-    () => validate({ v: 1, o: occasion, c: custom, to: to.trim(), from: from.trim(), h: headline, b: body, m: message, l: lang, p: tone, a: art, d: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "", s: seed }),
-    [occasion, custom, to, from, headline, body, message, lang, tone, art, date, seed],
+    () =>
+      validate({ v: 1, o: occasion, c: custom, to: name || "you", from: from.trim(), h: headline, b: body, m: message, l: lang, p: tone, a: art, d: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "", s: lookSeed }),
+    [occasion, custom, name, from, headline, body, message, lang, tone, art, date, lookSeed],
   );
   const draftKey = JSON.stringify(draft);
-  const stale = link !== null && link.key !== draftKey;
+  const current = shared && shared.key === draftKey ? shared : null;
 
   if (command === "wish") return <Wish />;
 
-  const regenerate = () => {
+  /** Another version: new words and a new look, unless the words were edited by hand (those stay). */
+  const freshWords = () => {
+    setAvoid(new Set(recent.current));
+    setWordSeed(newSeed());
+  };
+  const another = () => {
+    if (!edited) freshWords();
+    setLookSeed(newSeed());
+    setArt(null);
+  };
+  const surprise = () => {
+    const playful = TONE_INFO.filter((t) => !t.hidden || sincereUnlocked).map((t) => t.id);
+    setTone(playful[Math.floor(Math.random() * playful.length)]);
     setEdited(null);
-    setSeed(1 + Math.floor(Math.random() * 99999));
-    setRegens((n) => n + 1);
+    freshWords();
+    setLookSeed(newSeed());
+    setArt(null);
   };
 
-  const approve = async () => {
+  const share = async () => {
     setProblem("");
-    if (!draft) {
-      setProblem("A greeting needs at least a name for the person it's for.");
-      return;
-    }
+    if (!draft) return;
     const fragment = await encode(draft);
     if (fragment.length > MAX_FRAGMENT) {
-      setProblem("That's too long to fit in a link. Shorten the message, or save it as an image and send that.");
+      setProblem("That's too long for a link. Shorten your message a little, or keep it as an image.");
       return;
     }
-    setLink({ url: `${window.location.origin}/greet/#${fragment}`, key: draftKey });
+    const url = `${window.location.origin}/greet/#${fragment}`;
+    const copied = await copyText(url);
+    setShared({ url, key: draftKey, copied });
   };
 
-  const plain = draft ? `${draft.h}\n\n${draft.b}${draft.m ? `\n\n${draft.m}` : ""}\n\n— ${draft.from || "someone who thought of you"}` : "";
-  const share = async () => {
-    if (!link) return;
+  const plain = draft ? `${draft.h}\n\n${draft.b}${draft.m ? `\n\n${draft.m}` : ""}${draft.from ? `\n\n— ${draft.from}` : ""}` : "";
+  const nativeShare = async () => {
+    if (!current) return;
     try {
-      await navigator.share({ title: "A greeting for you", text: `A small something for ${draft?.to ?? "you"}:`, url: link.url });
+      await navigator.share({ title: "A greeting for you", text: `A small something for ${draft?.to ?? "you"}`, url: current.url });
     } catch {
-      await copyText(link.url);
+      /* closed, or not supported: the link is already copied */
     }
   };
+  const saveImage = async () => draft && download(`greeting-for-${draft.to.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30) || "you"}.png`, await greetingImage(draft));
+
+  const occasions = OCCASION_INFO.filter((o) => moreOccasions || FIRST.includes(o.id) || o.id === occasion);
+  const tones = TONE_INFO.filter((t) => !t.hidden || sincereUnlocked);
 
   return (
-    <>
-      <div>
+    <div className={g.workshop}>
+      {broken && <Note tone="error">{BROKEN[broken]}</Note>}
+
+      <section className={g.controls} aria-label="Make a greeting">
         <p className={k.banner}>HUMAN CONNECTION PROTOCOL</p>
-        <p className={k.muted}>Make a small greeting and send it as a link. It's made here, in your browser, and lives entirely inside the link: nothing is stored on any server.</p>
-      </div>
 
-      {received && <Note tone="error">{BROKEN[received.error]}</Note>}
+        <label className={g.forLine}>
+          <span>A small something for</span>
+          <input
+            className={g.name}
+            value={to}
+            onChange={(event) => setTo(event.target.value)}
+            placeholder="their name"
+            maxLength={LIMITS.to}
+            name="greet-to"
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </label>
 
-      <div className={g.composer}>
-        <Choice
-          label="occasion"
-          value={occasion}
-          compact
-          onChange={(v) => (setOccasion(v), setArt(null))}
-          options={OCCASION_INFO.map((o) => ({ value: o.id, label: o.label }))}
-        />
-        {occasion === "custom" && <TextField label="What's the occasion?" value={custom} onChange={setCustom} placeholder="passing the bar" maxLength={LIMITS.c} mono={false} />}
-
-        <div className={k.grid}>
-          <TextField label="For" value={to} onChange={setTo} placeholder="Juan" maxLength={LIMITS.to} mono={false} name="greet-to" />
-          <TextField label="From" value={from} onChange={setFrom} placeholder="your name" maxLength={LIMITS.from} mono={false} name="greet-from" hint="Shown as written. Nobody checks it." />
-          <TextField label="Date (optional)" value={date} onChange={setDate} placeholder="2027-03-14" maxLength={10} />
+        <div className={g.question}>
+          <span className={g.ask}>for</span>
+          <Chips
+            label="Occasion"
+            value={occasion}
+            onChange={(id) => (setOccasion(id), setArt(null), setEdited(null))}
+            options={occasions.map((o) => ({ id: o.id, label: o.label }))}
+          />
+          {!moreOccasions && (
+            <button type="button" className={g.more} onClick={() => setMoreOccasions(true)}>
+              more…
+            </button>
+          )}
         </div>
+        {occasion === "custom" && (
+          <input className={g.field} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="what's the occasion? (passing the bar)" maxLength={LIMITS.c} aria-label="Custom occasion" />
+        )}
 
-        <div className={g.options}>
-          <Choice label="they are your" value={relation} compact onChange={setRelation} options={RELATIONS.map((r) => ({ value: r, label: r }))} />
-          <Choice label="language" value={lang} compact onChange={(v) => (setLang(v), setStored((s) => ({ ...s, lang: v })), setEdited(null))} options={LANGS.map((l) => ({ value: l, label: LANG_LABEL[l] }))} />
-          <Choice
-            label="personality"
+        <div className={g.question}>
+          <span className={g.ask}>personality</span>
+          <Chips
+            label="Personality"
             value={tone}
-            onChange={(v) => {
-              setTone(v);
-              if (v !== "sincere") setStored((s) => ({ ...s, tone: v }));
+            onChange={(id) => {
+              setTone(id);
+              if (id !== "sincere") setStored((s) => ({ ...s, tone: id }));
               setEdited(null);
             }}
-            options={TONE_INFO.filter((t) => !t.hidden || sincereUnlocked).map((t) => ({ value: t.id, label: t.label, hint: t.note }))}
+            options={tones.map((t) => ({ id: t.id, label: t.label, note: t.note }))}
           />
-          <Choice label="artwork" value={art} compact onChange={setArt} options={ARTS.map((a) => ({ value: a, label: ART_LABEL[a] }))} />
         </div>
-        {!sincereUnlocked && regens >= 3 && tone === "wholesome" && (
-          <Note>
-            Vulnerability detected. A rarer setting is available.{" "}
-            <button type="button" className={k.accent} onClick={() => (setRuntime({ unlocked: [...runtime.unlocked, "sincere"] }), setTone("sincere"))}>
-              Become emotionally available
-            </button>
-          </Note>
-        )}
-        {generated.softened && <Note>Kept gentle: some occasions deserve sincerity more than jokes.</Note>}
+        {generated.softened && <p className={g.aside}>Kept gentle: this occasion deserves it.</p>}
 
-        <TextField
-          label="Your message: the part that matters"
-          value={message}
-          onChange={setMessage}
-          multiline
-          rows={4}
-          maxLength={LIMITS.m}
-          mono={false}
-          placeholder="Say the thing only you would say."
-          hint="It goes in the link as written. Links aren't encrypted: anyone who has it can read it."
-        />
+        <div className={g.actions}>
+          <button type="button" className={g.primary} onClick={() => void share()} disabled={!draft}>
+            {current ? (current.copied ? "link copied ✓" : "link ready") : "share greeting"}
+          </button>
+          <button type="button" className={g.secondary} onClick={another}>
+            another version
+          </button>
+          <button type="button" className={g.secondary} aria-expanded={personal} onClick={() => setPersonal((p) => !p)}>
+            make it personal
+          </button>
+        </div>
 
-        <section className={g.draft} aria-label="The generated greeting">
-          <p className={k.label}>
-            the greeting <span className={g.status}>{pick(WORKING, seed)}</span>
-          </p>
-          <TextField label="Headline" value={headline} onChange={(v) => setEdited({ headline: v, body })} maxLength={LIMITS.h} mono={false} />
-          <TextField label="Wording" value={body} onChange={(v) => setEdited({ headline, body: v })} multiline rows={8} maxLength={LIMITS.b} mono={false} />
-          <Toolbar>
-            <Button onClick={regenerate}>another version</Button>
-            {edited && <Button onClick={() => setEdited(null)}>undo my edits</Button>}
-            <Button onClick={() => setPreview((p) => !p)} pressed={preview} disabled={!draft}>
-              {preview ? "hide preview" : "preview what they'll see"}
-            </Button>
-          </Toolbar>
-        </section>
-
-        {preview && draft && mounted && (
-          <div className={g.previewFrame}>
-            <GreetingStage greeting={draft} embedded />
+        {current && (
+          <div className={g.shared} role="status">
+            <p>{current.copied ? "Copied. " : ""}Anyone with the link can read this greeting.</p>
+            {!current.copied && <input className={g.field} readOnly value={current.url} onFocus={(e) => e.currentTarget.select()} aria-label="The link" />}
+            <div className={g.quiet}>
+              {typeof navigator !== "undefined" && "share" in navigator && (
+                <button type="button" onClick={() => void nativeShare()}>
+                  share to…
+                </button>
+              )}
+              <button type="button" onClick={() => void copyText(plain)}>
+                copy as text
+              </button>
+              <button type="button" onClick={() => void saveImage()}>
+                save as image
+              </button>
+            </div>
+            <details className={g.details}>
+              <summary>how links work</summary>
+              The whole greeting is written into the link, after the #, which browsers don't send to any server. Nothing is stored anywhere, so it
+              can't be taken back, and it isn't encrypted: whoever has the link can read it, forward it, or change it. The sender's name is
+              whatever was typed; nobody checks it.
+            </details>
           </div>
         )}
-
-        <Toolbar>
-          <Button primary onClick={() => void approve()} disabled={!draft}>
-            {link && !stale ? "link ready" : "approve and make the link"}
-          </Button>
-        </Toolbar>
         {problem && <Note tone="error">{problem}</Note>}
 
-        {link && (
-          <section className={g.share} aria-label="Share">
-            {stale && <Note tone="warn">You've changed it since. Make the link again to include the changes.</Note>}
-            <label className={k.label} htmlFor="greet-link">
-              the link
-            </label>
-            <input id="greet-link" className={g.link} readOnly value={link.url} onFocus={(e) => e.currentTarget.select()} />
-            <Toolbar>
-              <CopyButton text={link.url} label="copy link" />
-              {typeof navigator !== "undefined" && "share" in navigator && <Button onClick={() => void share()}>share…</Button>}
-              <CopyButton text={plain} label="copy as text" />
-              <Button onClick={async () => draft && download(`greeting-for-${draft.to.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30)}.png`, await greetingImage(draft))}>save as image</Button>
-            </Toolbar>
-            <p className={k.muted}>
-              {link.url.length.toLocaleString("en")} characters.{" "}
-              {link.url.length > 2000 ? "A long link: most apps handle it, a few may cut it short. The image is the safe fallback." : "Short enough for any messaging app."}
-            </p>
-            <Note>
-              How this works: the greeting is written into the link itself, after the #, which browsers never send to a server. So nothing is stored
-              anywhere, and nothing can be taken back. Anyone with the link can read it, forward it, or change it. It isn't encrypted.
-            </Note>
-          </section>
+        {personal && (
+          <div className={g.personal}>
+            <textarea
+              className={g.message}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Say the thing only you would say. (optional)"
+              rows={3}
+              maxLength={LIMITS.m}
+              aria-label="Your own message"
+            />
+            <input className={g.field} value={from} onChange={(e) => setFrom(e.target.value)} placeholder="from (your name, as you'd sign it)" maxLength={LIMITS.from} aria-label="From" />
+            <div className={g.question}>
+              <span className={g.ask}>language</span>
+              <Chips
+                label="Language"
+                value={lang}
+                onChange={(id) => (setLang(id), setStored((s) => ({ ...s, lang: id })), setEdited(null))}
+                options={LANGS.map((l) => ({ id: l, label: LANG_LABEL[l] }))}
+              />
+            </div>
+            <div className={g.question}>
+              <span className={g.ask}>they're your</span>
+              <Chips label="Relationship" value={relation} onChange={(id) => (setRelation(id), setEdited(null))} options={RELATIONS.map((r) => ({ id: r, label: r }))} />
+            </div>
+            <div className={g.question}>
+              <span className={g.ask}>artwork</span>
+              <Chips label="Artwork" value={art} onChange={setArt} options={arts.map((a) => ({ id: a, label: ART_LABEL[a] }))} />
+            </div>
+            <div className={g.question}>
+              <span className={g.ask}>date</span>
+              <input className={g.date} type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date (optional)" />
+            </div>
+            <details className={g.details} open={Boolean(edited)}>
+              <summary>edit the wording</summary>
+              <input className={g.field} value={headline} onChange={(e) => setEdited({ headline: e.target.value, body })} maxLength={LIMITS.h} aria-label="Headline" />
+              <textarea className={g.message} value={body} onChange={(e) => setEdited({ headline, body: e.target.value })} rows={8} maxLength={LIMITS.b} aria-label="Wording" />
+              {edited && (
+                <button type="button" className={g.more} onClick={() => setEdited(null)}>
+                  back to generated wording
+                </button>
+              )}
+            </details>
+            <div className={g.quiet}>
+              <button type="button" onClick={freshWords} disabled={Boolean(edited)}>
+                new words, same look
+              </button>
+              <button type="button" onClick={() => (setLookSeed(newSeed()), setArt(null))}>
+                new look, same words
+              </button>
+              <button type="button" onClick={surprise}>
+                surprise me
+              </button>
+            </div>
+          </div>
         )}
-      </div>
+      </section>
 
-      <Next>
-        <Cmd chip to="/greet thank-you">
-          a thank-you instead
-        </Cmd>
-        <Cmd chip to="/skills">
-          other skills
-        </Cmd>
-      </Next>
-      <P dim>Previews show a generic picture in chat apps. The personal part only appears when the link is opened.</P>
-    </>
+      <section className={g.preview} aria-label="What they'll see">
+        {draft && mounted ? (
+          <>
+            <GreetingStage key={`${lookSeed}-${art}`} greeting={draft} embedded />
+            <button type="button" className={g.fullscreen} onClick={() => setFull(true)}>
+              see it full screen
+            </button>
+          </>
+        ) : (
+          <div className={g.waiting}>
+            <p>Their greeting will appear here.</p>
+          </div>
+        )}
+      </section>
+
+      {full &&
+        draft &&
+        createPortal(
+          <div className={g.overlay} role="dialog" aria-modal="true" aria-label="Full-screen preview">
+            <GreetingStage greeting={draft} />
+            <button type="button" className={g.close} onClick={() => setFull(false)} autoFocus>
+              close preview
+            </button>
+          </div>,
+          document.body,
+        )}
+    </div>
   );
 }

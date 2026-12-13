@@ -834,7 +834,8 @@
 
 /* "Think it through." is 17 characters, "Then act." 9: the second ends under the first */
 .mottoTwo {
-  padding-left: 8ch;
+  /* 8 characters at this size, each 1ch less the tightened letter-spacing */
+  padding-left: calc(8 * (1ch - 0.05em));
 }
 
 .tagline {
@@ -932,56 +933,54 @@
 
   & ul {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem 3ch;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.1rem 4ch;
   }
 }
 
 .start {
-  display: grid;
-  gap: 0.15rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2ch;
   width: 100%;
-  padding: 0.2rem 0 0.2rem 1.6ch;
-  border-left: 1px solid var(--line);
+  padding: 0.35rem 0;
+  border-bottom: 1px dotted var(--line);
   color: var(--fg-2);
   text-align: left;
   text-decoration: none;
-  transition: border-color 0.2s var(--ease);
+  transition: color 0.2s, border-color 0.2s;
 
   &:hover,
   &:focus-visible {
-    border-left-color: var(--accent);
+    color: var(--fg);
+    border-bottom-color: var(--accent);
 
-    & .startCmd {
+    & .startMark {
       color: var(--accent);
     }
 
-    & .startCmd::after {
+    & .startCmd {
       opacity: 1;
-      transform: none;
     }
-  }
-}
-
-.startCmd {
-  color: var(--fg);
-  font-weight: 500;
-  transition: color 0.15s;
-
-  &::after {
-    content: " ↵";
-    color: var(--fg-3);
-    opacity: 0;
-    transform: translateX(-0.5ch);
-    display: inline-block;
-    transition: opacity 0.2s, transform 0.2s var(--ease);
   }
 }
 
 .startText {
+  color: inherit;
+}
+
+.startMark {
   color: var(--fg-3);
-  font-size: var(--fs-s);
-  font-style: italic;
+  transition: color 0.2s;
+}
+
+.startCmd {
+  flex: none;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  opacity: 0.6;
+  transition: opacity 0.2s;
 }
 
 /* ───────── github facts ───────── */
@@ -1676,6 +1675,10 @@ a.itemMeta {
 
   .welcomeName {
     margin-top: 1.1rem;
+  }
+
+  .starts ul {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .motto {
