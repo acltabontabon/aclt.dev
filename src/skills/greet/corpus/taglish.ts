@@ -70,40 +70,26 @@ export const TAGLISH: LanguageCorpus = {
     ],
   },
   closings: {
-    warm: [
-      "Ingat lagi!",
-      "Enjoy your day!",
-      "With love,",
-      "Ingat ka palagi.",
-      "Hugs from here,",
-      "God bless, and ingat!",
-      "Hanggang sa susunod,",
-      "Sending good vibes,",
-    ],
+    warm: ["Ingat lagi!", "Ingat ka palagi.", "God bless, and ingat!", "Hugs from here.", "Hanggang sa susunod.", "Sending hugs."],
     playful: [
-      "Enjoy mo yan. Utos yan.",
-      "Celebrate ka. Responsibly-ish.",
       "Kain tayo soon, ha!",
       "Yun lang. Balik ka na sa ginagawa mo.",
       "Charot. Pero hindi charot.",
-      "Ingat, and hydrate!",
       "Bye! Kumain ka na.",
-      "Sana all ikaw. Ingat!",
+      "Okay, tama na ang drama. Bye!",
     ],
     absurd: [
-      "Human connection established.",
-      "End of transmission. Feelings delivered.",
-      "Message delivered. Kanin optional.",
-      "Tapos na. Pwede ka nang huminga.",
-      "Sent from my rice cooker.",
-      "Over and out. Merienda break na.",
       "Signed, sealed, delivered, may toyo.",
-      "Walang reply needed. Kumain ka lang.",
+      "Tapos na. Pwede ka nang huminga.",
+      "And scene. Cue the theme song, slow zoom sa mukha ko.",
+      "Exit ako, slow motion, habang may hangin sa buhok ko. Abangan.",
+      "To be continued. Same time, same channel, same drama.",
+      "Mic drop. Pupulutin ko rin mamaya, hiram lang kasi 'to.",
     ],
   },
   ps: [
-    "P.S. Noodle-powered runtime ang gumawa ng greeting na ito. Pero ang feelings, hindi.",
-    "P.S. Walang microservice na nasaktan sa paggawa nito.",
+    "P.S. Tatlong drafts 'to. Mas OA pa yung dalawang nauna.",
+    "P.S. Basahin mo ulit yung seryosong part. Yun ang pinaka-totoo.",
     "P.S. Kung may typo, sinadya yan. For authenticity.",
     "P.S. Pwede mo itong i-screenshot at ipakita sa mga titas. Approved na.",
     "P.S. Hindi ito chain message. Wala kang kailangang ipasa sa sampung tao.",
@@ -115,8 +101,8 @@ export const TAGLISH: LanguageCorpus = {
     birthday: {
       headlines: {
         sincere: ["HAPPY BIRTHDAY", "MALIGAYANG KAARAWAN", "ISANG TAON NA NAMAN", "PARA SA BIRTHDAY MO", "HAPPY BIRTHDAY, WITH LOVE"],
-        playful: ["LEVEL UP!", "BIRTHDAY MO NA!", "ANOTHER LAP AROUND THE SUN", "HANDAAN MODE: ON", "MAY PANSIT BA?"],
-        absurd: ["ANNUAL UPDATE INSTALLED", "PANSIT LEVELS: CRITICAL", "TITAS HAVE BEEN NOTIFIED", "CANDLE COUNT: CLASSIFIED", "ISANG IKOT SA ARAW, NAKALIGTAS"],
+        playful: ["LEVEL UP!", "BIRTHDAY MO NA!", "ANOTHER LAP AROUND THE SUN", "HANDAAN MODE: ON", "BLOW NA SA CANDLES!"],
+        absurd: ["THE CANDLES ARE ON STRIKE", "LUMPIA LEVELS: CRITICAL", "TITAS HAVE BEEN NOTIFIED", "CANDLE COUNT: CLASSIFIED", "ISANG IKOT SA ARAW, NAKALIGTAS"],
       },
       openings: [
         "Happy birthday, {to}!",
@@ -140,7 +126,6 @@ export const TAGLISH: LanguageCorpus = {
         "Mas matanda na, pero ikaw pa rin ang pinakamasayang kasama.",
         "Kung may magtanong ng age mo, ang sagot ay sakto lang. Next question.",
         "Sa Pinas, ikaw ang may birthday pero ikaw rin ang manlilibre. Ganun talaga ang tradition.",
-        "Another year, another release. Walang major rollback, congrats!",
       ],
       absurd: [
         "Nag-consult ako sa mga titas. Unanimous sila: dapat may spaghetti na may hotdog.",
@@ -154,7 +139,6 @@ export const TAGLISH: LanguageCorpus = {
         "Ang birthday mo ay opisyal nang holiday sa puso ko. Hindi pa lang aprubado ng Malacanang.",
         "Kinausap ko ang kanin. Sabi niya extra rice ka daw today, walang judgment.",
         "Pag sinabing blow the candles, wag mong i-blow ang buong cake. Natutunan ko yan the hard way.",
-        "Annual update installed. Same charm, bagong bug fixes, at mas mabagal mag-reboot pag puyat.",
       ],
       wishes: [
         "Sana healthy ka lagi, masaya, at may time ka magpahinga this year.",
@@ -175,7 +159,7 @@ export const TAGLISH: LanguageCorpus = {
       headlines: {
         sincere: ["MERRY CHRISTMAS", "MALIGAYANG PASKO", "PAYAPANG PASKO SA'YO", "MERRY CHRISTMAS, WITH LOVE", "PEACE AND LOVE THIS PASKO"],
         playful: ["PASKO NA!", "BER MONTHS FINAL BOSS", "NOCHE BUENA MODE: ON", "SEASON'S GREETINGS", "HAM AND QUESO DE BOLA SEASON"],
-        absurd: ["CHANGE FREEZE: PASKO MUNA", "JOSE MARI CHAN IS NOW ACTIVE", "QUESO DE BOLA DETECTED", "TITA QUESTIONS INCOMING", "LECHON STATUS: CONFIRMED"],
+        absurd: ["HAM HAS ENTERED THE CHAT", "JOSE MARI CHAN IS NOW ACTIVE", "QUESO DE BOLA DETECTED", "TITA QUESTIONS INCOMING", "LECHON STATUS: CONFIRMED"],
       },
       openings: [
         "Merry Christmas, {to}!",
@@ -199,7 +183,6 @@ export const TAGLISH: LanguageCorpus = {
         "Ngayong Pasko, ang pinakamagandang regalo ay tulog. Sana makakuha ka ng marami.",
         "Pagkatapos ng Noche Buena, normal lang ma-food coma. Part yan ng tradition.",
         "Kasing tamis ng spaghetti sa handaan ang wishes ko para sa'yo ngayong Pasko.",
-        "Change freeze na. Walang deploy, puro lechon lang.",
       ],
       absurd: [
         "Gising na si Jose Mari Chan. Wala na tayong magagawa. Pasko na talaga.",
@@ -213,7 +196,6 @@ export const TAGLISH: LanguageCorpus = {
         "Tinanong ko ang parol kung ano ang meaning ng Pasko. Kumislap lang siya. Gets ko na.",
         "Sa raffle ng Christmas party, laging may nananalo ng rice cooker. Sana ikaw ang chosen one this year.",
         "Ang bibingka at puto bumbong ay hindi merienda. Isa silang lifestyle tuwing December.",
-        "Naka-deploy na ang seasonal joy. Walang rollback hanggang Three Kings.",
       ],
       wishes: [
         "Sana peaceful at masaya ang Pasko mo, kasama ang mga mahal mo sa buhay.",
@@ -234,7 +216,7 @@ export const TAGLISH: LanguageCorpus = {
       headlines: {
         sincere: ["HAPPY NEW YEAR", "MANIGONG BAGONG TAON", "HERE'S TO THE YEAR AHEAD", "BAGONG TAON, BAGONG PAG-ASA", "CHEERS TO A KINDER YEAR"],
         playful: ["NEW YEAR, NEW START", "PUTOK NA!", "JUMP NA SA 12!", "BAGONG TAON, SAME CHARM", "12 ROUND FRUITS, LET'S GO"],
-        absurd: ["CALENDAR MIGRATION SUCCESSFUL", "YEAR ROLLOVER COMPLETE", "TOROTOT FREQUENCIES DETECTED", "BILOG NA PRUTAS: 12 OF 12", "OFFICIALLY TALLER (JUMPED AT 12)"],
+        absurd: ["LAST YEAR, PINAALIS NA", "ANG UBAS, NAWAWALA ULIT", "TOROTOT FREQUENCIES DETECTED", "BILOG NA PRUTAS: 12 OF 12", "OFFICIALLY TALLER (JUMPED AT 12)"],
       },
       openings: [
         "Happy New Year, {to}!",
@@ -258,7 +240,6 @@ export const TAGLISH: LanguageCorpus = {
         "Kung may resolution kang mag-diet, sana pagkatapos pa ng leftovers.",
         "Sana ang pinakamaingay sa taon mo ay ang torotot, hindi ang problema.",
         "First week ng January, lahat nag-gym. Second week, lahat nasa bahay ulit. Tradition.",
-        "New year, same technical debt, better intentions.",
       ],
       absurd: [
         "Tumalon ako nang labindalawang beses sa hatinggabi. Hindi ako tumangkad, pero napagod ako. Progress.",
@@ -272,7 +253,6 @@ export const TAGLISH: LanguageCorpus = {
         "Sinabi ko sa kapitbahay na tahimik na ang bagong taon ko. Biglang may nagpaputok. Universe said no.",
         "Ang media noche ay hapunan na sobrang late o almusal na sobrang aga. Pareho siyang tama.",
         "Binuksan ko lahat ng pinto at bintana para pumasok ang swerte. Lamok ang pumasok. Swerte rin siguro.",
-        "Calendar migration successful. Walang data loss, puro leftover lang.",
       ],
       wishes: [
         "Sana mas masaya, mas healthy, at mas chill ang taon mo.",
@@ -293,7 +273,7 @@ export const TAGLISH: LanguageCorpus = {
       headlines: {
         sincere: ["CONGRATULATIONS", "WELL DESERVED", "PROUD OF YOU", "DESERVE MO 'TO", "BINABATI KITA"],
         playful: ["IKAW NA!", "YOU DID IT", "SANA ALL!", "PA-SHARE NAMAN NG SWERTE", "BLOWOUT NA BA 'TO?"],
-        absurd: ["ACHIEVEMENT UNLOCKED", "TITAS HAVE BEEN INFORMED", "TARPAULIN NOW PRINTING", "BLOWOUT REQUEST FILED", "SANA ALL PROTOCOL ACTIVATED"],
+        absurd: ["MAY PARADE NA SA BARANGAY", "TITAS HAVE BEEN INFORMED", "TARPAULIN NOW PRINTING", "BLOWOUT REQUEST FILED", "BUONG KALYE, NAKA-STANDING OVATION"],
       },
       openings: [
         "Congrats, {to}!",
@@ -317,7 +297,6 @@ export const TAGLISH: LanguageCorpus = {
         "Proud ako sa'yo. Medyo inggit din, pero mostly proud.",
         "Ito yung klase ng news na masarap i-kwento sa handaan.",
         "Officially, may bago na kaming pang-motivate sa sarili: ikaw.",
-        "All checks green. Merged to main. Celebrate muna bago ang next ticket.",
       ],
       absurd: [
         "Nagpa-print na ako ng tarpaulin para sa'yo. Nasa kanto na siya. Hindi ko na siya mababawi.",
@@ -331,7 +310,6 @@ export const TAGLISH: LanguageCorpus = {
         "Kinuwento ko sa isang lola ang achievement mo. Ang tanong lang niya ay kung kumain ka na raw ba.",
         "Kung may parada para sa'yo, ako ang magdadala ng banner at ng baon na turon.",
         "Sinubukan kong i-explain ang galing mo sa jeep. Pumara na lang ang katabi ko.",
-        "Your efforts have compiled successfully. Walang warnings, walang errors, puro galing lang.",
       ],
       wishes: [
         "Sana i-enjoy mo 'to nang buong-buo, kasi deserve mo talaga.",
@@ -352,7 +330,7 @@ export const TAGLISH: LanguageCorpus = {
       headlines: {
         sincere: ["THANK YOU", "MARAMING SALAMAT", "SALAMAT, TALAGA", "WITH GRATITUDE", "THANK YOU FROM THE HEART"],
         playful: ["SALAMAT NANG MARAMI!", "IKAW ANG BEST", "UTANG NA LOOB, NOTED", "YOU'RE A GEM", "LODI KA TALAGA"],
-        absurd: ["KABAITAN DETECTED", "GRATITUDE.EXE HAS STARTED", "UTANG NA LOOB: LOGGED", "SALAMAT LEVELS: CRITICAL", "OFFICIAL RESIBO NG PASASALAMAT"],
+        absurd: ["KABAITAN DETECTED", "MAY PLAKE KA NA SA PUSO KO", "UTANG NA LOOB: HABAMBUHAY", "SALAMAT LEVELS: CRITICAL", "OFFICIAL RESIBO NG PASASALAMAT"],
       },
       openings: [
         "Thank you, {to}.",
@@ -376,7 +354,6 @@ export const TAGLISH: LanguageCorpus = {
         "Thank you ang sinasabi ko, pero ang ibig sabihin talaga ay ikaw ang best.",
         "Wala akong pasalubong, pero may sincere na salamat. Mas magaan dalhin.",
         "Akala mo maliit na bagay yun, pero malaking bagay yun para sa akin.",
-        "Pull request ito ng gratitude. Paki-approve.",
       ],
       absurd: [
         "Gumawa ako ng resibo ng pasasalamat. Walang VAT, walang expiration.",
@@ -390,7 +367,6 @@ export const TAGLISH: LanguageCorpus = {
         "Tinanong ko ang langgam kung paano magpasalamat. Nagdala siya ng asukal. Ako, ito lang.",
         "Sinabihan ko ang mga kalapati sa plaza tungkol sa'yo. Nag-coo sila. Approval yun.",
         "Isinulat ko ang pangalan mo sa listahan ng mga bayani, sa pagitan ng nag-imbento ng rice cooker at ng tindero ng taho.",
-        "Gratitude.exe has started. Hindi siya nag-crash, nag-loop lang.",
       ],
       wishes: [
         "Sana bumalik sa'yo nang doble ang lahat ng kabutihang ibinibigay mo.",
@@ -411,7 +387,7 @@ export const TAGLISH: LanguageCorpus = {
       headlines: {
         sincere: ["HAPPY ANNIVERSARY", "ANOTHER YEAR TOGETHER", "HERE'S TO US", "SALAMAT SA PANAHON", "CHEERS TO MANY MORE"],
         playful: ["LEVEL UP: ANOTHER YEAR", "TULOY ANG KWENTO", "SANA ALL MAY ANNIVERSARY", "STILL HERE, STILL GOING", "ANOTHER YEAR, SAME TEAM"],
-        absurd: ["LOYALTY CARD: FULLY STAMPED", "TIME CHECK: ANOTHER YEAR", "ANNIVERSARY PROTOCOL ACTIVE", "TAUNANG TAMPO RESET COMPLETE", "SURVIVED ANOTHER YEAR OF US"],
+        absurd: ["LOYALTY CARD: FULLY STAMPED", "TIME CHECK: ANOTHER YEAR", "PINALAKPAKAN NG MGA KAPITBAHAY", "TAUNANG TAMPO RESET COMPLETE", "SURVIVED ANOTHER YEAR OF US"],
       },
       openings: [
         "Happy anniversary, {to}!",
@@ -444,10 +420,8 @@ export const TAGLISH: LanguageCorpus = {
         { t: "Tinanong ko ang kalendaryo kung ilang taon na tayo. Ngumiti lang siya. Romantic yun.", rel: ["partner"] },
         "Isang taon pa. Wala pang nag-reklamo sa barangay. Success.",
         "Naitala ang anniversary na 'to sa kalendaryo ko, sa tabi ng payday. Ganyan ka-importante.",
-        "Kung ang bawat taon ay isang pansit, ang dami na nating long life.",
         "Binigyan ko ang anniversary na 'to ng sariling theme song. Videoke version pa.",
         { t: "Isang taon pa ng pagsagot sa quick question na hindi naman quick. Saludo.", rel: ["colleague"] },
-        { t: "Another year of uptime. Walang major outage, puro kape lang.", rel: ["colleague"] },
         { t: "Ang friendship natin ay parang tupperware ng tita: hindi na alam kung kanino talaga, pero hindi mawawala.", rel: ["friend"] },
         { t: "Kung may loyalty card ang pagkakaibigan, fully stamped na tayo. Libre na ang next.", rel: ["friend"] },
       ],
@@ -470,7 +444,7 @@ export const TAGLISH: LanguageCorpus = {
       headlines: {
         sincere: ["PAALAM, PERO HINDI GOODBYE", "UNTIL WE MEET AGAIN", "INGAT SA BAGONG SIMULA", "MAMI-MISS KITA", "GOOD LUCK SA NEXT CHAPTER"],
         playful: ["SEE YOU SOON, HINDI GOODBYE", "NEXT CHAPTER, LET'S GO", "BAWAL MAKALIMOT SA GC", "PASALUBONG, HA!", "BAGONG ADVENTURE UNLOCKED"],
-        absurd: ["MISSING YOU IN ADVANCE", "GC SEAT RESERVED FOREVER", "ABSENCE DETECTED (EARLY)", "UPUAN MO, NAKA-RESERVE", "DEPARTURE LOGGED WITH FEELINGS"],
+        absurd: ["MISSING YOU IN ADVANCE", "GC SEAT RESERVED FOREVER", "ABSENCE DETECTED (EARLY)", "UPUAN MO, NAKA-RESERVE", "MAY LUHA NA SA AIRPORT"],
       },
       openings: [
         "Ingat ka palagi, {to}.",
@@ -491,7 +465,6 @@ export const TAGLISH: LanguageCorpus = {
         "Hindi kita pipigilan, pero iiyak ako nang slight. Konti lang.",
         "May uupo siguro sa pwesto mo, pero walang papalit sa'yo.",
         "Excited ako para sa'yo, kahit medyo malungkot din.",
-        "Kung may farewell merienda, sana pansit, para long life ang samahan.",
         "Sana hindi ka masyadong busy para sa isang kumusta paminsan-minsan.",
         "Hindi 'to paalam. See you lang sa susunod na handaan.",
         "Lahat ng magagandang bagay may ending, pero ang samahan natin, may sequel.",
@@ -507,7 +480,6 @@ export const TAGLISH: LanguageCorpus = {
         "Binigyan kita ng honorary seat sa merienda table. Walang expiration.",
         "Nagpagawa ako ng banner na Wag Kang Aalis. Pinalitan ko ng Ingat Ka, para supportive.",
         "Kinausap ko na ang traffic na pagaanin ang biyahe mo. Hindi siya sumagot, pero sana nakinig.",
-        "Naglagay ako ng pansit sa listahan ng baon mo, sa isip. Para long life ang bagong simula.",
         "Absence detected in advance. Walang fix, pero may video call naman.",
       ],
       wishes: [
@@ -529,7 +501,7 @@ export const TAGLISH: LanguageCorpus = {
       headlines: {
         sincere: ["GET WELL SOON", "PAGALING KA", "SENDING YOU LOVE", "PAHINGA MUNA", "THINKING OF YOU"],
         playful: ["PAGALING KA, PROMISE?", "REST MODE: ON", "SABAW AND PAHINGA ERA", "MAGPAHINGA, UTOS 'YAN", "BAWAL MUNA MAGPAKAPAGOD"],
-        absurd: ["LUGAW DELIVERY EN ROUTE", "VICKS DEPLOYED (EMOTIONALLY)", "HEALING VIBES: SENDING", "NAP CHAMPIONSHIP SEASON", "PAHINGA IS NOW MANDATORY"],
+        absurd: ["LUGAW DELIVERY EN ROUTE", "VICKS, NAKAHANDA NA", "HEALING VIBES: SENDING", "NAP CHAMPIONSHIP SEASON", "PAHINGA IS NOW MANDATORY"],
       },
       openings: [
         "Pagaling ka, {to}.",
@@ -567,7 +539,6 @@ export const TAGLISH: LanguageCorpus = {
         "Sinabihan ko ang sakit mo na umalis na. Hindi siya sumagot, pero sana may hiya siya.",
         "Ang tulog mo ngayon ay hindi tamad. Ito ay professional healing.",
         "Naghihintay sa'yo ang pandesal sa umaga. Ayaw niyang ma-late ka sa almusal.",
-        "Naka-maintenance mode ka muna. Normal yan. Babalik ka ring fully updated.",
       ],
       wishes: [
         "Sana gumaling ka agad at bumalik ang lakas mo.",
@@ -588,7 +559,7 @@ export const TAGLISH: LanguageCorpus = {
       headlines: {
         sincere: ["GOOD LUCK", "KAYA MO 'TO", "GALINGAN MO!", "ROOTING FOR YOU", "LABAN LANG"],
         playful: ["GO GO GO!", "FIGHTING!", "IKAW ANG BIDA DITO", "SANA ALL MATAPANG", "PRAYERS AND MERIENDA SENT"],
-        absurd: ["SWERTE.EXE NOW LOADING", "KANDILA: LIT", "CROSSING FINGERS (ALL TEN)", "TSINELAS OF LUCK DELIVERED", "TITAS ARE PRAYING FOR YOU"],
+        absurd: ["BUONG BARANGAY, NAKA-CROSS FINGERS", "KANDILA: LIT", "CROSSING FINGERS (ALL TEN)", "TSINELAS OF LUCK DELIVERED", "TITAS ARE PRAYING FOR YOU"],
       },
       openings: [
         "Good luck, {to}!",
@@ -616,7 +587,7 @@ export const TAGLISH: LanguageCorpus = {
       ],
       absurd: [
         "Nag-crossed fingers ako. Pati paa. Hindi ako makalakad, pero worth it.",
-        "Nagsindi ako ng kandila, nagdasal, at kumain ng pansit. Sakop na lahat ng bases.",
+        "Nagsindi ako ng kandila, nagdasal, at nag-cross fingers. Sakop na lahat ng bases.",
         "Pinahiram ko sa'yo ang swerte ko sa raffle. Hindi ko pa siya nagagamit, kaya fresh pa.",
         "Kinausap ko ang universe. Sabi niya, noted. Maganda na yan.",
         "Naglagay ako ng barya sa bulsa mo, sa isip. Pampaswerte daw yun sabi ng mga titas.",
@@ -626,7 +597,6 @@ export const TAGLISH: LanguageCorpus = {
         "Bumili ako ng lucky charm sa tiangge. Mukhang keychain lang, pero naniniwala ako.",
         "Naka-standby ang buong barangay para mag-cheer. Hindi nila alam para saan, pero game sila.",
         "Ang swerte ay parang jeep. Darating din, basta nakaabang ka sa tamang kanto.",
-        "Swerte.exe is now loading. Medyo mabagal ang wifi, pero aabot.",
       ],
       wishes: [
         "Sana maging maayos ang lahat, at sana makita mo kung gaano ka kagaling.",
@@ -646,8 +616,8 @@ export const TAGLISH: LanguageCorpus = {
     encouragement: {
       headlines: {
         sincere: ["KAYA MO 'TO", "NANDITO LANG AKO", "ONE DAY AT A TIME", "HINDI KA NAG-IISA", "PROUD OF YOU, ALWAYS"],
-        playful: ["LABAN LANG!", "PAHINGA, TAPOS LABAN", "KAPIT LANG", "SOFT RESET MUNA", "KAIN MUNA, TAPOS LABAN"],
-        absurd: ["MORALE SUPPLY: RESTOCKED", "MERIENDA SUPPORT INCOMING", "HUGS AVAILABLE ON REQUEST", "PEP TALK NOW LOADING", "CHEERING SQUAD: ASSEMBLED"],
+        playful: ["LABAN LANG!", "PAHINGA, TAPOS LABAN", "KAPIT LANG", "PAHINGA MUNA, BESH", "KAIN MUNA, TAPOS LABAN"],
+        absurd: ["MORALE SUPPLY: RESTOCKED", "MERIENDA SUPPORT INCOMING", "HUGS AVAILABLE ON REQUEST", "PEP TALK, PARATING NA", "CHEERING SQUAD: ASSEMBLED"],
       },
       openings: [
         "Hi {to}, kumusta ka?",
@@ -730,7 +700,6 @@ export const TAGLISH: LanguageCorpus = {
         "Salamat sa lahat ng chika, merienda, at mga advice na hindi ko sinunod.",
         "Hindi ko na maalala kung paano tayo naging friends, pero wala nang atrasan.",
         "Ikaw ang una kong naiisip pag may chika. Big responsibility yan.",
-        "Ang friendship natin ay may 100% uptime. Ang reply time lang ang medyo mabagal.",
       ],
       absurd: [
         "Ang friendship natin ay parang tupperware ng tita: matagal na, matibay, at hindi na maibabalik.",
@@ -789,7 +758,6 @@ export const TAGLISH: LanguageCorpus = {
         "Kung kailangan mo ng sign today, ito na yun. Hello.",
         "Walang hidden agenda dito. Hindi ako mangungutang. Promise.",
         "Mid-week check-in ito, kahit hindi mid-week.",
-        "Walang bug, walang deadline. Isang hello lang na nakalusot sa schedule ko.",
       ],
       absurd: [
         "Galing sa universe ang message na 'to. Ako lang ang delivery rider.",
@@ -803,7 +771,6 @@ export const TAGLISH: LanguageCorpus = {
         "Binisita ako ng isang magandang thought tungkol sa'yo. Ipinasa ko na lang dito.",
         "Kung may metro ng appreciation, umaapaw na ang sa'yo ngayon. Paki-check.",
         "Nagsaing ako ng isang kumusta. Luto na. Ihahain ko na.",
-        "Unscheduled appreciation ping. Walang action required, pero bawal i-mute.",
       ],
       wishes: [
         "Sana maganda ang araw mo, kahit ordinary lang.",
@@ -824,7 +791,7 @@ export const TAGLISH: LanguageCorpus = {
       headlines: {
         sincere: ["{WHAT}", "PARA SA {WHAT}", "ABOUT {WHAT}", "TUNGKOL SA {WHAT}", "THINKING OF YOU"],
         playful: ["{WHAT}!", "ABOUT THAT {WHAT}", "SO, {WHAT}", "{WHAT} PALA!", "ITO NA: {WHAT}"],
-        absurd: ["EVENT DETECTED: {WHAT}", "{WHAT}: ACKNOWLEDGED", "{WHAT} HAS BEEN LOGGED", "OFFICIALLY NOTED: {WHAT}", "TITAS INFORMED: {WHAT}"],
+        absurd: ["{WHAT}: PINALAKPAKAN", "{WHAT}: ACKNOWLEDGED", "TARPAULIN NA PARA SA {WHAT}", "OFFICIALLY NOTED: {WHAT}", "TITAS INFORMED: {WHAT}"],
       },
       openings: [
         "{to}, about {what} ito.",
@@ -851,11 +818,9 @@ export const TAGLISH: LanguageCorpus = {
         "Event received, processed, at celebrated.",
       ],
       absurd: [
-        "Logged ito at the highest severity: important.",
         "Nagpa-tarpaulin ako para sa {what}. Hindi pa tuyo ang tinta, pero excited na ako.",
         "Inanunsyo ko ang {what} sa barangay. Pumalakpak sila, kahit hindi nila alam ang context.",
         "Isinulat ko ang {what} sa kalendaryo, sa tabi ng payday. Ganyan ka-importante.",
-        "Nagluto ako ng pansit para sa {what}. Hindi ko alam kung bagay, pero laging bagay ang pansit.",
         "Opisyal nang holiday ang {what} sa bahay. Walang pasok pati ang rice cooker.",
         "Sinabihan ko ang mga kalapati tungkol sa {what}. Nag-coo sila. Approval yun.",
         "Naitala na ang {what} sa history books. Sa notebook ko lang, pero history pa rin.",

@@ -73,40 +73,27 @@ export const FIL: LanguageCorpus = {
     ],
   },
   closings: {
-    warm: [
-      "Ingat palagi.",
-      "Nagmamahal,",
-      "Mag-ingat ka lagi.",
-      "Hanggang sa muli.",
-      "Mahigpit na yakap,",
-      "Pagpalain ka nawa.",
-      "Kasama mo ako palagi.",
-      "Taos-pusong bumabati,",
-    ],
+    warm: ["Ingat palagi.", "Hanggang sa muli.", "Mahigpit na yakap.", "Pagpalain ka nawa.", "Kasama mo ako palagi.", "Nagmamahal, palagi."],
     playful: [
       "Mag-enjoy ka. Utos 'yan.",
       "Kumain ka na ba? Kumain ka.",
       "Ingat sa biyahe, lalo na sa EDSA.",
-      "Huwag kalimutan ang pasalubong.",
       "Sige na, magpahinga ka na.",
       "Uminom ka ng tubig. Hindi kape.",
-      "Paalam, at huwag nang magpuyat.",
       "Ito na ang regalo ko. Charot.",
     ],
     absurd: [
-      "Tapos ang transmisyon. Naihatid ang damdamin.",
-      "Naitatag ang koneksyon ng tao.",
-      "Pinirmahan sa harap ng isang mangkok ng mami.",
       "Aprubado ng barangay. Kumpleto ang pirma.",
-      "Ipinadala sa pamamagitan ng kalapati.",
       "Notaryado ng aming kapitbahay.",
       "Naka-laminate na ito. Wala nang bawian.",
-      "Isinulat habang hinihintay maluto ang kanin.",
+      "Abangan ang susunod na kabanata. Pareho pa rin ang oras, pareho pa rin ang istasyon.",
+      "Dahan-dahan akong tatalikod ngayon, habang tumutugtog ang theme song at umiihip ang hangin sa buhok ko.",
+      "Yuyuko ako nang malalim, at lalabas ng entablado nang may luha. Palakpakan na lang kayo.",
     ],
   },
   ps: [
-    "P.S. Gawa ng runtime na pinapatakbo ng noodles ang pagbating ito. Hindi ang damdamin.",
-    "P.S. Walang microservice na nasaktan sa paggawa nito.",
+    "P.S. Tatlong beses ko itong isinulat. Mas madrama pa ang naunang dalawa.",
+    "P.S. Basahin mo ulit ang seryosong bahagi. Iyon ang pinakatotoo.",
     "P.S. Kung may sobrang handa, alam mo na kung sino ang dapat padalhan.",
     "P.S. Hindi ito utang. Pero kung gusto mong manlibre, hindi rin kita pipigilan.",
     "P.S. Huwag mo itong ipakita sa mga tita. Baka may follow-up question sila.",
@@ -118,8 +105,8 @@ export const FIL: LanguageCorpus = {
     birthday: {
       headlines: {
         sincere: ["MALIGAYANG KAARAWAN", "ISANG TAON NA NAMAN", "PARA SA'YO ANG ARAW NA ITO", "PAGPALAIN KA NGAYONG KAARAWAN MO", "IKAW ANG BIDA NGAYONG ARAW"],
-        playful: ["NASAAN ANG HANDA?", "MAY PANSIT BA?", "ISANG IKOT NA NAMAN SA ARAW", "KAARAWAN MO, LIBRE MO", "PANSIT PARA SA MAHABANG BUHAY"],
-        absurd: ["MATAGUMPAY ANG BAGONG BERSYON", "OPISYAL: MAS MATANDA KA NA", "TUMAWAG NA ANG LECHON", "KUMPIRMADO NG MGA TITA", "NAUBOS NA ANG KANDILA SA TINDAHAN"],
+        playful: ["NASAAN ANG HANDA?", "HIPAN NA ANG KANDILA!", "ISANG IKOT NA NAMAN SA ARAW", "KAARAWAN MO, LIBRE MO", "PANSIT PARA SA MAHABANG BUHAY"],
+        absurd: ["NAGWELGA NA ANG MGA KANDILA", "OPISYAL: MAS MATANDA KA NA", "TUMAWAG NA ANG LECHON", "KUMPIRMADO NG MGA TITA", "NAUBOS NA ANG KANDILA SA TINDAHAN"],
       },
       openings: [
         "Maligayang kaarawan, {to}!",
@@ -143,7 +130,7 @@ export const FIL: LanguageCorpus = {
         "Isang taon na namang nakaligtas sa traffic, sa ulan, at sa group chat ng pamilya.",
         "Hindi ako nakabili ng regalo, pero nagdala ako ng pagmamahal at sariling lalagyan para sa handa.",
         "Sa araw na ito, ikaw ang may hawak ng remote, ng huling lumpia, at ng mikropono sa videoke.",
-        "Isa na namang ikot sa araw nang walang major rollback. Congrats!",
+        "Ihanda mo na ang ngiti mo sa pagkanta ng 'Happy Birthday.' Walang may gusto noon, pero walang makakatakas.",
       ],
       absurd: [
         "Ayon sa barangay, opisyal ka nang isang taon na mas matanda. May tatak pa.",
@@ -178,7 +165,7 @@ export const FIL: LanguageCorpus = {
       headlines: {
         sincere: ["MALIGAYANG PASKO", "PAYAPANG PASKO", "PASKO NG PAG-IBIG AT PAG-ASA", "MAPAGPALANG PASKO SA'YO", "LIGAYA NGAYONG PASKO"],
         playful: ["PASKO NA!", "SIMOY NG PASKO", "BER MONTHS NA, PANALO", "NASAAN ANG HAMON?", "NOCHE BUENA NA!"],
-        absurd: ["NAKASINDI NA ANG PAROL", "KESO DE BOLA, NAKARATING NA", "NAGISING NA ANG MGA BER MONTHS", "NAGSALITA ANG PAROL", "CHANGE FREEZE: PASKO MUNA"],
+        absurd: ["NAKASINDI NA ANG PAROL", "KESO DE BOLA, NAKARATING NA", "NAGISING NA ANG MGA BER MONTHS", "NAGSALITA ANG PAROL", "GISING NA SI JOSE MARI CHAN"],
       },
       openings: [
         "Maligayang Pasko, {to}!",
@@ -202,7 +189,6 @@ export const FIL: LanguageCorpus = {
         "Sana ang manito mo ngayong taon ay hindi na naman magbibigay ng mug.",
         "Paalala: nagsisimula ang videoke pagkatapos kumain, at hindi ito titigil hangga't may kapitbahay na gising.",
         "Pagsubok sa puyat ang Simbang Gabi. Ang puto bumbong sa labas ng simbahan ang gantimpala.",
-        "Change freeze na. Walang deploy. Puro handa lang.",
       ],
       absurd: [
         "Kinausap ko si Santa. Sabi niya, sa'yo raw ang huling piraso ng lumpia. May kontrata na kami.",
@@ -261,7 +247,6 @@ export const FIL: LanguageCorpus = {
         "Iingatan ko ang mga daliri ko at ang mga pangako ko ngayong taon. Mas mahirap ang huli.",
         "May barya ka ba sa bulsa pagsapit ng hatinggabi? Sabi nila, lalago iyon. Sana totoo, para sa ating dalawa.",
         "Isang taon na namang maling taon ang isusulat natin sa unang dalawang linggo ng Enero.",
-        "Bagong taon, parehong technical debt, mas magandang intensyon.",
       ],
       absurd: [
         "Matagumpay ang paglipat ng kalendaryo. Walang nawalang araw. May isang ubas na nawawala.",
@@ -275,7 +260,6 @@ export const FIL: LanguageCorpus = {
         "Ayon sa hula ng lola ng kapitbahay, magiging maganda ang taon mo. Walang dagdag na bayad.",
         "Nagkaisa ang labindalawang bilog na prutas. Sa'yo raw ang suwerte nila ngayong taon.",
         "Kumatok ang suwerte sa bahay namin, kumain ng pansit, at sinabing ikaw ang susunod niyang pupuntahan.",
-        "Tapos na ang year rollover. Walang nawalang data, maliban sa mga resolusyon.",
       ],
       wishes: [
         "Sana'y mas masaya, mas malusog, at mas magaan ang taon mo.",
@@ -320,7 +304,6 @@ export const FIL: LanguageCorpus = {
         "Ngayon alam na ng lahat ang matagal ko nang alam: may ibubuga ka talaga.",
         "Kung may award para sa pinakamasipag, sa'yo na sana iyon. Pero ito muna, tanggapin mo.",
         "Hindi lahat ng nakabasa ng balita ay naintindihan ito. Pero lahat sila, nag-react ng puso.",
-        "Na-merge na ang tagumpay mo. Walang conflict. Walang rollback.",
       ],
       absurd: [
         "Ipinagbigay-alam ko na sa barangay. May tarpaulin ka na sa kanto bukas ng umaga.",
@@ -368,7 +351,6 @@ export const FIL: LanguageCorpus = {
         "Salamat nang marami, {to}. Malaking bagay ito sa akin.",
       ],
       observations: [
-        "Hindi ko alam kung paano kita mababayaran. Tumatanggap ka ba ng pansit?",
         "Itinala ko na ito sa listahan ng mga utang na loob. Mahaba na ang listahan, at halos lahat ay sa'yo.",
         "Kung kanin ang pasasalamat, unli-rice ka sa akin habambuhay.",
         "Kung puwede lang, ililibre kita ng merienda. Sa ngayon, ito muna: salamat ulit.",
@@ -384,7 +366,6 @@ export const FIL: LanguageCorpus = {
       absurd: [
         "Ipinasa ko na sa barangay ang pormal na pasasalamat. May tatak, pirma, at isang kendi.",
         "Ipinadala ko ang pasasalamat ko sa pamamagitan ng kalapati. Naligaw siya, kaya heto ang sulat.",
-        "Nag-alay ako ng isang mangkok ng mami bilang pasasalamat sa'yo. Kinain ko rin, sayang kasi.",
         "Ipinaalam ko na sa mga ninuno ko ang ginawa mo. Natuwa sila. Nagpadala sila ng hangin.",
         "Isinama ko ang pangalan mo sa listahan ng mga dapat padalhan ng pasalubong. Habambuhay na iyon.",
         "Gawa sa pinakamataas na kalidad ang salamat na ito. Imported pa, galing sa puso.",
@@ -414,7 +395,7 @@ export const FIL: LanguageCorpus = {
       headlines: {
         sincere: ["MALIGAYANG ANIBERSARYO", "ISANG TAON PA NG PAGSASAMA", "SALAMAT SA PAGSASAMA", "HANGGANG SA SUSUNOD NA TAON", "IPAGDIWANG ANG PAGSASAMA"],
         playful: ["ISANG TAON NA NAMAN, KAYA PA RIN", "HINDI PA RIN NAGSASAWA", "TULOY ANG LABAN!", "ANIBERSARYO NA, MAY HANDA BA?", "MATIBAY PA SA TSINELAS"],
-        absurd: ["NAG-RENEW NA ANG KONTRATA", "WALANG NAG-REFUND", "KINILALA NA NG BARANGAY", "MAS MATIBAY PA SA YERO", "AUTO-RENEW: NAKA-ON"],
+        absurd: ["NAG-RENEW NA ANG KONTRATA", "WALANG NAG-REFUND", "KINILALA NA NG BARANGAY", "MAS MATIBAY PA SA YERO", "PINALAKPAKAN NG BUONG KALYE"],
       },
       openings: [
         "Maligayang anibersaryo, {to}!",
@@ -615,7 +596,6 @@ export const FIL: LanguageCorpus = {
         "Maglaan ng dagdag na oras sa biyahe. Hindi naniniwala ang traffic sa pangarap mo, pero ako, oo.",
         "Kung may magtanong kung kinakabahan ka, sabihin mong hindi, at huwag pansinin ang tuhod mong nanginginig.",
         "Parang jeep ang suwerte: minsan matagal, pero dumarating. Ngayon, nasa harap mo na.",
-        "Handa na ang lahat. Wala nang pending. Deploy na.",
       ],
       absurd: [
         "Kinausap ko ang mga bituin. Nakahanay na raw sila para sa'yo. Medyo late ang isa.",
@@ -629,7 +609,6 @@ export const FIL: LanguageCorpus = {
         "Sabay-sabay na lumipad pakanan ang mga kalapati sa plaza. Hindi ko alam ang ibig sabihin, pero mukhang maganda.",
         "Ipinagdasal ka ng mga tita sa tatlong magkakaibang simbahan. Sobra na, pero hindi na natin sila mapipigilan.",
         "Hiniram ko ang suwerte ng kapitbahay na nanalo sa raffle. Ibabalik ko pagkatapos mo.",
-        "Nagluto ako ng pansit para sa mahabang suwerte. Hindi ko alam kung gumagana iyon dito, pero hindi masama ang pansit.",
       ],
       wishes: [
         "Sana'y maging maayos ang lahat at lumabas ang pinakamagaling sa'yo.",
@@ -674,7 +653,6 @@ export const FIL: LanguageCorpus = {
         "Puwedeng pagod ka at matapang nang sabay. Ginagawa mo nga iyan ngayon.",
         "Hindi kahinaan ang pag-iyak. Paglilinis lang iyan ng mata para mas malinaw ang tingin.",
         "Kung kailangan mo ng kausap, may tainga ako at may tsokolate. Pareho kong ibabahagi.",
-        "Kahit ang pinakamagandang app ay nagre-restart minsan. Hindi ibig sabihin noon ay sira na.",
       ],
       absurd: [
         "Kinausap ko ang buwan. Babantayan ka raw niya ngayong gabi. Hindi naman siya natutulog, kaya ayos lang.",
@@ -845,7 +823,6 @@ export const FIL: LanguageCorpus = {
         "Sapat nang dahilan ang {what} para kumain nang marami. Hindi ako ang nagpasya, tradisyon iyan.",
         "Ihanda mo na ang sarili sa tanong ng mga tita: 'O, ano ang susunod?'",
         "Kung ako ang masusunod, may tarpaulin na para sa {what} sa bawat kanto.",
-        "Dapat may kasamang pansit ang ganitong balita. Para tumagal ang saya.",
         "Kung nasa group chat ito ng pamilya, puno na ito ng sticker ng bulaklak at 'Congrats po!'",
         "Magandang dahilan ito para magpahinga, kumain, at magpasalamat. Sa ganoong pagkakasunod.",
         "Hindi ko alam ang lahat ng pinagdaanan para rito, pero alam kong hindi ito biro.",

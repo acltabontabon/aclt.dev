@@ -1,41 +1,58 @@
 /*
- * A received greeting. Its own small world: always dark, its own two colours
- * (set per artwork as --g-accent and --g-tint), the site's mono for the
- * labels and a book face for the gentler words. Four compositions, chosen in
- * look.ts: centered, split, poster, quiet.
+ * A greeting: the name sculpted large in the art region, the letter under it.
+ * Its own small world, always dark, lit by its occasion (--bg, --a, --b, --c,
+ * set from look.ts) and set in its personality's type (data-tone).
  */
 
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #09080a;
+}
+
+@property --a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d8b878;
+}
+
+@property --b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #abc89f;
+}
+
 .stage {
-  --s-bg: #050505;
-  --s-fg: #efe8d9;
-  --s-fg-2: #c4bcab;
-  --s-fg-3: #8d8676;
-  --s-line: #2a2722;
+  --s-fg: #f1ebdf;
+  --s-fg-2: #cbc3b3;
+  --s-fg-3: #918a7c;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  /* the scenes colour themselves from these */
-  --accent: var(--g-accent);
-  --tint: var(--g-tint);
+  --gutter: clamp(1.1rem, 4.2cqi, 2.75rem);
 
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow: hidden;
-  /* the compositions answer to the stage's own width: full screen, or a preview column */
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
   container-type: inline-size;
+  border-radius: 10px;
   background:
-    radial-gradient(ellipse 70% 55% at 50% 38%, color-mix(in srgb, var(--g-accent) 7%, transparent), transparent 70%),
-    var(--s-bg);
+    radial-gradient(ellipse 75% 50% at 50% 26%, color-mix(in srgb, var(--a) 8%, transparent), transparent 72%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, color-mix(in srgb, var(--b) 5%, transparent), transparent 70%),
+    var(--bg);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
   color: var(--s-fg);
   font-family: var(--font-mono);
   font-size: 0.9375rem;
   line-height: 1.6;
+  transition:
+    --bg 0.9s var(--ease),
+    --a 0.9s var(--ease),
+    --b 0.9s var(--ease);
 
-  &[data-embedded] {
-    min-height: 36rem;
-    border: 1px solid var(--s-line);
-    border-radius: 4px;
+  &[data-full] {
+    min-height: 100vh;
+    min-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   & a,
@@ -44,60 +61,206 @@
   }
 }
 
-.inner {
+/* ───────── the line at the top ───────── */
+
+.top {
   position: relative;
-  display: grid;
-  gap: clamp(1.5rem, 4vh, 2.5rem);
-  width: 100%;
-  max-width: 46rem;
-  margin: auto;
-  padding: clamp(3rem, 9vh, 6rem) clamp(1.25rem, 5cqi, 3rem) clamp(2rem, 5vh, 3rem);
-}
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  padding: clamp(1rem, 2.4cqi, 1.6rem) var(--gutter) 0;
+  color: var(--s-fg-3);
+  font-size: 0.8125rem;
 
-/* ───────── the pieces ───────── */
-
-.kicker {
-  color: var(--g-accent);
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.art {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-
-  /* the scene: bigger here than in the terminal */
-  & > button {
-    font-size: clamp(0.62rem, 3.3cqi, 1.08rem);
+  & p {
+    margin: 0;
   }
 }
 
-.outcome {
-  min-height: 1.6em;
-  color: var(--g-tint);
-  font-size: 0.8125rem;
-  font-style: italic;
-  text-align: center;
+.occasion {
+  color: var(--a);
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
 }
+
+.when {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+/* ───────── the art, and the name in it ───────── */
+
+.hero {
+  /* tall enough for the name to breathe, never much taller than the width allows the name to be */
+  --hero-h: clamp(14rem, min(44vh, 64cqi), 26rem);
+
+  position: relative;
+  height: var(--hero-h);
+  container-type: inline-size;
+  overflow: hidden;
+  touch-action: manipulation;
+
+  .stage[data-full] & {
+    --hero-h: clamp(16rem, min(62vh, 82cqi), 44rem);
+  }
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The name is real text in exactly the place, size and font the artwork draws it, but transparent:
+   the glyphs are what you see, the caret is real. */
+.nameBox {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.name {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0 20px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: var(--a);
+  font-family: var(--font-mono);
+  font-size: var(--name-size, min(calc(var(--hero-h) * 0.52), calc((100cqi - 2.5rem) / (var(--n) * 0.6 + 0.2))));
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  resize: none;
+  outline: none;
+
+  &::placeholder {
+    color: var(--s-fg);
+    opacity: 0.12;
+  }
+
+  &::selection {
+    background: color-mix(in srgb, var(--a) 28%, transparent);
+  }
+
+  &[data-mirror] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* where there's a horizon or ground, the name stands a little higher to leave room for it */
+.stage:is([data-occasion="farewell"], [data-occasion="christmas"], [data-occasion="get-well"]) .nameBox {
+  padding-bottom: calc(var(--hero-h) * 0.2);
+}
+
+.stage[data-occasion="farewell"] .nameBox {
+  padding-bottom: calc(var(--hero-h) * 0.36);
+}
+
+/* where the keyboard is, when it's in the name */
+.hero:has(.name:focus-visible)::after {
+  content: "";
+  position: absolute;
+  bottom: 2.6rem;
+  left: 50%;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--a);
+  translate: -50% 0;
+  opacity: 0.7;
+}
+
+.touch {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0.9rem;
+  left: 0;
+  margin: 0;
+  color: var(--s-fg-3);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.8s var(--ease);
+
+  &[data-hidden] {
+    opacity: 0;
+  }
+
+  .stage[data-opening] & {
+    opacity: 0;
+  }
+}
+
+/* ───────── the letter ───────── */
 
 .letter {
   display: grid;
-  gap: 1.1rem;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.8s var(--ease),
+    opacity 0.8s var(--ease);
+
+  .stage[data-pending] & {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+.letterInner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 1.4rem clamp(2rem, 5.5cqi, 5rem);
+  width: 100%;
+  max-width: 72rem;
+  min-height: 0;
+  margin: 0 auto;
+  padding: clamp(1.2rem, 3.2cqi, 2.2rem) var(--gutter) clamp(1.4rem, 3.6cqi, 2.4rem);
+  overflow: hidden;
+  transition: padding 0.8s var(--ease);
+
+  .stage[data-pending] & {
+    padding-block: 0;
+  }
 }
 
 .headline {
+  margin: 0;
   color: var(--s-fg);
-  font-size: clamp(1.6rem, 4.6cqi, 2.6rem);
-  font-weight: 640;
-  letter-spacing: -0.04em;
-  line-height: 1.12;
+  font-size: clamp(1.45rem, 3.3cqi, 2.45rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
+  text-wrap: balance;
+}
+
+.words {
+  display: grid;
+  gap: 1.15rem;
+  min-width: 0;
 }
 
 .body {
+  margin: 0;
+  max-width: 62ch;
   color: var(--s-fg-2);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -105,27 +268,64 @@
 
 /* the part the sender wrote themselves: the point of the whole thing */
 .message {
-  padding-left: 1.5rem;
-  border-left: 2px solid var(--g-accent);
+  margin: 0;
+  max-width: 54ch;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--b);
   color: var(--s-fg);
   font-family: var(--serif);
-  font-size: clamp(1.15rem, 2.6cqi, 1.35rem);
+  font-size: 1.2rem;
+  font-style: italic;
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  &[data-empty] {
+    border-left: 1px dashed color-mix(in srgb, var(--s-fg-3) 60%, transparent);
+    font-size: 1.05rem;
+  }
 }
 
-.signature {
-  display: grid;
-  justify-items: end;
+.sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6ch;
+  margin: 0.2rem 0 0;
   color: var(--s-fg-2);
   font-family: var(--serif);
-  font-size: 1.125rem;
+  font-size: 1.15rem;
   font-style: italic;
   overflow-wrap: anywhere;
 }
 
-.date {
+.dash {
+  color: var(--a);
+}
+
+.from {
+  width: calc(var(--len) * 0.55em);
+  min-width: 6ch;
+  max-width: 100%;
+  padding: 0 0 0.1rem;
+  border: 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--a) 55%, transparent);
+  background: none;
+  color: var(--s-fg);
+  font: inherit;
+  outline: none;
+
+  &::placeholder {
+    color: var(--s-fg-3);
+  }
+
+  &:focus {
+    border-bottom-style: solid;
+  }
+}
+
+.dateEdit {
+  margin-left: auto;
   color: var(--s-fg-3);
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -133,225 +333,169 @@
   letter-spacing: 0.06em;
 }
 
-.stamp {
-  color: var(--s-fg-3);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.dateEdit {
+  position: relative;
+  border-bottom: 1px dotted color-mix(in srgb, var(--s-fg-3) 60%, transparent);
+
+  & input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    color-scheme: dark;
+    cursor: pointer;
+  }
+
+  &:focus-within {
+    color: var(--a);
+  }
 }
 
-/* the gentler personalities: a book face for the words */
-.stage[data-serif] {
+/* ───────── personalities ───────── */
+
+/* Wholesome, and the rare Emotionally Available: one centred column, a book face */
+.stage:is([data-tone="wholesome"], [data-tone="sincere"]) {
+  & .letterInner {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    max-width: 44rem;
+    text-align: center;
+  }
+
+  & .words {
+    justify-items: center;
+  }
+
   & .headline {
     font-family: var(--serif);
+    font-size: clamp(1.9rem, 4.6cqi, 3.1rem);
     font-style: italic;
     font-weight: 500;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.012em;
+    line-height: 1.12;
   }
 
   & .body {
     font-family: var(--serif);
-    font-size: 1.125rem;
-    line-height: 1.65;
-  }
-}
-
-/* ───────── compositions ───────── */
-
-.stage[data-composition="centered"],
-.stage[data-composition="quiet"] {
-  & .inner {
-    text-align: center;
-    justify-items: center;
-  }
-
-  & .letter {
-    justify-items: center;
-    max-width: 38rem;
+    font-size: 1.14rem;
+    line-height: 1.7;
   }
 
   & .message {
-    padding: 1rem 0 0;
+    padding: 0.9rem 0 0;
     border-left: 0;
-    border-top: 1px solid color-mix(in srgb, var(--g-accent) 60%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--b) 70%, transparent);
   }
 
-  & .signature {
-    justify-items: center;
+  & .sign {
+    justify-content: center;
+
+    & .date,
+    & .dateEdit {
+      margin-left: 1ch;
+    }
   }
 }
 
-/* quiet: a small drawing, and room around the words */
-.stage[data-composition="quiet"] {
-  & .inner {
-    max-width: 40rem;
-    gap: clamp(2rem, 6vh, 3.5rem);
-  }
+.stage[data-tone="sincere"] .headline {
+  font-size: clamp(1.6rem, 3.6cqi, 2.4rem);
+}
 
-  & .art > button {
-    font-size: clamp(0.5rem, 2.2cqi, 0.72rem);
-    opacity: 0.9;
-  }
-
+/* Unhinged: the headline across everything, each word at its own size and angle */
+.stage[data-tone="unhinged"] {
   & .headline {
-    font-size: clamp(1.8rem, 5.2cqi, 3rem);
+    grid-column: 1 / -1;
+    font-size: clamp(1.8rem, 5.2cqi, 3.9rem);
+    line-height: 1.12;
+    text-wrap: wrap;
+  }
+
+  & .words {
+    grid-column: 2;
   }
 }
 
-/* split: the drawing beside the words */
-.stage[data-composition="split"] .inner {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  grid-template-areas:
-    "kicker kicker"
-    "art letter"
-    "stamp stamp";
-  align-items: center;
-  column-gap: clamp(2rem, 5cqi, 4rem);
-  max-width: 72rem;
+.scatter {
+  display: inline-block;
+  font-size: calc(var(--size) * 1em);
+  rotate: var(--turn);
+  translate: 0 var(--lift);
+  white-space: pre;
 
-  & .kicker { grid-area: kicker; }
-  & .art { grid-area: art; }
-  & .letter { grid-area: letter; }
-  & .stamp { grid-area: stamp; }
+  &:nth-child(3n + 2) {
+    color: var(--c);
+  }
 }
 
-/* poster: the occasion, set large, like a sign on a wall */
-.stage[data-composition="poster"] .inner {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  grid-template-areas:
-    "kicker kicker"
-    "letter art"
-    "stamp stamp";
-  align-items: start;
-  column-gap: clamp(2rem, 5cqi, 4rem);
-  max-width: 72rem;
-
-  & .kicker {
-    grid-area: kicker;
-    font-size: clamp(2rem, 6.4cqi, 5rem);
-    font-weight: 700;
-    letter-spacing: -0.05em;
-    line-height: 0.98;
-    text-wrap: balance;
-  }
-
-  & .art { grid-area: art; }
-  & .letter { grid-area: letter; }
-  & .stamp { grid-area: stamp; }
-
+/* Extra Spicy: a poster. The headline as big as it goes, the words in columns */
+.stage[data-tone="spicy"] {
   & .headline {
-    font-size: clamp(1.3rem, 3cqi, 1.8rem);
-    color: var(--g-tint);
+    grid-column: 1 / -1;
+    color: var(--a);
+    font-size: clamp(2.3rem, 7.6cqi, 6.4rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.92;
+  }
+
+  & .words {
+    grid-column: 1 / -1;
+  }
+
+  & .body {
+    max-width: none;
+    columns: 2 22rem;
+    column-gap: clamp(2rem, 5cqi, 4rem);
   }
 }
 
-/* a preview inside the composer is never wide enough for two columns at desktop sizes */
-.stage[data-embedded][data-composition="split"] .inner,
-.stage[data-embedded][data-composition="poster"] .inner {
-  max-width: 100%;
-}
-
-/* ───────── atmosphere: characters drifting behind everything ───────── */
-
-.atmosphere {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  font-size: 0.9rem;
-}
-
-.column {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1.5ch;
-
-  & i {
-    display: block;
-    height: 100%;
-    color: var(--s-fg-3);
-    font-style: normal;
-    opacity: 0.32;
-    transform: translateY(var(--y));
-    transition: opacity 1.6s, color 1.6s;
+@container (max-width: 46rem) {
+  .letterInner {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  &[data-tone="1"] i { color: var(--g-accent); }
-  &[data-tone="2"] i { color: var(--g-tint); }
-}
-
-/* touched: everything brightens for a moment */
-.atmosphere[data-burst] .column i {
-  opacity: 0.85;
-  transition-duration: 0.25s;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .atmosphere:is([data-kind="confetti"], [data-kind="snow"], [data-kind="petals"]) .column i {
-    animation: fall var(--duration) linear var(--delay) infinite;
-  }
-
-  .atmosphere[data-kind="hearts"] .column i {
-    animation: rise calc(var(--duration) * 1.3) linear var(--delay) infinite;
-  }
-
-  .atmosphere:is([data-kind="stars"], [data-kind="sparks"]) .column i {
-    animation: twinkle calc(var(--duration) / 3) ease-in-out var(--delay) infinite;
+  .stage[data-tone="unhinged"] .words {
+    grid-column: 1;
   }
 }
 
-@keyframes fall {
-  0% { transform: translate(0, -6%); }
-  50% { transform: translate(0.7ch, 48%); }
-  100% { transform: translate(0, 102%); }
-}
+/* ───────── what comes after ───────── */
 
-@keyframes rise {
-  0% { transform: translate(0, 102%); }
-  50% { transform: translate(-0.6ch, 50%); }
-  100% { transform: translate(0, -6%); }
-}
+.after {
+  align-self: end;
+  padding: 0 var(--gutter) clamp(1.2rem, 3cqi, 2rem);
+  transition: opacity 0.6s var(--ease);
 
-@keyframes twinkle {
-  0%, 100% { opacity: 0.12; }
-  50% { opacity: 0.6; }
-}
-
-/* ───────── the arrival: already all here, this only lets it land in order ───────── */
-
-@media (prefers-reduced-motion: no-preference) {
-  .stage:not([data-skipped]) {
-    & .kicker { animation: print 0.9s steps(24, end) 0.2s both; }
-    & .art { animation: land 1s var(--ease) 0.5s both; }
-    & .letter { animation: land 0.9s var(--ease) 0.9s both; }
-    & .message { animation: land 0.9s var(--ease) 1.5s both; }
-    & .signature { animation: land 0.9s var(--ease) 1.9s both; }
-    & .stamp { animation: print 0.8s steps(30, end) 2.4s both; }
-  }
-}
-
-@keyframes print {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
-}
-
-@keyframes land {
-  from {
+  .stage[data-pending] & {
+    visibility: hidden;
     opacity: 0;
-    transform: translateY(8px);
   }
 }
 
-/* ───────── the corner ───────── */
+.reply {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.2rem;
+  font-size: 0.8125rem;
+
+  & a {
+    color: var(--s-fg-2);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--a) 45%, transparent);
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--a);
+    }
+  }
+}
 
 .corner {
-  position: relative;
-  display: grid;
-  justify-items: end;
-  gap: 0.25rem;
-  padding: 0 1.25rem calc(1rem + env(safe-area-inset-bottom));
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
 }
 
 /* a bowl in the corner, for whoever notices */
@@ -360,50 +504,86 @@
   color: var(--s-fg-3);
   letter-spacing: -0.05em;
   opacity: 0.35;
-  transition: opacity 0.3s, color 0.3s;
+  transition:
+    opacity 0.3s,
+    color 0.3s;
 
   &:hover,
   &[aria-expanded="true"] {
     opacity: 1;
-    color: var(--g-accent);
+    color: var(--a);
   }
 }
 
 .noodleNote {
-  color: var(--g-tint);
+  color: var(--s-fg-2);
   font-style: italic;
 }
+
+/* ───────── the opening: everything is already here; this only lets it land in order ───────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-opening] {
+    & .top {
+      animation: land 0.9s var(--ease) 0.15s both;
+    }
+
+    & .headline {
+      animation: land 0.9s var(--ease) 1s both;
+    }
+
+    & .body {
+      animation: land 0.9s var(--ease) 1.35s both;
+    }
+
+    & .message {
+      animation: land 0.9s var(--ease) 1.7s both;
+    }
+
+    & .sign {
+      animation: ink 1.1s var(--ease) 2s both;
+    }
+
+    & .after {
+      animation: land 0.9s var(--ease) 2.6s both;
+    }
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes ink {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ───────── a link that didn't open ───────── */
 
 .broken {
   display: grid;
   place-content: center;
   gap: 1rem;
   min-height: 100dvh;
-  padding: 2rem;
   max-width: 44ch;
   margin: 0 auto;
-  color: #c4bcab;
+  padding: 2rem;
   background: #050505;
+  color: #c4bcab;
+
+  & .occasion {
+    color: #d8b878;
+  }
 
   & a {
     color: #efe8d9;
-  }
-}
-
-/* ───────── a phone: one column, always ───────── */
-
-@container (max-width: 52rem) {
-  .stage[data-composition="split"] .inner,
-  .stage[data-composition="poster"] .inner {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "kicker"
-      "art"
-      "letter"
-      "stamp";
-  }
-
-  .stage[data-composition="poster"] .inner .kicker {
-    font-size: clamp(2rem, 9cqi, 3.2rem);
   }
 }

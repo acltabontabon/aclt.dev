@@ -1,125 +1,50 @@
-import { rng } from "@/terminal/lib/seed";
+import type { Motion } from "./art/engine";
 import type { ArtId, Greeting, Occasion, Tone } from "./payload";
-import { occasionInfo, transmissionLabel } from "./templates";
+import { occasionInfo } from "./templates";
 
 /**
- * How a received greeting is presented, decided from what the link already
- * carries: the occasion, the personality, the artwork and the seed. Nothing
- * new is stored, so every link ever made gets the new presentation, and the
- * recipient sees exactly the variation the sender previewed.
+ * How a greeting looks, decided only from what its link carries: occasion,
+ * personality, the look variant (the link's "art" field) and the seed. Old
+ * links get the new presentation too, and the recipient always sees exactly
+ * what the sender saw.
  *
- * Pure data, so it can be tested; Stage.tsx draws it.
+ * Pure data, so it can be tested.
  */
 
-/**
- * centered: the artwork over the letter, both on the axis.
- * split:    the artwork beside the letter (stacked on a phone).
- * poster:   the occasion set large, like a headline on a wall.
- * quiet:    a small piece of art and a lot of silence; the words carry it.
- */
-export type Composition = "centered" | "split" | "poster" | "quiet";
-export type Atmosphere = "confetti" | "snow" | "sparks" | "petals" | "hearts" | "stars";
-
-export interface Look {
-  composition: Composition;
-  /** The occasion line above the headline. */
-  kicker: string;
-  /** Set the words in a book face instead of the terminal's mono: for the gentler ones. */
-  serif: boolean;
-  atmosphere: Atmosphere;
-  /** Two colours for the artwork and the particles, both quiet on black. */
-  palette: { accent: string; tint: string };
-  /** One line that lands after the reveal; empty when a joke would be wrong. */
-  stamp: string;
-  /** What the artwork says when it is touched, in order. */
-  outcomes: string[];
+export interface Palette {
+  /** The stage behind the art. */
+  bg: string;
+  /** Slots for the artwork: ink (quiet), two occasion colours, a spark. */
+  colors: [string, string, string, string];
 }
 
-const COMPOSITIONS: Record<Tone, Composition[]> = {
-  sincere: ["quiet", "centered"],
-  wholesome: ["centered", "quiet", "split"],
-  witty: ["split", "centered", "poster"],
-  unhinged: ["poster", "split"],
-  spicy: ["poster", "split", "centered"],
+/** Each occasion's own light. Restrained: two colours and a spark on near-black. */
+const BASE: Record<Occasion, { bg: string; ink: string; a: string; b: string; c: string }> = {
+  birthday: { bg: "#0c0807", ink: "#6b574f", a: "#ff9d80", b: "#ffd47e", c: "#f4b7d6" },
+  christmas: { bg: "#05080e", ink: "#44566a", a: "#eaf2ff", b: "#74b98f", c: "#ffcf7a" },
+  "new-year": { bg: "#05060d", ink: "#474d6c", a: "#f3e7c6", b: "#93abff", c: "#ff94b5" },
+  congratulations: { bg: "#090704", ink: "#695d3a", a: "#ffd66e", b: "#fff1c2", c: "#ffa25e" },
+  "thank-you": { bg: "#0b0806", ink: "#675846", a: "#f2d6a2", b: "#e8a67c", c: "#fff4de" },
+  anniversary: { bg: "#0b0608", ink: "#5f4652", a: "#ff8fa0", b: "#ffd09c", c: "#fff0f3" },
+  farewell: { bg: "#08070d", ink: "#6a6280", a: "#f6d8c6", b: "#b9a8ea", c: "#ffb48c" },
+  "get-well": { bg: "#060a08", ink: "#4a5e53", a: "#e1f4e6", b: "#93d3aa", c: "#ffdba2" },
+  "good-luck": { bg: "#050a08", ink: "#4a6153", a: "#c3f1cc", b: "#f6e39c", c: "#92d8ff" },
+  encouragement: { bg: "#08080b", ink: "#55546a", a: "#ebe7f4", b: "#e6b65a", c: "#a3b9ff" },
+  friendship: { bg: "#09080b", ink: "#5a5262", a: "#7fd3c5", b: "#ffb46e", c: "#f492bb" },
+  "just-because": { bg: "#09090b", ink: "#5a5a66", a: "#f1ece1", b: "#aac9ff", c: "#ffd47e" },
+  custom: { bg: "#09080a", ink: "#5e5664", a: "#dcbc7c", b: "#b0cca3", c: "#e79a70" },
 };
 
-const ATMOSPHERE: Record<ArtId, Atmosphere> = {
-  cake: "confetti",
-  tree: "snow",
-  fireworks: "sparks",
-  flowers: "petals",
-  hearts: "hearts",
-  gift: "confetti",
-  trophy: "sparks",
-  sky: "stars",
+const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const toHex = (rgb: number[]) => `#${rgb.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("")}`;
+/** Mixes `a` towards `b` by `t`. */
+export const mix = (a: string, b: string, t: number) => {
+  const x = hex(a);
+  const y = hex(b);
+  return toHex(x.map((v, i) => v + (y[i] - v) * t));
 };
 
-const PALETTE: Record<ArtId, { accent: string; tint: string }> = {
-  cake: { accent: "#e9b8a4", tint: "#d8b878" },
-  tree: { accent: "#d0675c", tint: "#93ba8c" },
-  fireworks: { accent: "#e2c07c", tint: "#9fb4e2" },
-  flowers: { accent: "#dc9fab", tint: "#a9c69b" },
-  hearts: { accent: "#e2848f", tint: "#e0c08a" },
-  gift: { accent: "#d8b878", tint: "#9fc4bd" },
-  trophy: { accent: "#e2c07c", tint: "#efe2b8" },
-  sky: { accent: "#cbc3ea", tint: "#eadfb4" },
-};
-
-/** Lines for the touched artwork: the funny set, and a gentle one for the sincere and sensitive. */
-const OUTCOMES: Record<ArtId, { funny: string[]; gentle: string[] }> = {
-  cake: {
-    funny: [
-      "Wish submitted successfully. Fulfillment SLA: unavailable.",
-      "Candle shutdown completed without incident.",
-      "Your request has been forwarded to the universe.",
-      "The universe has acknowledged your request. Allegedly.",
-    ],
-    gentle: ["Make it a good one.", "Whatever you wished for, I hope it finds you."],
-  },
-  tree: {
-    funny: ["Snow redistributed. Joy levels nominal.", "Seasonal cheer shaken loose. No rollback planned.", "The ornaments have been informed."],
-    gentle: ["A little quiet, just for you.", "Warm wherever you are."],
-  },
-  fireworks: {
-    funny: ["Celebration scaled horizontally.", "More fireworks. No change request required.", "Unexpected happiness event."],
-    gentle: ["For everything ahead.", "Here's to what comes next."],
-  },
-  flowers: {
-    funny: ["The bee has been notified.", "Pollination in progress. Please hold.", "Genuine sentiment. No rollback required."],
-    gentle: ["Something growing, for you.", "Take your time. They'll keep."],
-  },
-  hearts: {
-    funny: ["Human affection successfully delivered.", "Emotional availability detected.", "Recipient has been successfully appreciated."],
-    gentle: ["You are cared about. That's the whole message.", "Still here. Still glad you are."],
-  },
-  gift: {
-    funny: ["Happiness deployment completed.", "No meeting was required to make this happen.", "Unexpected happiness event."],
-    gentle: ["It isn't much. It's yours.", "Opened with care."],
-  },
-  trophy: {
-    funny: ["Achievement polished. No motivational meeting required.", "Recipient has been successfully appreciated.", "Your efforts have compiled successfully."],
-    gentle: ["You earned this.", "Proud of you. Quietly, and a lot."],
-  },
-  sky: {
-    funny: ["Wish accepted into the universal backlog.", "Star acknowledged. Allegedly.", "Your request is now someone else's problem: the universe's."],
-    gentle: ["Make a wish. It stays between you and the sky.", "Wherever you're headed, may it be kind."],
-  },
-};
-
-/** A line for the end of the reveal, for the occasions that can take one. */
-const STAMPS: Partial<Record<Occasion, string>> = {
-  birthday: "{to} has been upgraded. One more year, no breaking changes.",
-  christmas: "Seasonal joy deployed to production.",
-  "new-year": "Calendar migration successful. Same technical debt, better intentions.",
-  congratulations: "Achievement unlocked.",
-  "thank-you": "Gratitude delivered. No reply required.",
-  friendship: "Friendship heartbeat: healthy.",
-  "just-because": "No reason. That was the reason.",
-};
-
-const FUNNY: Tone[] = ["witty", "unhinged", "spicy"];
-
-/** The artwork that suits each occasion, its usual one first. "Another version" moves through these. */
+/** The artwork that suits each occasion, its usual one first. A greeting's "look" is its position in this list. */
 const ARTS_FOR: Record<Occasion, ArtId[]> = {
   birthday: ["cake", "gift", "fireworks", "hearts"],
   christmas: ["tree", "gift", "sky"],
@@ -140,62 +65,138 @@ export function artsFor(occasion: Occasion): ArtId[] {
   return ARTS_FOR[occasion];
 }
 
-export function lookOf(greeting: Greeting): Look {
-  const random = rng((greeting.s ^ 0x5bd1e995) >>> 0);
-  const sensitive = Boolean(occasionInfo(greeting.o).sensitive);
-  const gentle = greeting.p === "sincere" || sensitive;
-  const options = gentle ? COMPOSITIONS.sincere : COMPOSITIONS[greeting.p];
-  const composition = options[Math.floor(random() * options.length) % options.length];
-  const lines = OUTCOMES[greeting.a][gentle ? "gentle" : "funny"];
-  // start the outcomes somewhere different for each greeting, then go round
-  const start = Math.floor(random() * lines.length);
-  const outcomes = lines.map((_, i) => lines[(start + i) % lines.length]);
-  const stamp = !gentle && FUNNY.includes(greeting.p) ? (STAMPS[greeting.o] ?? "").replace(/\{to\}/g, greeting.to) : "";
-  return {
-    composition,
-    kicker: transmissionLabel(greeting.o, greeting.c, greeting.p),
-    serif: gentle || greeting.p === "wholesome",
-    atmosphere: ATMOSPHERE[greeting.a],
-    palette: PALETTE[greeting.a],
-    stamp,
-    outcomes,
-  };
+/** Which look of its occasion a greeting has; an artwork from elsewhere falls back to the first. */
+export function variantOf(occasion: Occasion, art: ArtId): number {
+  return Math.max(0, ARTS_FOR[occasion].indexOf(art));
 }
 
-export interface Particle {
-  ch: string;
-  /** Position, percent of the stage. */
-  x: number;
-  y: number;
-  /** Seconds. */
-  delay: number;
-  duration: number;
-  /** 0.6–1.4 */
-  size: number;
-  /** Which colour: 0 dim, 1 accent, 2 tint. */
-  tone: 0 | 1 | 2;
+export function paletteOf(occasion: Occasion, variant: number, tone: Tone): Palette {
+  const p = BASE[occasion];
+  // the looks of one occasion: the same light, its colours moved round
+  const orders: [string, string, string][] = [
+    [p.a, p.b, p.c],
+    [p.b, p.a, p.c],
+    [p.c, p.a, p.b],
+    [p.a, p.c, p.b],
+  ];
+  let [a, b, c] = orders[variant % orders.length];
+  const ink = p.ink;
+  let bg = p.bg;
+  if (tone === "spicy") {
+    a = mix(a, "#ff5a36", 0.42);
+    c = mix(c, "#ffb02e", 0.5);
+    bg = mix(bg, "#2a0a04", 0.55);
+  } else if (tone === "wholesome") {
+    a = mix(a, "#fff3e4", 0.14);
+    b = mix(b, "#fff3e4", 0.14);
+  } else if (tone === "unhinged") {
+    c = mix(c, "#d7ff5c", 0.65);
+  } else if (tone === "sincere") {
+    a = mix(a, "#d8d2c8", 0.28);
+    b = mix(b, "#d8d2c8", 0.28);
+    c = mix(c, "#d8d2c8", 0.28);
+  }
+  return { bg, colors: [ink, a, b, c] };
 }
 
-const GLYPHS: Record<Atmosphere, string[]> = {
-  confetti: ["*", "+", "~", "o", "'", "·"],
-  snow: ["*", "·", ".", "+", "·"],
-  sparks: ["·", "+", "*", "·"],
-  petals: ["°", "~", "'", "·"],
-  hearts: ["♡", "·", "♡", "·"],
-  stars: ["·", "+", "·", "*", "·"],
+/** The personality's way of moving. */
+export function motionOf(tone: Tone): Motion {
+  switch (tone) {
+    case "wholesome":
+      return { speed: 0.75, wobble: 0, heat: 0, jitter: 0, density: 0.95 };
+    case "unhinged":
+      return { speed: 1.1, wobble: 1, heat: 0, jitter: 1, density: 1.05 };
+    case "spicy":
+      return { speed: 1.55, wobble: 0.25, heat: 1, jitter: 0, density: 1.3 };
+    case "sincere":
+      return { speed: 0.5, wobble: 0, heat: 0, jitter: 0, density: 0.65 };
+    default:
+      return { speed: 1, wobble: 0, heat: 0, jitter: 0, density: 1 };
+  }
+}
+
+/** A word or two for the occasion, as the greeting names it. */
+export function occasionTitle(occasion: Occasion, custom: string): string {
+  if (occasion === "custom") return custom.trim() || "Something worth marking";
+  const label = occasionInfo(occasion).label;
+  return label.replace(/\b\w/, (c) => c.toUpperCase());
+}
+
+/** What touching the art does, said once, quietly. */
+export const TOUCH: Record<Occasion, string> = {
+  birthday: "tap to blow out the candles",
+  christmas: "tap to shake off the snow",
+  "new-year": "tap the sky",
+  congratulations: "tap for more light",
+  "thank-you": "tap anywhere",
+  anniversary: "tap a thread",
+  farewell: "tap to let a bird go",
+  "get-well": "tap the ground to plant something",
+  "good-luck": "there's a clover in here somewhere",
+  encouragement: "tap it. it holds",
+  friendship: "tap to change the colours",
+  "just-because": "tap to send the line elsewhere",
+  custom: "tap the confetti",
 };
 
-/** The drifting characters behind a greeting: fixed by the seed, so a replay looks the same. */
-export function particles(greeting: Greeting, count: number): Particle[] {
-  const random = rng((greeting.s ^ 0x27d4eb2f) >>> 0);
-  const glyphs = GLYPHS[ATMOSPHERE[greeting.a]];
-  return Array.from({ length: count }, () => ({
-    ch: glyphs[Math.floor(random() * glyphs.length)],
-    x: Math.round(random() * 1000) / 10,
-    y: Math.round(random() * 1000) / 10,
-    delay: Math.round(random() * 140) / 10,
-    duration: 9 + Math.round(random() * 90) / 10,
-    size: 0.6 + Math.round(random() * 80) / 100,
-    tone: (Math.floor(random() * 5) % 3) as 0 | 1 | 2,
-  }));
+/** A few characters that stand for each occasion's artwork, for the occasion menu. */
+export const MOTIF: Record<Occasion, string> = {
+  birthday: "✦ ∗ +",
+  christmas: "▲ · ▲",
+  "new-year": "26→27",
+  congratulations: "╲ │ ╱",
+  "thank-you": "◦ ○ ◦",
+  anniversary: "╱╳╲",
+  farewell: "─ᵛ─",
+  "get-well": "│ ✿",
+  "good-luck": "─ ✤ ─",
+  friendship: "╲╱╲╱",
+  encouragement: "⠿ ⣿",
+  "just-because": "╭─╯",
+  custom: "· ✦ ·",
+};
+
+/** The gentler personalities set their headline like a sentence, not a sign. */
+export function displayHeadline(text: string, tone: Tone): string {
+  if (tone !== "wholesome" && tone !== "sincere") return text;
+  if (text !== text.toUpperCase() || !/[A-Z]/.test(text)) return text;
+  const lower = text.toLowerCase().replace(/\bi\b/g, "I");
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+/** The year a New Year greeting arrives at: next year from July on, this year until then. */
+export function arrivingYear(greeting: Pick<Greeting, "d">, now: Date): number {
+  const date = greeting.d ? new Date(`${greeting.d}T00:00:00Z`) : now;
+  return date.getUTCMonth() >= 6 ? date.getUTCFullYear() + 1 : date.getUTCFullYear();
+}
+
+/** Unhinged headlines are set a little wrong: each word at its own size and angle, fixed by the seed. */
+export function scatter(words: string[], seed: number): { size: number; turn: number; lift: number }[] {
+  return words.map((_, i) => {
+    const h = ((Math.imul(seed + i * 7919, 2654435761) >>> 0) % 1000) / 1000;
+    const k = ((Math.imul(seed + i * 104729, 2246822519) >>> 0) % 1000) / 1000;
+    return { size: 0.82 + h * 0.5, turn: (k - 0.5) * 5, lift: (h - 0.5) * 0.18 };
+  });
+}
+
+/** How much of the art's height one line of the name may take. */
+const NAME_SCALE: Partial<Record<Occasion, number>> = { farewell: 0.4, christmas: 0.46, "get-well": 0.46 };
+
+/**
+ * How big the name is drawn, and on how many lines: one, unless breaking it
+ * at a space makes it a good deal larger (a long name on a phone). Monospaced,
+ * so a line of n characters is 0.6em × n wide.
+ */
+export function nameFit(text: string, width: number, height: number, occasion: Occasion): { size: number; lines: 1 | 2 } {
+  const chars = [...text];
+  const room = Math.max(40, width - 40);
+  const scale = NAME_SCALE[occasion] ?? 0.52;
+  const one = Math.min(height * scale, room / (Math.max(3, chars.length) * 0.6 + 0.2));
+  let best = Infinity;
+  chars.forEach((ch, i) => {
+    if (ch === " ") best = Math.min(best, Math.max(i, chars.length - i - 1));
+  });
+  if (best === Infinity) return { size: one, lines: 1 };
+  const two = Math.min(height * scale * 0.68, room / (Math.max(3, best) * 0.6 + 0.2));
+  return two > one * 1.3 ? { size: two, lines: 2 } : { size: one, lines: 1 };
 }

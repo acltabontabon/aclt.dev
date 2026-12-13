@@ -38,31 +38,39 @@ export interface Generated {
 
 type Slot = "opening" | "observation" | "absurd" | "wish" | "turnWish" | "relation" | "sincere" | "closing" | "ps" | "gap";
 
-/** Each personality's possible shapes: short, medium and long, roughly. */
+/**
+ * Each personality's possible shapes: short, medium and long, roughly. The
+ * sender's own signature follows the body, so a sign-off is a choice, not a
+ * habit: many shapes simply end on the wish or the relationship line.
+ * Wholesome is a card (wishes, said plainly); Witty turns one or two dry
+ * observations into a wish; Unhinged is absurd lines only and never signs
+ * off, though it may get the last, deadpan word; Extra Spicy is long, mixes
+ * everything, signs off theatrically and always has a P.S.
+ */
 const SHAPES: Record<Tone, Slot[][]> = {
   wholesome: [
+    ["opening", "gap", "wish", "relation"],
     ["opening", "gap", "wish", "gap", "closing"],
-    ["opening", "gap", "wish", "relation", "gap", "closing"],
     ["opening", "gap", "wish", "wish", "gap", "relation", "gap", "closing"],
   ],
   witty: [
-    ["opening", "gap", "observation", "gap", "turnWish", "gap", "closing"],
-    ["opening", "gap", "observation", "observation", "gap", "turnWish", "relation", "gap", "closing"],
+    ["opening", "gap", "observation", "gap", "turnWish"],
+    ["opening", "gap", "observation", "observation", "gap", "turnWish", "relation"],
     ["opening", "observation", "gap", "turnWish", "gap", "closing"],
   ],
   unhinged: [
-    ["opening", "gap", "absurd", "absurd", "gap", "turnWish", "gap", "closing"],
-    ["opening", "gap", "absurd", "gap", "observation", "gap", "turnWish", "gap", "closing"],
-    ["opening", "gap", "absurd", "absurd", "absurd", "gap", "turnWish", "relation", "gap", "closing"],
+    ["opening", "gap", "absurd", "absurd", "gap", "turnWish"],
+    ["opening", "gap", "absurd", "gap", "absurd", "gap", "turnWish", "gap", "absurd"],
+    ["opening", "gap", "absurd", "absurd", "absurd", "gap", "turnWish", "relation"],
   ],
   spicy: [
     ["opening", "gap", "absurd", "observation", "absurd", "gap", "turnWish", "relation", "gap", "closing", "gap", "ps"],
-    ["opening", "gap", "observation", "absurd", "gap", "absurd", "gap", "turnWish", "gap", "closing", "gap", "ps"],
+    ["opening", "gap", "observation", "absurd", "gap", "absurd", "absurd", "gap", "turnWish", "relation", "gap", "ps"],
     ["opening", "gap", "absurd", "absurd", "observation", "absurd", "gap", "turnWish", "relation", "gap", "closing", "gap", "ps"],
   ],
   sincere: [
     ["opening", "gap", "sincere", "gap", "wish", "relation", "gap", "closing"],
-    ["opening", "gap", "sincere", "sincere", "gap", "wish", "wish", "gap", "relation", "gap", "closing"],
+    ["opening", "gap", "sincere", "sincere", "gap", "wish", "wish", "gap", "relation"],
   ],
 };
 

@@ -1,0 +1,425 @@
+/*
+ * The workshop's own pieces, on top of the greeting (stage.module.css): the
+ * sentence whose words are controls, their floating menus, text edited where
+ * it stands, and the one action at the end.
+ */
+
+.workshop {
+  display: grid;
+  gap: 1rem;
+}
+
+/* ───────── the sentence ───────── */
+
+.sentence {
+  flex: 1 1 30rem;
+  color: var(--s-fg-3);
+  font-size: clamp(0.875rem, 1.5cqi, 1rem);
+  line-height: 2;
+}
+
+.word {
+  position: relative;
+  display: inline-block;
+}
+
+.wordButton {
+  padding: 0 0.1em;
+  border-bottom: 1px dashed color-mix(in srgb, var(--a) 65%, transparent);
+  color: var(--s-fg);
+  font: inherit;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    border-bottom-style: solid;
+    border-bottom-color: var(--a);
+    color: var(--a);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--a);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+.aside {
+  color: var(--s-fg-3);
+  font-style: italic;
+}
+
+.inline {
+  width: 15ch;
+  margin-left: 0.6ch;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--a);
+  background: none;
+  color: var(--s-fg);
+  font: inherit;
+  outline: none;
+
+  &::placeholder {
+    color: var(--s-fg-3);
+  }
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  gap: 1.4rem;
+  margin: 0;
+
+  & button {
+    color: var(--s-fg-3);
+    font-size: 0.8125rem;
+    transition: color 0.2s;
+
+    & span {
+      display: inline-block;
+      margin-right: 0.3ch;
+      color: var(--a);
+      transition: rotate 0.5s var(--ease);
+    }
+
+    &:hover {
+      color: var(--s-fg);
+    }
+
+    &:hover span {
+      rotate: 180deg;
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--a);
+      outline-offset: 3px;
+    }
+  }
+}
+
+/* ───────── the menus that float beside a word ───────── */
+
+.menu {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: -0.75rem;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(11.5rem, 1fr));
+  gap: 0.1rem 0.25rem;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.45rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  box-shadow:
+    0 22px 60px rgb(0 0 0 / 55%),
+    0 0 0 1px rgb(255 255 255 / 8%);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  outline: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 0.18s var(--ease) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.6rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  color: var(--s-fg-2);
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+
+  &[data-active] {
+    background: rgb(255 255 255 / 7%);
+    color: var(--s-fg);
+  }
+
+  &[aria-selected="true"] .optionLabel::after {
+    content: " ·";
+    color: var(--a);
+  }
+}
+
+.motif {
+  color: var(--a);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+/* a personality says what it is in its own type */
+.option[data-kind] {
+  display: grid;
+  gap: 0.1rem;
+  max-width: 22rem;
+
+  & .motif {
+    color: var(--s-fg-3);
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+}
+
+.option:is([data-kind="wholesome"], [data-kind="sincere"]) .optionLabel {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  font-style: italic;
+}
+
+.option[data-kind="witty"] .optionLabel {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.option[data-kind="unhinged"] .optionLabel {
+  display: inline-block;
+  letter-spacing: 0.06em;
+  rotate: -2.5deg;
+}
+
+.option[data-kind="spicy"] .optionLabel {
+  color: #ff7d52;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+/* ───────── text edited where it stands ───────── */
+
+.editable {
+  border-radius: 4px;
+  cursor: text;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: color-mix(in srgb, var(--a) 6%, transparent);
+    box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--a) 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 1px dashed var(--a);
+    outline-offset: 0.35rem;
+  }
+}
+
+.placeholder {
+  color: var(--s-fg-3);
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--a) 7%, transparent);
+  box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--a) 7%, transparent);
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  resize: none;
+  outline: none;
+  caret-color: var(--a);
+}
+
+/* ───────── the end of it ───────── */
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.8rem 1.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgb(255 255 255 / 6%);
+  padding-block: 1.1rem 0.2rem;
+}
+
+.seal {
+  padding: 0 0 0.25rem;
+  border-bottom: 2px solid var(--a);
+  color: var(--a);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+
+  & span {
+    display: inline-block;
+    transition: translate 0.25s var(--ease);
+  }
+
+  &:hover span {
+    translate: 0.35rem 0;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--a);
+    outline-offset: 4px;
+  }
+}
+
+.keys {
+  color: var(--s-fg-3);
+  font-size: 0.75rem;
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.quiet {
+  color: var(--s-fg-3);
+  font-size: 0.8125rem;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    color: var(--s-fg);
+  }
+}
+
+.problem {
+  flex-basis: 100%;
+  margin: 0;
+  color: #f0a27c;
+  font-size: 0.8125rem;
+}
+
+.sealedLine {
+  color: var(--s-fg-2);
+
+  & strong {
+    color: var(--a);
+    font-weight: 600;
+  }
+}
+
+.shared {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1.1rem 0.2rem;
+  border-top: 1px solid rgb(255 255 255 / 6%);
+  color: var(--s-fg-2);
+  font-size: 0.875rem;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.6rem;
+
+  & button {
+    padding-bottom: 0.1rem;
+    border-bottom: 1px dotted color-mix(in srgb, var(--s-fg-3) 70%, transparent);
+    color: var(--s-fg);
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--a);
+    }
+  }
+}
+
+.url {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 6px;
+  background: rgb(0 0 0 / 30%);
+  color: var(--s-fg);
+  font: inherit;
+  font-size: max(16px, 0.8125rem);
+}
+
+.details {
+  color: var(--s-fg-3);
+  font-size: 0.8125rem;
+
+  & summary {
+    width: max-content;
+    cursor: pointer;
+  }
+
+  &[open] summary {
+    margin-bottom: 0.4rem;
+  }
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow-y: auto;
+  background: #050505;
+}
+
+.close {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 71;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 14%);
+  color: #efe8d9;
+  font-size: 0.8125rem;
+}
+
+/* ───────── /wish ───────── */
+
+.wish {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  --a: var(--accent);
+  --s-fg-3: var(--fg-3);
+
+  & p {
+    margin: 0;
+  }
+}
+
+.smoke {
+  margin: 0;
+  color: var(--fg-3);
+  font: inherit;
+  white-space: pre;
+}
