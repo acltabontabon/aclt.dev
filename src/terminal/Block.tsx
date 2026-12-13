@@ -1,4 +1,4 @@
-import { memo, Suspense, useEffect, useMemo, useRef, type CSSProperties } from "react";
+import { memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import { Bowl } from "./art/Art";
 import { prefersReducedMotion } from "./art/motion";
 import { effortOf } from "./flavor/efforts";
@@ -8,6 +8,12 @@ import { BlockContext, type BlockCtx } from "./context";
 import { COMMANDS } from "./registry";
 import type { Block as BlockData, Depth, Prefs } from "./types";
 import s from "./terminal.module.css";
+
+// layout effects only mean something in the browser
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** Small talk is answered straight away: no cooking line, no status. */
+const SMALL_TALK = new Set(["greeting", "thanks"]);
 
 interface BlockProps {
   block: BlockData;
@@ -30,7 +36,11 @@ function Cooking({ block }: { block: BlockData }) {
     <div className={s.cooking} data-fresh={block.fresh} aria-hidden="true">
       <Bowl className={s.cookingBowl} steam={effort.steam} bowl={effort.bowl} active={block.fresh} />
       <div className={s.cookingText}>
-        <p className={s.cookingHead}>{block.cooking.head}</p>
+        <p className={s.cookingHead}>
+          {block.cooking.head}
+          {/* while it cooks: a strand pulled out of the bowl, then slurped back */}
+          {block.fresh && <span className={s.strand}> ~~~~~~~~~~~~</span>}
+        </p>
         {block.cooking.tail.map((line, i) => (
           <p key={line} className={s.cookingTail} style={{ "--i": i + 1 } as CSSProperties}>
             <span className={s.elbow}>└</span> {line}
@@ -59,6 +69,19 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
     }),
     [block, effort, model, first],
   );
+
+  // A short answer sits with the prompt instead of alone at the top of an
+  // empty screen; anything longer reads as a normal transcript. Measured
+  // before paint, and only for answers arriving now, so nothing jumps.
+  useClientLayoutEffect(() => {
+    const el = ref.current;
+    // skills load a moment later and size themselves: they keep the plain layout
+    if (!arrive || !el || def.wide || def.skill || welcome) return;
+    const content = [...el.children].reduce((sum, child) => sum + (child as HTMLElement).offsetHeight, 0);
+    const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 48;
+    const room = window.innerHeight - bar - 120;
+    el.toggleAttribute("data-compact", content < room * 0.6);
+  }, [arrive, def.wide, def.skill, welcome]);
 
   // Bring a new response to the top of the screen, like a fresh page.
   useEffect(() => {
@@ -154,7 +177,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
           </p>
         )}
         <div className={welcome ? undefined : s.body}>
-        {!welcome && <Cooking block={block} />}
+        {!welcome && !SMALL_TALK.has(block.name) && <Cooking block={block} />}
         <div
           ref={response}
           className={s.response}

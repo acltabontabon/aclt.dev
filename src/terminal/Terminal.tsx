@@ -1,14 +1,17 @@
-import { startTransition, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useLocation, useMatches, useNavigate, useNavigation, type Location } from "react-router-dom";
 import { Head } from "vite-react-ssg";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import Seo from "@/components/Seo";
 import Block from "./Block";
+import { Art, Bowl } from "./art/Art";
+import { effortOf } from "./flavor/efforts";
 import Composer, { type ComposerHandle } from "./Composer";
 import { DEFAULT_PREFS, usePrefs } from "./prefs";
 import { hash } from "./lib/seed";
 import { useFocusClock } from "@/skills/focus/clock";
 import { GithubProvider } from "@/github/provider";
+import { giftFragment, looksLikeGreeting } from "@/skills/greet/payload";
 import { REPO_NAMES } from "./content";
 import type { Expression } from "./Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
@@ -65,6 +68,9 @@ function crumb(pathname: string): string {
   return `~${pathname.replace(/\/+$/, "")}`;
 }
 
+/** A greeting link is a gift, not a terminal session: it gets the whole page (src/skills/greet/Stage.tsx). */
+const GiftPage = lazy(() => import("@/skills/greet/Stage"));
+
 const MOODS: Record<string, Expression> = {
   sudo: "brow",
   microservices: "squint",
@@ -105,6 +111,11 @@ export default function Terminal() {
   }));
 
   const [mood, setMood] = useState<Expression>("neutral");
+  // decided after mount: the server rendered the greeting composer, and the fragment never reaches it
+  const [gift, setGift] = useState(false);
+  useEffect(() => {
+    if (fromPath(window.location.pathname).name === "greet" && looksLikeGreeting(giftFragment())) setGift(true);
+  }, []);
   const [announcement, setAnnouncement] = useState("");
   const composer = useRef<ComposerHandle>(null);
   const counter = useRef(0);
@@ -377,6 +388,17 @@ export default function Terminal() {
   const stage = session.blocks.length === 1 && session.blocks[0].name === "home" ? "welcome" : "session";
   const waiting = navigation.state === "loading";
 
+  if (gift) {
+    return (
+      <>
+        <Seo {...seo} />
+        <Suspense fallback={null}>
+          <GiftPage />
+        </Suspense>
+      </>
+    );
+  }
+
   return (
     <GithubProvider repos={REPO_NAMES}>
     <TerminalContext.Provider value={api}>
@@ -426,16 +448,20 @@ export default function Terminal() {
             />
           ))}
           {bare && !waiting && (
-            <p className={s.ready}>
-              Session cleared. The side quests will still be here.
-              <span className={s.caret} aria-hidden="true" />
-            </p>
+            <div className={s.ready}>
+              {/* rinsed and put away */}
+              <Art className={s.readyBowl} lines={["     ", "\\_/ "]} />
+              <p>
+                Session cleared. The side quests will still be here.
+                <span className={s.caret} aria-hidden="true" />
+              </p>
+            </div>
           )}
           {waiting && (
-            <p className={s.ready}>
-              Consulting the broth…
-              <span className={s.caret} aria-hidden="true" />
-            </p>
+            <div className={s.ready}>
+              <Bowl className={s.readyBowl} steam={effortOf(prefs.effort).steam} bowl={effortOf(prefs.effort).bowl} active />
+              <p>Consulting the broth…</p>
+            </div>
           )}
         </main>
 

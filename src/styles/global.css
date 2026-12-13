@@ -115,19 +115,19 @@ mark {
   }
 }
 
-/* A greeting link is being decoded: show a quiet line instead of the composer. */
-:root[data-transmission] #main-content > * {
+/* A greeting link is being opened: none of the terminal, just a quiet line until the greeting arrives. */
+:root[data-transmission] #root {
   visibility: hidden;
 }
 
-:root[data-transmission] #main-content::before {
-  content: "INCOMING HUMAN TRANSMISSION\A Decoding unsolicited human affection…";
+:root[data-transmission] body::before {
+  content: "a small something, for you\A unwrapping…";
   position: fixed;
-  top: 40%;
+  top: 42%;
   left: 0;
   right: 0;
   color: var(--fg-3);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-align: center;
   white-space: pre;
 }

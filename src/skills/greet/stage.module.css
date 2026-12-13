@@ -1,0 +1,407 @@
+/*
+ * A received greeting. Its own small world: always dark, its own two colours
+ * (set per artwork as --g-accent and --g-tint), the site's mono for the
+ * labels and a book face for the gentler words. Four compositions, chosen in
+ * look.ts: centered, split, poster, quiet.
+ */
+
+.stage {
+  --s-bg: #050505;
+  --s-fg: #efe8d9;
+  --s-fg-2: #c4bcab;
+  --s-fg-3: #8d8676;
+  --s-line: #2a2722;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  /* the scenes colour themselves from these */
+  --accent: var(--g-accent);
+  --tint: var(--g-tint);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 38%, color-mix(in srgb, var(--g-accent) 7%, transparent), transparent 70%),
+    var(--s-bg);
+  color: var(--s-fg);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+
+  &[data-embedded] {
+    min-height: 36rem;
+    border: 1px solid var(--s-line);
+    border-radius: 4px;
+  }
+
+  & a,
+  & button {
+    color: inherit;
+  }
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  gap: clamp(1.5rem, 4vh, 2.5rem);
+  width: 100%;
+  max-width: 46rem;
+  margin: auto;
+  padding: clamp(3rem, 9vh, 6rem) clamp(1.25rem, 5vw, 3rem) clamp(2rem, 5vh, 3rem);
+}
+
+/* ───────── the pieces ───────── */
+
+.kicker {
+  color: var(--g-accent);
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.art {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+
+  /* the scene: bigger here than in the terminal */
+  & > button {
+    font-size: clamp(0.62rem, 3.3vw, 1.08rem);
+  }
+}
+
+.outcome {
+  min-height: 1.6em;
+  color: var(--g-tint);
+  font-size: 0.8125rem;
+  font-style: italic;
+  text-align: center;
+}
+
+.letter {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.headline {
+  color: var(--s-fg);
+  font-size: clamp(1.6rem, 4.6vw, 2.6rem);
+  font-weight: 640;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.body {
+  color: var(--s-fg-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* the part the sender wrote themselves: the point of the whole thing */
+.message {
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--g-accent);
+  color: var(--s-fg);
+  font-family: var(--serif);
+  font-size: clamp(1.15rem, 2.6vw, 1.35rem);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.signature {
+  display: grid;
+  justify-items: end;
+  color: var(--s-fg-2);
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  color: var(--s-fg-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-style: normal;
+  letter-spacing: 0.06em;
+}
+
+.stamp {
+  color: var(--s-fg-3);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* the gentler personalities: a book face for the words */
+.stage[data-serif] {
+  & .headline {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  & .body {
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
+}
+
+/* ───────── compositions ───────── */
+
+.stage[data-composition="centered"],
+.stage[data-composition="quiet"] {
+  & .inner {
+    text-align: center;
+    justify-items: center;
+  }
+
+  & .letter {
+    justify-items: center;
+    max-width: 38rem;
+  }
+
+  & .message {
+    padding: 1rem 0 0;
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--g-accent) 60%, transparent);
+  }
+
+  & .signature {
+    justify-items: center;
+  }
+}
+
+/* quiet: a small drawing, and room around the words */
+.stage[data-composition="quiet"] {
+  & .inner {
+    max-width: 40rem;
+    gap: clamp(2rem, 6vh, 3.5rem);
+  }
+
+  & .art > button {
+    font-size: clamp(0.5rem, 2.2vw, 0.72rem);
+    opacity: 0.9;
+  }
+
+  & .headline {
+    font-size: clamp(1.8rem, 5.2vw, 3rem);
+  }
+}
+
+/* split: the drawing beside the words */
+.stage[data-composition="split"] .inner {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-areas:
+    "kicker kicker"
+    "art letter"
+    "stamp stamp";
+  align-items: center;
+  column-gap: clamp(2rem, 5vw, 4rem);
+  max-width: 72rem;
+
+  & .kicker { grid-area: kicker; }
+  & .art { grid-area: art; }
+  & .letter { grid-area: letter; }
+  & .stamp { grid-area: stamp; }
+}
+
+/* poster: the occasion, set large, like a sign on a wall */
+.stage[data-composition="poster"] .inner {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas:
+    "kicker kicker"
+    "letter art"
+    "stamp stamp";
+  align-items: start;
+  column-gap: clamp(2rem, 5vw, 4rem);
+  max-width: 72rem;
+
+  & .kicker {
+    grid-area: kicker;
+    font-size: clamp(2rem, 6.4vw, 5rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  & .art { grid-area: art; }
+  & .letter { grid-area: letter; }
+  & .stamp { grid-area: stamp; }
+
+  & .headline {
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    color: var(--g-tint);
+  }
+}
+
+/* a preview inside the composer is never wide enough for two columns at desktop sizes */
+.stage[data-embedded][data-composition="split"] .inner,
+.stage[data-embedded][data-composition="poster"] .inner {
+  max-width: 100%;
+}
+
+/* ───────── atmosphere: characters drifting behind everything ───────── */
+
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-size: 0.9rem;
+}
+
+.column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5ch;
+
+  & i {
+    display: block;
+    height: 100%;
+    color: var(--s-fg-3);
+    font-style: normal;
+    opacity: 0.32;
+    transform: translateY(var(--y));
+    transition: opacity 1.6s, color 1.6s;
+  }
+
+  &[data-tone="1"] i { color: var(--g-accent); }
+  &[data-tone="2"] i { color: var(--g-tint); }
+}
+
+/* touched: everything brightens for a moment */
+.atmosphere[data-burst] .column i {
+  opacity: 0.85;
+  transition-duration: 0.25s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atmosphere:is([data-kind="confetti"], [data-kind="snow"], [data-kind="petals"]) .column i {
+    animation: fall var(--duration) linear var(--delay) infinite;
+  }
+
+  .atmosphere[data-kind="hearts"] .column i {
+    animation: rise calc(var(--duration) * 1.3) linear var(--delay) infinite;
+  }
+
+  .atmosphere:is([data-kind="stars"], [data-kind="sparks"]) .column i {
+    animation: twinkle calc(var(--duration) / 3) ease-in-out var(--delay) infinite;
+  }
+}
+
+@keyframes fall {
+  0% { transform: translate(0, -6%); }
+  50% { transform: translate(0.7ch, 48%); }
+  100% { transform: translate(0, 102%); }
+}
+
+@keyframes rise {
+  0% { transform: translate(0, 102%); }
+  50% { transform: translate(-0.6ch, 50%); }
+  100% { transform: translate(0, -6%); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.6; }
+}
+
+/* ───────── the arrival: already all here, this only lets it land in order ───────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage:not([data-skipped]) {
+    & .kicker { animation: print 0.9s steps(24, end) 0.2s both; }
+    & .art { animation: land 1s var(--ease) 0.5s both; }
+    & .letter { animation: land 0.9s var(--ease) 0.9s both; }
+    & .message { animation: land 0.9s var(--ease) 1.5s both; }
+    & .signature { animation: land 0.9s var(--ease) 1.9s both; }
+    & .stamp { animation: print 0.8s steps(30, end) 2.4s both; }
+  }
+}
+
+@keyframes print {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ───────── the corner ───────── */
+
+.corner {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  padding: 0 1.25rem calc(1rem + env(safe-area-inset-bottom));
+  font-size: 0.75rem;
+}
+
+/* a bowl in the corner, for whoever notices */
+.noodles {
+  padding: 0.4rem;
+  color: var(--s-fg-3);
+  letter-spacing: -0.05em;
+  opacity: 0.35;
+  transition: opacity 0.3s, color 0.3s;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    opacity: 1;
+    color: var(--g-accent);
+  }
+}
+
+.noodleNote {
+  color: var(--g-tint);
+  font-style: italic;
+}
+
+.broken {
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  min-height: 100dvh;
+  padding: 2rem;
+  max-width: 44ch;
+  margin: 0 auto;
+  color: #c4bcab;
+  background: #050505;
+
+  & a {
+    color: #efe8d9;
+  }
+}
+
+/* ───────── a phone: one column, always ───────── */
+
+@media (max-width: 48rem) {
+  .stage[data-composition="split"] .inner,
+  .stage[data-composition="poster"] .inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "kicker"
+      "art"
+      "letter"
+      "stamp";
+  }
+
+  .stage[data-composition="poster"] .inner .kicker {
+    font-size: clamp(2rem, 11vw, 3.2rem);
+  }
+}

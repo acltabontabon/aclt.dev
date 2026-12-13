@@ -17,8 +17,10 @@
       } catch (e) {}
       // Motion is welcome: the portrait may wait for the page to come alive and assemble itself (src/terminal/Portrait.tsx).
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.motion = "";
-      // A greeting link: keep the page quiet until the greeting is decoded (src/skills/greet/View.tsx).
-      if (/^\/greet\/?$/.test(location.pathname) && /^#\d+z?\.[A-Za-z0-9_-]{8,}$/.test(location.hash)) {
+      // A greeting link: keep the page quiet until the greeting is decoded (src/skills/greet/Stage.tsx).
+      // After it opens, the payload moves out of the address into this tab's history entry (Stage.tsx).
+      var gift = location.hash || (history.state && typeof history.state.gift === "string" ? "#" + history.state.gift : "");
+      if (/^\/greet\/?$/.test(location.pathname) && /^#\d+z?\.[A-Za-z0-9_-]{8,}$/.test(gift)) {
         document.documentElement.dataset.transmission = "1";
         setTimeout(function () { delete document.documentElement.dataset.transmission; }, 8000);
       }

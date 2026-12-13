@@ -37,7 +37,16 @@ export const FALLBACKS = [
   "I could make something up. I've been told not to.",
 ];
 
-export const GREETINGS = ["Hello.", "Hi. The kettle's on.", "Hey. Ask me anything that's on this site."];
+/** Hello, back. Deadpan, short, and never the same twice in a row (picked by seed). */
+export const GREETINGS = [
+  "Hey, human. The noodles are warm.",
+  "A social interaction. Unexpected, but welcome.",
+  "Hello. Emotional intelligence initialized successfully.",
+  "Welcome. Productivity is entirely optional here.",
+  "Hey. What questionable side quest brings you here?",
+  "Hi. The kettle's on.",
+  "Hello. You've reached a personal runtime. Mostly noodles.",
+];
 
 /** Said when the same command is run again and again. Index = repeat count - 1. */
 export const REPEATS = [

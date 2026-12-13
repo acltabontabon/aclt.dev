@@ -7,8 +7,8 @@ import { copyText, download, useMounted } from "../hooks";
 import { isRecord, useStored } from "../lib/storage";
 import { Button, Choice, CopyButton, Note, TextField, Toolbar } from "../ui";
 import { greetingImage } from "./image";
-import { ARTS, decode, encode, LANGS, LIMITS, looksLikeGreeting, MAX_FRAGMENT, OCCASIONS, RELATIONS, TONES, validate, type ArtId, type DecodeError, type Greeting, type Lang, type Occasion, type Relation, type Tone } from "./payload";
-import Recipient from "./Recipient";
+import { ARTS, encode, LANGS, LIMITS, looksLikeGreeting, MAX_FRAGMENT, OCCASIONS, RELATIONS, TONES, validate, type ArtId, type DecodeError, type Greeting, type Lang, type Occasion, type Relation, type Tone } from "./payload";
+import { GreetingStage } from "./Stage";
 import { ART_LABEL, compose, LANG_LABEL, OCCASION_INFO, occasionInfo, TONE_INFO } from "./templates";
 import k from "../skills.module.css";
 import g from "./greet.module.css";
@@ -74,27 +74,14 @@ export default function GreetView({ command, args }: SkillViewProps) {
   const { block } = useBlock();
   const { prefs: runtime, setPrefs: setRuntime } = useTerminal();
   const mounted = useMounted();
-  const [received, setReceived] = useState<{ greeting: Greeting } | { error: DecodeError } | null>(null);
+  const [received, setReceived] = useState<{ error: DecodeError } | null>(null);
 
-  // A link with a greeting in its fragment opens straight into the greeting.
+  // A greeting link opens on its own page (Terminal hands it to Stage.tsx).
+  // One that is only shaped like one gets a note here.
   useEffect(() => {
     if (command !== "greet" || !block.id.startsWith("initial")) return;
     const fragment = window.location.hash;
-    const root = document.documentElement;
-    if (!looksLikeGreeting(fragment)) {
-      if (fragment.length > 1 && /^#\d/.test(fragment)) setReceived({ error: "malformed" });
-      delete root.dataset.transmission;
-      return;
-    }
-    let cancelled = false;
-    void decode(fragment).then((result) => {
-      if (cancelled) return;
-      setReceived(result.ok ? { greeting: result.greeting } : { error: result.error });
-      delete root.dataset.transmission;
-    });
-    return () => {
-      cancelled = true;
-    };
+    if (!looksLikeGreeting(fragment) && fragment.length > 1 && /^#\d/.test(fragment)) setReceived({ error: "malformed" });
   }, [command, block.id]);
 
   const word = (args[0] ?? "").toLowerCase();
@@ -141,8 +128,6 @@ export default function GreetView({ command, args }: SkillViewProps) {
 
   if (command === "wish") return <Wish />;
 
-  if (received && "greeting" in received) return <Recipient greeting={received.greeting} />;
-
   const regenerate = () => {
     setEdited(null);
     setSeed((Math.random() * 0xffffffff) >>> 0 || 1);
@@ -180,7 +165,7 @@ export default function GreetView({ command, args }: SkillViewProps) {
         <p className={k.muted}>Make a small greeting and send it as a link. It's made here, in your browser, and lives entirely inside the link: nothing is stored on any server.</p>
       </div>
 
-      {received && "error" in received && <Note tone="error">{BROKEN[received.error]}</Note>}
+      {received && <Note tone="error">{BROKEN[received.error]}</Note>}
 
       <div className={g.composer}>
         <Choice
@@ -252,7 +237,7 @@ export default function GreetView({ command, args }: SkillViewProps) {
 
         {preview && draft && mounted && (
           <div className={g.previewFrame}>
-            <Recipient greeting={draft} preview />
+            <GreetingStage greeting={draft} embedded />
           </div>
         )}
 

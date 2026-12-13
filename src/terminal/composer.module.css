@@ -243,7 +243,9 @@
   color: var(--fg-3);
   font-size: var(--fs-s);
   white-space: nowrap;
-  overflow: hidden;
+  /* clips sideways on a narrow screen; the steam above the bowl still has room */
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .pill {
@@ -275,8 +277,82 @@
   }
 }
 
+/*
+ * The bowl on the effort control, still steaming: a few faint wisps rise off
+ * it, more of them the hotter the effort. Choosing an effort serves a new
+ * bowl, which settles with a small bob and a puff.
+ */
 .pillBowl {
+  position: relative;
+  display: inline-block;
   letter-spacing: -0.05em;
+}
+
+.wisps {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 72%;
+  display: flex;
+  justify-content: center;
+  gap: 0.15ch;
+  height: 0.9em;
+  overflow: visible;
+  font-size: 0.75em;
+  line-height: 1;
+  pointer-events: none;
+
+  & > span {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wisps > span {
+    animation: wisp 3.6s ease-out infinite;
+  }
+  .wisps > span:nth-child(2) { animation-delay: 1.2s; }
+  .wisps > span:nth-child(3) { animation-delay: 2.4s; }
+
+  /* instant: barely warm. one wisp, now and then */
+  .pillBowl[data-heat="instant"] .wisps > span:not(:first-child) { display: none; }
+  .pillBowl[data-heat="instant"] .wisps > span { animation-duration: 5.5s; }
+  .pillBowl[data-heat="aldente"] .wisps > span:nth-child(3) { display: none; }
+  .pillBowl[data-heat="spicy"] .wisps > span { animation-duration: 2.4s; }
+  .pillBowl[data-heat="forbidden"] .wisps > span {
+    animation-duration: 2s;
+    color: var(--accent);
+  }
+
+  .pillBowl {
+    animation: serve 0.7s var(--ease) both;
+  }
+}
+
+@keyframes wisp {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0.35em);
+  }
+  25% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0.25ch, -0.55em);
+  }
+}
+
+@keyframes serve {
+  0% {
+    transform: translateY(-2px);
+  }
+  45% {
+    transform: translateY(1px);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 .pillFocus {

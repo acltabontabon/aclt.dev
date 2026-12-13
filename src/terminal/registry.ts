@@ -86,7 +86,7 @@ function skillView(skill: Skill, command: string): ComponentType<ViewProps> {
 /** The skills offered before anything is typed; the rest are a few letters away, and in /skills. */
 const MENU_SKILLS = new Set(["escape", "focus", "json", "greet"]);
 /** Skills that are workspaces: they get the wide column. */
-const WIDE_SKILLS = new Set(["escape", "leaves", "longweekends", "holidays", "json", "diff", "regex", "timezone", "meeting", "decide", "jwt", "cron", "base64", "hash", "epoch"]);
+const WIDE_SKILLS = new Set(["greet", "escape", "leaves", "longweekends", "holidays", "json", "diff", "regex", "timezone", "meeting", "decide", "jwt", "cron", "base64", "hash", "epoch"]);
 
 const skillCommands: CommandDef[] = SKILL_COMMANDS.map(({ skill, command }) => ({
   name: command.name,

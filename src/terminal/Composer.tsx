@@ -629,8 +629,14 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
             onClick={() => setPanel(panel === "effort" ? null : "effort")}
           >
             <span className="visually-hidden">Noodle effort: </span>
-            <span className={s.pillBowl} aria-hidden="true">
+            {/* keyed by effort: a new one bobs once and lets off a puff */}
+            <span key={effort.id} className={s.pillBowl} data-heat={effort.id} aria-hidden="true">
               {effort.bowl.trim()}
+              <span className={s.wisps}>
+                <span>~</span>
+                <span>~</span>
+                <span>~</span>
+              </span>
             </span>{" "}
             {effort.label}
           </button>

@@ -1,4 +1,6 @@
-import { Bowl } from "../art/Art";
+import { Art, Bowl } from "../art/Art";
+import { KITCHEN } from "../art/kitchen";
+import { useFrames } from "../art/motion";
 import { profile, projects } from "../content";
 import { EFFORTS, effortOf } from "../flavor/efforts";
 import { MODELS, modelOf } from "../flavor/models";
@@ -158,18 +160,28 @@ export function TopicView({ args }: ViewProps) {
   );
 }
 
+/** A bowl on the counter, steaming while someone says hello. */
+function HelloBowl() {
+  const frames = KITCHEN.aldente;
+  const frame = useFrames(frames.length, 700, true);
+  return <Art className={s.helloBowl} lines={frames[frame] ?? frames[0]} />;
+}
+
 export function GreetingView() {
   const { block } = useBlock();
   return (
-    <>
-      <Lead>{pick(GREETINGS, block.seed)}</Lead>
-      <Next label="try">
-        <Cmd chip to="/projects" />
-        <Cmd chip to="/about" />
-        <Cmd chip to="what have you been building?" />
-        <Cmd chip to="/help" />
-      </Next>
-    </>
+    <div className={s.hello}>
+      <HelloBowl />
+      <div className={s.helloText}>
+        <p className={s.helloLine}>{pick(GREETINGS, block.seed)}</p>
+        <p className={s.helloSub}>Ask about a project, borrow a skill, or just look around.</p>
+        <Next>
+          <Cmd chip to="/projects" />
+          <Cmd chip to="what have you been building?" />
+          <Cmd chip to="/skills" />
+        </Next>
+      </div>
+    </div>
   );
 }
 

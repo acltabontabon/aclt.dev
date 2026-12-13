@@ -5,7 +5,20 @@ import { SCENES, TOUCH_HINT } from "./scenes";
 import g from "./greet.module.css";
 
 /** An animated greeting scene. Tapping it does the one thing it does. */
-export default function Scene({ art, seed, running = true, label }: { art: ArtId; seed: number; running?: boolean; label: string }) {
+export default function Scene({
+  art,
+  seed,
+  running = true,
+  label,
+  onTouch,
+}: {
+  art: ArtId;
+  seed: number;
+  running?: boolean;
+  label: string;
+  /** Told each time the scene is touched (true) or reset (false). */
+  onTouch?: (touched: boolean) => void;
+}) {
   const tick = useTicker(170, running);
   const [touchedAt, setTouchedAt] = useState<number | null>(null);
   const touched = touchedAt !== null;
@@ -16,7 +29,10 @@ export default function Scene({ art, seed, running = true, label }: { art: ArtId
     <button
       type="button"
       className={g.scene}
-      onClick={() => setTouchedAt(touched ? null : tick)}
+      onClick={() => {
+        setTouchedAt(touched ? null : tick);
+        onTouch?.(!touched);
+      }}
       aria-label={`${label}. ${touched ? "Tap to reset." : `Tap to ${TOUCH_HINT[art]}.`}`}
     >
       <pre className={g.layerBase} aria-hidden="true">

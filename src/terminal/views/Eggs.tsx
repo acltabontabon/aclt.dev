@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 import { Art } from "../art/Art";
-import { prefersReducedMotion, useFrames } from "../art/motion";
-import { Cmd, KV, Lead, Next, P, Title } from "../present";
+import { prefersReducedMotion } from "../art/motion";
+import { Cmd, Lead, Next, P, Title } from "../present";
 import { useBlock } from "../context";
 import type { ViewProps } from "../types";
 import s from "../terminal.module.css";
@@ -11,42 +11,9 @@ import s from "../terminal.module.css";
  * type things to see what happens. Loaded on first use.
  */
 
-const STEAM = ["    ~    ~   ~    ", "   ~    ~    ~    ", "    ~   ~     ~   ", "     ~    ~  ~    "];
-const STEAM_2 = ["   ~    ~    ~    ", "    ~    ~  ~     ", "   ~   ~    ~     ", "    ~   ~   ~     "];
 
-function Noodles() {
-  const frame = useFrames(STEAM.length, 380, true);
-  return (
-    <>
-      <Art
-        className={s.eggArt}
-        label="A steaming bowl of noodles"
-        lines={[
-          STEAM[frame],
-          STEAM_2[frame],
-          " .______________. ",
-          "  \\ ≋≋≋≋≋≋≋≋≋≋ /  ",
-          "   \\ ≋≋≋≋≋≋≋≋ /   ",
-          "    `--------'    ",
-        ]}
-      />
-      <Lead>The reason behind all this engineering.</Lead>
-      <KV
-        rows={[
-          { k: "noodle dependency", v: "Critical" },
-          { k: "broth availability", v: "99.99%" },
-          { k: "production readiness", v: "Al dente" },
-          { k: "funding model", v: "Writing code" },
-          { k: "nutritional review", v: "Deferred indefinitely" },
-        ]}
-      />
-      <Next>
-        <Cmd chip to="why noodles?" />
-        <Cmd chip to="/effort" />
-      </Next>
-    </>
-  );
-}
+/** /noodles is a whole small place of its own; it loads only when someone walks in. */
+const NoodleShop = lazy(() => import("../noodles/Shop"));
 
 const SERVICES = ["problem", "gateway", "auth", "users", "orders", "cart", "billing", "email", "search", "notify", "audit", "config", "tracing"];
 const PER_ROW = 4;
@@ -301,7 +268,7 @@ function Text({ name, args }: { name: string; args: string[] }) {
 }
 
 export default function Eggs({ name, args }: ViewProps & { name: string }) {
-  if (name === "noodles") return <Noodles />;
+  if (name === "noodles") return <NoodleShop />;
   if (name === "microservices") return <Microservices />;
   if (name === "game") return <Game />;
   if (name === "forbidden") return <Forbidden />;

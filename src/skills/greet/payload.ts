@@ -213,3 +213,13 @@ export async function decode(fragment: string): Promise<{ ok: true; greeting: Gr
 export function looksLikeGreeting(fragment: string): boolean {
   return /^#?\d+z?\.[A-Za-z0-9_-]{8,}$/.test(fragment) && fragment.length <= MAX_FRAGMENT + 1;
 }
+
+/**
+ * Where a greeting link's payload is: in the address bar when the link is
+ * first opened, in this tab's history entry once the page has tidied the
+ * address (Stage.tsx). Browser only.
+ */
+export function giftFragment(): string {
+  const kept = (window.history.state as { gift?: unknown } | null)?.gift;
+  return window.location.hash || (typeof kept === "string" ? `#${kept}` : "");
+}
