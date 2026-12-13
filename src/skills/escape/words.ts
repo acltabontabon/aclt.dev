@@ -1,0 +1,65 @@
+import { dateOf, MONTHS, monthOf, WEEKDAYS, weekday, yearOf } from "../lib/days";
+
+/**
+ * The few sentences and labels the escape view writes, kept apart from the
+ * components so they can be tested and so they never drift from the numbers
+ * they describe.
+ */
+
+/** "Sat 19 Dec – Sun 3 Jan 2027"; both years when it crosses one. */
+export function spanLabel(start: number, end: number): string {
+  const part = (day: number, withYear: boolean) => `${WEEKDAYS[weekday(day)]} ${dateOf(day)} ${MONTHS[monthOf(day) - 1]}${withYear ? ` ${yearOf(day)}` : ""}`;
+  return start === end ? part(start, true) : `${part(start, yearOf(start) !== yearOf(end))} – ${part(end, true)}`;
+}
+
+/** "Mon 21 – Wed 23 Dec", "Wed 30 Dec – Fri 1 Jan" */
+export function runLabel([a, b]: [number, number]): string {
+  const day = (d: number) => `${WEEKDAYS[weekday(d)]} ${dateOf(d)}`;
+  if (a === b) return `${day(a)} ${MONTHS[monthOf(a) - 1]}`;
+  if (monthOf(a) === monthOf(b)) return `${day(a)} – ${day(b)} ${MONTHS[monthOf(b) - 1]}`;
+  return `${day(a)} ${MONTHS[monthOf(a) - 1]} – ${day(b)} ${MONTHS[monthOf(b) - 1]}`;
+}
+
+/** Weekdays Monday first, 0 = Sunday. */
+export const ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+/** "Mon–Fri", "Mon–Sat", "Sun Tue Thu" */
+export function workweekLabel(workdays: readonly number[]): string {
+  const set = new Set(workdays);
+  const monday = ORDER.filter((d) => set.has(d));
+  const contiguous = monday.length > 1 && monday.every((d, i) => i === 0 || ORDER.indexOf(d) === ORDER.indexOf(monday[i - 1]) + 1);
+  return contiguous ? `${WEEKDAYS[monday[0]]}–${WEEKDAYS[monday[monday.length - 1]]}` : monday.map((d) => WEEKDAYS[d]).join(" ");
+}
+
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const WORDS = ["", "One", "Two", "Three", "Four"];
+
+/**
+ * The one thing worth knowing about the next credit, or the last one. Never
+ * more than two short sentences, and only facts read off the ruler.
+ */
+export function insight(points: readonly { days: number; spent: number }[], budget: number): string[] {
+  const lines: string[] = [];
+  const here = points[budget];
+  if (!here) return lines;
+  if (budget > 0 && here.spent < budget) {
+    const spare = budget - here.spent;
+    lines.push(`${here.spent === 0 ? "None" : `Only ${here.spent}`} of your ${plural(budget, "credit")} ${here.spent === 1 ? "is" : "are"} needed; ${spare === 1 ? "the other one buys" : `the other ${spare} buy`} nothing more here.`);
+  } else if (budget > 1 && points[budget - 1].days === here.days) {
+    lines.push(`One fewer credit gets the same ${here.days} days.`);
+  }
+  for (let k = 1; k <= 4 && budget + k < points.length; k++) {
+    const gain = points[budget + k].days - here.days;
+    if (gain >= 2 * k + 1) {
+      lines.push(`${WORDS[k]} more credit${k > 1 ? "s" : ""} would buy ${gain} more days.`);
+      return lines;
+    }
+  }
+  const next = points[budget + 1];
+  if (next && lines.length === 0) {
+    const gain = next.days - here.days;
+    lines.push(gain === 0 ? "One more credit buys nothing more here. Keep it." : `One more credit buys ${plural(gain, "more day")}.`);
+  }
+  return lines;
+}
+

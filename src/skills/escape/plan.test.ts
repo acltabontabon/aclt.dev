@@ -2,9 +2,18 @@ import { describe, expect, it } from "vitest";
 import { HOLIDAYS, type Holiday } from "../holidays/data";
 import { dayOf, fromDay, isLeapYear, toDay, weekday } from "../lib/days";
 import { calendar } from "../lib/ics";
+import { datesText, icsFor } from "./export";
+import { rangeFor } from "./range";
 import {
   allocate,
+  breakdown,
+  choose,
   classify,
+  curve,
+  explore,
+  opportunity,
+  prepare,
+  STRATEGIES,
   compatible,
   efficiency,
   efficient,
@@ -205,5 +214,152 @@ describe("calendar export", () => {
     expect(text).toContain("DTEND;VALUE=DATE:20270104\r\n");
     expect(text).toContain("SUMMARY:Away\\, allegedly\\; back soon");
     expect(text.split("\r\n").every((line) => new TextEncoder().encode(line).length <= 75)).toBe(true);
+  });
+});
+
+describe("one preparation for every budget", () => {
+  const from = d("2026-12-14");
+  const to = d("2027-12-31");
+  const prepared = prepare(PH, from, to, 15);
+
+  it("chooses exactly what a plan prepared for that budget alone chooses", () => {
+    for (const { id } of STRATEGIES) {
+      for (const budget of [0, 1, 2, 3, 5, 8, 15]) {
+        const alone = plan({ rules: PH, from, to, budget, strategy: id });
+        const shared = choose(prepared, budget, id);
+        expect(shared.chosen.map(iso), `${id} ${budget}`).toEqual(alone.chosen.map(iso));
+        expect(shared.totalDays).toBe(alone.totalDays);
+        expect(shared.leaveUsed).toBe(alone.leaveUsed);
+      }
+    }
+  });
+
+  it("never spends more than the budget, never double-books a day, and adds up", () => {
+    for (const { id } of STRATEGIES) {
+      for (let budget = 0; budget <= 15; budget++) {
+        const c = choose(prepared, budget, id);
+        expect(c.leaveUsed).toBeLessThanOrEqual(id === "zero" ? 0 : budget);
+        const all = c.chosen.flatMap((w) => Array.from({ length: w.length }, (_, i) => w.start + i));
+        expect(new Set(all).size).toBe(all.length);
+        expect(c.totalDays).toBe(all.length);
+      }
+    }
+  });
+
+  it("refuses a budget it wasn't prepared for instead of quietly missing breaks", () => {
+    expect(() => choose(prepared, 16, "ghost")).toThrow(RangeError);
+  });
+
+  it("draws a credit ruler that never goes down for the longest break or the whole year", () => {
+    for (const id of ["ghost", "annual"] as const) {
+      const points = curve(prepared, id);
+      expect(points).toHaveLength(16);
+      for (let b = 1; b < points.length; b++) expect(points[b].days).toBeGreaterThanOrEqual(points[b - 1].days);
+      for (let b = 0; b < points.length; b++) expect(points[b].spent).toBeLessThanOrEqual(b);
+    }
+    const free = curve(prepared, "zero");
+    expect(new Set(free.map((p) => p.days)).size).toBe(1);
+    expect(free.every((p) => p.spent === 0)).toBe(true);
+  });
+
+  it("finds the Christmas bridge from a single click on a working day inside it", () => {
+    const w = explore(prepared.candidates, d("2026-12-28"), 2)!;
+    expect(iso(w)).toEqual(["2026-12-24", "2027-01-03"]);
+    expect(w.leave).toContain(d("2026-12-28"));
+  });
+
+  it("prefers a free break around a day that is already off", () => {
+    const w = explore(prepared.candidates, d("2027-03-26"), 5)!; // Good Friday 2027
+    expect(w.leave).toHaveLength(0);
+    expect(iso(w)).toEqual(["2027-03-25", "2027-03-28"]);
+  });
+
+  it("explores nothing on a date leave can't be filed on, or beyond the budget", () => {
+    const rules: CalendarRules = { ...PH, blocked: [d("2027-06-16")] };
+    const blocked = prepare(rules, from, to, 5);
+    expect(explore(blocked.candidates, d("2027-06-16"), 5)).toBeUndefined();
+    expect(explore(prepared.candidates, d("2027-06-16"), 0)).toBeUndefined();
+  });
+
+  it("scores working days next to holidays above ordinary ones", () => {
+    const value = opportunity(prepared.candidates, 5);
+    // Mon 28 Dec 2026 bridges Christmas and New Year; Wed 16 Jun 2027 bridges nothing
+    expect(value.get(d("2026-12-28"))!).toBeGreaterThan(value.get(d("2027-06-16"))!);
+    expect(value.has(d("2027-03-27"))).toBe(false); // Black Saturday is already off
+  });
+
+  it("explains a break with parts that add up to its length", () => {
+    const best = choose(prepared, 2, "ghost").pick!;
+    const parts = breakdown(best, prepared.days);
+    expect(parts).toMatchObject({ leave: 2, rest: 4, holidays: 5, tentative: 0 });
+    expect(parts.leave + parts.rest + parts.holidays).toBe(best.length);
+    expect(parts.names).toEqual(["Christmas Eve", "Christmas Day", "Rizal Day", "Last Day of the Year", "New Year's Day"]);
+  });
+
+  it("respects a six-day workweek and the employer's own calendar", () => {
+    const rules: CalendarRules = { workdays: [1, 2, 3, 4, 5, 6], holidays: HOLIDAYS, overrides: { "2027-03-27": "work", "2027-12-27": "off" } };
+    const six = prepare(rules, d("2027-01-01"), d("2027-12-31"), 5);
+    for (const w of six.candidates) {
+      for (const day of w.leave) expect(six.days.find((x) => x.day === day)!.off).toBe(false);
+    }
+    const sat = six.days.find((x) => x.day === d("2027-03-27"))!;
+    expect(sat.off).toBe(false);
+    expect(six.days.find((x) => x.day === d("2027-12-27"))!.kind).toBe("company-off");
+  });
+});
+
+describe("tentative holidays", () => {
+  const tentative: Holiday = { date: "2028-01-03", name: "Maybe Day", type: "special-non-working", status: "tentative", source: "test" };
+  const rules: CalendarRules = { workdays: MON_TO_FRI, holidays: [tentative], includeTentative: true };
+
+  it("marks every break that leans on one, and names it in the breakdown", () => {
+    const prepared = prepare(rules, d("2027-12-27"), d("2028-01-10"), 0);
+    const leaning = prepared.natural.find((w) => w.start <= d("2028-01-03") && w.end >= d("2028-01-03"))!;
+    expect(leaning.tentative).toBe(true);
+    expect(breakdown(leaning, prepared.days).tentative).toBe(1);
+    expect(datesText([leaning])).toMatch(/isn't proclaimed yet/);
+  });
+});
+
+describe("exports", () => {
+  const prepared = prepare(PH, d("2026-12-14"), d("2027-12-31"), 5);
+  const chosen = choose(prepared, 5, "annual");
+
+  it("writes one event per recommended break, spanning exactly its days", () => {
+    const text = icsFor(chosen.chosen, chosen.longest, Date.UTC(2026, 11, 14));
+    const starts = [...text.matchAll(/DTSTART;VALUE=DATE:(\d{8})/g)].map((m) => m[1]);
+    const ends = [...text.matchAll(/DTEND;VALUE=DATE:(\d{8})/g)].map((m) => m[1]);
+    const compact = (day: number) => fromDay(day).replace(/-/g, "");
+    expect(starts).toEqual(chosen.chosen.map((w) => compact(w.start)));
+    expect(ends).toEqual(chosen.chosen.map((w) => compact(w.end + 1)));
+  });
+
+  it("copies the same leave dates the plan files", () => {
+    const text = datesText(chosen.chosen);
+    expect(text.split("\n")).toHaveLength(chosen.chosen.length);
+    for (const w of chosen.chosen) expect(text).toContain(`(${w.leave.length} credit`);
+  });
+});
+
+describe("the range", () => {
+  it("stops the next 12 months where the proclamations stop", () => {
+    const r = rangeFor([], {}, d("2027-06-01"));
+    expect(fromDay(r.from)).toBe("2027-06-01");
+    expect(fromDay(r.to)).toBe("2027-12-31");
+    expect(r.notes.join(" ")).toMatch(/2028 aren't proclaimed/);
+  });
+
+  it("starts today, never in the past, and flags the unproclaimed years", () => {
+    const r = rangeFor(["2027"], {}, d("2027-03-10"));
+    expect(fromDay(r.from)).toBe("2027-03-10");
+    expect(r.year).toBe(2027);
+    const later = rangeFor(["2030"], {}, d("2027-03-10"));
+    expect(later.unproclaimed).toBe(true);
+    expect(later.caveats.join(" ")).toMatch(/weekends only/);
+    expect(rangeFor(["2026"], {}, d("2027-03-10")).caveats.join(" ")).toMatch(/in the past/);
+  });
+
+  it("mentions the holidays still waiting for their own proclamation", () => {
+    expect(rangeFor(["2027"], {}, d("2026-12-14")).notes.join(" ")).toMatch(/Eid'l Fitr and Eid'l Adha 2027/);
   });
 });

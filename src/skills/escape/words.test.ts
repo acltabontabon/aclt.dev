@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { toDay } from "../lib/days";
+import { monthAxis, monthsBetween, nextHoliday, weekShape } from "./calendar";
+import { runs } from "./marks";
+import { insight, spanLabel, workweekLabel } from "./words";
+import type { Window } from "./plan";
+
+const d = toDay;
+const pts = (...days: number[]) => days.map((n, b) => ({ days: n, spent: b }));
+
+describe("the credit ruler's one sentence", () => {
+  it("points at the next big step, however many credits away", () => {
+    expect(insight(pts(0, 6, 11, 12, 13, 16), 1)).toEqual(["One more credit would buy 5 more days."]);
+    expect(insight(pts(0, 6, 11, 12, 13, 20), 3)).toEqual(["Two more credits would buy 8 more days."]);
+  });
+
+  it("says plainly when the next credit buys little or nothing", () => {
+    expect(insight(pts(0, 6, 7), 1)).toEqual(["One more credit buys 1 more day."]);
+    expect(insight(pts(0, 6, 6), 1)).toEqual(["One more credit buys nothing more here. Keep it."]);
+  });
+
+  it("notices credits that change nothing", () => {
+    const flat = [
+      { days: 0, spent: 0 },
+      { days: 6, spent: 1 },
+      { days: 6, spent: 1 },
+    ];
+    expect(insight(flat, 2)[0]).toBe("Only 1 of your 2 credits is needed; the other one buys nothing more here.");
+    expect(insight(pts(0, 6, 9, 9, 10), 3)[0]).toBe("One fewer credit gets the same 9 days.");
+  });
+});
+
+describe("labels", () => {
+  it("writes ranges with the year once, or twice across New Year", () => {
+    expect(spanLabel(d("2027-03-25"), d("2027-03-28"))).toBe("Thu 25 Mar – Sun 28 Mar 2027");
+    expect(spanLabel(d("2026-12-24"), d("2027-01-03"))).toBe("Thu 24 Dec 2026 – Sun 3 Jan 2027");
+  });
+
+  it("names a workweek the way people say it", () => {
+    expect(workweekLabel([1, 2, 3, 4, 5])).toBe("Mon–Fri");
+    expect(workweekLabel([1, 2, 3, 4, 5, 6])).toBe("Mon–Sat");
+    expect(workweekLabel([0, 2, 4])).toBe("Tue Thu Sun");
+  });
+
+  it("groups leave into the runs it's filed as", () => {
+    expect(runs([21, 22, 23, 28, 29])).toEqual([
+      [21, 23],
+      [28, 29],
+    ]);
+  });
+});
+
+describe("calendar drawing", () => {
+  it("lists every month a range touches, across a year boundary", () => {
+    const rows = monthsBetween(d("2026-12-14"), d("2027-02-01"));
+    expect(rows).toEqual([
+      { year: 2026, month: 12 },
+      { year: 2027, month: 1 },
+      { year: 2027, month: 2 },
+    ]);
+  });
+
+  it("counts break days per week, never more than seven", () => {
+    const weeks = { first: d("2026-12-14"), count: 4 };
+    const w = { start: d("2026-12-19"), end: d("2027-01-03") } as Window;
+    expect(weekShape([w], weeks)).toEqual([2, 7, 7, 0]);
+    expect(monthAxis(weeks)).toEqual(["", "", "J", ""]);
+  });
+
+  it("finds the next day off, skipping special working days", () => {
+    expect(nextHoliday(d("2027-02-20"))?.name).toBe("Maundy Thursday");
+  });
+});

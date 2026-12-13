@@ -1,0 +1,273 @@
+import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { dateOf, dayOf, daysInMonth, MONTHS } from "../lib/days";
+import type { MonthRow } from "./calendar";
+import type { DayInfo, Window } from "./plan";
+import { describeDay, GLYPH, kindLabel, longDate, markOf, mondayIndex, shortName, type Mark } from "./marks";
+import { spanLabel } from "./words";
+import s from "./escape.module.css";
+
+/**
+ * The year as a wall planner: a row per month, every row shifted so the
+ * weekdays line up, which turns the weekends into vertical stripes running
+ * through the year. Holidays sit in them like knots; the breaks of the plan
+ * are lit bands. Working days where a credit buys a lot are drawn heavier,
+ * so the opportunities show before anyone asks. Point at any day to see the
+ * best break around it; choose it to look at it close up.
+ */
+
+const COLUMNS = 37; // a month starting on Sunday, with 31 days, reaches column 37
+const HEADER = Array.from({ length: COLUMNS }, (_, i) => "MTWTFSS"[i % 7]);
+/** Weekday of a Monday-first column. */
+const weekdayOfColumn = (i: number) => (i + 1) % 7;
+
+type Band = { w: Window; kind: "plan" | "focus" | "preview" };
+
+export function Year({
+  byDay,
+  rows,
+  chosen,
+  focused,
+  explore,
+  opportunity,
+  today,
+  from,
+  to,
+  onPick,
+  restWord,
+  workdays,
+  names,
+  holidaysOnly = false,
+  legend,
+}: {
+  byDay: ReadonlyMap<number, DayInfo>;
+  rows: readonly MonthRow[];
+  chosen: readonly Window[];
+  focused?: Window;
+  explore: (day: number) => Window | undefined;
+  opportunity: ReadonlyMap<number, number>;
+  today: number;
+  /** Breaks may start from `from` to `to`; the rest is drawn quieter. */
+  from: number;
+  to: number;
+  onPick: (day: number) => void;
+  restWord: string;
+  /** Working weekdays, 0 = Sunday: the other columns are drawn as rest. */
+  workdays: readonly number[];
+  /** Holiday names beside each month. */
+  names: boolean;
+  /** The holidays perspective: no breaks, no opportunities. */
+  holidaysOnly?: boolean;
+  legend?: ReactNode;
+}) {
+  const id = useId();
+  const [hover, setHover] = useState<number | null>(null);
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [active, setActive] = useState(false);
+  const pointed = hover ?? (active ? cursor : null);
+
+  const leave = useMemo(() => new Set(holidaysOnly ? [] : chosen.flatMap((w) => w.leave)), [chosen, holidaysOnly]);
+  const inPlan = useMemo(() => {
+    const map = new Map<number, Window>();
+    if (!holidaysOnly) for (const w of chosen) for (let d = w.start; d <= w.end; d++) map.set(d, w);
+    return map;
+  }, [chosen, holidaysOnly]);
+
+  const preview = useMemo(() => {
+    if (pointed === null || holidaysOnly) return undefined;
+    return inPlan.get(pointed) ?? explore(pointed);
+  }, [pointed, inPlan, explore, holidaysOnly]);
+
+  const bandOf = (day: number): Band | undefined => {
+    if (holidaysOnly) return undefined;
+    if (preview && day >= preview.start && day <= preview.end && !inPlan.has(day)) return { w: preview, kind: "preview" };
+    const w = inPlan.get(day);
+    if (!w) return undefined;
+    const lit = (focused && focused.start === w.start) || (preview && preview.start === w.start);
+    return { w, kind: lit ? "focus" : "plan" };
+  };
+
+  const first = dayOf(rows[0].year, rows[0].month, 1);
+  const last = dayOf(rows[rows.length - 1].year, rows[rows.length - 1].month, daysInMonth(rows[rows.length - 1].year, rows[rows.length - 1].month));
+  const move = (day: number) => {
+    const next = Math.min(Math.max(day, Math.max(first, today)), last);
+    setCursor(next);
+    document.getElementById(`${id}-${next}`)?.scrollIntoView({ block: "nearest" });
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    const at = cursor ?? Math.max(from, today);
+    const step: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 };
+    if (event.key in step) {
+      event.preventDefault();
+      move(at + step[event.key]);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      move(Math.max(from, today));
+    } else if (event.key === "End") {
+      event.preventDefault();
+      move(to);
+    } else if ((event.key === "Enter" || event.key === " ") && cursor !== null) {
+      event.preventDefault();
+      onPick(cursor);
+    }
+  };
+
+  const readout = (() => {
+    if (pointed === null) return legend;
+    const info = byDay.get(pointed);
+    if (!info) return longDate(pointed);
+    const mark = markOf(info, leave);
+    const parts: ReactNode[] = [<b key="d">{longDate(pointed)}</b>, kindLabel(info, mark, restWord)];
+    if (pointed < today) parts.push("already behind you");
+    else if (!holidaysOnly) {
+      const inside = inPlan.get(pointed);
+      if (inside) parts.push(`part of ${spanLabel(inside.start, inside.end)}, ${inside.length} days`);
+      else if (preview)
+        parts.push(
+          <span key="p" className={s.readPreview}>
+            best break here: {spanLabel(preview.start, preview.end)}, {preview.length} days for {preview.leave.length === 0 ? "no leave" : `${preview.leave.length} leave`}
+          </span>,
+        );
+      else if (!info.off) parts.push(info.blocked ? "leave can't be filed" : "no break within your credits reaches this day");
+    }
+    return parts.map((part, i) => (
+      <span key={i}>
+        {i > 0 && <span className={s.sep}> · </span>}
+        {part}
+      </span>
+    ));
+  })();
+
+  return (
+    <div className={s.year}>
+      <div
+        className={s.planner}
+        data-holidays={holidaysOnly || undefined}
+        role="grid"
+        aria-label={holidaysOnly ? "The year's holidays, a row per month" : "The year, a row per month. Arrow keys move between days; Enter shows the best break around one."}
+        aria-activedescendant={active && cursor !== null ? `${id}-${cursor}` : undefined}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onFocus={() => {
+          setActive(true);
+          if (cursor === null) setCursor(focused?.start ?? Math.max(from, today));
+        }}
+        onBlur={() => setActive(false)}
+        onPointerLeave={() => setHover(null)}
+      >
+        <div className={s.row} role="row" data-head>
+          <span className={s.rowLabel} role="columnheader" />
+          {HEADER.map((letter, i) => (
+            <span key={i} className={s.head} data-rest={!workdays.includes(weekdayOfColumn(i)) || undefined} role="columnheader" aria-hidden="true">
+              {letter}
+            </span>
+          ))}
+        </div>
+        {rows.map(({ year, month }) => {
+          const start = dayOf(year, month, 1);
+          const count = daysInMonth(year, month);
+          const offset = mondayIndex(start);
+          const holidays: { day: number; name: string; tentative: boolean }[] = [];
+          const cells: ReactNode[] = [];
+          for (let c = 0; c < offset; c++) cells.push(<span key={`pad${c}`} className={s.pad} />);
+          for (let n = 0; n < count; n++) {
+            const day = start + n;
+            const info = byDay.get(day);
+            if (!info) {
+              cells.push(<span key={day} className={s.pad} />);
+              continue;
+            }
+            const mark: Mark = markOf(info, leave);
+            if (info.holiday && info.holiday.type !== "special-working" && (info.off || info.tentative || leave.has(day)))
+              holidays.push({ day, name: info.holiday.name, tentative: info.tentative });
+            const band = bandOf(day);
+            const value = opportunity.get(day) ?? 0;
+            const heavy = !holidaysOnly && mark === "work" && day >= today && value >= 3;
+            const glyph = heavy ? "•" : GLYPH[mark];
+            const prev = band && day - 1 >= band.w.start && dateOf(day) !== 1;
+            const next = band && day + 1 <= band.w.end && n < count - 1;
+            cells.push(
+              <span
+                key={day}
+                id={`${id}-${day}`}
+                role="gridcell"
+                className={s.day}
+                data-mark={mark}
+                data-heavy={heavy || undefined}
+                data-past={day < today || undefined}
+                data-out={day < from || day > to || undefined}
+                data-band={band?.kind}
+                data-l={band && !prev ? "" : undefined}
+                data-r={band && !next ? "" : undefined}
+                data-cursor={active && cursor === day ? "" : undefined}
+                data-today={day === today || undefined}
+                style={band ? ({ "--k": day - band.w.start } as CSSProperties) : undefined}
+                aria-label={describeDay(info, mark, restWord)}
+                aria-selected={band?.kind === "focus" || undefined}
+                onPointerEnter={(event) => event.pointerType === "mouse" && setHover(day)}
+                onClick={() => {
+                  setCursor(day);
+                  onPick(day);
+                }}
+              >
+                {glyph}
+              </span>,
+            );
+          }
+          for (let c = offset + count; c < COLUMNS; c++) cells.push(<span key={`end${c}`} className={s.pad} />);
+          return (
+            <div key={`${year}-${month}`} className={s.row} role="row">
+              <span className={s.rowLabel} role="rowheader">
+                {MONTHS[month - 1]}
+                {(month === 1 || (year === rows[0].year && month === rows[0].month)) && <span className={s.rowYear}> {String(year).slice(2)}</span>}
+              </span>
+              {cells}
+              {names && (
+                <span className={s.names} aria-hidden="true">
+                  {holidays.map((h, i) => (
+                    <span key={h.day} title={h.name}>
+                      {i > 0 && <span className={s.sep}> · </span>}
+                      <span className={s.nameDay}>{dateOf(h.day)}</span> {shortName(h.name)}
+                      {h.tentative && "?"}
+                    </span>
+                  ))}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p className={s.readout} aria-live={active ? "polite" : "off"}>
+        {readout}
+      </p>
+    </div>
+  );
+}
+
+/** The key to the glyphs, only for the kinds actually on screen. */
+export function Legend({ marks, heavy, restWord }: { marks: ReadonlySet<Mark>; heavy: boolean; restWord: string }) {
+  const items: [Mark | "heavy", string, string][] = [
+    ["leave", GLYPH.leave, "file leave"],
+    ["holiday", GLYPH.holiday, "holiday"],
+    ["tentative", GLYPH.tentative, "not proclaimed yet"],
+    ["company", GLYPH.company, "company day off"],
+    ["rest", GLYPH.rest, restWord],
+    ["work", GLYPH.work, "working day"],
+    ["heavy", "•", "one credit here buys 3+ days"],
+    ["special", GLYPH.special, "special working day"],
+    ["blocked", GLYPH.blocked, "no leave"],
+  ];
+  return (
+    <span className={s.legend}>
+      {items
+        .filter(([mark]) => (mark === "heavy" ? heavy : marks.has(mark)))
+        .map(([mark, glyph, label]) => (
+          <span key={mark} data-mark={mark === "heavy" ? "work" : mark} data-heavy={mark === "heavy" || undefined}>
+            <span className={s.legendGlyph} aria-hidden="true">
+              {glyph}
+            </span>{" "}
+            {label}
+          </span>
+        ))}
+    </span>
+  );
+}

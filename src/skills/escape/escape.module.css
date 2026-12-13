@@ -1,0 +1,1173 @@
+/*
+ * The Strategic Disappearance Plan. Three colours carry meaning and nothing
+ * else does: sage is leave you file (what it costs), brass is a holiday (what
+ * the calendar gives), warm grey is a rest day (what was always yours).
+ * Everything else is ivory, grey and space.
+ */
+
+.escape {
+  --leave: var(--sage);
+  --gift: var(--accent);
+  --restc: var(--fg-3);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.75rem;
+  min-width: 0;
+}
+
+.dim {
+  color: var(--fg-3);
+}
+
+.sep {
+  color: var(--hair);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 0.28em;
+  cursor: pointer;
+  transition: color 0.15s, text-decoration-color 0.15s;
+
+  &:hover {
+    color: var(--fg);
+    text-decoration-color: var(--fg-3);
+  }
+}
+
+.footnote {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+
+  & a {
+    color: var(--fg-2);
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.28em;
+  }
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.flavor {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  font-style: italic;
+}
+
+.waiting {
+  min-height: 12rem;
+}
+
+/* ── the numbers and the ruler ─────────────────────────────────────────── */
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 2.5rem 6ch;
+
+  &[data-single] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 52rem) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 1.6ch;
+  row-gap: 0.1rem;
+}
+
+.figure {
+  display: contents;
+}
+
+.num {
+  justify-self: end;
+  font-size: clamp(3.25rem, 10cqi, 6rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 200;
+  letter-spacing: -0.07em;
+  line-height: 0.98;
+
+  [data-kind="leave"] > & {
+    color: var(--leave);
+  }
+
+  [data-kind="free"] > & {
+    color: var(--fg);
+    font-weight: 300;
+  }
+}
+
+.unit {
+  min-width: 0;
+  color: var(--fg-2);
+  font-size: clamp(1.05rem, 2.7cqi, 1.6rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+
+  [data-kind="free"] > & {
+    color: var(--fg);
+  }
+}
+
+.dagger {
+  color: var(--gift);
+  font-size: 0.6em;
+}
+
+.heroNote {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--fg-3);
+
+  & p {
+    margin: 0;
+  }
+}
+
+.caveat {
+  max-width: 56ch;
+  color: var(--sand);
+  font-size: var(--fs-s);
+}
+
+.ruler {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.rulerHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 2ch;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.rulerRead {
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  border-radius: 2px;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+
+  &:focus-visible {
+    outline: 1px solid var(--fg-3);
+    outline-offset: 6px;
+  }
+}
+
+.col {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.colWell {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 4.75rem;
+}
+
+/* a segmented meter: crisp at any size, and it moves when the strategy does */
+.colBar {
+  width: min(62%, 1.6rem);
+  height: max(3px, calc(var(--h) * 100%));
+  background: repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 5px);
+  color: var(--hair);
+  transition:
+    height 0.45s var(--ease),
+    color 0.2s;
+
+  [data-state="below"] & {
+    color: color-mix(in srgb, var(--leave) 55%, transparent);
+  }
+
+  [data-state="on"] & {
+    color: var(--leave);
+  }
+
+  [data-hover] & {
+    color: var(--fg-2);
+  }
+
+  [data-state="on"][data-hover] & {
+    color: var(--leave);
+  }
+}
+
+.colNum {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+
+  [data-state="on"] > & {
+    color: var(--leave);
+    font-weight: 600;
+  }
+
+  [data-idle] & {
+    color: var(--hair);
+  }
+}
+
+.rulerNote {
+  min-height: 1.7em;
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+
+  [data-idle] & {
+    color: var(--fg-3);
+  }
+}
+
+/* ── the lens: one break, close up ─────────────────────────────────────── */
+
+.lensWrap {
+  scroll-margin-top: calc(var(--bar-h) + 1.5rem);
+}
+
+.lens {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.lensHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+}
+
+.lensKicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 3ch;
+  margin: 0;
+  color: var(--gift);
+  font-size: var(--fs-s);
+}
+
+.lensRange {
+  margin: 0;
+  color: var(--fg);
+  font-size: clamp(1.4rem, 3.6cqi, 2.15rem);
+  font-weight: 350;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.sum {
+  margin: 0;
+  color: var(--hair);
+  font-variant-numeric: tabular-nums;
+
+  & [data-part="leave"] {
+    color: var(--leave);
+  }
+
+  & [data-part="rest"] {
+    color: var(--fg-2);
+  }
+
+  & [data-part="holiday"] {
+    color: var(--gift);
+  }
+
+  & [data-part="total"] {
+    color: var(--fg);
+    font-weight: 600;
+  }
+}
+
+.itinerary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 3ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1ch;
+  padding: 0.1rem 0 0.2rem;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+
+  &:hover {
+    color: var(--fg-2);
+  }
+
+  &[aria-current] {
+    border-bottom-color: var(--leave);
+    color: var(--fg);
+  }
+}
+
+.stopLen {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.ticks {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 0.6ch;
+
+  & > i {
+    width: 3px;
+    height: 0.7em;
+    background: var(--leave);
+    opacity: 0.85;
+  }
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 8ch));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &[data-weeks] {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    row-gap: 0.75rem;
+    max-width: 64ch;
+
+    & .cell:first-child {
+      grid-column-start: var(--wd);
+    }
+
+    & .cellDate {
+      font-size: clamp(1rem, 3.5cqi, 1.6rem);
+    }
+  }
+}
+
+@container (max-width: 44rem) {
+  .strip {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    row-gap: 0.75rem;
+
+    & .cell:first-child {
+      grid-column-start: var(--wd);
+    }
+
+    & .cellDate {
+      font-size: clamp(1rem, 5.5cqi, 1.6rem);
+    }
+  }
+}
+
+.cell {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  color: var(--fg-3);
+  cursor: default;
+}
+
+.cellMonth {
+  justify-self: start;
+  min-height: 1.6em;
+  padding-left: 0.4ch;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.cellWd {
+  color: var(--hair);
+  font-size: var(--fs-xs);
+
+  [data-in] > & {
+    color: var(--fg-3);
+  }
+}
+
+.cellDate {
+  color: var(--hair);
+  font-size: clamp(1rem, calc(100cqi / var(--n) * 0.36), 1.75rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+
+  [data-in] > & {
+    color: var(--fg-2);
+  }
+
+  [data-in][data-mark="leave"] > & {
+    color: var(--leave);
+    font-weight: 450;
+  }
+
+  [data-in]:is([data-mark="holiday"], [data-mark="company"], [data-mark="tentative"]) > & {
+    color: var(--gift);
+  }
+}
+
+/*
+ * The stretch of freedom: one continuous bar across the break, textured by
+ * what each day is. Solid is leave you file; hatched is a holiday; dotted is
+ * a rest day. Outside the break it is a hairline.
+ */
+.cellBar {
+  width: 100%;
+  height: 0.7rem;
+  margin-top: 0.5rem;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+  color: var(--restc);
+
+  [data-in] > & {
+    background: radial-gradient(circle, currentColor 0.9px, transparent 1.3px) 0 0 / 4px 4px;
+  }
+
+  [data-in][data-mark="leave"] > & {
+    background: var(--leave);
+  }
+
+  [data-in]:is([data-mark="holiday"], [data-mark="company"]) > & {
+    background: repeating-linear-gradient(-45deg, var(--gift) 0 2.5px, transparent 2.5px 4px);
+  }
+
+  [data-in][data-mark="tentative"] > & {
+    background: repeating-linear-gradient(-45deg, var(--gift) 0 1.25px, transparent 1.25px 4px);
+  }
+
+  [data-edge="start"] > & {
+    border-radius: 0.35rem 0 0 0.35rem;
+  }
+
+  [data-edge="end"] > & {
+    border-radius: 0 0.35rem 0.35rem 0;
+  }
+}
+
+.cellTag {
+  min-height: 1.5em;
+  margin-top: 0.3rem;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+
+  [data-mark="leave"] > & {
+    color: var(--leave);
+  }
+
+  :is([data-mark="holiday"], [data-mark="company"], [data-mark="tentative"]) > & {
+    color: var(--gift);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cell {
+    animation: settle 0.45s var(--ease) both;
+    animation-delay: calc(var(--i) * 26ms);
+  }
+
+  .cell[data-in] .cellBar {
+    animation: draw 0.42s var(--ease) both;
+    animation-delay: calc(var(--i) * 38ms + 140ms);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.caption {
+  min-height: 1.7em;
+  margin: -0.4rem 0 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 4ch;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.fileDates {
+  flex: 1 1 32ch;
+  min-width: 0;
+  margin: 0;
+  color: var(--fg-2);
+}
+
+.fileLabel {
+  margin-right: 2ch;
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.run {
+  color: var(--leave);
+  white-space: nowrap;
+}
+
+.and {
+  color: var(--fg-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 3ch;
+  margin: 0;
+  font-size: var(--fs-s);
+
+  &[data-plan] {
+    margin-top: -0.4rem;
+  }
+}
+
+.verdict {
+  margin: -0.4rem 0 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  font-style: italic;
+}
+
+/* ── sections ──────────────────────────────────────────────────────────── */
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 4ch;
+  margin: 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+}
+
+.ranges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2.5ch;
+}
+
+.rangeChoice {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.45em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+
+  &:hover {
+    color: var(--fg-2);
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--fg);
+    text-decoration-color: var(--leave);
+  }
+}
+
+/* ── strategies, as small multiples ────────────────────────────────────── */
+
+.shapes {
+  display: grid;
+}
+
+.shape,
+.shapeAxis {
+  display: grid;
+  grid-template-columns: 2ch minmax(14ch, 26ch) minmax(0, 1fr) minmax(19ch, auto);
+  align-items: end;
+  column-gap: 2ch;
+}
+
+.shape {
+  width: 100%;
+  padding: 0.45rem 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--fg-2);
+  }
+
+  &[aria-checked="true"] {
+    color: var(--fg);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--fg-3);
+    outline-offset: 2px;
+  }
+}
+
+.shapeMark {
+  color: var(--leave);
+  line-height: 1;
+}
+
+.shapeLabel {
+  line-height: 1.3;
+}
+
+.shapeLine {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 1.35rem;
+  border-bottom: 1px solid var(--line);
+  color: color-mix(in srgb, var(--fg-3) 70%, transparent);
+  transition: color 0.2s;
+
+  & > i {
+    flex: 1 1 0;
+    height: calc(var(--h, 0) * 100%);
+    background: currentColor;
+    transition: height 0.45s var(--ease);
+  }
+
+  [aria-checked="true"] > & {
+    color: var(--leave);
+  }
+
+  .shape:hover > & {
+    color: var(--fg-2);
+  }
+
+  .shape[aria-checked="true"]:hover > & {
+    color: var(--leave);
+  }
+}
+
+.shapeResult {
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.shapeCount {
+  color: var(--fg-3);
+}
+
+.shapeAxis {
+  margin: 0.15rem 0 0;
+
+  & .shapeLine {
+    height: auto;
+    border: 0;
+    color: var(--fg-3);
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+
+    & > i {
+      height: auto;
+      overflow: visible;
+      background: none;
+      font-style: normal;
+      white-space: nowrap;
+    }
+  }
+}
+
+@container (max-width: 52rem) {
+  .shape,
+  .shapeAxis {
+    grid-template-columns: 2ch minmax(0, 1fr) auto;
+    row-gap: 0.35rem;
+  }
+
+  .shapeMark {
+    grid-row: 1;
+  }
+
+  .shapeLabel {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+
+  .shape .shapeLine {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .shapeResult {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .shapeCount {
+    display: none;
+  }
+
+  .shapeAxis > :nth-child(2) {
+    display: none;
+  }
+
+  .shapeAxis .shapeLine {
+    grid-column: 2;
+  }
+}
+
+/* ── the year ──────────────────────────────────────────────────────────── */
+
+.year {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.planner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 2px;
+
+  &:focus-visible {
+    outline: 1px solid var(--fg-3);
+    outline-offset: 8px;
+  }
+}
+
+.planner {
+  font-size: 1.0625rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 5.5ch repeat(37, 2ch) minmax(0, 1fr);
+  align-items: center;
+  line-height: 1.75;
+}
+
+.head {
+  color: var(--hair);
+  font-size: var(--fs-xs);
+  text-align: center;
+
+  &[data-rest] {
+    color: var(--fg-3);
+  }
+}
+
+.rowLabel {
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  white-space: nowrap;
+}
+
+.rowYear {
+  color: var(--hair);
+}
+
+.day {
+  color: var(--hair);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.4s var(--ease),
+    color 0.4s var(--ease);
+  transition-delay: calc(var(--k, 0) * 16ms);
+
+  &[data-mark="rest"] {
+    color: color-mix(in srgb, var(--restc) 42%, transparent);
+  }
+
+  &:is([data-mark="holiday"], [data-mark="company"], [data-mark="special"]) {
+    color: var(--gift);
+  }
+
+  &[data-mark="tentative"] {
+    color: color-mix(in srgb, var(--gift) 70%, transparent);
+  }
+
+  &[data-mark="leave"] {
+    color: var(--leave);
+  }
+
+  &[data-mark="blocked"] {
+    color: var(--terra);
+  }
+
+  &[data-heavy] {
+    color: color-mix(in srgb, var(--leave) 70%, transparent);
+  }
+
+  &[data-band="plan"] {
+    background: color-mix(in srgb, var(--leave) 11%, transparent);
+  }
+
+  &[data-band="focus"] {
+    background: color-mix(in srgb, var(--leave) 24%, transparent);
+
+    &[data-mark="rest"] {
+      color: var(--fg-2);
+    }
+  }
+
+  &[data-band="preview"] {
+    background: color-mix(in srgb, var(--gift) 15%, transparent);
+    transition-delay: 0s;
+  }
+
+  &[data-l] {
+    border-top-left-radius: 0.5em;
+    border-bottom-left-radius: 0.5em;
+  }
+
+  &[data-r] {
+    border-top-right-radius: 0.5em;
+    border-bottom-right-radius: 0.5em;
+  }
+
+  &[data-out] {
+    opacity: 0.6;
+  }
+
+  &[data-past] {
+    opacity: 0.28;
+
+    [data-holidays] & {
+      opacity: 0.6;
+    }
+  }
+
+  &[data-today] {
+    box-shadow: inset 0 -2px 0 var(--fg-3);
+  }
+
+  &:hover,
+  &[data-cursor] {
+    box-shadow: inset 0 0 0 1px var(--fg-2);
+    border-radius: 0.3em;
+  }
+}
+
+.names {
+  min-width: 0;
+  padding-left: 2.5ch;
+  overflow: hidden;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameDay {
+  color: var(--gift);
+}
+
+.readout {
+  min-height: 1.7em;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+
+  & b {
+    color: var(--fg);
+    font-weight: 500;
+  }
+}
+
+.readPreview {
+  color: var(--gift);
+}
+
+.legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 3ch;
+
+  & > [data-mark="leave"] .legendGlyph {
+    color: var(--leave);
+  }
+
+  & > :is([data-mark="holiday"], [data-mark="company"], [data-mark="special"]) .legendGlyph {
+    color: var(--gift);
+  }
+
+  & > [data-mark="tentative"] .legendGlyph {
+    color: color-mix(in srgb, var(--gift) 70%, transparent);
+  }
+
+  & > [data-mark="rest"] .legendGlyph {
+    color: var(--restc);
+  }
+
+  & > [data-heavy] .legendGlyph {
+    color: var(--leave);
+  }
+
+  & > [data-mark="blocked"] .legendGlyph {
+    color: var(--terra);
+  }
+}
+
+@container (max-width: 64rem) {
+  .row {
+    grid-template-columns: 6ch repeat(37, minmax(0, 1fr));
+  }
+
+  .names {
+    display: none;
+  }
+}
+
+@container (max-width: 34rem) {
+  .row {
+    grid-template-columns: 4.5ch repeat(37, minmax(0, 1fr));
+    font-size: clamp(0.5rem, 2.6cqi, var(--fs));
+  }
+
+  .rowYear {
+    display: none;
+  }
+}
+
+/* ── your calendar ─────────────────────────────────────────────────────── */
+
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  padding: 0.25rem 0 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 2ch;
+}
+
+.settingLabel {
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.weekDays {
+  display: inline-flex;
+  gap: 0.75ch;
+}
+
+.weekDay {
+  padding: 0.1rem 0.6ch;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+
+  &:hover {
+    color: var(--fg-2);
+  }
+
+  &[aria-pressed="true"] {
+    border-bottom-color: var(--leave);
+    color: var(--fg);
+  }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(26ch, 1fr));
+  gap: 1rem 3ch;
+}
+
+.warn {
+  margin: 0;
+  color: var(--sand);
+  font-size: var(--fs-s);
+}
+
+/* ── the holidays ──────────────────────────────────────────────────────── */
+
+.almanac {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.4rem;
+}
+
+.almanacSum {
+  margin: 0;
+  color: var(--fg-2);
+}
+
+.almanacCount {
+  margin-right: 0.6ch;
+  color: var(--gift);
+  font-size: 1.75rem;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36ch, 1fr));
+  gap: 1.5rem 5ch;
+  margin: 0;
+}
+
+.month {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+
+  & dt {
+    color: var(--fg-3);
+    font-size: var(--fs-s);
+  }
+
+  & dd {
+    display: grid;
+    grid-template-columns: 7ch minmax(0, 1fr);
+    column-gap: 1ch;
+    margin: 0;
+  }
+
+  & dd[data-past] {
+    opacity: 0.45;
+  }
+}
+
+.almanacDate {
+  color: var(--gift);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+
+  [data-type="special-working"] > & {
+    color: var(--fg-3);
+  }
+
+  [data-status="pending"] > & {
+    color: var(--hair);
+  }
+}
+
+.almanacName {
+  color: var(--fg);
+}
+
+.almanacKind {
+  grid-column: 2;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+
+  & a {
+    color: var(--fg-3);
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* nothing moves when motion is unwelcome: values simply change */
+@media (prefers-reduced-motion: reduce) {
+  .escape *,
+  .escape *::before,
+  .escape *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

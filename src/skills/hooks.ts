@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** False during prerendering and the first render; true once in the browser. */
 export function useMounted(): boolean {
@@ -70,3 +70,34 @@ export function download(filename: string, content: string | Blob, type = "text/
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+
+/**
+ * A number that counts to its new value instead of jumping. The first render
+ * is the value itself, so prerendering and hydration agree; only later
+ * changes animate, and not at all under reduced motion.
+ */
+export function useTween(value: number, ms = 420): number {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    const start = from.current;
+    if (start === value || reducedMotion()) {
+      from.current = value;
+      setShown(value);
+      return;
+    }
+    let frame = 0;
+    const began = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - began) / ms);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const current = Math.round(start + (value - start) * eased);
+      from.current = current;
+      setShown(current);
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value, ms]);
+  return shown;
+}
