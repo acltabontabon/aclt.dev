@@ -4,15 +4,10 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
-  # Garage versions come from each project's latest GitHub release at build
-  # time (scripts/releases.mjs), so the site is rebuilt daily to pick up new
-  # releases even when nothing here changes...
+  # Browsers read new releases from GitHub themselves; a weekly rebuild only
+  # keeps the first-visit snapshot (scripts/github.mjs) from getting old.
   schedule:
-    - cron: "17 3 * * *"
-  # ...and a project repo can ask for an immediate rebuild when it publishes
-  # a release (how: see the header of scripts/releases.mjs).
-  repository_dispatch:
-    types: [project-released]
+    - cron: "17 3 * * 1"
 
 permissions:
   contents: read
@@ -30,13 +25,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run build
         env:
-          # read-only lookups of the projects' public releases; the token
-          # just raises the API rate limit
+          # the build snapshots the projects' public GitHub releases
+          # (scripts/github.mjs) as a first-visit fallback; browsers refresh
+          # them on their own, so a new release needs no rebuild. The token
+          # only raises the API rate limit.
           GITHUB_TOKEN: ${{ github.token }}
       # Draft Canvas / Habi / Vortex / Scuttle hosting under /draft-canvas/,
       # /habi/, /vortex/ and /scuttle/ is out of scope for this site — when that becomes real,

@@ -142,6 +142,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
         data-effort={block.effort}
         data-last={last || undefined}
         data-welcome={welcome || undefined}
+        data-wide={def.wide || undefined}
       >
         {!welcome && (
           <p className={s.prompt}>
@@ -152,6 +153,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
             {block.input}
           </p>
         )}
+        <div className={welcome ? undefined : s.body}>
         {!welcome && <Cooking block={block} />}
         <div
           ref={response}
@@ -178,6 +180,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
             )}
           </footer>
         )}
+        </div>
       </article>
     </BlockContext.Provider>
   );

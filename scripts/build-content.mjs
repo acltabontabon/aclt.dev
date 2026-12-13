@@ -11,7 +11,8 @@ import matter from "gray-matter";
 import { profileFile, schemaFor } from "./schema.mjs";
 import { screenshotGrid } from "./ascii.mjs";
 import { intrinsicSize, renderMarkdown } from "./markdown.mjs";
-import { resolveVersion } from "./releases.mjs";
+import { snapshot } from "./github.mjs";
+import { repoOf } from "../src/github/facts.ts";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CONTENT_DIR = path.join(ROOT, "content");
@@ -23,28 +24,6 @@ function readingTime(text) {
   return `${Math.floor(words / 180)} min read`;
 }
 
-/**
- * A post's body as plain paragraphs, for the terminal's grep-style search.
- * Kept out of the index the app loads eagerly: fetched on the first question
- * the resolver can't place.
- */
-function plainParagraphs(markdown) {
-  return markdown
-    .replace(/```[\s\S]*?```/g, "")
-    .split(/\n\s*\n/)
-    .map((block) =>
-      block
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-        .replace(/^\s*(?:>+|#{1,6}|[-*]|\d+\.)\s?/gm, "")
-        .replace(/[*_`]+/g, "")
-        .replace(/\s+/g, " ")
-        .trim(),
-    )
-    .filter((text) => text && !/^-{3,}$/.test(text));
-}
-
-const searchIndex = [];
 
 async function buildType(type) {
   const schema = schemaFor[type];
@@ -67,8 +46,6 @@ async function buildType(type) {
     }
     const meta = result.data;
     if (meta.draft) continue;
-    // a garage project's version follows its latest GitHub release (see releases.mjs)
-    if (type === "garage") meta.version = await resolveVersion(meta);
 
     const html = content.trim() ? await renderMarkdown(content) : "";
     const entry = { slug, meta, html, readingTime: readingTime(content) };
@@ -80,9 +57,6 @@ async function buildType(type) {
       // The terminal shows this while the real image loads (see scripts/ascii.mjs).
       entry.ascii = await screenshotGrid(meta.screenshot);
     }
-    if (type === "blog") {
-      searchIndex.push({ slug, title: meta.title, paragraphs: plainParagraphs(content) });
-    }
     fs.writeFileSync(path.join(outDir, `${slug}.json`), JSON.stringify(entry));
     const { html: body, ...summary } = entry;
     summaries.push({ ...summary, hasBody: body.length > 0 });
@@ -93,6 +67,7 @@ async function buildType(type) {
   // lists and tag pages. Detail routes load just the entry they need.
   fs.writeFileSync(path.join(OUT_DIR, `${type}-index.json`), JSON.stringify(summaries));
   console.log(`Built ${count} ${type} entries`);
+  return summaries;
 }
 
 function buildProfile() {
@@ -105,9 +80,39 @@ function buildProfile() {
   console.log(`Built profile (${result.data.experience.length} experience, ${result.data.topics.length} topics)`);
 }
 
+// The GitHub snapshot survives a rebuild that can't reach GitHub.
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(OUT_DIR, file), "utf-8"));
+  } catch {
+    return null;
+  }
+}
+const previous = readJson("github.json");
+const previousNotes = readJson("github-notes.json") ?? {};
+if (previous?.repos) {
+  for (const [key, entry] of Object.entries(previous.repos)) {
+    for (const release of entry.releases ?? []) release.notes = previousNotes[key]?.[release.tag];
+  }
+}
+
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
+const built = {};
 for (const type of Object.keys(schemaFor)) {
-  await buildType(type);
+  built[type] = await buildType(type);
 }
 buildProfile();
-fs.writeFileSync(path.join(OUT_DIR, "search-index.json"), JSON.stringify(searchIndex));
+
+// Release notes are only read when someone asks for them, so they are kept
+// out of the snapshot the pages import up front.
+const repos = [...new Set(built.garage.map((entry) => repoOf(entry.meta.github)).filter(Boolean))];
+const facts = await snapshot(repos, previous);
+const notes = {};
+for (const [key, entry] of Object.entries(facts.repos)) {
+  for (const release of entry.releases) {
+    if (release.notes) (notes[key] ??= {})[release.tag] = release.notes;
+    delete release.notes;
+  }
+}
+fs.writeFileSync(path.join(OUT_DIR, "github.json"), JSON.stringify(facts));
+fs.writeFileSync(path.join(OUT_DIR, "github-notes.json"), JSON.stringify(notes));

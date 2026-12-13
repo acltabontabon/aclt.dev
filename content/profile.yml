@@ -60,7 +60,7 @@ topics:
     sources:
       - { label: about, command: /about }
       - { label: Draft Canvas, command: /projects draft-canvas }
-      - { label: A Diverse Team, command: /writing diverse-team }
+      - { label: A Diverse Team, command: /blog/diverse-team }
 
   - id: teams
     title: On teams
@@ -70,8 +70,8 @@ topics:
       - No planning poker. Amen to this.
       - Stop beating around the bush. You can only do so much a day. The only dumb question is the one you do not ask.
     sources:
-      - { label: Personal Blueprint for a Tech Team, command: /writing tech-team-blueprint }
-      - { label: A Diverse Team, command: /writing diverse-team }
+      - { label: Personal Blueprint for a Tech Team, command: /blog/tech-team-blueprint }
+      - { label: A Diverse Team, command: /blog/diverse-team }
 
   - id: open-source
     title: On building things nobody asked for
@@ -80,7 +80,7 @@ topics:
       - I'll never walk away empty-handed, because I'm learning.
       - You're not just building a project, you're building yourself.
     sources:
-      - { label: Building Something No One Asked For, command: /writing building-something }
+      - { label: Building Something No One Asked For, command: /blog/building-something }
       - { label: the Garage, command: /projects }
 
   - id: time
@@ -91,9 +91,9 @@ topics:
       - "Top three, revised: health, family and relationships, work."
       - Life gets easier when you surround yourself with the right people.
     sources:
-      - { label: The Luxury of Time, command: /writing luxury-of-time }
-      - { label: Personal Blueprint for a Tech Team, command: /writing tech-team-blueprint }
-      - { label: My Good Friends, command: /writing my-good-friends }
+      - { label: The Luxury of Time, command: /blog/luxury-of-time }
+      - { label: Personal Blueprint for a Tech Team, command: /blog/tech-team-blueprint }
+      - { label: My Good Friends, command: /blog/my-good-friends }
 
   - id: off-hours
     title: Away from the keyboard
@@ -104,7 +104,7 @@ topics:
       - Took up jogging, mostly so as not to be left out.
     sources:
       - { label: about, command: /about }
-      - { label: Personal Blueprint for a Tech Team, command: /writing tech-team-blueprint }
+      - { label: Personal Blueprint for a Tech Team, command: /blog/tech-team-blueprint }
 
   - id: where
     title: Location
@@ -112,5 +112,5 @@ topics:
     lines:
       - "\"Here in the Philippines,\" as of the May 2025 post. A Filipino bone in the body, per another."
     sources:
-      - { label: Building Something No One Asked For, command: /writing building-something }
-      - { label: A Diverse Team, command: /writing diverse-team }
+      - { label: Building Something No One Asked For, command: /blog/building-something }
+      - { label: A Diverse Team, command: /blog/diverse-team }

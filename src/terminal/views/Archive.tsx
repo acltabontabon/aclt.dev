@@ -3,31 +3,32 @@ import { adjacentBlog, allTaggedEntries } from "@/content/loader";
 import type { BlogEntry } from "@/content/types";
 import { formatDate, formatDayMonth, formatYear } from "@/lib/date";
 import { noteNumber, post, posts, tagCounts } from "../content";
-import { Aside, Cmd, Depth, Lead, Next, P, Section, Title } from "../present";
+import { Cmd, Depth, Lead, Next, P, Section, Title } from "../present";
 import { useBlock } from "../context";
 import type { ViewProps } from "../types";
 import s from "../terminal.module.css";
 
-export const WRITING_INTRO = "Longer-form writing — stories, reflections, the occasional rant.";
+/**
+ * The old notebook. Its posts keep their URLs (/blog, /blog/:slug, /tags),
+ * but nothing in the terminal points here any more: no command name, no
+ * suggestion, no search. It is reached by an old link, or not at all.
+ */
+export const ARCHIVE_INTRO = "Older writing, kept where it was.";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function WritingView() {
+export function ArchiveView() {
   const { depth } = useBlock();
   const years = posts.map((p) => formatYear(p.meta.date)).sort();
   const span = years.length > 1 && years[0] !== years[years.length - 1] ? `${years[0]} – ${years[years.length - 1]}` : years[0];
 
   return (
     <>
-      <Title kicker="pages from the notebook" meta={`${pad(posts.length)} notes · ${span ?? ""}`}>
-        Writing
+      <Title kicker="archive · unlisted" meta={`${pad(posts.length)} notes · ${span ?? ""}`}>
+        The old notebook
       </Title>
       <Lead>
-        Notes on software, building things, and the people involved.
-        <Depth min={1}>
-          {" "}
-          <span className={s.soft}>Thinking out loud, on paper.</span>
-        </Depth>
+        {ARCHIVE_INTRO} <span className={s.soft}>No longer kept up, still true at the time.</span>
       </Lead>
       <ol className={s.notes}>
         {posts.map(({ slug, meta, readingTime }) => (
@@ -42,7 +43,7 @@ export function WritingView() {
               </span>
             </time>
             <div className={s.noteBody}>
-              <Cmd to={`/writing ${slug}`} className={s.itemName}>
+              <Cmd to={`/archive ${slug}`} className={s.itemName}>
                 {meta.title}
               </Cmd>
               {depth >= 1 && <p className={s.dim}>{meta.description}</p>}
@@ -60,16 +61,9 @@ export function WritingView() {
           </li>
         ))}
       </ol>
-      <Aside topic="writing" />
       <Next>
-        {posts[0] && (
-          <Cmd chip to={`/writing ${posts[0].slug}`}>
-            read the latest
-          </Cmd>
-        )}
-        <Cmd chip to="/tags" />
         <Cmd chip to="/projects" />
-        <Cmd chip to="/about" />
+        <Cmd chip to="/home" />
       </Next>
     </>
   );
@@ -81,11 +75,11 @@ export function ArticleView({ args, data }: ViewProps) {
   if (!entry || !summary) {
     return (
       <>
-        <Title kicker="writing">No note called “{args.join(" ")}”</Title>
+        <Title kicker="archive">No note called “{args.join(" ")}”</Title>
         <P>These are the ones in the notebook:</P>
         <div className={s.chips}>
           {posts.map((p) => (
-            <Cmd chip key={p.slug} to={`/writing ${p.slug}`}>
+            <Cmd chip key={p.slug} to={`/archive ${p.slug}`}>
               {p.meta.title}
             </Cmd>
           ))}
@@ -101,7 +95,7 @@ export function ArticleView({ args, data }: ViewProps) {
       <Title
         kicker={
           <>
-            <Cmd to="/writing">writing</Cmd> · note {pad(noteNumber(entry.slug))}
+            <Cmd to="/archive">archive</Cmd> · note {pad(noteNumber(entry.slug))}
           </>
         }
         meta={
@@ -123,20 +117,19 @@ export function ArticleView({ args, data }: ViewProps) {
           ))}
         </p>
       </Depth>
-      <Aside topic="writing" />
       <Next label="more">
         {newer && (
-          <Cmd chip to={`/writing ${newer.slug}`}>
+          <Cmd chip to={`/archive ${newer.slug}`}>
             newer: {newer.meta.title}
           </Cmd>
         )}
         {older && (
-          <Cmd chip to={`/writing ${older.slug}`}>
+          <Cmd chip to={`/archive ${older.slug}`}>
             older: {older.meta.title}
           </Cmd>
         )}
-        <Cmd chip to="/writing">
-          all writing
+        <Cmd chip to="/archive">
+          the archive
         </Cmd>
       </Next>
     </article>
@@ -161,7 +154,6 @@ export function TagsView({ args }: ViewProps) {
           ))}
         </ul>
         <Next>
-          <Cmd chip to="/writing" />
           <Cmd chip to="/projects" />
         </Next>
       </>
@@ -183,7 +175,7 @@ export function TagsView({ args }: ViewProps) {
               <li key={`${entry.type}-${entry.slug}`} className={s.drawer}>
                 <span className={s.num}>{entry.type === "blog" ? "note" : "proj"}</span>
                 <Cmd
-                  to={entry.type === "blog" ? `/writing ${entry.slug}` : `/projects ${entry.slug}`}
+                  to={entry.type === "blog" ? `/archive ${entry.slug}` : `/projects ${entry.slug}`}
                   className={s.itemName}
                 >
                   {entry.title}
@@ -201,7 +193,6 @@ export function TagsView({ args }: ViewProps) {
         <Cmd chip to="/tags">
           all tags
         </Cmd>
-        <Cmd chip to="/writing" />
         <Cmd chip to="/projects" />
       </Next>
     </>

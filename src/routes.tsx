@@ -41,6 +41,9 @@ export const routes: RouteRecord[] = [
       { path: "stack", element: null },
       { path: "now", element: null },
       { path: "contact", element: null },
+      // read from GitHub at build time, refreshed by the browser after that
+      { path: "releases", element: null },
+      // the unlisted archive of old posts keeps its tag pages too
       { path: "tags", element: null },
       // CrisGPT Skills with a landing page: /skills, /escape, /focus, /json, /greet, …
       ...SKILL_PAGES.map((page) => ({ path: page, element: null })),

@@ -84,4 +84,8 @@ export interface CommandDef {
   skill?: { id: string; cooking: string[] };
   /** Arguments are passed through as one untouched string (JSON, regexes, tokens). */
   raw?: boolean;
+  /** Offered in the command menu before anything is typed. Everything visible is still found by typing. */
+  menu?: boolean;
+  /** A workspace rather than a reading column: tables, calendars, editors. */
+  wide?: boolean;
 }

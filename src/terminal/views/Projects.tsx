@@ -1,21 +1,39 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { actionsFor } from "@/components/garage/actions";
 import type { GarageSummary } from "@/content/types";
-import { formatDate } from "@/lib/date";
 import { statusLabel } from "@/lib/garageStatus";
 import { Art } from "../art/Art";
 import { MARKS, shotText } from "../art/marks";
-import { inProgress, matchTech, project, projects, shortUrl, stack } from "../content";
+import { matchTech, project, projects, shortUrl, stack } from "../content";
 import { Aside, Cmd, Depth, Ext, KV, Lead, Next, P, Section, Title } from "../present";
 import { useBlock } from "../context";
 import type { ViewProps } from "../types";
 import s from "../terminal.module.css";
+import { Provenance, ReleaseNotes, Version } from "./github";
+import { day, useProjectRelease } from "./release-facts";
 
 export const GARAGE_INTRO = "Side projects, experiments, and tools I wanted to exist.";
 
-function release(entry: GarageSummary): string {
-  const { status, version } = entry.meta;
-  return [version && `v${version}`, status && statusLabel[status].toLowerCase()].filter(Boolean).join(" · ");
+/**
+ * A project's newest release as GitHub has it, or its curated status when
+ * there is no release to show. Never a version typed by hand.
+ */
+function ReleaseMeta({ entry }: { entry: GarageSummary }) {
+  const { stable, preview } = useProjectRelease(entry);
+  const shown = stable ?? preview;
+  const status = entry.meta.status && statusLabel[entry.meta.status].toLowerCase();
+  if (!shown) return status ? <span className={s.itemMeta}>{status}</span> : null;
+  return (
+    <span className={s.itemMeta}>
+      <Version release={shown} />
+      {stable && preview && (
+        <span className={s.dim}>
+          {" "}
+          · next <Version release={preview} plain />
+        </span>
+      )}
+    </span>
+  );
 }
 
 /**
@@ -67,7 +85,6 @@ function Shot({ entry, plain = false, eager = false }: { entry: GarageSummary; p
 
 function Links({ entry }: { entry: GarageSummary }) {
   const { primary, source } = actionsFor(entry);
-  const releases = entry.meta.github && entry.meta.version ? `${entry.meta.github}/releases` : undefined;
   return (
     <>
       {primary?.external && (
@@ -79,13 +96,6 @@ function Links({ entry }: { entry: GarageSummary }) {
         <Ext chip href={source.href}>
           Source
         </Ext>
-      )}
-      {releases && (
-        <Depth min={2}>
-          <Ext chip href={releases}>
-            Releases
-          </Ext>
-        </Depth>
       )}
     </>
   );
@@ -106,7 +116,7 @@ function Featured({ entry, eager }: { entry: GarageSummary; eager: boolean }) {
           <Cmd to={`/projects ${slug}`} className={s.itemName}>
             {meta.title}
           </Cmd>
-          <span className={s.itemMeta}>{release(entry)}</span>
+          <ReleaseMeta entry={entry} />
         </div>
         <p className={s.hook}>{meta.hook ?? meta.description}</p>
         {depth >= 2 && meta.hook && <p className={s.dim}>{meta.description}</p>}
@@ -135,7 +145,7 @@ function Drawer({ entry, index }: { entry: GarageSummary; index: number }) {
         {meta.title}
       </Cmd>
       <span className={s.drawerHook}>{meta.hook ?? meta.description}</span>
-      <span className={s.itemMeta}>{release(entry)}</span>
+      <ReleaseMeta entry={entry} />
       <Depth min={2} tech>
         <span className={s.drawerTech}>{meta.tech.join(" · ")}</span>
       </Depth>
@@ -147,12 +157,11 @@ export function ProjectsView() {
   const { depth } = useBlock();
   const featured = projects.filter((p) => p.meta.featured);
   const rest = projects.filter((p) => !p.meta.featured);
-  const cooking = projects.filter(inProgress);
 
   return (
     <>
-      <Title kicker="the garage" meta={`${projects.length} side quests · ${featured.length} pinned`}>
-        Garage
+      <Title kicker="the garage" meta={`${projects.length} side quests`}>
+        Projects
       </Title>
       <Lead>
         {GARAGE_INTRO}
@@ -170,7 +179,7 @@ export function ProjectsView() {
         </ul>
       ) : (
         <>
-          <Section label="Pinned up lately" meta={String(featured.length).padStart(2, "0")}>
+          <Section label="Pinned" meta={String(featured.length).padStart(2, "0")}>
             <ol className={s.features}>
               {featured.map((entry, i) => (
                 <Featured key={entry.slug} entry={entry} eager={i === 0} />
@@ -184,21 +193,6 @@ export function ProjectsView() {
               ))}
             </ul>
           </Section>
-          <Depth min={2}>
-            {cooking.length > 0 && (
-              <Section label="Still tinkering">
-                <P dim>
-                  {cooking.map((entry, i) => (
-                    <span key={entry.slug}>
-                      {i > 0 && " · "}
-                      <Cmd to={`/projects ${entry.slug}`}>{entry.meta.title}</Cmd>{" "}
-                      {entry.meta.version && <span>v{entry.meta.version}</span>}
-                    </span>
-                  ))}
-                </P>
-              </Section>
-            )}
-          </Depth>
         </>
       )}
 
@@ -209,9 +203,7 @@ export function ProjectsView() {
             {entry.meta.title}
           </Cmd>
         ))}
-        <Cmd chip to="/stack" />
-        <Cmd chip to="/now" />
-        <Cmd chip to="/writing" />
+        <Cmd chip to="/releases" />
       </Next>
     </>
   );
@@ -222,21 +214,46 @@ function nextProject(slug: string): GarageSummary {
   return projects[(i + 1) % projects.length];
 }
 
+/** The last few releases, newest first: a timeline in one line each. */
+function ReleaseTimeline({ releases }: { releases: NonNullable<ReturnType<typeof useProjectRelease>["facts"]>["releases"] }) {
+  return (
+    <ol className={s.releaseList}>
+      {releases.map((release) => (
+        <li key={release.tag} className={s.release} data-preview={release.prerelease || undefined}>
+          <time className={s.releaseDate} dateTime={release.publishedAt}>
+            {day(release.publishedAt)}
+          </time>
+          <span className={s.releaseDot} aria-hidden="true">
+            {release.prerelease ? "○" : "●"}
+          </span>
+          <a className={s.releaseVersion} href={release.url} target="_blank" rel="noreferrer">
+            <Version release={release} />
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ProjectView({ args }: ViewProps) {
-  const { depth } = useBlock();
+  const { depth, block } = useBlock();
   const entry = project(args[0]);
+  const github = useProjectRelease(entry);
+  const [notes, setNotes] = useState(false);
   if (!entry) return <UnknownProject name={args.join(" ")} />;
   const { meta, slug } = entry;
-  const source = meta.sourceUrl ?? meta.github;
+  const source = meta.sourceUrl ?? github.facts?.repo?.url ?? meta.github;
   const mark = MARKS[slug];
   const upNext = nextProject(slug);
+  const { stable, preview, facts, repo } = github;
+  const shown = stable ?? preview;
+  const license = facts?.repo?.license;
+  const language = facts?.repo?.language;
 
   return (
-    <div style={{ "--accent-project": meta.accentDark ?? "var(--accent)" } as CSSProperties}>
+    <div className={s.project} style={{ "--accent-project": meta.accentDark ?? "var(--accent)" } as CSSProperties}>
       <div className={s.projectHead}>
-        <Title kicker={<Cmd to="/projects">garage</Cmd>} meta={release(entry) || undefined}>
-          {meta.title}
-        </Title>
+        <Title kicker={<Cmd to="/projects">projects</Cmd>}>{meta.title}</Title>
         {mark && depth >= 1 && <Art className={s.mark} lines={mark} />}
       </div>
       {meta.hook && <p className={s.projectHook}>{meta.hook}</p>}
@@ -247,29 +264,60 @@ export function ProjectView({ args }: ViewProps) {
 
       <KV
         rows={[
-          { k: "stack", v: meta.tech.join(" · "), min: 2, tech: true },
-          meta.status && { k: "status", v: statusLabel[meta.status], min: 1 },
-          meta.version && { k: "version", v: meta.version, min: 1 },
-          { k: "updated", v: <time dateTime={meta.date}>{formatDate(meta.date)}</time>, min: 2 },
+          shown && {
+            k: stable ? "latest release" : "latest preview",
+            v: (
+              <>
+                <a className={s.ext} href={shown.url} target="_blank" rel="noreferrer">
+                  <Version release={shown} />
+                </a>
+                <span className={s.dim}> · {day(shown.publishedAt)}</span>
+              </>
+            ),
+          },
+          stable && preview && {
+            k: "coming up",
+            v: (
+              <>
+                <a className={s.ext} href={preview.url} target="_blank" rel="noreferrer">
+                  <Version release={preview} />
+                </a>
+                <span className={s.dim}> · {day(preview.publishedAt)}</span>
+              </>
+            ),
+            min: 1,
+          },
+          !shown && meta.status && { k: "status", v: statusLabel[meta.status] },
+          license && { k: "license", v: license, min: 1, tech: true },
+          { k: "built with", v: meta.tech.join(" · "), min: 1, tech: true },
+          language && { k: "mostly", v: language, min: 2, tech: true },
+          facts?.repo?.pushedAt && { k: "last push", v: day(facts.repo.pushedAt), min: 2, tech: true },
+          facts?.repo && facts.repo.stars >= 5 && { k: "stars", v: String(facts.repo.stars), min: 3 },
           source && { k: "source", v: <Ext href={source}>{shortUrl(source)}</Ext>, min: 2, tech: true },
           meta.liveUrl && { k: "site", v: <Ext href={meta.liveUrl}>{shortUrl(meta.liveUrl)}</Ext>, min: 2 },
-          {
-            k: "tags",
-            v: meta.tags.map((tag, i) => (
-              <span key={tag}>
-                {i > 0 && " "}
-                <Cmd to={`/tags ${tag}`}>#{tag}</Cmd>
-              </span>
-            )),
-            min: 3,
-          },
         ]}
       />
+      {repo && <Provenance repos={[repo]} seed={block.seed} />}
 
-      <Aside topic="projects" />
       <div className={s.chips}>
         <Links entry={entry} />
+        {shown && repo && (
+          <button type="button" className={s.chip} aria-expanded={notes} onClick={() => setNotes((v) => !v)}>
+            {notes ? "hide the notes" : "what's new"}
+          </button>
+        )}
       </div>
+      {notes && shown && repo && <ReleaseNotes repo={repo} release={shown} />}
+
+      {facts && facts.releases.length > 1 && (
+        <Depth min={2}>
+          <Section label="Release history" meta="from GitHub">
+            <ReleaseTimeline releases={facts.releases.slice(0, depth >= 3 ? 6 : 4)} />
+          </Section>
+        </Depth>
+      )}
+
+      <Aside topic="projects" />
       <Next>
         <Cmd chip to={`how does ${meta.title} work?`}>
           how does it work?
@@ -288,7 +336,7 @@ export function ProjectView({ args }: ViewProps) {
 function UnknownProject({ name }: { name: string }) {
   return (
     <>
-      <Title kicker="garage">No project called “{name}”</Title>
+      <Title kicker="projects">No project called “{name}”</Title>
       <P>Here is what is actually in the Garage:</P>
       <div className={s.chips}>
         {projects.map((p) => (

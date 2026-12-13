@@ -2,7 +2,7 @@ export const site = {
   name: "Alvin Cris Tabontabon",
   shortName: "Alvin",
   tagline: "An Asian man who codes to eat noodles",
-  description: "Alvin Cris Tabontabon — backend engineer, maker of useful software, and occasional writer. Explore the projects and the thinking behind them.",
+  description: "Alvin Cris Tabontabon — backend engineer and maker of useful software. Projects, what shipped lately, and a few genuinely useful side quests.",
   url: "https://acltabontabon.com",
   email: "me@acltabontabon.com",
   social: {

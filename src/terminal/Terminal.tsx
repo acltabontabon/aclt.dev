@@ -7,16 +7,16 @@ import Block from "./Block";
 import Composer, { type ComposerHandle } from "./Composer";
 import { DEFAULT_PREFS, usePrefs } from "./prefs";
 import { effortOf } from "./flavor/efforts";
-import { RUNTIME_LINES } from "./flavor/runtime";
 import { hash } from "./lib/seed";
 import { useFocusClock } from "@/skills/focus/clock";
+import { GithubProvider } from "@/github/provider";
+import { REPO_NAMES } from "./content";
 import type { Expression } from "./Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
 import { COMMANDS, fromPath, SECRETS } from "./registry";
-import { canonical, hrefFor, resolve, tokens } from "./resolve";
+import { canonical, hrefFor, resolve } from "./resolve";
 import { attention, cook, EMPTY, reducer, totalNoodles, type Session } from "./session";
 import type { Block as BlockData, EffortId, ModelId, Prefs, ThemeId } from "./types";
-import type { SearchData, SearchHit } from "./views/System";
 import s from "./terminal.module.css";
 
 interface NavState {
@@ -61,25 +61,18 @@ function routeBlock(location: Location, data: unknown, prefs: Prefs, session: Se
   };
 }
 
-/** Paragraphs of the notebook that contain the words asked about. */
-async function search(query: string): Promise<SearchData> {
-  const index = (await import("../../generated/search-index.json")).default as { slug: string; title: string; paragraphs: string[] }[];
-  const terms = [...new Set(tokens(query).filter((word) => word.length >= 3))];
-  if (terms.length === 0) return { query, terms, hits: [] };
-  const scored: (SearchHit & { score: number })[] = [];
-  for (const post of index) {
-    post.paragraphs.forEach((text, i) => {
-      const lower = text.toLowerCase();
-      const found = terms.filter((term) => lower.includes(term)).length;
-      if (found > 0) scored.push({ slug: post.slug, title: post.title, line: i + 1, text, score: found });
-    });
-  }
-  // every word beats some of the words; otherwise keep the notebook's order
-  const best = Math.max(0, ...scored.map((hit) => hit.score));
-  const hits = scored
-    .filter((hit) => hit.score === best)
-    .map((hit): SearchHit => ({ slug: hit.slug, title: hit.title, line: hit.line, text: hit.text }));
-  return { query, terms, hits };
+/** The header's few destinations. The rest is one / away. */
+const NAV: [string, string, string[]][] = [
+  ["/projects", "projects", ["projects", "how", "stack"]],
+  ["/skills", "skills", ["skills"]],
+  ["/releases", "releases", ["releases", "now"]],
+  ["/about", "about", ["about", "experience", "contact"]],
+];
+
+/** Where you are, as a working directory: "/garage/habi" → "~/garage/habi". */
+function crumb(pathname: string): string {
+  const clean = pathname.replace(/\/+$/, "");
+  return clean ? `~${clean}` : "";
 }
 
 const MOODS: Record<string, Expression> = {
@@ -111,8 +104,6 @@ export default function Terminal() {
 
   const [mood, setMood] = useState<Expression>("neutral");
   const [announcement, setAnnouncement] = useState("");
-  const [runtime, setRuntime] = useState(RUNTIME_LINES[0]);
-  const [busy, setBusy] = useState(false);
   const composer = useRef<ComposerHandle>(null);
   const counter = useRef(0);
 
@@ -121,7 +112,6 @@ export default function Terminal() {
   live.current = { session, prefs, location };
 
   useEffect(() => {
-    setRuntime(RUNTIME_LINES[Math.floor(Math.random() * RUNTIME_LINES.length)]);
     // Now that the page is live, tell a lost visitor what they actually asked for.
     const { location: here, session: current } = live.current;
     const route = fromPath(here.pathname);
@@ -139,21 +129,11 @@ export default function Terminal() {
 
   /** Adds a response for a command that has no page of its own. */
   const addLocal = useCallback(
-    async (input: string, name: string, args: string[]) => {
+    (input: string, name: string, args: string[]) => {
       const { session: current, prefs: now } = live.current;
       const def = COMMANDS[name] ?? COMMANDS.fallback;
-      let blockData: unknown;
-      let finalName = def.name;
-      if (def.name === "search") {
-        setBusy(true);
-        try {
-          blockData = await search(args[0] ?? input);
-        } catch {
-          blockData = undefined;
-        }
-        setBusy(false);
-        if (!(blockData as SearchData | undefined)?.hits.length) finalName = "fallback";
-      }
+      const blockData: unknown = undefined;
+      const finalName = def.name;
       const seed = hash(`${input}${Date.now()}${counter.current}`);
       const key = `${finalName} ${args.join(" ")}`.trim();
       dispatch({
@@ -188,7 +168,7 @@ export default function Terminal() {
         // found by pressing down past Extra spicy: switch to it and say so
         setPrefs({ unlocked: [...new Set([...now.unlocked, "forbidden", "broth"])], effort: "forbidden" });
         live.current = { ...live.current, prefs: { ...now, effort: "forbidden" } };
-        void addLocal("↓ ↓ ↓", "forbidden", []);
+        addLocal("↓ ↓ ↓", "forbidden", []);
         return;
       }
       setPrefs({ unlocked: [...now.unlocked, secret] });
@@ -226,7 +206,7 @@ export default function Terminal() {
           return;
         }
         if (value.startsWith("?")) {
-          void addLocal(input, "set", [`unknown-${name}`, value.slice(1)]);
+          addLocal(input, "set", [`unknown-${name}`, value.slice(1)]);
           return;
         }
         if (name === "effort") {
@@ -240,7 +220,7 @@ export default function Terminal() {
         }
         // the confirmation is cooked with the new setting, which is the point
         live.current = { ...live.current, prefs: { ...now, [name]: value } };
-        void addLocal(input, "set", [name, value]);
+        addLocal(input, "set", [name, value]);
         return;
       }
 
@@ -255,7 +235,7 @@ export default function Terminal() {
         navigate(path, { state: { input } satisfies NavState });
         return;
       }
-      void addLocal(input, name, args);
+      addLocal(input, name, args);
     },
     [addLocal, navigate, react, setPrefs, unlock],
   );
@@ -330,6 +310,16 @@ export default function Terminal() {
     };
   }, []);
 
+  // Decoration rests while the tab is hidden (see :root[data-hidden] in the styles).
+  useEffect(() => {
+    const update = () => {
+      if (document.visibilityState === "hidden") document.documentElement.dataset.hidden = "";
+      else delete document.documentElement.dataset.hidden;
+    };
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+
   // Keep the composer above the on-screen keyboard.
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -380,9 +370,10 @@ export default function Terminal() {
   const route = fromPath(location.pathname);
   const seo = COMMANDS[route.name].seo?.(route.args, data) ?? { path: location.pathname };
   const bare = session.blocks.length === 0;
-  const waiting = navigation.state === "loading" || busy;
+  const waiting = navigation.state === "loading";
 
   return (
+    <GithubProvider repos={REPO_NAMES}>
     <TerminalContext.Provider value={api}>
       <Seo {...seo} />
       {/* The art is drawn in this font's metrics; fetch it before the first paint needs it. */}
@@ -406,8 +397,25 @@ export default function Terminal() {
           >
             act<span>.</span>
           </a>
-          <span className={s.barPath}>/ personal runtime</span>
-          <span className={s.barStatus}>{runtime}</span>
+          <span className={s.crumb} aria-hidden="true">
+            {crumb(location.pathname)}
+          </span>
+          <nav className={s.nav} aria-label="Sections">
+            {NAV.map(([command, label, names]) => (
+              <a
+                key={command}
+                href={hrefFor(command)}
+                aria-current={names.includes(route.name) ? "page" : undefined}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                  event.preventDefault();
+                  run(command);
+                }}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
         </header>
 
         <main id="main-content" className={s.main} tabIndex={-1} aria-busy={waiting}>
@@ -455,5 +463,6 @@ export default function Terminal() {
         </div>
       </div>
     </TerminalContext.Provider>
+    </GithubProvider>
   );
 }

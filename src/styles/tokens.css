@@ -6,29 +6,33 @@
 :root {
   color-scheme: dark;
   --bg: #000000;
-  --bg-raise: #0b0b0a;
-  --bg-hover: #171714;
-  --fg: #ebe8df;
-  --fg-2: #b0aea4;
-  --fg-3: #7f7e75;
-  --line: #24241f;
-  --hair: #3d3c37;
-  --accent: #c9b386;
-  --ash: #9c9b92;
-  --sage: #a8c69f;
-  --sand: #dcc893;
-  --terra: #dd9469;
-  --plum: #cf9cf2;
-  --mark: rgb(201 179 134 / 24%);
+  --bg-raise: #0c0b09;
+  --bg-hover: #17150f;
+  /* warm ivory, a readable secondary, and metadata that is quiet but legible */
+  --fg: #efe8d9;
+  --fg-2: #c4bcab;
+  --fg-3: #918a7a;
+  --line: #1f1d18;
+  --hair: #3a362e;
+  --accent: #d8b878;
+  --ash: #a39e92;
+  --sage: #abc89f;
+  --sand: #e2ca91;
+  --terra: #e3966c;
+  --plum: #d1a2f0;
+  --mark: rgb(216 184 120 / 22%);
 
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --fs: 0.875rem;
   --fs-s: 0.75rem;
-  --lh: 1.65;
-  --pad: clamp(1rem, 4vw, 2.5rem);
-  --col: 100ch;
-  --bar-h: 2.75rem;
-  --composer-h: 6.5rem;
+  --fs-xs: 0.6875rem;
+  --lh: 1.7;
+  --pad: clamp(1rem, 4vw, 3rem);
+  /* the workspace, and the measure text keeps to inside it */
+  --col: 118ch;
+  --measure: 74ch;
+  --bar-h: 3rem;
+  --composer-h: 7.25rem;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --tint: var(--sage);
 }
@@ -39,7 +43,7 @@
   --bg-hover: #131c12;
   --fg: #c3ecb6;
   --fg-2: #8fbf84;
-  --fg-3: #63895b;
+  --fg-3: #719a68;
   --line: #172416;
   --hair: #2f4a2b;
   --accent: #e4f0a0;
@@ -57,7 +61,7 @@
   --bg-hover: #1c2330;
   --fg: #dce1ec;
   --fg-2: #a6aec0;
-  --fg-3: #7b8498;
+  --fg-3: #8891a4;
   --line: #212838;
   --hair: #3d475c;
   --accent: #d3be93;
@@ -107,10 +111,11 @@
 }
 
 /* a little more room to read on a big screen */
-@media (min-width: 90rem) {
+@media (min-width: 72rem) {
   :root {
     --fs: 0.9375rem;
     --fs-s: 0.8125rem;
+    --fs-xs: 0.71875rem;
   }
 }
 

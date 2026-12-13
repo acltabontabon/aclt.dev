@@ -95,7 +95,7 @@ export const SKILLS: Skill[] = [
         name: "escape",
         aliases: ["vacation", "bakasyon", "pto"],
         summary: "Plan your leave around Philippine holidays",
-        argHint: "[year] [--budget n]",
+        argHint: "[year]",
         page: true,
         args: () => [
           { value: "next", label: "next year", hint: "the whole of next year" },
@@ -104,8 +104,8 @@ export const SKILLS: Skill[] = [
           { value: "--strategy fiscal", label: "--strategy fiscal", hint: "most days off per leave credit" },
         ],
       },
-      { name: "leaves", aliases: ["leave"], summary: "A whole year's leave plan", argHint: "[year] [--budget n]" },
-      { name: "longweekends", aliases: ["long-weekends", "longweekend"], summary: "Long weekends that cost no leave", argHint: "[year] [--month m]", page: true },
+      { name: "leaves", aliases: ["leave"], summary: "A whole year's leave plan", argHint: "[year]" },
+      { name: "longweekends", aliases: ["long-weekends", "longweekend"], summary: "Long weekends that cost no leave", argHint: "[year]", page: true },
     ],
     examples: ["/escape", "/escape 2027 --budget 5", "/escape --month december", "/leaves", "/longweekends"],
     intents: [
@@ -119,6 +119,7 @@ export const SKILLS: Skill[] = [
     cooking: [
       "Loading Philippine holiday calendar.",
       "Minimizing corporate exposure.",
+      "Achieving eventual work-life balance.",
       "Maximizing vacation throughput.",
       "Consulting the annual leave gods.",
       "Applying dynamic programming to your work-life balance.",
@@ -148,7 +149,7 @@ export const SKILLS: Skill[] = [
         name: "holidays",
         aliases: ["holiday", "pista"],
         summary: "Philippine holidays and what kind each is",
-        argHint: "[year|next]",
+        argHint: "[year]",
         page: true,
         args: () => [
           { value: "next", label: "next", hint: "the next one, and how far away it is" },
@@ -173,7 +174,7 @@ export const SKILLS: Skill[] = [
       "Reading the proclamations so you don't have to.",
       "Separating regular holidays from special ones. Again.",
       "Checking which holidays fell on a Saturday. Condolences.",
-      "Consulting the Official Gazette.",
+      "Rereading the proclamations. Slowly.",
     ],
     seo: {
       title: "Philippine Holidays",
@@ -192,7 +193,7 @@ export const SKILLS: Skill[] = [
         name: "focus",
         aliases: ["timer", "deepwork"],
         summary: "A focus timer that keeps running while you browse",
-        argHint: "[minutes|stats]",
+        argHint: "[minutes]",
         page: true,
         args: () => [
           { value: "25", label: "25", hint: "the classic" },
@@ -205,7 +206,12 @@ export const SKILLS: Skill[] = [
     ],
     examples: ["/focus", "/focus 45", "/pomodoro", "/break", "/focus stats"],
     intents: [
-      { pattern: /\b(pomodoro|focus timer|start (a )?timer|deep work|need to focus|help me focus)\b/, command: "focus" },
+      {
+        pattern: /\b(pomodoro|focus timer|start (a )?timer|deep work|need to focus|help me focus|focus for)\b/,
+        command: "focus",
+        // "focus for 25 minutes": the number, when there is one
+        args: (text) => [/\b(\d{1,3})\s*(m|min|mins|minutes?)\b/.exec(text)?.[1] ?? ""].filter(Boolean),
+      },
       { pattern: /\b(take a break|need a break|break time)\b/, command: "break" },
     ],
     cooking: [
@@ -232,7 +238,7 @@ export const SKILLS: Skill[] = [
         name: "payday",
         aliases: ["sweldo", "salary"],
         summary: "Countdown to your next payday",
-        argHint: "[configure]",
+
         page: true,
         args: () => [{ value: "configure", hint: "change the pay rule" }],
       },
@@ -286,7 +292,7 @@ export const SKILLS: Skill[] = [
         name: "json",
         aliases: ["jq"],
         summary: "Format, validate, explore and compare JSON",
-        argHint: "[format|minify|compare] [json]",
+        argHint: "[json]",
         page: true,
         raw: true,
         args: () => [
@@ -347,7 +353,7 @@ export const SKILLS: Skill[] = [
     category: "engineering",
     summary: "Generates UUIDs (v4 and v7) with the browser's cryptographic random source.",
     tagline: "Generating identities without finding yourself.",
-    commands: [{ name: "uuid", aliases: ["guid"], summary: "Generate UUIDs", argHint: "[count] [--v7]", page: true }],
+    commands: [{ name: "uuid", aliases: ["guid"], summary: "Generate UUIDs", argHint: "[count]", page: true }],
     examples: ["/uuid", "/uuid 10", "/uuid 10 --v7"],
     cooking: ["Generating identities without finding yourself.", "Consulting the entropy pool."],
     seo: { title: "UUID Generator", description: "Generate v4 and v7 UUIDs in your browser with a cryptographic random source." },
@@ -395,7 +401,7 @@ export const SKILLS: Skill[] = [
     category: "engineering",
     summary: "Base64 encoding and decoding with proper Unicode. It is encoding, not encryption.",
     tagline: "Making data look mysterious without making it secure.",
-    commands: [{ name: "base64", aliases: ["b64"], summary: "Encode or decode Base64", argHint: "[encode|decode] [text]", page: true, raw: true }],
+    commands: [{ name: "base64", aliases: ["b64"], summary: "Encode or decode Base64", argHint: "[text]", page: true, raw: true }],
     examples: ["/base64 encode kumusta", "/base64 decode a3VtdXN0YQ=="],
     cooking: ["Making data look mysterious without making it secure."],
     seo: { title: "Base64 Encoder and Decoder", description: "Encode and decode Base64 and Base64URL with proper Unicode handling, in your browser." },
@@ -492,6 +498,7 @@ export const SKILLS: Skill[] = [
       },
     ],
     cooking: [
+      "Vulnerability detected: genuine human emotion.",
       "Attempting to express human emotions.",
       "Emotional intelligence module loaded. Unexpectedly.",
       "Translating feelings into machine-readable format.",

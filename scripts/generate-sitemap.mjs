@@ -9,7 +9,9 @@ const SITE_URL = "https://acltabontabon.com";
 /**
  * The sitemap is every prerendered page in dist/, so a new command with a
  * page (or a new post, project or tag) is listed without touching this file.
- * Pages marked noindex (the 404) are left out. Greeting links carry their
+ * Pages marked noindex (the 404) are left out, and so is the unlisted archive
+ * of old posts (/blog, /tags): those pages keep working, they just aren't
+ * promoted any more. Greeting links carry their
  * content in the URL fragment, which is never part of a page, so no
  * personal greeting can end up here.
  */
@@ -26,7 +28,8 @@ function pages(dir, prefix = "/") {
   return found;
 }
 
-const routes = ["/", ...pages(DIST).sort()];
+const UNLISTED = /^\/(blog|tags)\//;
+const routes = ["/", ...pages(DIST).filter((route) => !UNLISTED.test(route)).sort()];
 
 const urlsXml = routes.map((route) => `  <url><loc>${SITE_URL}${route}</loc></url>`).join("\n");
 

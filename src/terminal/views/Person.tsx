@@ -1,30 +1,66 @@
-import { formatDate } from "@/lib/date";
+import { latestShipped } from "@/github/facts";
+import { useGithub } from "@/github/state";
 import { site } from "@/site";
-import { inProgress, post, posts, profile, projects, shortUrl } from "../content";
+import { inProgress, post, profile, projectOf, projects, REPO_NAMES, shortUrl } from "../content";
 import { WELCOME_LINES } from "../flavor/runtime";
 import Portrait from "../Portrait";
 import { Aside, Cmd, Depth, Ext, KV, Lead, Next, P, Quote, Section, Title } from "../present";
 import { useBlock, useTerminal } from "../context";
 import s from "../terminal.module.css";
+import { Provenance, Version } from "./github";
+import { day } from "./release-facts";
 
-/** The newest thing in the Garage with a final release. */
-function lastShipped() {
-  return projects.find((p) => p.meta.version && !inProgress(p));
+/** The four ways in, offered on the welcome. Everything else is a / away. */
+const STARTS: [string, string][] = [
+  ["/projects", "Explore my side quests"],
+  ["/skills", "Discover questionable capabilities"],
+  ["/escape", "Plan your strategic disappearance"],
+  ["/greet", "Attempt human connection"],
+];
+
+/** The most recent stable release across the Garage, from GitHub. */
+function Transmission() {
+  const { facts } = useGithub();
+  const shipped = latestShipped(facts, REPO_NAMES);
+  const entry = shipped && projectOf(shipped.repo);
+  if (!shipped || !entry) return null;
+  return (
+    <section className={s.transmission} aria-labelledby="welcome-shipped">
+      <h2 id="welcome-shipped" className={s.label}>
+        latest transmission
+      </h2>
+      <p className={s.txTitle}>
+        <Cmd to={`/projects ${entry.slug}`} className={s.itemName}>
+          {entry.meta.title}
+        </Cmd>{" "}
+        <a className={s.txVersion} href={shipped.release.url} target="_blank" rel="noreferrer" key={shipped.release.tag}>
+          <Version release={shipped.release} />
+        </a>
+      </p>
+      {entry.meta.hook && <p className={s.txHook}>{entry.meta.hook}</p>}
+      <p className={s.txMeta}>shipped {day(shipped.release.publishedAt)}</p>
+      <Provenance repos={REPO_NAMES} />
+    </section>
+  );
 }
 
 export function WelcomeView() {
-  const { mood } = useTerminal();
-  const shipped = lastShipped();
+  const { mood, prefs } = useTerminal();
+  const { first } = useBlock();
+  const Name = first ? "h1" : "h2";
+  const expression = mood !== "neutral" ? mood : prefs.effort === "forbidden" ? "wide" : "neutral";
   return (
     <section className={s.welcome} aria-labelledby="welcome-title">
-      <div className={s.welcomeArt}>
-        <Portrait expression={mood} />
-      </div>
-      <div className={s.welcomeText}>
-        <h1 id="welcome-title" className={s.welcomeName}>
+      <figure className={s.welcomeArt}>
+        <Portrait expression={expression} />
+        <figcaption className={s.caption}>fig. 01 — human, allegedly.</figcaption>
+      </figure>
+
+      <div className={s.welcomeIntro}>
+        <Name id="welcome-title" className={s.welcomeName}>
           {site.name}
           <span className={s.welcomeRole}> · software &amp; side quests</span>
-        </h1>
+        </Name>
         <p className={s.motto}>
           Think it through.
           <br />
@@ -36,31 +72,27 @@ export function WelcomeView() {
             <li key={line}>{line}</li>
           ))}
         </ul>
-        {shipped && (
-          <p className={s.shipped}>
-            <span className={s.shippedLabel}>recently shipped</span>
-            <Cmd to={`/projects ${shipped.slug}`}>
-              {shipped.meta.title} {shipped.meta.version}
-            </Cmd>
-            <span className={s.shippedHook}>{shipped.meta.hook}</span>
-          </p>
-        )}
-        <p className={s.ask}>What would you like to explore?</p>
-        <div className={s.chips}>
-          <Cmd chip to="/projects" />
-          <Cmd chip to="/writing" />
-          <Cmd chip to="/about" />
-          <Cmd chip to="/now" />
-          <Cmd chip to="what have you been building?">
-            “what have you been building?”
-          </Cmd>
-        </div>
-        <p className={s.disclosure}>
-          CrisGPT is not a language model. Answers are looked up from this site, by hand-written rules.
-          <br />
-          Powered by noodles. Not neural networks.
-        </p>
       </div>
+
+      <nav className={s.starts} aria-labelledby="welcome-starts">
+        <h2 id="welcome-starts" className={s.label}>
+          start here
+        </h2>
+        <ul>
+          {STARTS.map(([command, text]) => (
+            <li key={command}>
+              <Cmd to={command} className={s.start}>
+                <span className={s.startCmd}>{command}</span>
+                <span className={s.startText}>{text}</span>
+              </Cmd>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <Transmission />
+
+      <p className={s.signature}>Powered by noodles. Not neural networks.</p>
     </section>
   );
 }
@@ -104,22 +136,30 @@ export function AboutView() {
         </section>
       </div>
       <P>
-        An occasional <Cmd to="/writing">writer.</Cmd> A frequent <Cmd to="/projects">tinkerer.</Cmd>
+        A frequent <Cmd to="/projects">tinkerer.</Cmd>
       </P>
       <Depth min={2}>
         <KV
           rows={[
-            { k: "role", v: "Backend engineer, maker of useful software, occasional writer" },
+            { k: "role", v: "Backend engineer, maker of useful software" },
             { k: "tagline", v: `${site.tagline}.` },
             { k: "system prompt", v: "Think it through. Then act." },
           ]}
         />
       </Depth>
       <Aside topic="personal" />
+      <Depth min={1}>
+        <Section label="about this site">
+          <P dim>
+            CrisGPT is not a language model. Nothing is generated: what you type is matched against this site's own
+            content by hand-written rules, and if the answer isn't here, it says so. Release facts come from GitHub. The
+            skills run in your browser. <Cmd to="/privacy">What it keeps</Cmd>.
+          </P>
+        </Section>
+      </Depth>
       <Next>
+        <Cmd chip to="/projects" />
         <Cmd chip to="/experience" />
-        <Cmd chip to="/stack" />
-        <Cmd chip to="/now" />
         <Cmd chip to="/contact" />
         <Cmd chip to="why noodles?" />
       </Next>
@@ -136,7 +176,7 @@ export function ExperienceView() {
         The chapters so far.
         <Depth min={1}>
           {" "}
-          <span className={s.soft}>Everything below is quoted or condensed from something I wrote at the time.</span>
+          <span className={s.soft}>Quoted or condensed from what I wrote at the time.</span>
         </Depth>
       </Lead>
       <ol className={s.timeline}>
@@ -166,7 +206,9 @@ export function ExperienceView() {
               {source && (
                 <p className={s.sourceLine}>
                   <span className={s.itemMeta}>source</span>{" "}
-                  <Cmd to={`/writing ${source.slug}`}>{source.meta.title}</Cmd>
+                  <a className={s.ext} href={`/blog/${source.slug}`}>
+                    {source.meta.title}
+                  </a>
                 </p>
               )}
             </li>
@@ -181,7 +223,6 @@ export function ExperienceView() {
       </Depth>
       <Aside topic="personal" />
       <Next>
-        <Cmd chip to="/stack" />
         <Cmd chip to="/projects" />
         <Cmd chip to="/contact" />
         <Cmd chip to="what makes a good team?">
@@ -192,83 +233,81 @@ export function ExperienceView() {
   );
 }
 
+/**
+ * /now, kept honest: what GitHub says shipped and where the repositories have
+ * been busy, apart from anything written by hand. Activity is activity, not a
+ * roadmap.
+ */
 export function NowView() {
-  const shipped = lastShipped();
+  const { facts } = useGithub();
+  const { block, depth } = useBlock();
+  const shipped = latestShipped(facts, REPO_NAMES);
+  const shippedEntry = shipped && projectOf(shipped.repo);
+  const busy = REPO_NAMES.map((repo) => ({ repo, entry: projectOf(repo), pushed: facts.repos[repo.toLowerCase()]?.repo?.pushedAt }))
+    .filter((r): r is { repo: string; entry: NonNullable<typeof r.entry>; pushed: string } => Boolean(r.entry && r.pushed))
+    .sort((a, b) => Date.parse(b.pushed) - Date.parse(a.pushed))
+    .slice(0, [2, 3, 5, 6][depth]);
   const cooking = projects.filter(inProgress);
-  const recent = projects.slice(0, 3);
-  const latestPost = posts[0];
+
   return (
     <>
-      <Title kicker="inspecting the current state of the runtime">Now</Title>
-      {profile.now && <Lead>{profile.now}</Lead>}
-      <KV
-        rows={[
-          shipped && {
-            k: "last shipped",
-            v: (
-              <>
-                <Cmd to={`/projects ${shipped.slug}`}>{shipped.meta.title}</Cmd> {shipped.meta.version}
-                <span className={s.dim}> · {formatDate(shipped.meta.date)}</span>
-              </>
-            ),
-          },
-          cooking.length > 0 && {
-            k: "still cooking",
-            v: cooking.map((entry, i) => (
-              <span key={entry.slug}>
-                {i > 0 && ", "}
-                <Cmd to={`/projects ${entry.slug}`}>{entry.meta.title}</Cmd>
-                {entry.meta.version && <span className={s.dim}> {entry.meta.version}</span>}
-              </span>
-            )),
-          },
-          {
-            k: "recently touched",
-            min: 1,
-            v: recent.map((entry, i) => (
-              <span key={entry.slug}>
-                {i > 0 && ", "}
-                <Cmd to={`/projects ${entry.slug}`}>{entry.meta.title}</Cmd>
-              </span>
-            )),
-          },
-          latestPost && {
-            k: "last wrote",
-            min: 1,
-            v: (
-              <>
-                <Cmd to={`/writing ${latestPost.slug}`}>{latestPost.meta.title}</Cmd>
-                <span className={s.dim}> · {formatDate(latestPost.meta.date)}</span>
-              </>
-            ),
-          },
-          { k: "garage", min: 2, v: `${projects.length} projects, ${cooking.length} unfinished` },
-          { k: "notebook", min: 2, v: `${posts.length} notes` },
-        ]}
-      />
-      <Depth min={1}>
-        <P dim>Versions are read from each project's releases when the site is built, and it is rebuilt daily.</P>
-      </Depth>
-      <Depth min={2}>
-        <Section label="Unverified telemetry">
+      <Title kicker="the current state of the runtime">Now</Title>
+      {profile.now ? <Lead>{profile.now}</Lead> : <Lead>Mostly building. Here is the evidence.</Lead>}
+
+      <Section label="Shipped lately" meta="GitHub releases">
+        {shipped && shippedEntry ? (
           <KV
             rows={[
-              { k: "broth levels", v: "optimal" },
-              { k: "side projects avoided", v: "0" },
-              { k: "provider", v: "human-powered intelligence" },
+              {
+                k: "latest stable",
+                v: (
+                  <>
+                    <Cmd to={`/projects ${shippedEntry.slug}`}>{shippedEntry.meta.title}</Cmd> <Version release={shipped.release} plain />
+                    <span className={s.dim}> · {day(shipped.release.publishedAt)}</span>
+                  </>
+                ),
+              },
             ]}
           />
+        ) : (
+          <P dim>No release on record right now.</P>
+        )}
+      </Section>
+
+      {busy.length > 0 && (
+        <Section label="Recently active" meta="last push, any branch">
+          <ul className={s.plainList}>
+            {busy.map(({ entry, pushed }) => (
+              <li key={entry.slug}>
+                <Cmd to={`/projects ${entry.slug}`}>{entry.meta.title}</Cmd>
+                <span className={s.dim}> · pushed {day(pushed)}</span>
+              </li>
+            ))}
+          </ul>
+          <P dim>A push means the code moved. It doesn't promise what comes next.</P>
         </Section>
-      </Depth>
+      )}
+
+      {cooking.length > 0 && (
+        <Depth min={1}>
+          <Section label="Labelled unfinished" meta="by me">
+            <P>
+              {cooking.map((entry, i) => (
+                <span key={entry.slug}>
+                  {i > 0 && " · "}
+                  <Cmd to={`/projects ${entry.slug}`}>{entry.meta.title}</Cmd>
+                </span>
+              ))}
+            </P>
+          </Section>
+        </Depth>
+      )}
+
+      <Provenance repos={REPO_NAMES} seed={block.seed} />
       <Aside topic="projects" />
       <Next>
+        <Cmd chip to="/releases" />
         <Cmd chip to="/projects" />
-        {shipped && (
-          <Cmd chip to={`/projects ${shipped.slug}`}>
-            {shipped.meta.title}
-          </Cmd>
-        )}
-        <Cmd chip to="/writing" />
       </Next>
     </>
   );
@@ -303,46 +342,12 @@ export function ContactView() {
   );
 }
 
-export function GithubView() {
-  const repos = projects.filter((p) => p.meta.github);
-  return (
-    <>
-      <Title kicker="where the side quests are kept" meta={`${repos.length} repositories in the garage`}>
-        GitHub
-      </Title>
-      <Lead>
-        <Ext href={site.social.github}>{shortUrl(site.social.github)}</Ext>
-      </Lead>
-      <Depth min={1}>
-        <ul className={s.drawers}>
-          {repos.map((entry, i) => (
-            <li key={entry.slug} className={s.drawer}>
-              <span className={s.num} aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <Ext href={entry.meta.github!}>{shortUrl(entry.meta.github!).replace("github.com/", "")}</Ext>
-              <span className={s.drawerHook}>{entry.meta.hook}</span>
-              <Cmd to={`/projects ${entry.slug}`} className={s.itemMeta}>
-                open
-              </Cmd>
-            </li>
-          ))}
-        </ul>
-      </Depth>
-      <Next>
-        <Cmd chip to="/projects" />
-        <Cmd chip to="/stack" />
-      </Next>
-    </>
-  );
-}
-
 export function WhoamiView() {
   return (
     <>
       <pre className={s.output}>
         {`alvin
-uid=1000(acltabontabon) groups=engineers,makers,occasional-writers,noodles`}
+uid=1000(acltabontabon) groups=engineers,makers,noodles`}
       </pre>
       <P>
         {site.name}. {site.tagline}.

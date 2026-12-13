@@ -7,5 +7,5 @@ date: 2025-04-24
 featured: false
 tags: [open-source, java, spring-boot]
 tech: [Java, Spring Boot]
-github: https://github.com/acltabontabon/openwealth-spring-starter
+github: https://github.com/acltabontabon/openwealth-spring-boot-starter
 ---

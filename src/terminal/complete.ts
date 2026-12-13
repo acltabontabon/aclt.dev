@@ -1,5 +1,5 @@
 import { projects } from "./content";
-import { findCommand, VISIBLE } from "./registry";
+import { findCommand, MENU, VISIBLE } from "./registry";
 import type { Prefs } from "./types";
 
 /** One row in the autocomplete menu. */
@@ -23,18 +23,23 @@ export interface Completion {
 /** Things worth asking, offered as ghost text once a few letters match. */
 const PROMPTS = [
   "what have you been building?",
+  "what did you ship lately?",
   "what are you working on now?",
+  "when is the next long weekend?",
+  "when is the next holiday?",
+  "i need to focus for 25 minutes",
+  "create a birthday greeting",
+  "format my json",
   "what technologies do you use?",
   "what do you think about software architecture?",
   "what makes a good team?",
-  "show me your open-source projects",
   "how can I reach you?",
   "how does it work?",
   "why noodles?",
-  "where are you based?",
   "where have you worked?",
   "are you an AI?",
   ...projects.map((p) => `tell me about ${p.meta.title}`),
+  ...projects.map((p) => `what's the latest version of ${p.meta.title}?`),
 ];
 
 const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -53,6 +58,11 @@ export function complete(input: string, prefs: Prefs): Completion {
     const space = input.indexOf(" ");
     if (space === -1) {
       const typed = input.slice(1).toLowerCase();
+      // nothing typed yet: a short, curated list rather than every command there is
+      if (!typed) {
+        const items = MENU.map((def) => ({ insert: `/${def.name}`, label: `/${def.name}`, hint: def.summary, group: def.group }));
+        return { mode: "command", items, initial: 0 };
+      }
       const starts = VISIBLE.filter((def) => def.name.startsWith(typed));
       const aliased = VISIBLE.filter((def) => !starts.includes(def) && def.aliases?.some((alias) => alias.startsWith(typed) && typed.length > 0));
       const loose = VISIBLE.filter((def) => !starts.includes(def) && !aliased.includes(def) && typed.length > 1 && subsequence(typed, def.name));
@@ -63,7 +73,7 @@ export function complete(input: string, prefs: Prefs): Completion {
         group: def.group,
         arg: def.argHint,
       }));
-      return { mode: "command", items, initial: items.length > 0 ? 0 : -1 };
+      return { mode: "command", items: items.slice(0, 12), initial: items.length > 0 ? 0 : -1 };
     }
 
     const def = findCommand(input.slice(1, space));

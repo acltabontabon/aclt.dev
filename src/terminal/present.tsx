@@ -181,6 +181,8 @@ export function Aside({ topic = "general", salt = 0 }: { topic?: Topic; salt?: n
   const { block, depth, model, effort } = useBlock();
   const forbidden = effort.id === "forbidden";
   if (!forbidden && depth < model.asideFrom) return null;
+  // silence is part of it: a remark lands better when not every answer has one
+  if (!forbidden && depth < 3 && (block.seed + salt) % 5 >= 3) return null;
   const pool = forbidden ? FORBIDDEN_ASIDES : (model.asides[topic] ?? model.asides.general);
   if (pool.length === 0) return null;
   const text = pick(pool, block.seed + salt * 7919 + 13);

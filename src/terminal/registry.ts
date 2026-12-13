@@ -10,8 +10,9 @@ import { EFFORTS } from "./flavor/efforts";
 import { MODELS } from "./flavor/models";
 import { THEMES } from "./flavor/runtime";
 import type { CommandDef, ViewProps } from "./types";
-import { AboutView, ContactView, ExperienceView, GithubView, HireView, NowView, WelcomeView, WhoamiView } from "./views/Person";
+import { AboutView, ContactView, ExperienceView, HireView, NowView, WelcomeView, WhoamiView } from "./views/Person";
 import { GARAGE_INTRO, HowView, ProjectsView, ProjectView, StackView } from "./views/Projects";
+import { RELEASES_INTRO, ReleasesView } from "./views/Releases";
 import {
   FallbackView,
   GreetingView,
@@ -20,12 +21,11 @@ import {
   MetaView,
   NotFoundView,
   OptionsView,
-  SearchView,
   SetView,
   ThanksView,
   TopicView,
 } from "./views/System";
-import { ArticleView, TagsView, WRITING_INTRO, WritingView } from "./views/Writing";
+import { ARCHIVE_INTRO, ArchiveView, ArticleView, TagsView } from "./views/Archive";
 
 /**
  * The command registry: every command the terminal understands, in one
@@ -83,6 +83,11 @@ function skillView(skill: Skill, command: string): ComponentType<ViewProps> {
   return View;
 }
 
+/** The skills offered before anything is typed; the rest are a few letters away, and in /skills. */
+const MENU_SKILLS = new Set(["escape", "focus", "json", "greet"]);
+/** Skills that are workspaces: they get the wide column. */
+const WIDE_SKILLS = new Set(["escape", "leaves", "longweekends", "holidays", "json", "diff", "regex", "timezone", "meeting", "decide", "jwt", "cron", "base64", "hash", "epoch"]);
+
 const skillCommands: CommandDef[] = SKILL_COMMANDS.map(({ skill, command }) => ({
   name: command.name,
   aliases: command.aliases,
@@ -92,6 +97,8 @@ const skillCommands: CommandDef[] = SKILL_COMMANDS.map(({ skill, command }) => (
   args: command.args,
   topic: "general",
   raw: command.raw,
+  menu: MENU_SKILLS.has(command.name),
+  wide: WIDE_SKILLS.has(command.name),
   skill: { id: skill.id, cooking: skill.cooking },
   ...(command.page
     ? {
@@ -106,13 +113,14 @@ const skillCommands: CommandDef[] = SKILL_COMMANDS.map(({ skill, command }) => (
 export const SECRETS = [...EGGS, ...SKILL_COMMANDS.filter(({ command, skill }) => command.hidden || skill.hidden).map(({ command }) => command.name)];
 
 const ProjectsOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ProjectView, props) : createElement(ProjectsView));
-const WritingOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ArticleView, props) : createElement(WritingView));
+const ArchiveOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ArticleView, props) : createElement(ArchiveView));
 
 const list: CommandDef[] = [
   {
     name: "home",
-    summary: "Back to the welcome",
+    summary: "Back to the beginning",
     group: "session",
+    menu: true,
     topic: "general",
     path: () => "/",
     seo: () => ({ path: "/" }),
@@ -121,8 +129,10 @@ const list: CommandDef[] = [
   {
     name: "projects",
     aliases: ["garage", "project", "work"],
-    summary: "The Garage: things I've built",
+    summary: "Things I've built",
     group: "explore",
+    menu: true,
+    wide: true,
     argHint: "[name]",
     topic: "projects",
     args: () => projects.map((p) => ({ value: p.slug, label: p.meta.title, hint: p.meta.hook })),
@@ -143,13 +153,12 @@ const list: CommandDef[] = [
     View: ProjectsOrOne,
   },
   {
-    name: "writing",
-    aliases: ["blog", "posts", "notes", "read"],
-    summary: "Articles and thoughts",
-    group: "explore",
-    argHint: "[note]",
+    // The old notebook: its URLs still work, nothing in the terminal points at it.
+    name: "archive",
+    summary: "",
+    group: "hidden",
     topic: "writing",
-    args: () => posts.map((p) => ({ value: p.slug, label: p.meta.title, hint: p.meta.description })),
+    args: () => posts.map((p) => ({ value: p.slug, label: p.meta.title })),
     path: (args) => (args.length === 0 ? "/blog" : post(args[0]) ? `/blog/${args[0]}` : null),
     seo: (args, data) => {
       const entry = (data as BlogEntry | null) ?? post(args[0]);
@@ -161,15 +170,16 @@ const list: CommandDef[] = [
             image: entry.meta.image,
             type: "article",
           }
-        : { title: "Blog", description: WRITING_INTRO, path: "/blog" };
+        : { title: "Blog", description: ARCHIVE_INTRO, path: "/blog" };
     },
-    View: WritingOrOne,
+    View: ArchiveOrOne,
   },
   {
     name: "about",
     aliases: ["bio", "me"],
     summary: "Who this is",
     group: "explore",
+    menu: true,
     topic: "personal",
     path: () => "/about",
     seo: () => ({
@@ -212,14 +222,15 @@ const list: CommandDef[] = [
   {
     name: "now",
     aliases: ["status"],
-    summary: "What's shipping and what's still cooking",
+    summary: "What I'm building lately",
     group: "explore",
+    menu: true,
     topic: "projects",
     path: () => "/now",
     seo: () => ({
       title: "Now",
       path: "/now",
-      description: `What ${site.shortName} shipped most recently and what is still in progress.`,
+      description: `What ${site.shortName} has shipped lately and where the repositories have been busy, from GitHub.`,
     }),
     View: NowView,
   },
@@ -228,18 +239,23 @@ const list: CommandDef[] = [
     aliases: ["email", "reach"],
     summary: "Ways to reach me",
     group: "explore",
+    menu: true,
     topic: "personal",
     path: () => "/contact",
     seo: () => ({ title: "Contact", path: "/contact", description: `How to reach ${site.name}.` }),
     View: ContactView,
   },
   {
-    name: "github",
-    aliases: ["gh", "repos", "source"],
-    summary: "Where the code lives",
+    name: "releases",
+    aliases: ["release", "shipped", "changelog", "github", "gh", "repos", "versions"],
+    summary: "Recently shipped, from GitHub",
     group: "explore",
+    menu: true,
+    wide: true,
     topic: "projects",
-    View: GithubView,
+    path: () => "/releases",
+    seo: () => ({ title: "Releases", path: "/releases", description: RELEASES_INTRO }),
+    View: ReleasesView,
   },
   {
     name: "tags",
@@ -304,8 +320,9 @@ const list: CommandDef[] = [
   {
     name: "skills",
     aliases: ["skill", "tools", "toolbox", "apps"],
-    summary: "Useful side quests: tools that run in your browser",
+    summary: "Useful side quests, in your browser",
     group: "skills",
+    menu: true,
     topic: "general",
     path: () => "/skills",
     seo: () => ({
@@ -316,8 +333,8 @@ const list: CommandDef[] = [
     View: SkillsView,
   },
   ...skillCommands,
-  { name: "help", aliases: ["?", "commands", "man"], summary: "Every command", group: "session", topic: "system", View: HelpView },
-  { name: "clear", aliases: ["cls", "reset"], summary: "Clear the session", group: "session", topic: "system", View: FallbackView },
+  { name: "help", aliases: ["?", "commands", "man"], summary: "How this works", group: "session", menu: true, topic: "system", View: HelpView },
+  { name: "clear", aliases: ["cls", "reset"], summary: "Clear the session", group: "session", menu: true, topic: "system", View: FallbackView },
 
   // Reached by asking, not by name.
   { name: "how", summary: "", group: "hidden", topic: "architecture", entity: (args) => args[0], View: HowView },
@@ -325,7 +342,6 @@ const list: CommandDef[] = [
   { name: "meta", aliases: ["model-card"], summary: "", group: "hidden", topic: "system", View: MetaView },
   { name: "greeting", summary: "", group: "hidden", topic: "general", View: GreetingView },
   { name: "thanks", summary: "", group: "hidden", topic: "general", View: ThanksView },
-  { name: "search", aliases: ["grep", "find"], summary: "", group: "hidden", topic: "writing", View: SearchView },
   { name: "fallback", summary: "", group: "hidden", topic: "general", View: FallbackView },
   {
     name: "notfound",
@@ -363,11 +379,14 @@ export function findCommand(word: string): CommandDef | undefined {
   return byAlias.get(word.toLowerCase());
 }
 
-/** The commands shown in the menu and in /help. */
+/** The commands found by typing in the menu, by group. */
 const GROUP_ORDER = ["explore", "skills", "runtime", "session"];
 export const VISIBLE = list
   .filter((def) => def.group !== "hidden")
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
+/** The short list offered before anything is typed, in this order. */
+const MENU_ORDER = ["projects", "releases", "now", "about", "contact", "skills", "escape", "focus", "json", "greet", "help", "home", "clear"];
+export const MENU = MENU_ORDER.map((name) => list.find((def) => def.name === name)).filter((def): def is CommandDef => Boolean(def?.menu));
 
 /** Every name and alias a visitor could have meant, for "did you mean". */
 export const KNOWN_WORDS = [...byAlias.entries()]
@@ -387,9 +406,9 @@ export function fromPath(pathname: string): { name: string; args: string[] } {
   const [head, arg, ...extra] = parts;
   if (extra.length === 0) {
     if (head === "garage") return arg === undefined || project(arg) ? { name: "projects", args: arg ? [arg] : [] } : unknown(path);
-    if (head === "blog") return arg === undefined || post(arg) ? { name: "writing", args: arg ? [arg] : [] } : unknown(path);
+    if (head === "blog") return arg === undefined || post(arg) ? { name: "archive", args: arg ? [arg] : [] } : unknown(path);
     if (head === "tags") return { name: "tags", args: arg ? [arg] : [] };
-    if (arg === undefined && ["about", "experience", "stack", "now", "contact"].includes(head)) return { name: head, args: [] };
+    if (arg === undefined && ["about", "experience", "stack", "now", "contact", "releases"].includes(head)) return { name: head, args: [] };
     if (arg === undefined && SKILL_PAGES.includes(head)) return { name: head, args: [] };
   }
   return unknown(path);

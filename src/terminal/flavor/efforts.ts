@@ -101,6 +101,7 @@ export const EFFORTS: Effort[] = [
         "Simmering architectural decisions…",
         "Discovering another edge case…",
         "Introducing an abstraction to solve the previous abstraction…",
+        "Resisting the urge to introduce another abstraction…",
         "Consulting the distributed broth…",
         "Waiting for eventual consistency…",
         "Negotiating with the architecture review board…",

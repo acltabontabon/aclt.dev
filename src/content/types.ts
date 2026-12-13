@@ -24,7 +24,6 @@ export interface GarageMeta {
   sourceUrl?: string;
   screenshot?: string;
   hook?: string;
-  version?: string;
   tech: string[];
   accent?: string;
   accentDark?: string;

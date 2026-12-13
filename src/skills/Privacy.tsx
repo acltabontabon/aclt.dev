@@ -48,7 +48,7 @@ export default function PrivacyView() {
     <>
       <div>
         <p className={k.banner}>WHAT THIS BROWSER REMEMBERS</p>
-        <p className={k.muted}>No accounts. No analytics. No cookies. No server that knows you were here.</p>
+        <p className={k.muted}>No accounts. No analytics. No cookies. No backend of mine that knows you were here.</p>
       </div>
 
       <Section label="kept in this browser" meta={entries ? `${entries.length} item${entries.length === 1 ? "" : "s"}` : undefined}>
@@ -88,6 +88,16 @@ export default function PrivacyView() {
           <li>Greeting names and messages. A greeting lives only inside its link, after the #, which browsers never send to a server.</li>
           <li>Rubber duck notes, decision matrices, anything typed into a skill.</li>
           <li>What you type into the prompt. The session history is in memory and gone when you close the tab.</li>
+        </ul>
+      </Section>
+
+      <Section label="talks to">
+        <ul className={k.catalog}>
+          <li>
+            <span className={k.mono}>api.github.com</span>, for the public release facts of the projects in the Garage: at most every six hours,
+            only while you look at projects, without cookies or a referrer. Nothing you type is part of these requests.
+          </li>
+          <li>Nothing else. Skills run here, in this tab.</li>
         </ul>
       </Section>
 

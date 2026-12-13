@@ -3,7 +3,6 @@ title: "Vortex"
 hook: "Know what your service can actually handle."
 description: "A local-first performance workbench that turns a vague requirement into a real k6 run — and a pass/fail verdict instead of terminal noise."
 status: alpha
-version: "0.1.0-alpha.23"
 date: 2026-09-01
 featured: false
 tags: [open-source, java, spring-boot, k6]

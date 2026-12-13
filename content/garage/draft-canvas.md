@@ -3,7 +3,6 @@ title: "Draft Canvas"
 hook: "Architecture at meeting speed."
 description: "A local-first whiteboard for developers who suddenly need to explain a system, then get back to the conversation."
 status: stable
-version: "1.9.4"
 date: 2026-09-21
 featured: true
 tags: [open-source, react, typescript]

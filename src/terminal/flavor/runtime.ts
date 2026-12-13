@@ -1,30 +1,40 @@
 import type { ThemeId } from "../types";
 
-/** Short lines for the header. One is chosen per page load. */
-export const RUNTIME_LINES = [
-  "human-powered intelligence",
-  "running on noodles and curiosity",
-  "100% human. 0 GPU required",
-  "broth levels optimal",
-  "enterprise-grade overthinking",
-  "no cloud. just questionable decisions",
-  "currently avoiding another side project",
+/** The welcome's runtime introduction: three lines, then quiet. */
+export const WELCOME_LINES = ["CrisGPT initialized.", "Side quests indexed.", "Nutritional concerns ignored."];
+
+/** Shown only while GitHub is actually being asked. Never as decoration. */
+export const SYNC_LINES = [
+  "Consulting GitHub for evidence of productivity…",
+  "Checking whether another side quest has escaped into production…",
+  "Discovering what has been shipped instead of what was promised…",
+  "Synchronizing with the outside world. Reluctantly…",
+  "Verifying that the side project actually exists…",
 ];
 
-export const WELCOME_LINES = [
-  "CrisGPT initialized.",
-  "Engineering experience loaded.",
-  "Side quests indexed.",
-  "Nutritional concerns ignored.",
+/** When a release turned up during this visit that the page didn't know about. */
+export const ARRIVED_LINES = [
+  "Another release detected. Nutritional concerns remain unresolved.",
+  "Productivity detected in a public repository.",
 ];
+
+/** The prompt's placeholder: one per page load, the first one for prerendering. */
+export const PLACEHOLDERS = [
+  "Ask something, or type / for commands",
+  "What are we cooking today?",
+  "What questionable side quest awaits?",
+  "Explore, build, disappear.",
+];
+
+/** After a long silence at the prompt. */
+export const IDLE_PLACEHOLDER = "No thoughts. Just broth.";
 
 /** When nothing on the site answers the question. Never invent an answer. */
 export const FALLBACKS = [
   "That one isn't in the broth.",
-  "No record of that. I only know what's written on this site.",
-  "Outside my training data, which is one person's side projects and a few blog posts.",
+  "No record of that. I only know what's on this site.",
+  "Outside my training data, which is one person's side projects.",
   "I could make something up. I've been told not to.",
-  "Seasoning error avoided: I don't have a real answer for that.",
 ];
 
 export const GREETINGS = ["Hello.", "Hi. The kettle's on.", "Hey. Ask me anything that's on this site."];
@@ -32,8 +42,8 @@ export const GREETINGS = ["Hello.", "Hi. The kettle's on.", "Hey. Ask me anythin
 /** Said when the same command is run again and again. Index = repeat count - 1. */
 export const REPEATS = [
   "",
-  "Same answer as before. The content is deterministic. So am I.",
-  "Third time. The result has not changed. I admire the rigour.",
+  "",
+  "Third time. The answer has not changed. I admire the rigour.",
   "This is now a load test.",
   "Caching would have been cheaper for both of us.",
   "Still the same. Have you considered /touch-grass?",

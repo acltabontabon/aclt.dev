@@ -46,9 +46,8 @@ export const garageFrontmatter = z.object({
   // The 4-10 word positioning line that carries the cover. Falls back to
   // `description` if absent, but every featured project should set one.
   hook: z.string().optional(),
-  // Current release, shown as the catalogue's release slug. Plain string so
-  // it can carry a prerelease suffix ("0.1.0-alpha.23").
-  version: z.string().optional(),
+  // No `version`: releases are read from GitHub (scripts/github.mjs and
+  // src/github/), never typed by hand.
   // Display-cased tech list for the cover footer ("Java", "Spring Boot").
   // Distinct from `tags`, which are lowercase slugs feeding /tags/:tag.
   tech: z.array(z.string()).default([]),

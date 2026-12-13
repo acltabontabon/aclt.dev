@@ -8,15 +8,17 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { Bowl } from "./art/Art";
+import { Art, Bowl } from "./art/Art";
+import { KITCHEN } from "./art/kitchen";
+import { useFrames } from "./art/motion";
 import { complete, ghostOf, type Suggestion } from "./complete";
 import { EFFORTS, effortOf } from "./flavor/efforts";
 import { MODELS, modelOf } from "./flavor/models";
-import { THEMES } from "./flavor/runtime";
+import { IDLE_PLACEHOLDER, PLACEHOLDERS, THEMES } from "./flavor/runtime";
 import { findCommand } from "./registry";
 import { clock } from "@/skills/focus/engine";
 import type { FocusClock } from "@/skills/focus/clock";
-import type { Prefs } from "./types";
+import type { EffortId, Prefs } from "./types";
 import s from "./composer.module.css";
 
 export type Panel = "effort" | "model" | "theme" | null;
@@ -60,7 +62,19 @@ function optionsFor(panel: Exclude<Panel, null>, prefs: Prefs): Option[] {
   return THEMES.filter((t) => !t.hidden || seen(t.id)).map((t) => ({ id: t.id, label: t.label, note: t.note, hidden: t.hidden }));
 }
 
-const PANEL_TITLE = { effort: "Select noodle effort", model: "Select model", theme: "Select theme" };
+const PANEL_TITLE = { effort: "Noodle effort", model: "Model", theme: "Theme" };
+const PANEL_NOTE = {
+  effort: "How long CrisGPT cooks. More effort shows more of what's there, never anything new.",
+  model: "Who answers. A voice and an order, never different facts.",
+  theme: "How the terminal looks.",
+};
+
+/** The selected effort, drawn: the steam moves while you look at it. */
+function KitchenPreview({ effort }: { effort: EffortId }) {
+  const frames = KITCHEN[effort];
+  const frame = useFrames(frames.length, 520, true);
+  return <Art className={s.kitchen} lines={frames[frame] ?? frames[0]} />;
+}
 const PANEL_VERB = { effort: "cook", model: "switch", theme: "apply" };
 
 /** The model, effort and theme pickers: one listbox, three subjects. */
@@ -124,9 +138,12 @@ function Selector({
   return (
     <div className={s.panel} data-panel={panel}>
       <div className={s.panelHead}>
-        <span id="selector-title">{PANEL_TITLE[panel]}</span>
-        <span className={s.panelBrand}>CrisGPT</span>
+        <span id="selector-title" className={s.panelTitle}>
+          {PANEL_TITLE[panel]}
+        </span>
+        <span className={s.panelNote}>{PANEL_NOTE[panel]}</span>
       </div>
+      <div className={s.panelBody}>
       <ul
         ref={list}
         className={s.options}
@@ -167,12 +184,88 @@ function Selector({
           );
         })}
       </ul>
+      {panel === "effort" && options[active] && (
+        <div className={s.preview} data-effort={options[active].id} aria-hidden="true">
+          <KitchenPreview effort={options[active].id as EffortId} />
+          <p className={s.previewText}>{effortOf(options[active].id as EffortId).descriptions[1] ?? ""}</p>
+        </div>
+      )}
+      {panel === "model" && options[active] && (
+        <div className={s.preview} aria-hidden="true">
+          <p className={s.previewQuote}>“{modelOf(options[active].id as Prefs["model"]).asides.general[0] ?? options[active].note}”</p>
+          <p className={s.previewText}>a typical aside</p>
+        </div>
+      )}
+      </div>
       <p className={s.panelFoot}>
         <span className={s.keysOnly}>↑↓ to select · Enter to {PANEL_VERB[panel]} · Esc to cancel</span>
         <span className={s.touchOnly}>Tap to {PANEL_VERB[panel]}</span>
       </p>
     </div>
   );
+}
+
+/**
+ * What the input says, drawn: the command in the accent, its arguments, the
+ * ghost of a completion, and a block cursor that restarts its blink on every
+ * keystroke so it never vanishes mid-word.
+ */
+function Typed({ value, head, known, caret, ghost }: { value: string; head: string; known: boolean; caret: number | null; ghost: string }) {
+  const parts: { text: string; className?: string }[] = head
+    ? [
+        { text: head, className: known ? s.tokCommand : s.tokUnknown },
+        { text: value.slice(head.length), className: s.tokArg },
+      ]
+    : [{ text: value }];
+  if (caret === null) {
+    return (
+      <>
+        {parts.map((part, i) => (
+          <span key={i} className={part.className}>
+            {part.text}
+          </span>
+        ))}
+        {ghost && <span className={s.ghost}>{ghost}</span>}
+      </>
+    );
+  }
+  const out: JSX.Element[] = [];
+  let offset = 0;
+  parts.forEach((part, i) => {
+    const end = offset + part.text.length;
+    if (caret >= offset && caret < end) {
+      const at = caret - offset;
+      out.push(
+        <span key={`${i}a`} className={part.className}>
+          {part.text.slice(0, at)}
+        </span>,
+        <span key={`c${value.length}-${caret}`} className={s.cursor}>
+          {part.text[at]}
+        </span>,
+        <span key={`${i}b`} className={part.className}>
+          {part.text.slice(at + 1)}
+        </span>,
+      );
+    } else {
+      out.push(
+        <span key={i} className={part.className}>
+          {part.text}
+        </span>,
+      );
+    }
+    offset = end;
+  });
+  if (caret >= value.length) {
+    out.push(
+      <span key={`c${value.length}-${caret}`} className={s.cursor}>
+        {ghost ? ghost[0] : " "}
+      </span>,
+    );
+    if (ghost.length > 1) out.push(<span key="ghost" className={s.ghost}>{ghost.slice(1)}</span>);
+  } else if (ghost) {
+    out.push(<span key="ghost" className={s.ghost}>{ghost}</span>);
+  }
+  return <>{out}</>;
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
@@ -184,6 +277,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   const [dismissed, setDismissed] = useState(false);
   const [active, setActive] = useState(0);
   const [cursor, setCursor] = useState<number | null>(null); // position in history, null = not browsing
+  // where the drawn cursor sits; null while the input doesn't have focus
+  const [caret, setCaret] = useState<number | null>(null);
+  const [placeholder, setPlaceholder] = useState(PLACEHOLDERS[0]);
   const draft = useRef("");
   const input = useRef<HTMLInputElement>(null);
   const mirror = useRef<HTMLDivElement>(null);
@@ -196,6 +292,36 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   useEffect(() => {
     setActive(completion.initial);
   }, [completion]);
+
+  // One placeholder per visit, chosen after the page is live; a long silence gets its own.
+  useEffect(() => {
+    setPlaceholder(PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)]);
+    const chosen = PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)];
+    let timer = 0;
+    const restart = () => {
+      window.clearTimeout(timer);
+      setPlaceholder((current) => (current === IDLE_PLACEHOLDER ? chosen : current));
+      timer = window.setTimeout(() => setPlaceholder(IDLE_PLACEHOLDER), 120_000);
+    };
+    restart();
+    window.addEventListener("keydown", restart);
+    window.addEventListener("pointerdown", restart, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("keydown", restart);
+      window.removeEventListener("pointerdown", restart);
+    };
+  }, []);
+
+  const trackCaret = () => {
+    const el = input.current;
+    if (!el || document.activeElement !== el) return setCaret(null);
+    setCaret(el.selectionStart === el.selectionEnd ? el.selectionStart : null);
+  };
+  // a value set from history or a completion moves the caret without a select event
+  useEffect(() => {
+    trackCaret();
+  }, [value]);
 
   useImperativeHandle(ref, () => ({
     focus: () => input.current?.focus({ preventScroll: true }),
@@ -328,6 +454,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   return (
     <div className={s.composer} data-effort={prefs.effort}>
       <div className={s.inner}>
+        <div className={s.surface}>
         {panel && (
           <Selector
             panel={panel}
@@ -387,20 +514,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           </span>
           <div className={s.field}>
             <div ref={mirror} className={s.mirror} aria-hidden="true">
-              {head ? (
-                <>
-                  <span className={known ? s.tokCommand : s.tokUnknown}>{head}</span>
-                  <span className={s.tokArg}>{value.slice(head.length)}</span>
-                </>
-              ) : (
-                <span>{value}</span>
-              )}
-              {ghost && <span className={s.ghost}>{ghost}</span>}
-              {!value && (
-                <span className={s.placeholder}>
-                  Ask about the work<span className={s.placeholderMore}>, or type / for commands</span>
-                </span>
-              )}
+              <Typed value={value} head={head} known={known} caret={caret} ghost={ghost} />
+              {!value && <span className={s.placeholder}>{placeholder}</span>}
             </div>
             <label htmlFor="prompt" className="visually-hidden">
               Ask CrisGPT a question or type a command
@@ -413,6 +528,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               value={value}
               onChange={(event) => change(event.target.value)}
               onKeyDown={onKeyDown}
+              onSelect={trackCaret}
+              onFocus={trackCaret}
+              onBlur={() => setCaret(null)}
               onScroll={() => {
                 if (mirror.current && input.current) mirror.current.scrollLeft = input.current.scrollLeft;
               }}
@@ -428,8 +546,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               enterKeyHint="go"
             />
           </div>
-          <button type="submit" className={s.send} aria-label="Run">
-            ↵
+          <button type="submit" className={s.send} aria-label="Run" data-ready={value.trim() ? true : undefined}>
+            <span className={s.sendLabel}>run</span> ↵
           </button>
         </form>
 
@@ -470,13 +588,18 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
             </span>{" "}
             {effort.label}
           </button>
-          <span className={s.meter} title="Attention span: how full this session's context window is">
-            <span className={s.meterLabel}>attention span </span>
-            {attention}%
-            {attention >= 100 && <span className={s.meterFull}> · exceeded. going outside recommended</span>}
-          </span>
-          <span className={s.meter}>
-            {noodles} <span className={s.meterLabel}>noodles consumed</span>
+          <span className={s.meters} aria-label={`Fictional metrics: attention span ${attention}%, ${noodles} noodles consumed`}>
+            {/* a focus session has the stage: the jokes step aside */}
+            {!focus?.state && (
+              <>
+                <span className={s.meter} title="Attention span: how full this session's context window is. Fictional.">
+                  attention {attention}%{attention >= 100 && <span className={s.meterFull}> · go outside</span>}
+                </span>
+                <span className={s.meter} title="Words read this session. Also fictional, nutritionally.">
+                  {noodles} noodles
+                </span>
+              </>
+            )}
           </span>
           <button
             type="button"
@@ -492,8 +615,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               }
             }}
           >
-            / <span className={s.meterLabel}>commands</span>
+            <kbd>/</kbd> <span className={s.meterLabel}>commands</span>
           </button>
+        </div>
         </div>
       </div>
     </div>

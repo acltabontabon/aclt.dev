@@ -3,7 +3,6 @@ title: "Scuttle"
 hook: "Your computer leaves stuff everywhere. Scuttle finds it."
 description: "A desktop utility that rummages through the forgotten corners of your computer — leftovers from deleted apps, old installers, duplicates, abandoned caches — and tells you why each looks disposable before asking you to touch anything."
 status: stable
-version: "0.1.0"
 date: 2026-09-21
 featured: true
 tags: [open-source, rust, tauri, react, typescript]

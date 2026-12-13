@@ -1,5 +1,5 @@
 import { allTags } from "@/content/loader";
-import { matchPost, matchProject, matchTech, posts, profile, projects, stack } from "./content";
+import { matchPost, matchProject, matchTech, profile, projects, stack } from "./content";
 import { parseEffort } from "./flavor/efforts";
 import { parseModel } from "./flavor/models";
 import { parseTheme } from "./flavor/runtime";
@@ -34,20 +34,21 @@ const STOP = new Set(
 const INTENTS: Record<string, string[]> = {
   projects: [
     "project", "projects", "built", "build", "building", "made", "make", "making", "garage", "side quest", "side quests",
-    "side project", "side projects", "portfolio", "apps", "products", "open source", "open-source", "opensource", "shipped",
+    "side project", "side projects", "portfolio", "apps", "products", "open source", "open-source", "opensource",
   ],
-  writing: ["writing", "write", "wrote", "written", "article", "articles", "blog", "post", "posts", "essay", "essays", "notes", "thoughts", "read", "reading"],
   about: ["about you", "about yourself", "who are you", "yourself", "bio", "introduce", "introduction", "alvin", "cris", "who is"],
   experience: [
     "experience", "career", "job", "jobs", "resume", "résumé", "cv", "worked", "work history", "employer", "employers",
     "company", "companies", "background", "avaloq", "globe", "professional", "journey", "where do you work", "where have you worked",
   ],
   stack: ["stack", "tech", "technology", "technologies", "language", "languages", "framework", "frameworks", "skills", "tools", "what do you use", "tech stack"],
-  now: ["now", "currently", "lately", "these days", "working on", "up to", "recently", "latest", "right now", "at the moment"],
+  now: ["now", "currently", "lately", "these days", "working on", "up to", "recently", "right now", "at the moment", "busy with"],
+  releases: [
+    "release", "releases", "released", "shipped", "ship", "did you ship", "you shipped", "latest version", "latest release", "new version", "changelog",
+    "whats new", "what is new", "version", "versions", "github", "repo", "repos", "repository", "repositories", "source code",
+  ],
   contact: ["contact", "reach", "email", "e-mail", "mail", "message", "linkedin", "get in touch", "touch", "connect", "talk to you"],
-  github: ["github", "repo", "repos", "repository", "repositories", "source code"],
   help: ["help", "commands", "command", "options", "menu", "what can you do", "what can i ask", "how do i use"],
-  tags: ["tags", "tag", "topics"],
   hire: ["hire", "hiring", "recruit", "recruiter", "job offer", "available for work", "freelance"],
   noodles: ["show me noodles", "bowl of noodles"],
 };
@@ -90,11 +91,6 @@ function projectIn(text: string) {
   });
 }
 
-function postIn(text: string) {
-  const plain = ` ${text.replace(/[-/.]/g, " ")} `;
-  return posts.find((p) => plain.includes(` ${normalise(p.meta.title).replace(/-/g, " ")} `) || plain.includes(` ${p.slug.replace(/-/g, " ")} `));
-}
-
 function techIn(text: string) {
   return stack().find((t) => hasPhrase(text.replace(/[-.]/g, " "), normalise(t.name).replace(/[-.]/g, " ")));
 }
@@ -124,7 +120,7 @@ function withArgs(name: string, rest: string): Resolved {
       const found = matchProject(text);
       return { name, args: [found?.slug ?? text] };
     }
-    case "writing": {
+    case "archive": {
       const found = matchPost(text);
       return { name, args: [found?.slug ?? text] };
     }
@@ -146,8 +142,6 @@ function withArgs(name: string, rest: string): Resolved {
       const found = matchProject(text);
       return found ? { name, args: [found.slug] } : { name: "projects", args: [text] };
     }
-    case "search":
-      return { name, args: [text] };
     case "home":
     case "help":
     case "clear":
@@ -217,12 +211,10 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
 
   // Things on the site, named outright.
   const namedProject = projectIn(text);
-  const namedPost = namedProject ? undefined : postIn(text);
   const asksHow = /\bhow\b.*\b(work|works|built|made|build)\b|under the hood|internals|built with|made (of|with)|what is it (built|made)/.test(text);
   const refersBack = /\b(it|this|that|its)\b/.test(text) || asksHow;
 
   if (namedProject) return { name: asksHow ? "how" : "projects", args: [namedProject.slug] };
-  if (namedPost) return { name: "writing", args: [namedPost.slug] };
 
   if (META.some((pattern) => pattern.test(text))) return { name: "meta", args: [] };
 
@@ -275,8 +267,8 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
   }
   if (topicScore > 0) return { name: "topic", args: [topic] };
 
-  // Nothing matched: look through the notebook rather than guess.
-  return words.length > 0 ? { name: "search", args: [input] } : { name: "fallback", args: [] };
+  // Nothing matched: say so, and point at what might help. Never guess.
+  return { name: "fallback", args: words };
 }
 
 /** The URL an input would navigate to, if the command it resolves to owns one. */

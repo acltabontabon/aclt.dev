@@ -1,6 +1,7 @@
 import profileJson from "../../generated/profile.json";
 import { allTaggedEntries, blogEntries, garageEntries } from "@/content/loader";
 import type { BlogSummary, GarageSummary } from "@/content/types";
+import { repoKey, repoOf } from "@/github/facts";
 
 // Structured retrieval over what the build generated. Nothing here writes
 // copy: views decide how much to show, this only finds things.
@@ -34,6 +35,17 @@ export const profile = profileJson as Profile;
 
 export const projects: GarageSummary[] = garageEntries;
 export const posts: BlogSummary[] = blogEntries;
+
+/** The Garage projects that live on GitHub, with their repository names. */
+export const REPOS = projects
+  .map((entry) => ({ entry, repo: repoOf(entry.meta.github) }))
+  .filter((p): p is { entry: GarageSummary; repo: string } => Boolean(p.repo));
+
+export const REPO_NAMES = REPOS.map((p) => p.repo);
+
+export function projectOf(repo: string): GarageSummary | undefined {
+  return REPOS.find((p) => repoKey(p.repo) === repoKey(repo))?.entry;
+}
 
 export function project(slug: string | undefined): GarageSummary | undefined {
   return projects.find((p) => p.slug === slug);
@@ -94,10 +106,10 @@ export function matchTech(text: string): TechUse | undefined {
   return all.find((t) => squash(t.name) === key) ?? all.find((t) => key.length >= 2 && squash(t.name).startsWith(key));
 }
 
-/** A release that isn't final yet: a prerelease version or an explicit status. */
+/** Labelled as unfinished in its own curated status. Release facts come from GitHub. */
 export function inProgress(entry: GarageSummary): boolean {
-  const { status, version } = entry.meta;
-  return status === "wip" || status === "alpha" || status === "beta" || Boolean(version && version.includes("-"));
+  const { status } = entry.meta;
+  return status === "wip" || status === "alpha" || status === "beta";
 }
 
 export function tagCounts(): { tag: string; count: number }[] {

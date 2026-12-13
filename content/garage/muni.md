@@ -2,7 +2,6 @@
 title: "Muni"
 hook: "Keep the thought. Bring it to the conversation."
 description: "A sprint-retrospective app: capture what matters during the sprint while it's fresh, then have a real conversation about what happened and what to change — encrypted on your team's devices by default."
-version: "1.0.0-rc.2"
 date: 2026-09-29
 featured: true
 tags: [open-source, react, typescript, cloudflare]

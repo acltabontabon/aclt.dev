@@ -5,6 +5,7 @@ import { MODELS, modelOf } from "../flavor/models";
 import { FALLBACKS, GREETINGS, THEMES } from "../flavor/runtime";
 import { pick } from "../lib/seed";
 import { Aside, Cmd, Depth, KV, Lead, Next, P, Quote, Section, Title } from "../present";
+import { VISIBLE } from "../registry";
 import { useBlock, useTerminal } from "../context";
 import type { EffortId, ModelId, ThemeId, ViewProps } from "../types";
 import s from "../terminal.module.css";
@@ -14,41 +15,30 @@ const HELP: { group: string; rows: [string, string][] }[] = [
   {
     group: "explore",
     rows: [
-      ["/projects [name]", "The Garage: things I've built"],
-      ["/writing [note]", "Articles and thoughts"],
+      ["/projects", "Things I've built"],
+      ["/releases", "Recently shipped, from GitHub"],
+      ["/now", "What I'm building lately"],
       ["/about", "Who this is"],
-      ["/experience", "The professional journey"],
-      ["/stack [tech]", "What the work is made of"],
-      ["/now", "What's shipping and what's still cooking"],
+      ["/experience", "Where I've worked"],
       ["/contact", "Ways to reach me"],
-      ["/github", "Where the code lives"],
     ],
   },
   {
     group: "skills",
     rows: [
-      ["/skills", "Useful side quests that run in your browser"],
-      ["/escape [year]", "Plan leave around Philippine holidays"],
-      ["/focus [minutes]", "A focus timer that keeps running"],
-      ["/json [json]", "Format, validate and compare JSON"],
-      ["/greet [occasion]", "Make a greeting someone opens as a link"],
-    ],
-  },
-  {
-    group: "runtime",
-    rows: [
-      ["/model [name]", "Change CrisGPT's personality"],
-      ["/effort [level]", "Change noodle effort"],
-      ["/theme [name]", "Change the terminal theme"],
+      ["/skills", "Every useful side quest"],
+      ["/escape", "Plan leave around Philippine holidays"],
+      ["/focus", "A focus timer that keeps running"],
+      ["/json", "Format, validate and compare JSON"],
+      ["/greet", "Make a greeting someone opens as a link"],
     ],
   },
   {
     group: "session",
     rows: [
-      ["/home", "Back to the welcome"],
+      ["/home", "Back to the beginning"],
       ["/clear", "Clear the session"],
-      ["/privacy", "What this site keeps in your browser"],
-      ["/help", "This list"],
+      ["/privacy", "What this site keeps, and what it talks to"],
     ],
   },
 ];
@@ -58,26 +48,31 @@ export function HelpView() {
     <>
       <Title kicker="everything is also clickable">Help</Title>
       <Lead>
-        Type a command, or just ask. <span className={s.soft}>Nobody is expected to memorise any of this.</span>
+        Type a command, or just ask in plain words. <span className={s.soft}>Nobody is expected to memorise any of this.</span>
       </Lead>
       {HELP.map(({ group, rows }) => (
         <Section key={group} label={group}>
           <ul className={s.helpList}>
-            {rows.map(([usage, text]) => {
-              const command = usage.split(" ")[0];
-              return (
-                <li key={usage} className={s.helpRow}>
-                  <Cmd to={command} className={s.helpCmd}>
-                    {command}
-                    <span className={s.helpArg}>{usage.slice(command.length)}</span>
-                  </Cmd>
-                  <span className={s.dim}>{text}</span>
-                </li>
-              );
-            })}
+            {rows.map(([command, text]) => (
+              <li key={command} className={s.helpRow}>
+                <Cmd to={command} className={s.helpCmd}>
+                  {command}
+                </Cmd>
+                <span className={s.dim}>{text}</span>
+              </li>
+            ))}
           </ul>
         </Section>
       ))}
+      <Section label="try asking">
+        <ul className={s.plainList}>
+          {["what have you been building?", "what's the latest version of Habi?", "when is the next long weekend?", "i need to focus for 25 minutes"].map((q) => (
+            <li key={q}>
+              <Cmd to={q}>{q}</Cmd>
+            </li>
+          ))}
+        </ul>
+      </Section>
       <Depth min={1}>
         <Section label="keys">
           <KV
@@ -90,16 +85,18 @@ export function HelpView() {
           />
         </Section>
       </Depth>
-      <P dim>
-        CrisGPT is not a language model. Nothing is generated and nothing you type leaves this page: answers are
-        looked up from the site by hand-written rules. Provider: human-powered intelligence. There are a few
-        commands this list does not mention.
-      </P>
+      <Section label="how this works">
+        <P dim>
+          CrisGPT is not a language model. Nothing is generated: what you type is matched against this site's content by
+          hand-written rules, and if the answer isn't here, it says so. Project releases are read from GitHub's public API.
+          Skills run in your browser and keep nothing you type. The model and noodle effort below the prompt change how
+          much is shown and in what voice, never the facts. There are a few commands this list does not mention.
+        </P>
+      </Section>
       <Next>
         <Cmd chip to="/projects" />
-        <Cmd chip to="/writing" />
+        <Cmd chip to="/skills" />
         <Cmd chip to="/about" />
-        <Cmd chip to="/effort" />
       </Next>
     </>
   );
@@ -118,7 +115,7 @@ export function MetaView() {
           { k: "training data", v: "Years of questionable decisions", min: 1 },
           { k: "inference", v: "Hand-written rules matching your words against this site's content" },
           { k: "hallucinations", v: "None by design. If it isn't on the site, I say so.", min: 1 },
-          { k: "privacy", v: "Nothing you type is sent anywhere. There is no server to send it to." },
+          { k: "privacy", v: "Nothing you type is sent anywhere. The only outside requests are public release facts from GitHub." },
           { k: "system prompt", v: "Think it through. Then act.", min: 1 },
         ]}
       />
@@ -135,7 +132,7 @@ export function MetaView() {
 export function TopicView({ args }: ViewProps) {
   const { depth } = useBlock();
   const topic = profile.topics.find((t) => t.id === args[0]);
-  if (!topic) return <FallbackView />;
+  if (!topic) return <FallbackView args={[]} data={undefined} />;
   const lines = depth === 0 ? topic.lines.slice(0, 1) : topic.lines;
   return (
     <>
@@ -144,11 +141,17 @@ export function TopicView({ args }: ViewProps) {
       <Depth min={2}>{topic.quote && <Quote by={topic.quoteBy}>{topic.quote}</Quote>}</Depth>
       <Aside topic={topic.id === "architecture" ? "architecture" : "personal"} />
       <Next label="sources">
-        {topic.sources.map((source) => (
-          <Cmd chip key={source.command} to={source.command}>
-            {source.label}
-          </Cmd>
-        ))}
+        {topic.sources.map((source) =>
+          source.command.startsWith("/blog/") ? (
+            <a key={source.command} className={s.chip} href={source.command}>
+              {source.label}
+            </a>
+          ) : (
+            <Cmd chip key={source.command} to={source.command}>
+              {source.label}
+            </Cmd>
+          ),
+        )}
         {topic.id === "noodles" && <Cmd chip to="/noodles" />}
       </Next>
     </>
@@ -182,84 +185,34 @@ export function ThanksView() {
   );
 }
 
-export interface SearchHit {
-  slug: string;
-  title: string;
-  /** 1-based paragraph number, shown like a line number. */
-  line: number;
-  text: string;
+/** Commands whose name, aliases or summary share a word with what was asked. */
+function nearby(words: string[]): string[] {
+  if (words.length === 0) return [];
+  const scored = VISIBLE.map((def) => {
+    const vocabulary = [def.name, ...(def.aliases ?? []), ...def.summary.toLowerCase().split(/[^a-z0-9]+/)].filter((w) => w.length > 2);
+    const score = words.filter((word) => vocabulary.some((v) => v === word || (word.length > 3 && (v.startsWith(word) || word.startsWith(v))))).length;
+    return { name: def.name, score };
+  });
+  return scored
+    .filter((c) => c.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((c) => `/${c.name}`);
 }
 
-export interface SearchData {
-  query: string;
-  terms: string[];
-  hits: SearchHit[];
-}
-
-function Highlight({ text, terms }: { text: string; terms: string[] }) {
-  if (terms.length === 0) return <>{text}</>;
-  const pattern = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
-  return (
-    <>
-      {text.split(pattern).map((part, i) => (i % 2 === 1 ? <mark key={i}>{part}</mark> : <span key={i}>{part}</span>))}
-    </>
-  );
-}
-
-function excerpt(text: string, terms: string[]): string {
-  if (text.length <= 220) return text;
-  const lower = text.toLowerCase();
-  const at = Math.max(0, Math.min(...terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0), text.length));
-  const start = Math.max(0, at - 70);
-  return `${start > 0 ? "…" : ""}${text.slice(start, start + 220).trim()}${start + 220 < text.length ? "…" : ""}`;
-}
-
-/** No command matched, so the notebook is searched instead, grep-style. */
-export function SearchView({ data }: ViewProps) {
-  const { depth, block } = useBlock();
-  const result = data as SearchData | undefined;
-  if (!result || result.hits.length === 0) return <FallbackView />;
-  const limit = [3, 5, 8, 12][depth];
-  const hits = result.hits.slice(0, limit);
-  return (
-    <>
-      <P dim>
-        No command for that, so I searched the notebook instead.{" "}
-        {result.hits.length} {result.hits.length === 1 ? "match" : "matches"} for {result.terms.map((t) => `“${t}”`).join(" ")}
-        {result.hits.length > hits.length ? `, showing ${hits.length}` : ""}.
-      </P>
-      <ol className={s.grep}>
-        {hits.map((hit) => (
-          <li key={`${hit.slug}-${hit.line}`} className={s.grepHit}>
-            <Cmd to={`/writing ${hit.slug}`} className={s.grepFile}>
-              writing/{hit.slug}
-              <span className={s.grepLine}>:{hit.line}</span>
-            </Cmd>
-            <p>
-              <Highlight text={excerpt(hit.text, result.terms)} terms={result.terms} />
-            </p>
-          </li>
-        ))}
-      </ol>
-      <Aside topic="writing" salt={block.seed} />
-      <Next>
-        <Cmd chip to="/writing" />
-        <Cmd chip to="/help" />
-      </Next>
-    </>
-  );
-}
-
-export function FallbackView() {
+export function FallbackView({ args }: ViewProps) {
   const { block } = useBlock();
+  const related = nearby(args);
   return (
     <>
       <Lead>{pick(FALLBACKS, block.seed)}</Lead>
-      <P dim>I only answer from what's on this site. These are safer ground:</P>
+      <P dim>{related.length > 0 ? "These might be closer:" : "I only answer from what's on this site. These are safer ground:"}</P>
       <Next label="try">
-        <Cmd chip to="/projects" />
-        <Cmd chip to="/writing" />
-        <Cmd chip to="/about" />
+        {related.map((command) => (
+          <Cmd chip key={command} to={command} />
+        ))}
+        {related.length < 3 && <Cmd chip to="/projects" />}
+        {related.length < 2 && <Cmd chip to="/skills" />}
         <Cmd chip to="/help" />
       </Next>
     </>
@@ -397,7 +350,8 @@ export function LsView() {
     <>
       <pre className={s.output}>
         {`drwxr-xr-x  projects/     ${String(projects.length).padStart(2)} items
-drwxr-xr-x  writing/
+drwxr-xr-x  skills/
+-rw-r--r--  releases.log
 -rw-r--r--  about.txt
 -rw-r--r--  experience.log
 -rw-r--r--  stack.yml
@@ -407,11 +361,9 @@ drwxr-xr-x  writing/
       </pre>
       <Next label="open">
         <Cmd chip to="/projects" />
-        <Cmd chip to="/writing" />
+        <Cmd chip to="/skills" />
+        <Cmd chip to="/releases" />
         <Cmd chip to="/about" />
-        <Cmd chip to="/experience" />
-        <Cmd chip to="/stack" />
-        <Cmd chip to="/now" />
         <Cmd chip to="/contact" />
       </Next>
     </>
