@@ -38,6 +38,14 @@ describe("resolve", () => {
     expect(resolve("find a meeting time for manila and london")).toEqual({ name: "meanwhile", args: ["meeting", "manila", "london"] });
     expect(resolve("Decode this JWT.")).toEqual({ name: "codec", args: ["jwt"] });
     expect(resolve("I need a break")).toEqual({ name: "focus", args: ["break"] });
+    // money questions: what the salary survives is /capitalism, when it arrives is still /payday
+    expect(resolve("how much is my take home pay?")).toEqual({ name: "capitalism", args: [] });
+    expect(resolve("13th month computation").name).toBe("capitalism");
+    expect(resolve("will I get a tax refund?").name).toBe("capitalism");
+    expect(resolve("what did inflation do to my salary").name).toBe("capitalism");
+    expect(resolve("/capitalism")).toEqual({ name: "capitalism", args: [] });
+    expect(resolve("when is payday?").name).toBe("payday");
+    expect(resolve("/salary").name).toBe("payday");
     expect(resolve("flip a coin")).toEqual({ name: "decide", args: ["coin"] });
     expect(resolve("help me decide").name).toBe("decide");
   });

@@ -28,6 +28,7 @@ const HELP: { group: string; rows: [string, string][] }[] = [
     rows: [
       ["/escape", "Plan your leave to work fewer days, legally"],
       ["/focus", "Focus timer. Results not guaranteed"],
+      ["/capitalism", "Financial literacy, against your will"],
       ["/meanwhile", "Time zones, and a meeting time nobody hates"],
       ["/json", "Format, validate and diff that JSON mess"],
       ["/decide", "Let chance decide, then blame it"],

@@ -69,7 +69,7 @@ function routeBlock(location: Location, data: unknown, prefs: Prefs, session: Se
 const GiftPage = lazy(() => import("@/skills/greet/Stage"));
 
 /** Skills that are a workspace of their own: the prompt collapses while they're the latest block. */
-const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick", "json"]);
+const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick", "json", "capitalism"]);
 
 const MOODS: Record<string, Expression> = {
   sudo: "brow",

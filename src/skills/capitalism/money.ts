@@ -1,0 +1,88 @@
+/**
+ * Pesos in and out: reading what people type ("45k", "₱45,000.50") and
+ * writing amounts back the way a payslip would. No presentation beyond the
+ * number itself; the jokes live in words.ts.
+ */
+
+/** Rounds to centavos, half away from zero, the way payroll does. */
+export function r2(value: number): number {
+  const sign = value < 0 ? -1 : 1;
+  return (sign * Math.round(Math.abs(value) * 100 + 1e-7)) / 100;
+}
+
+/** The largest monthly amount the tool takes seriously. */
+export const MAX_AMOUNT = 1_000_000_000;
+
+export type Parsed = { kind: "empty" } | { kind: "ok"; value: number } | { kind: "invalid"; reason: string };
+
+/**
+ * Reads an amount in pesos. Accepts thousands separators (commas, spaces,
+ * apostrophes), a peso sign or "PHP", centavos, and k/m suffixes. Never
+ * guesses: anything else is invalid, with the reason in plain words.
+ */
+export function parseAmount(text: string): Parsed {
+  let s = text.trim().toLowerCase();
+  if (!s) return { kind: "empty" };
+  s = s.replace(/^(₱|php|p)\s*/, "").replace(/\s*(php|pesos?)$/, "");
+  if (s.startsWith("-")) return { kind: "invalid", reason: "A negative salary is called a loan." };
+  let scale = 1;
+  const suffix = /([km])$/.exec(s);
+  if (suffix) {
+    scale = suffix[1] === "k" ? 1_000 : 1_000_000;
+    s = s.slice(0, -1).trim();
+  }
+  // separators (commas, spaces, apostrophes) anywhere between digits: "45,0" is on its way to "45,000"
+  if (!/^\d+([,' ]\d+)*,?(\.\d*)?$|^\.\d+$/.test(s)) return { kind: "invalid", reason: "That isn't an amount I can read. Digits, please: 45000, 45,000 or 45k." };
+  const value = Number(s.replace(/[,' ]/g, "")) * scale;
+  if (!Number.isFinite(value)) return { kind: "invalid", reason: "That isn't an amount I can read." };
+  if (value > MAX_AMOUNT) return { kind: "invalid", reason: "That's more than a billion a month. The tables weren't written for you." };
+  return { kind: "ok", value: r2(value) };
+}
+
+const whole = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 0 });
+const cents = new Intl.NumberFormat("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** ₱45,000.00, the way a receipt says it. */
+export function peso(value: number, opts: { cents?: boolean; sign?: boolean } = {}): string {
+  const showCents = opts.cents ?? true;
+  const abs = Math.abs(value);
+  const body = showCents ? cents.format(r2(abs)) : whole.format(Math.round(abs));
+  const sign = value < 0 ? "−" : opts.sign && value > 0 ? "+" : "";
+  return `${sign}₱${body}`;
+}
+
+/** ₱45,000 for big numbers, ₱12.34 below a hundred: what reads best in a sentence. */
+export function pesoSay(value: number): string {
+  return peso(value, { cents: Math.abs(value) < 100 && Math.round(value) !== value });
+}
+
+/** A count in words people read at a glance: 1,234 or 2.5. */
+export function count(value: number, digits = 0): string {
+  return new Intl.NumberFormat("en-PH", { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(value);
+}
+
+export function percent(value: number, digits = 1): string {
+  const p = value * 100;
+  const d = Math.abs(p) >= 100 ? 0 : digits;
+  return `${new Intl.NumberFormat("en-PH", { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(p)}%`;
+}
+
+/** Writes a typed amount back with separators, keeping what's being typed (a trailing dot, centavos). */
+export function tidyTyping(text: string): string {
+  const m = /^\s*(₱|php)?\s*([\d,' ]*)(\.\d{0,2})?\s*([km])?\s*$/i.exec(text);
+  if (!m || !m[2]) return text;
+  const digits = m[2].replace(/[,' ]/g, "");
+  if (!digits || digits.length > 10) return text;
+  return `${whole.format(Number(digits))}${m[3] ?? ""}${m[4] ?? ""}`;
+}
+
+/** Working time, said in the largest unit that keeps it readable. */
+export function duration(minutes: number, perDay: number): string {
+  if (!Number.isFinite(minutes) || minutes < 0) return "—";
+  if (minutes < 1) return `${count(Math.max(minutes * 60, 1))} second${minutes * 60 >= 1.5 ? "s" : ""}`;
+  if (minutes < 90) return `${count(Math.round(minutes))} minute${Math.round(minutes) === 1 ? "" : "s"}`;
+  const hours = minutes / 60;
+  if (hours < perDay * 1.5) return `${count(hours, 1)} hours`;
+  const days = hours / perDay;
+  return `${count(days, days < 10 ? 1 : 0)} working days`;
+}

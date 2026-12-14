@@ -28,6 +28,7 @@ export const PICKS = SKILLS.filter((skill) => skill.category && !skill.hidden &&
 export const PICK_SAYS: Record<string, string> = {
   focus: "pretend to have your life together",
   payday: "calculate when life becomes affordable again",
+  capitalism: "find out what your salary actually survives",
   meanwhile: "find a meeting time nobody resents",
   json: "make sense of curly fucking brackets",
   cron: "find out when that cron job actually runs",

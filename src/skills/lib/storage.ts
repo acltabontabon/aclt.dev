@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * Everything this site keeps in the visitor's browser, in one list. /privacy
  * shows it and clears it. Only preferences and timer history belong here,
  * plus the one line a visitor may write for their focus session and the last
- * few groups of candidates given to /decide, and the place chosen in /sos: pasted payloads, tokens, other
+ * few groups of candidates given to /decide, the place chosen in /sos, and /capitalism's amounts when the
+ * visitor asks for them to be remembered: pasted payloads, tokens, other
  * notes and greeting messages are never stored.
  */
 export const STORED: { key: string; label: string; what: string }[] = [
@@ -15,6 +16,11 @@ export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.focus.intent", label: "Focus intention", what: "The line you wrote about what deserves your attention, until you clear it. Never kept in the history." },
   { key: "act.focus.history", label: "Focus history", what: "When each focus session started and ended. Nothing about what you worked on." },
   { key: "act.payday", label: "Financial Respawn", what: "Your pay schedule rule. No amounts, no employer." },
+  {
+    key: "act.capitalism",
+    label: "The Cost of Existing",
+    what: "Only if you ticked \u201cRemember on this device\u201d: the salary and other amounts you typed into it, and your working week. Forgotten from there or here.",
+  },
   { key: "act.tz", label: "Meanwhile, Elsewhere", what: "The places you follow, and the working and waking hours they are judged by." },
   { key: "act.decide", label: "Delegated Accountability", what: "The last five groups of candidates you delegated, with their question, so a team can reuse its stand-up rota. Never the verdicts." },
   { key: "act.json", label: "JSON Rehabilitation Center", what: "How you like your JSON indented. Never a payload." },

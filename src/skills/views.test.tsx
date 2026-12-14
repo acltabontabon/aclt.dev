@@ -14,6 +14,7 @@ import Decide from "./decide/View";
 import Focus from "./focus/View";
 import Json from "./json/View";
 import Coping from "./CopingView";
+import Capitalism from "./capitalism/View";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as never;
@@ -64,6 +65,7 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Cron, "cron", ['"0 30 1 * * *" --tz New York']],
   [Cron, "cron", ['"0 0 * * *" --spring']],
   [Pay, "payday", []],
+  [Capitalism, "capitalism", []],
   [Pay, "payday", ["configure"]],
   [Json, "json", []],
   [Json, "json", ['{"id": 12345678901234567890, "tags": ["a", "b"]}']],

@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_WEEK } from "./pay";
+import { rulesOn } from "./rules";
+import { basicByMonth, computeYear, reconcile, workedByMonth } from "./year";
+
+const R = rulesOn("2026-12-14");
+const base = { year: 2026, week: DEFAULT_WEEK };
+
+describe("the 13th month", () => {
+  it("is a twelfth of a full year's basic, and tax-free under the cap", () => {
+    const y = computeYear({ ...base, basic: 45_000 }, R);
+    expect(y.basicEarned).toBe(540_000);
+    expect(y.thirteenth).toBe(45_000);
+    expect(y.exempt13).toBe(45_000);
+    expect(y.taxable13).toBe(0);
+    expect(y.taxOn13).toBe(0);
+    expect(y.net13).toBe(45_000);
+  });
+
+  it("taxes only what goes past ₱90,000", () => {
+    const y = computeYear({ ...base, basic: 100_000 }, R);
+    expect(y.thirteenth).toBe(100_000);
+    expect(y.taxable13).toBe(10_000);
+    // 1,146,600 regular taxable + 10,000 → the 25% bracket
+    expect(y.taxable).toBe(1_156_600);
+    expect(y.taxDue).toBe(191_650);
+    expect(y.taxOn13).toBe(2_500);
+    expect(y.net13).toBe(97_500);
+  });
+
+  it("shares the cap with other benefits", () => {
+    const y = computeYear({ ...base, basic: 100_000, otherBenefits: 20_000 }, R);
+    expect(y.taxableBenefits).toBe(30_000);
+    expect(y.taxable13).toBe(10_000);
+    // the excess costs 25% × 30,000; the 13th month's third of it is its own
+    expect(y.taxOn13).toBe(2_500);
+    const small = computeYear({ ...base, basic: 30_000, otherBenefits: 60_000 }, R);
+    expect(small.taxableBenefits).toBe(0);
+    const over = computeYear({ ...base, basic: 30_000, otherBenefits: 70_000 }, R);
+    expect(over.taxableBenefits).toBe(10_000);
+    expect(over.taxable13).toBe(0); // the exemption covers the 13th month first
+    expect(over.taxOn13).toBe(0);
+  });
+
+  it("prorates a start during the year", () => {
+    expect(workedByMonth(2026, "2026-07-01")).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]);
+    expect(workedByMonth(2026, "2025-03-15").every((w) => w === 1)).toBe(true);
+    expect(workedByMonth(2026, "2027-01-01").every((w) => w === 0)).toBe(true);
+    expect(workedByMonth(2026, "not a date").every((w) => w === 1)).toBe(true);
+    expect(computeYear({ ...base, basic: 30_000, start: "2026-07-01" }, R).thirteenth).toBe(15_000);
+    const mid = computeYear({ ...base, basic: 30_000, start: "2026-07-16" }, R);
+    expect(mid.months[6].worked).toBeCloseTo(16 / 31, 10);
+    expect(mid.basicEarned).toBe(165_483.87);
+    expect(mid.thirteenth).toBe(13_790.32);
+  });
+
+  it("follows raises during the year", () => {
+    expect(basicByMonth(50_000, [{ until: 7, basic: 40_000 }])).toEqual([40, 40, 40, 40, 40, 40, 50, 50, 50, 50, 50, 50].map((k) => k * 1000));
+    expect(basicByMonth(50_000, [{ until: 4, basic: 30_000 }, { until: 9, basic: 40_000 }])).toEqual([30, 30, 30, 40, 40, 40, 40, 40, 50, 50, 50, 50].map((k) => k * 1000));
+    // nonsense months are ignored, not guessed at
+    expect(basicByMonth(50_000, [{ until: 1, basic: 1 }, { until: 13, basic: 1 }])).toEqual(Array(12).fill(50_000));
+    expect(computeYear({ ...base, basic: 50_000, earlier: [{ until: 7, basic: 40_000 }] }, R).thirteenth).toBe(45_000);
+  });
+
+  it("takes unpaid days out of the basic earned", () => {
+    const y = computeYear({ ...base, basic: 30_000, unpaidDays: 3 }, R);
+    expect(y.unpaid).toBe(4_137.93);
+    expect(y.basicEarned).toBe(355_862.07);
+    expect(y.thirteenth).toBe(29_655.17);
+    // never below nothing
+    expect(computeYear({ ...base, basic: 30_000, unpaidDays: 10_000 }, R).thirteenth).toBe(0);
+  });
+
+  it("adds up the year", () => {
+    const y = computeYear({ ...base, basic: 45_000 }, R);
+    expect(y.contributions).toBe(36_900);
+    expect(y.taxable).toBe(503_100);
+    expect(y.taxDue).toBe(43_120);
+    expect(y.gross).toBe(585_000);
+    expect(y.kept).toBe(504_980);
+  });
+});
+
+describe("reconciliation", () => {
+  const year = computeYear({ ...base, basic: 45_000 }, R);
+
+  it("has no answer without what was withheld", () => {
+    expect(reconcile(year, {})).toEqual({ kind: "unknown", taxDue: 43_120, missing: "withheld" });
+    expect(reconcile(year, { withheld: null })).toMatchObject({ kind: "unknown" });
+    expect(reconcile(year, { withheld: Number.NaN })).toMatchObject({ kind: "unknown" });
+  });
+
+  it("calls a few pesos either way even", () => {
+    expect(reconcile(year, { withheld: 43_120.8 })).toMatchObject({ kind: "even", difference: 0.8 });
+    expect(reconcile(year, { withheld: 43_020 })).toMatchObject({ kind: "even" });
+  });
+
+  it("says refund or deficiency, by how much", () => {
+    expect(reconcile(year, { withheld: 50_000 })).toMatchObject({ kind: "refund", difference: 6_880 });
+    expect(reconcile(year, { withheld: 40_000 })).toMatchObject({ kind: "deficiency", difference: -3_120 });
+  });
+
+  it("counts a previous employer and extra pay", () => {
+    const tax = { withheld: 40_000, additional: 20_000, previousTaxable: 100_000, previousWithheld: 15_000 };
+    const y = computeYear({ ...base, basic: 45_000, start: "2026-03-01" }, R, tax);
+    // ten months here: 450,000 less 30,750 contributions, plus 120,000 from elsewhere
+    expect(y.taxable).toBe(539_250);
+    expect(y.taxDue).toBe(50_350);
+    expect(reconcile(y, tax)).toMatchObject({ kind: "refund", withheld: 55_000, difference: 4_650 });
+    // what this job alone keeps doesn't include the other employer's tax
+    expect(y.kept).toBe(y.gross - y.contributions - 26_350);
+  });
+});

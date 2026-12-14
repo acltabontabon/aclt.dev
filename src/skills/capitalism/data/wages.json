@@ -1,0 +1,71 @@
+{
+  "what": "Daily minimum wage, non-agriculture, for the largest establishments in each region (the highest non-agriculture rate where a region has several), as set by the Regional Tripartite Wages and Productivity Boards.",
+  "sources": [
+    {
+      "label": "NWPC: Summary of Current Regional Daily Minimum Wage Rates, as of 6 November 2026",
+      "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/4-Summary-of-Current-Regl-MWRs-Non-Agri-and-Agri-by-Region-November-6_2026.pdf",
+      "read": "2026-12-14"
+    },
+    {
+      "label": "NWPC: Latest Wage Orders Matrix, as of 30 November 2026",
+      "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/Latest-Wage-Orders-Matrix-2026-2027-As-of-30-November-2026.pdf",
+      "read": "2026-12-14"
+    },
+    {
+      "label": "Wage Order No. I-25 (Ilocos Region)",
+      "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/Wage-Order-No.-I-ILOCOS-REGION-25.pdf",
+      "read": "2026-12-14"
+    },
+    {
+      "label": "Wage Order No. RTWPB II-25 (Cagayan Valley)",
+      "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/Wage-Order-No.-RTWPB-II-CAGAYAN-VALLEY-25.pdf",
+      "read": "2026-12-14"
+    }
+  ],
+  "regions": [
+    { "id": "ncr", "name": "NCR", "long": "Metro Manila", "rates": [{ "from": "2026-09-26", "daily": 755, "order": "NCR-28" }], "note": "₱718 for agriculture, retail and service with 15 or fewer workers, and manufacturing with fewer than 10." },
+    { "id": "car", "name": "CAR", "long": "Cordillera", "rates": [{ "from": "2025-12-30", "daily": 505, "order": "CAR-24" }] },
+    {
+      "id": "i",
+      "name": "Region I",
+      "long": "Ilocos Region",
+      "rates": [
+        { "from": null, "daily": 505, "order": "RB 1-24" },
+        { "from": "2026-12-14", "daily": 545, "order": "I-25" }
+      ],
+      "note": "₱545 for 10 or more employees; ₱505 for smaller establishments and agriculture."
+    },
+    {
+      "id": "ii",
+      "name": "Region II",
+      "long": "Cagayan Valley",
+      "rates": [
+        { "from": null, "daily": 500, "order": "RTWPB II-24" },
+        { "from": "2026-12-16", "daily": 530, "order": "RTWPB II-25" },
+        { "from": "2027-05-01", "daily": 540, "order": "RTWPB II-25" }
+      ],
+      "note": "Cities; other towns ₱10 less."
+    },
+    { "id": "iii", "name": "Region III", "long": "Central Luzon", "rates": [{ "from": "2026-04-16", "daily": 600, "order": "RBIII-26" }], "note": "₱560 to ₱600 by province and size of establishment." },
+    { "id": "iva", "name": "Region IV-A", "long": "CALABARZON", "rates": [{ "from": "2026-10-26", "daily": 645, "order": "IVA-23" }], "note": "₱550 to ₱645 by area and size of establishment." },
+    { "id": "ivb", "name": "MIMAROPA", "long": "MIMAROPA", "rates": [{ "from": "2026-01-01", "daily": 455, "order": "RB-MIMAROPA-13" }] },
+    { "id": "v", "name": "Region V", "long": "Bicol", "rates": [{ "from": "2026-12-01", "daily": 480, "order": "RBV-23" }] },
+    { "id": "vi", "name": "Region VI", "long": "Western Visayas", "rates": [{ "from": "2026-11-20", "daily": 590, "order": "RBVI-30" }], "note": "₱590 for more than 10 workers; ₱565 for 10 or fewer." },
+    { "id": "vii", "name": "Region VII", "long": "Central Visayas", "rates": [{ "from": "2026-10-14", "daily": 582, "order": "ROVII-27" }], "note": "₱582 in Metro Cebu (Class A), down to ₱542 elsewhere." },
+    { "id": "viii", "name": "Region VIII", "long": "Eastern Visayas", "rates": [{ "from": "2026-06-01", "daily": 470, "order": "RB VIII-25" }] },
+    { "id": "ix", "name": "Region IX", "long": "Zamboanga Peninsula", "rates": [{ "from": "2026-06-01", "daily": 464, "order": "RIX-24" }] },
+    { "id": "x", "name": "Region X", "long": "Northern Mindanao", "rates": [{ "from": "2026-05-01", "daily": 500, "order": "RX-24" }], "note": "₱500 in Category I areas, ₱485 in Category II." },
+    { "id": "xi", "name": "Region XI", "long": "Davao Region", "rates": [{ "from": "2026-09-01", "daily": 540, "order": "RB XI-24" }] },
+    {
+      "id": "xii",
+      "name": "Region XII",
+      "long": "SOCCSKSARGEN",
+      "rates": [
+        { "from": "2026-11-22", "daily": 476, "order": "RB XII-26" },
+        { "from": "2027-01-01", "daily": 501, "order": "RB XII-26" }
+      ]
+    },
+    { "id": "caraga", "name": "Caraga", "long": "Caraga", "rates": [{ "from": "2026-05-01", "daily": 475, "order": "RXIII-20" }] },
+    { "id": "barmm", "name": "BARMM", "long": "Bangsamoro", "rates": [{ "from": "2026-12-01", "daily": 461, "order": "BARMM-05" }], "note": "₱461 in Cotabato City, Lamitan and Marawi; ₱436 elsewhere." }
+  ]
+}

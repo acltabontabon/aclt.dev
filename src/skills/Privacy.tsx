@@ -89,7 +89,7 @@ export default function PrivacyView() {
         <ul className={k.catalog}>
           <li>JSON you paste, tokens you decode, text you diff or hash, regex test strings.</li>
           <li>Greeting names and messages. A greeting lives only inside its link, after the #, which browsers never send to a server.</li>
-          <li>Rubber duck notes, decision matrices, anything else typed into a coping mechanism. (The one exception is the focus intention, listed above, because a session outlives a refresh.)</li>
+          <li>Rubber duck notes, decision matrices, anything else typed into a coping mechanism. (The exceptions are the focus intention, because a session outlives a refresh, and /capitalism's amounts, only when you tick "Remember on this device".)</li>
           <li>Your location in /sos. It is worked out on your device, used for the message you choose to send, and dropped when you leave the page.</li>
           <li>What you type into the prompt. The session history is in memory and gone when you close the tab.</li>
         </ul>

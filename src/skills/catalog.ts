@@ -260,6 +260,35 @@ export const SKILLS: Skill[] = [
     load: () => import("./payday/View"),
   },
   {
+    id: "cost-of-existing",
+    name: "The Cost of Existing",
+    category: "life",
+    glyph: "-%",
+    line: "Financial literacy, against your will",
+    command: "capitalism",
+    page: true,
+    wide: true,
+    intents: [
+      {
+        pattern:
+          /\b(take ?home( pay)?|net pay|salary (after tax|calculator|computation|breakdown)|after tax|withholding tax|income tax|tax refund|13th month|thirteenth month|(sss|philhealth|pag ?ibig) (contribution|deduction)s?|purchasing power|inflation|cost of living|can i afford|capitalism)\b/,
+      },
+    ],
+    cooking: [
+      "Consulting the withholding tax table. It consulted back.",
+      "Indexing your suffering to 2018 prices.",
+      "Locating the 13th month. It was in December all along.",
+      "Calculating the cost of consciousness, per minute.",
+      "Subtracting the government. Respectfully.",
+    ],
+    seo: {
+      title: "The Cost of Existing",
+      description:
+        "A Philippine salary reality check: take-home pay after tax, SSS, PhilHealth and Pag-IBIG, your 13th month, the year's tax refund, and what inflation did to it. Runs in your browser; nothing is sent.",
+    },
+    load: () => import("./capitalism/View"),
+  },
+  {
     id: "meanwhile",
     name: "Meanwhile, Elsewhere",
     category: "life",
