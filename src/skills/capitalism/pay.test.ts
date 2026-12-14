@@ -130,6 +130,38 @@ describe("payslip", () => {
     expect(payslip(g - 0.02, R).takeHome).toBeLessThan(123_456.78);
   });
 
+  it("finds the smallest gross, not a later one, where take-home dips at a new SSS bracket", () => {
+    // ₱5,743.76 keeps ₱5,103.88; at ₱5,750 the next credit costs ₱25 more, and the take-home is only reached again at ₱5,769.27
+    expect(payslip(5_743.76, R).takeHome).toBe(5_103.88);
+    expect(payslip(5_760, R).takeHome).toBeLessThan(5_103.88);
+    expect(grossFor(5_103.88, R)).toBe(5_743.76);
+  });
+
+  it("round-trips every take-home to the smallest gross that reaches it", () => {
+    for (let g = 600; g <= 700_000; g += 37.13) {
+      const t = payslip(g, R).takeHome;
+      const back = grossFor(t, R)!;
+      expect(back, String(g)).toBeLessThanOrEqual(g + 0.0001);
+      expect(payslip(back, R).takeHome, String(g)).toBeGreaterThanOrEqual(t);
+      // nothing smaller gets there
+      expect(payslip(Math.max(0, back - 0.01), R).takeHome, String(g)).toBeLessThan(t);
+    }
+  });
+
+  it("only lets take-home fall at the bracket edges the law sets", () => {
+    let prev = payslip(0, R).takeHome;
+    for (let g = 0.25; g <= 1_000_000; g += 0.25) {
+      const now = payslip(g, R).takeHome;
+      if (now < prev - 1e-9) {
+        const sssEdge = g >= 5_250 && g <= 34_750 && Math.abs((g - 5_250) % 500) < 0.26;
+        const pagibigEdge = g > 1_500 && g < 1_500.5;
+        expect(sssEdge || pagibigEdge, `take-home fell at ${g}`).toBe(true);
+        expect(prev - now).toBeLessThanOrEqual(25);
+      }
+      prev = now;
+    }
+  });
+
   it("divides by DOLE's working-day factors", () => {
     expect(workdaysPerYear({ days: 5, hours: 8 })).toBe(261);
     expect(workdaysPerYear({ days: 6, hours: 8 })).toBe(313);

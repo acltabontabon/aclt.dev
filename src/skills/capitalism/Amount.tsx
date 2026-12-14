@@ -68,8 +68,21 @@ export function Amount({
 
   const write = (raw: string, at: number | null) => {
     const tidy = tidyTyping(raw);
-    caret.current = at === null ? null : significantBefore(raw, at);
+    // text the tidying leaves alone (or can't read) is already where the browser put the caret
+    const n = at === null || tidy === raw ? null : significantBefore(raw, at);
+    caret.current = n;
     onChange(tidy);
+    if (n !== null && tidy === value) {
+      // nothing changes, so no render follows: deleting a separator puts the old text back and sends the caret to the end. Put it back where it was.
+      const el = input.current;
+      queueMicrotask(() => {
+        if (el && document.activeElement === el) {
+          const to = positionAfter(el.value, n);
+          el.setSelectionRange(to, to);
+        }
+        caret.current = null;
+      });
+    }
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {

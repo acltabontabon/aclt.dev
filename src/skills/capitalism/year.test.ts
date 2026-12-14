@@ -165,3 +165,25 @@ describe("reconciliation", () => {
     expect(y.kept).toBe(y.gross - y.contributions - 26_350);
   });
 });
+
+describe("across salaries", () => {
+  it("never lowers the year's tax as the basic rises, and keeps the 13th month's parts whole", () => {
+    let prev = 0;
+    for (let basic = 1_000; basic <= 1_000_000; basic += 997) {
+      const y = computeYear({ ...base, basic }, R);
+      expect(y.taxDue, String(basic)).toBeGreaterThanOrEqual(prev);
+      prev = y.taxDue;
+      expect(Math.abs(y.thirteenth - basic), String(basic)).toBeLessThan(0.01);
+      expect(Math.abs(y.exempt13 + y.taxable13 - y.thirteenth), String(basic)).toBeLessThan(0.011);
+      expect(y.kept, String(basic)).toBeLessThanOrEqual(y.gross);
+    }
+  });
+
+  it("never reports a refund or shortfall without the amount withheld", () => {
+    for (const basic of [5_000, 45_000, 250_000]) {
+      const y = computeYear({ ...base, basic }, R);
+      for (const withheld of [undefined, null, -1, Number.NaN]) expect(reconcile(y, { withheld }).kind).toBe("unknown");
+      expect(reconcile(y, { withheld: 0 }).kind).toBe(y.taxDue > 100 ? "deficiency" : "even");
+    }
+  });
+});

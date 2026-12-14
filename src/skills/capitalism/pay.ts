@@ -88,21 +88,36 @@ export function payslip(gross: number, rules: Rules): Payslip {
 
 /**
  * The gross a take-home would come from if tax and the three contributions
- * were the only deductions. Take-home isn't strictly increasing in gross (a
- * new SSS bracket costs ₱25), so this is the smallest gross that reaches it,
- * to the centavo; callers say it as "about".
+ * were the only deductions. Take-home isn't strictly increasing in gross: a
+ * new SSS bracket (every ₱500 from ₱5,250 to ₱34,750) costs ₱25 and Pag-IBIG's
+ * step at ₱1,500 costs ₱15, so a take-home can be reached, lost and reached
+ * again further up. This is the smallest gross that reaches it, to the
+ * centavo; callers say it as "about".
  */
 export function grossFor(takeHome: number, rules: Rules): number | null {
   if (!(takeHome > 0)) return null;
-  let lo = takeHome;
-  let hi = takeHome * 2 + 10_000;
-  if (payslip(hi, rules).takeHome < takeHome) return null;
-  for (let i = 0; i < 80 && hi - lo > 0.005; i++) {
-    const mid = (lo + hi) / 2;
-    if (payslip(mid, rules).takeHome >= takeHome) hi = mid;
-    else lo = mid;
+  const top = takeHome * 2 + 10_000;
+  if (payslip(top, rules).takeHome < takeHome) return null;
+  // between the cliffs take-home only rises, so the first stretch that gets there holds the answer
+  const cliffs = [rules.pagibig.lowUpTo + 0.01];
+  for (let at = rules.sss.mscMin + 250; at < rules.sss.mscMax; at += 500) cliffs.push(at);
+  let lo = 0;
+  for (const cliff of cliffs.filter((x) => x < top).concat(top)) {
+    const end = cliff === top ? top : cliff - 0.01;
+    if (lo <= end && payslip(end, rules).takeHome >= takeHome) {
+      let from = Math.max(lo, 0);
+      let to = end;
+      if (payslip(from, rules).takeHome >= takeHome) return r2(from);
+      for (let i = 0; i < 80 && to - from > 0.005; i++) {
+        const mid = (from + to) / 2;
+        if (payslip(mid, rules).takeHome >= takeHome) to = mid;
+        else from = mid;
+      }
+      return r2(to);
+    }
+    lo = cliff;
   }
-  return r2(hi);
+  return null;
 }
 
 export interface Workweek {
