@@ -128,6 +128,23 @@ describe("the field", () => {
     expect(Math.abs(f.at(0.72, 0.5))).toBeGreaterThan(0.001);
   });
 
+  it("runs its ripples at one pace, whatever the frame rate", () => {
+    // the same half second of a ring, seen at 30, 60 and 120 frames a second
+    const ring = (fps: number) => {
+      const f = new TouchField(60, 20);
+      f.ripple(0.5, 0.5);
+      for (let i = 0; i < fps / 2; i++) f.step(1 / fps);
+      return Array.from(f.wave);
+    };
+    const reference = ring(60);
+    for (const fps of [30, 120]) {
+      const other = ring(fps);
+      const off = other.reduce((sum, v, i) => sum + Math.abs(v - reference[i]), 0);
+      const total = reference.reduce((sum, v) => sum + Math.abs(v), 0);
+      expect(off / total).toBeLessThan(0.15);
+    }
+  });
+
   it("grows the same tree from the same seed, about one unit tall", () => {
     const a = growTree(7);
     const b = growTree(7);

@@ -93,6 +93,7 @@ export class Landscape {
   private reduced: boolean;
   private visible = true;
   private onScreen = true;
+  private dead = false;
   private frame = 0;
   private timer = 0;
   private last = 0;
@@ -146,7 +147,7 @@ export class Landscape {
     });
     seen.observe(root);
     const theme = new MutationObserver(() => this.paint());
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const onVisibility = () => {
       this.visible = document.visibilityState !== "hidden";
       this.wake();
@@ -165,6 +166,7 @@ export class Landscape {
       () => media.removeEventListener("change", onMotion),
     );
     void document.fonts?.ready.then(() => {
+      if (this.dead) return;
       this.glyphs.clear();
       this.measureType();
       this.resize();
@@ -174,6 +176,8 @@ export class Landscape {
   }
 
   destroy() {
+    // the font may still arrive after this: nothing may start up again then
+    this.dead = true;
     cancelAnimationFrame(this.frame);
     window.clearTimeout(this.timer);
     this.cleanups.forEach((fn) => fn());
@@ -231,7 +235,7 @@ export class Landscape {
     cancelAnimationFrame(this.frame);
     window.clearTimeout(this.timer);
     this.frame = 0;
-    if (!this.visible || !this.onScreen || !this.L) return;
+    if (this.dead || !this.visible || !this.onScreen || !this.L) return;
     this.draw();
     if (this.reduced) {
       // once a second, just after the second turns

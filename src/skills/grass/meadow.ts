@@ -258,6 +258,7 @@ export class Meadow {
   private visible = true;
   private onScreen = true;
   private resting = false;
+  private dead = false;
   private cleanups: (() => void)[] = [];
 
   // the day
@@ -269,6 +270,8 @@ export class Meadow {
   private rain = 0;
   private rainTo = 0;
   private air: Air = airAt(12);
+  private airHour = 12;
+  private airRain = 0;
   private moon = 0.5;
   private life = 1;
   private paper = false;
@@ -387,6 +390,7 @@ export class Meadow {
     );
     // the glyphs are drawn in the site's own face: once it has every character, draw them again
     void document.fonts?.load(`16px ${FONT}`, CHARS.join("")).then(() => {
+      if (this.dead) return;
       this.glyphs.flush();
       this.wake();
     });
@@ -395,7 +399,9 @@ export class Meadow {
   }
 
   destroy() {
+    this.dead = true;
     cancelAnimationFrame(this.frame);
+    this.frame = 0;
     this.cleanups.forEach((fn) => fn());
   }
 
@@ -415,7 +421,7 @@ export class Meadow {
       this.travelAt = now;
       this.travelFor = seconds * 1000;
     }
-    this.air = airAt(this.hour, this.rain);
+    this.refreshAir();
     this.wake();
   }
 
@@ -472,6 +478,14 @@ export class Meadow {
     const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
     this.hour = wrap(this.from + this.span * e);
     return this.hour;
+  }
+
+  /** The air changes only with the hour and the rain: working it out is not something to do on every frame. */
+  private refreshAir() {
+    if (this.hour === this.airHour && this.rain === this.airRain) return;
+    this.airHour = this.hour;
+    this.airRain = this.rain;
+    this.air = airAt(this.hour, this.rain);
   }
 
   // ───────── layout ─────────
@@ -791,7 +805,7 @@ export class Meadow {
   // ───────── the loop ─────────
 
   private wake() {
-    if (this.frame) return;
+    if (this.frame || this.dead) return;
     if (!this.visible || !this.onScreen || !this.cells || this.W === 0) return;
     this.lastTick = performance.now();
     this.frame = requestAnimationFrame(this.tick);
@@ -814,7 +828,7 @@ export class Meadow {
 
   private tick = () => {
     this.frame = 0;
-    if (!this.visible || !this.onScreen || !this.cells) return;
+    if (this.dead || !this.visible || !this.onScreen || !this.cells) return;
     const now = performance.now();
     if (this.born < 0) this.born = this.reduced ? now - 10_000 : now;
     const dt = Math.min(0.1, (now - this.lastTick) / 1000);
@@ -835,8 +849,10 @@ export class Meadow {
       this.drawFront(now);
       this.measure(performance.now() - start);
     }
-    if (this.moving(now)) this.frame = requestAnimationFrame(this.tick);
-    else {
+    // drawing smaller (see measure) wakes the loop itself: never start a second one beside it
+    if (this.moving(now)) {
+      if (!this.frame) this.frame = requestAnimationFrame(this.tick);
+    } else {
       // one last frame, so a resting scene is exactly where it stopped
       this.computeField(0);
       this.drawBack(now);
@@ -865,7 +881,7 @@ export class Meadow {
           ? Math.min(this.rainTo, this.rain + step)
           : Math.max(this.rainTo, this.rain - step);
     }
-    this.air = airAt(this.hour, this.rain);
+    this.refreshAir();
     if (!this.reduced) this.t += dt;
     this.touch.step(dt);
     this.shiver *= Math.exp(-dt * 2.2);

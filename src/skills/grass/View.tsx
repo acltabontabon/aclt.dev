@@ -81,6 +81,9 @@ export default function GrassView({ args }: SkillViewProps) {
   const [held, setHeld] = useState<AtmosphereId | null>(start.atmosphere);
   const [shown, setShown] = useState<AtmosphereId | null>(start.atmosphere);
   const [rain, setRain] = useState(start.rain);
+  // the ambience reads the weather as it goes: a change of weather mustn't be a new audio context
+  const raining = useRef(rain);
+  raining.current = rain;
   const [sound, setSound] = useState(false);
   const [immersive, setImmersive] = useState(false);
   const [outside, setOutside] = useState(false);
@@ -204,10 +207,11 @@ export default function GrassView({ args }: SkillViewProps) {
     const feed = () => {
       const m = meadow.current;
       if (!m) return;
-      const air = airAt(m.hourNow(), rain ? 1 : 0);
+      const wet = raining.current ? 1 : 0;
+      const air = airAt(m.hourNow(), wet);
       a.set({
         gust: m.gust(),
-        rain: rain ? 1 : 0,
+        rain: wet,
         night: 1 - Math.min(1, Math.max(0, (air.light - 0.5) / 0.35)),
         birds: air.birds,
       });
@@ -222,7 +226,7 @@ export default function GrassView({ args }: SkillViewProps) {
       a.stop();
       ambience.current = null;
     };
-  }, [sound, rain]);
+  }, [sound]);
 
   // ─── going outside: the rendering stops, the real thing is recommended ───
   const goOutside = () => {

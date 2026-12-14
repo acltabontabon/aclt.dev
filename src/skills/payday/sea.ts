@@ -125,7 +125,7 @@ export class Sea {
     });
     seen.observe(root);
     const theme = new MutationObserver(() => this.paint());
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const onVisibility = () => {
       this.visible = document.visibilityState !== "hidden";
       this.wake();

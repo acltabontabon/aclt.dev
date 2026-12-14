@@ -122,6 +122,9 @@ export function flowerAt(x: number, depth: number, h: number, seed: number): Flo
  * vegetation. Screen space: the grid's cells are wider than tall, which is
  * what a circle on the ground looks like from here.
  */
+/** Ripple steps a second: what a 60 Hz screen has always seen. */
+const WAVE_PACE = 60;
+
 export class TouchField {
   readonly cols: number;
   readonly rows: number;
@@ -132,6 +135,8 @@ export class TouchField {
   private next: Float32Array;
   /** Whether anything still moves: when not, a frame needs no physics. */
   awake = false;
+  /** The part of a ripple step that a frame was too short to take, carried to the next. */
+  private owed = 0;
 
   constructor(cols: number, rows: number) {
     this.cols = cols;
@@ -220,7 +225,10 @@ export class TouchField {
       energy += Math.abs(bend[i]) + Math.abs(vel[i]) * 0.1;
     }
     // the ripple: a damped wave, stepped at a fixed pace whatever the frame rate
-    const steps = Math.max(1, Math.round(dt * 40));
+    // (rounding each frame instead would run it at 30 steps a second on one screen and 120 on another)
+    this.owed += dt * WAVE_PACE;
+    const steps = Math.floor(this.owed);
+    this.owed -= steps;
     for (let s = 0; s < steps; s++) {
       for (let j = 0; j < rows; j++) {
         for (let i = 0; i < cols; i++) {
@@ -242,6 +250,7 @@ export class TouchField {
       vel.fill(0);
       wave.fill(0);
       prev.fill(0);
+      this.owed = 0;
       this.awake = false;
     }
   }
