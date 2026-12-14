@@ -47,9 +47,6 @@ export default function CodecView({ args }: SkillViewProps) {
         <Cmd chip to="/json">
           format the JSON inside
         </Cmd>
-        <Cmd chip to="/uuid">
-          generate an id
-        </Cmd>
       </Next>
     </>
   );

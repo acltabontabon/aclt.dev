@@ -64,7 +64,7 @@ describe("resolve", () => {
   });
 
   it("has one name for each thing, and no leftovers", () => {
-    for (const old of ["projects", "skills", "garage", "freeshit", "tools"]) {
+    for (const old of ["projects", "skills", "garage", "freeshit", "tools", "diff", "uuid", "guid"]) {
       expect(COMMANDS[old], old).toBeUndefined();
       expect(resolve(`/${old}`).name, old).toBe("notfound");
     }
@@ -111,7 +111,7 @@ describe("the command menu", () => {
     expect(items.slice(0, 4)).toEqual(["/contraband", "/releases", "/about", "/coping"]);
     expect(items).not.toContain("/noodles");
     expect(items).not.toContain("/writing");
-    expect(items).not.toContain("/uuid");
+    expect(items).not.toContain("/cron");
     expect(items.length).toBeLessThanOrEqual(13);
   });
 
@@ -130,8 +130,8 @@ describe("the command menu", () => {
   });
 
   it("finds everything else by typing, without flags", () => {
-    const items = complete("/uu", DEFAULT_PREFS).items;
-    expect(items[0].label).toBe("/uuid");
+    const items = complete("/cro", DEFAULT_PREFS).items;
+    expect(items[0].label).toBe("/cron");
     for (const item of complete("/e", DEFAULT_PREFS).items) expect(item.arg ?? "").not.toContain("--");
   });
 });

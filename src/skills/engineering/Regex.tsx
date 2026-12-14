@@ -318,9 +318,6 @@ export default function RegexView({ args }: SkillViewProps) {
         <Cmd chip to={`/regex /^(a+)+$/ ${"a".repeat(32)}!`}>
           watch one time out
         </Cmd>
-        <Cmd chip to="/diff">
-          compare two texts
-        </Cmd>
         <Cmd chip to="/json">
           format JSON
         </Cmd>

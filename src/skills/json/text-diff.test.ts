@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { charDiff, collapse, diffText, LIMITS, myers, sideBySide, splitLines, type Edit } from "./diff-core";
+import { charDiff, collapse, diffText, LIMITS, myers, splitLines, type Edit } from "./text-diff";
 
 function lcs(a: string[], b: string[]): number {
   const dp = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
@@ -110,18 +110,6 @@ describe("diffText", () => {
 describe("helpers", () => {
   it("skips character highlighting when a line was rewritten", () => {
     expect(charDiff("completely different", "nothing alike here!")).toBeNull();
-  });
-
-  it("zips changes side by side", () => {
-    const r = diffText("a\nb\nc", "a\nB\nX\nc");
-    if (!r.ok) throw new Error();
-    const pairs = sideBySide(r.rows);
-    expect(pairs.map((p) => [p.left?.text, p.right?.text])).toEqual([
-      ["a", "a"],
-      ["b", "B"],
-      [undefined, "X"],
-      ["c", "c"],
-    ]);
   });
 
   it("folds long unchanged runs but keeps context", () => {

@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useLayoutEffectInBrowser } from "../hooks";
 import { Word } from "../greet/Word";
-import { collapse, diffText } from "../engineering/diff-core";
+import { collapse, diffText } from "./text-diff";
 import type { Analysis } from "./analyze";
 import { compare, diffRows, suggestKey, type ArrayMode, type DiffNode, type DiffRow, type Doc } from "./compare-core";
 import { Editor, type EditorHandle, type Mark } from "./Editor";

@@ -18,7 +18,7 @@ const HELP: { group: string; rows: [string, string][] }[] = [
     group: "explore",
     rows: [
       ["/contraband", "Free software, no questions asked"],
-      ["/coping", "Coping mechanisms, in your browser"],
+      ["/coping", "Every tool, for problems you didn't sign up for"],
       ["/releases", "Every release, with what changed"],
       ["/about", "The human responsible for all this"],
     ],

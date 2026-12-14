@@ -359,7 +359,7 @@ const list: CommandDef[] = [
   },
   {
     name: "coping",
-    summary: "Coping mechanisms, in your browser",
+    summary: "Every tool, for problems you didn't sign up for",
     group: "coping",
     menu: true,
     topic: "general",

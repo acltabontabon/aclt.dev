@@ -1,5 +1,5 @@
 /**
- * A line diff (Myers' O(ND) algorithm) with character-level highlighting
+ * The text comparison under /json: a line diff (Myers' O(ND) algorithm), character-level highlighting
  * inside changed line pairs. No dependencies; capped so a huge or wildly
  * different input says so instead of freezing the page.
  */
@@ -249,31 +249,6 @@ export function charDiff(before: string, after: string): { before: Segment[]; af
 }
 
 /* ───────── presentation helpers ───────── */
-
-export interface SidePair {
-  left?: Row;
-  right?: Row;
-}
-
-/** Rows for a side-by-side view: changes zipped, equal lines on both sides. */
-export function sideBySide(rows: readonly Row[]): SidePair[] {
-  const out: SidePair[] = [];
-  for (let i = 0; i < rows.length; ) {
-    if (rows[i].type === "equal") {
-      out.push({ left: rows[i], right: rows[i] });
-      i++;
-      continue;
-    }
-    const dels: Row[] = [];
-    const ins: Row[] = [];
-    while (i < rows.length && rows[i].type !== "equal") {
-      (rows[i].type === "delete" ? dels : ins).push(rows[i]);
-      i++;
-    }
-    for (let p = 0; p < Math.max(dels.length, ins.length); p++) out.push({ left: dels[p], right: ins[p] });
-  }
-  return out;
-}
 
 export type Piece<T> = { kind: "rows"; items: T[]; from: number } | { kind: "gap"; count: number; from: number };
 

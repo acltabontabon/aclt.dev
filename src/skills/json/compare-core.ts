@@ -1,4 +1,4 @@
-import { myers } from "../engineering/diff-core";
+import { myers } from "./text-diff";
 import { canonicalNumber, numericEqual } from "./notes";
 import { print } from "./print";
 import { ARRAY, NUMBER, OBJECT, STRING, TYPE, decode, keyOf, type Tape } from "./tape";

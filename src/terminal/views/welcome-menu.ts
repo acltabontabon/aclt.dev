@@ -12,7 +12,7 @@ import { SKILLS } from "@/skills/catalog";
  */
 export const MENU: { to: string; say: string }[] = [
   { to: "/contraband", say: "acquire contraband without a criminal record" },
-  { to: "/coping", say: "solve problems of varying importance" },
+  { to: "/coping", say: "tools for problems you didn't sign up for" },
   { to: "/escape", say: "work fewer days, legally" },
   { to: "/decide", say: "delegate accountability to chance" },
   { to: "/greet", say: "make someone's day. disgusting, I know." },
@@ -28,10 +28,8 @@ export const PICK_SAYS: Record<string, string> = {
   meanwhile: "find a meeting time nobody resents",
   json: "make sense of curly fucking brackets",
   cron: "find out when that cron job actually runs",
-  diff: "compare two versions of the truth",
   regex: "test a regex before it tests you",
   codec: "decode that suspicious token",
-  uuid: "generate an ID that's unique, probably",
   duck: "explain the bug to a duck",
 };
 
