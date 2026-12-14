@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatWall, isoWithOffset, offsetLabel, parseInput, relative, secondsOf, wallIn, wallUtc } from "./epoch-core";
+import { formatWall, isoWithOffset, offsetLabel, parseInput, relative, secondsOf, wallIn, wallUtc } from "./epoch";
 
 const NEW_YEAR_2026 = Date.UTC(2026, 0, 1); // 1767225600 s
 

@@ -1,16 +1,30 @@
 import { describe, expect, it } from "vitest";
 import { toDay } from "../lib/days";
 import { findPlace, readPlaces } from "./cities";
-import { convertAt, dayDeltaLabel, hourCells, parseQuery, parseTime, startOfDay } from "./convert";
-import { bestWindows, findSlots, groupWindows, parseHHMM } from "./meeting";
-import { dayMapper, formatOffset, offsetMinutes, resolveWall, transitionWalls, wallTime } from "./zones";
+import { parseQuery, parseTime } from "./convert";
+import { dayMapper, formatOffset, offsetMinutes, resolveWall, transitionWalls, wallDay, wallTime } from "./zones";
 
 const iso = (ms: number) => new Date(ms).toISOString().replace(".000", "");
-const place = (name: string) => {
+const zone = (name: string) => {
   const p = findPlace(name);
   if (!p) throw new Error(name);
-  return p;
+  return p.zone;
 };
+
+/** A wall time in one place, read on the walls of others: what /meanwhile does with a typed time. */
+function convert(from: string, date: string, hour: number, minute: number, to: string[]) {
+  const [y, m, d] = date.split("-").map(Number);
+  const resolution = resolveWall(zone(from), y, m, d, hour, minute);
+  const source = wallDay(wallTime(zone(from), resolution.ms));
+  return {
+    instant: resolution.ms,
+    resolution,
+    rows: to.map((name) => {
+      const wall = wallTime(zone(name), resolution.ms);
+      return { wall, dayDelta: wallDay(wall) - source };
+    }),
+  };
+}
 
 describe("zones", () => {
   it("reads offsets, half and quarter hours included", () => {
@@ -90,92 +104,45 @@ describe("reading places and times", () => {
 });
 
 describe("converting", () => {
-  it("flags a conversion that lands on another calendar day", () => {
-    const day = toDay("2026-12-14");
-    const c = convertAt(place("Manila"), day, { hour: 9, minute: 0 }, [place("Manila"), place("New York"), place("Auckland")]);
+  it("lands on another calendar day across the date line", () => {
+    const c = convert("Manila", "2026-12-14", 9, 0, ["Manila", "New York", "Auckland"]);
     expect(iso(c.instant)).toBe("2026-12-14T01:00:00Z");
     const [manila, ny, akl] = c.rows;
     expect([manila.wall.hour, manila.dayDelta]).toEqual([9, 0]);
     expect([ny.wall.hour, ny.wall.day, ny.dayDelta]).toEqual([20, 13, -1]);
     expect([akl.wall.hour, akl.dayDelta]).toEqual([14, 0]);
-    expect(dayDeltaLabel(ny.dayDelta)).toBe("previous day");
-
-    const late = convertAt(place("London"), day, { hour: 23, minute: 0 }, [place("Manila")]);
+    const late = convert("London", "2026-12-14", 23, 0, ["Manila"]);
     expect([late.rows[0].wall.hour, late.rows[0].dayDelta]).toEqual([7, 1]);
+    // Kiritimati and Honolulu share a clock face, a day apart
+    const t = Date.parse("2026-12-14T20:00:00Z");
+    expect(wallTime("Pacific/Kiritimati", t).hour).toBe(wallTime("Pacific/Honolulu", t).hour);
+    expect(wallDay(wallTime("Pacific/Kiritimati", t)) - wallDay(wallTime("Pacific/Honolulu", t))).toBe(1);
   });
 
   it("uses the offsets in force on the chosen date", () => {
     // New York has moved to EDT on 9 March 2026; London stays on GMT until 29 March
-    const before = convertAt(place("New York"), toDay("2026-03-07"), { hour: 9, minute: 0 }, [place("London")]);
-    const after = convertAt(place("New York"), toDay("2026-03-09"), { hour: 9, minute: 0 }, [place("London")]);
-    expect(before.rows[0].wall.hour).toBe(14);
-    expect(after.rows[0].wall.hour).toBe(13);
+    expect(convert("New York", "2026-03-07", 9, 0, ["London"]).rows[0].wall.hour).toBe(14);
+    expect(convert("New York", "2026-03-09", 9, 0, ["London"]).rows[0].wall.hour).toBe(13);
     // Sydney is on daylight time in December, not in June
-    expect(convertAt(place("Manila"), toDay("2026-12-14"), { hour: 9, minute: 0 }, [place("Sydney")]).rows[0].wall.hour).toBe(12);
-    expect(convertAt(place("Manila"), toDay("2026-06-15"), { hour: 9, minute: 0 }, [place("Sydney")]).rows[0].wall.hour).toBe(11);
+    expect(convert("Manila", "2026-12-14", 9, 0, ["Sydney"]).rows[0].wall.hour).toBe(12);
+    expect(convert("Manila", "2026-06-15", 9, 0, ["Sydney"]).rows[0].wall.hour).toBe(11);
+    // and the past keeps its own rules: Manila had no daylight saving in 2000, Moscow was UTC+3 then +4 in 2012
+    expect(convert("Manila", "2000-07-01", 9, 0, ["UTC"]).rows[0].wall.hour).toBe(1);
+    expect(convert("UTC", "2012-07-01", 12, 0, ["Moscow"]).rows[0].wall.hour).toBe(16);
+    expect(convert("UTC", "2016-07-01", 12, 0, ["Moscow"]).rows[0].wall.hour).toBe(15);
   });
 
-  it("reports a time that doesn't exist", () => {
-    const c = convertAt(place("New York"), toDay("2026-03-08"), { hour: 2, minute: 30 }, [place("New York")]);
+  it("reports a time that doesn't exist, and fixed offsets never shift", () => {
+    const c = convert("New York", "2026-03-08", 2, 30, ["New York"]);
     expect(c.resolution.kind).toBe("gap");
     expect(c.rows[0].wall.hour).toBe(3);
+    const fixed = convert("UTC+8", "2026-03-08", 2, 30, ["UTC", "UTC-5"]);
+    expect(fixed.resolution.kind).toBe("exact");
+    expect(fixed.rows.map((r) => [r.wall.hour, r.dayDelta])).toEqual([[18, -1], [13, -1]]);
   });
 
-  it("shades a day by working hours and night", () => {
-    const start = startOfDay("Asia/Manila", toDay("2026-12-15"));
-    const cells = hourCells("Asia/Manila", start, { start: 540, end: 1080 });
-    expect(cells.map((c) => c.kind[0]).join("")).toBe("nnnnnnnaawwwwwwwwwaaaann");
-    const sat = hourCells("Asia/Manila", startOfDay("Asia/Manila", toDay("2026-12-19")), { start: 540, end: 1080 });
-    expect(sat[10].kind).toBe("weekend");
-  });
-});
-
-describe("meeting", () => {
-  const hours = { start: 9 * 60, end: 18 * 60 };
-  const base = { span: 24 * 60, step: 30, hours, weekends: true };
-
-  it("finds the one hour Manila and London share", () => {
-    const from = Date.parse("2026-12-15T00:00:00Z");
-    const zones = ["Asia/Manila", "Europe/London"];
-    const [best] = bestWindows({ ...base, zones, from, duration: 60 });
-    expect(best.outside).toEqual([]);
-    expect(iso(best.start)).toBe("2026-12-15T09:00:00Z");
-    expect(iso(best.lastStart)).toBe("2026-12-15T09:00:00Z");
-    const [half] = bestWindows({ ...base, zones, from, duration: 30 });
-    expect([iso(half.start), iso(half.lastStart), iso(half.end)]).toEqual(["2026-12-15T09:00:00Z", "2026-12-15T09:30:00Z", "2026-12-15T10:00:00Z"]);
-  });
-
-  it("ranks by how few people are outside, then by how far", () => {
-    const from = Date.parse("2026-12-15T00:00:00Z");
-    const zones = ["Asia/Manila", "America/New_York"];
-    const ranked = bestWindows({ ...base, zones, from, duration: 60 }, 10);
-    expect(ranked[0].outside).toHaveLength(1);
-    expect(ranked[0].cost).toBe(60);
-    for (let i = 1; i < ranked.length; i++) {
-      expect(ranked[i].outside.length).toBeGreaterThanOrEqual(ranked[i - 1].outside.length);
-    }
-  });
-
-  it("counts weekends as outside when asked", () => {
-    const from = Date.parse("2026-12-19T00:00:00Z"); // Saturday
-    const slots = findSlots({ ...base, zones: ["Europe/London"], from, duration: 60 });
-    expect(slots.every((s) => s.outside.length === 1)).toBe(true);
-    expect(findSlots({ ...base, zones: ["Europe/London"], from, duration: 60, weekends: false }).some((s) => s.outside.length === 0)).toBe(true);
-  });
-
-  it("groups consecutive slots", () => {
-    const slots = [
-      { start: 0, end: 1, outside: [], cost: 0 },
-      { start: 1, end: 2, outside: [], cost: 0 },
-      { start: 2, end: 3, outside: [1], cost: 30 },
-    ];
-    expect(groupWindows(slots).map((w) => w.slots)).toEqual([2, 1]);
-  });
-
-  it("parses working hours", () => {
-    expect(parseHHMM("09:00")).toBe(540);
-    expect(parseHHMM("24:00")).toBe(1440);
-    expect(parseHHMM("25")).toBeUndefined();
+  it("keeps the wall clock right far from today", () => {
     expect(wallTime("UTC", 0).year).toBe(1970);
+    expect(wallTime("Asia/Tokyo", Date.parse("2099-12-31T15:00:00Z"))).toMatchObject({ year: 2100, month: 1, day: 1, hour: 0 });
   });
 });

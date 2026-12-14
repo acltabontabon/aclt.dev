@@ -1,10 +1,9 @@
 import { isISODate, toDay } from "../lib/days";
 import { readPlaces, type Place } from "./cities";
-import { DAY, HOUR, offsetMinutes, resolveWall, wallDay, wallTime, zoneAbbrev, type Resolution, type Wall } from "./zones";
 
 /**
- * Reading "/timezone 9am tomorrow Manila to New York" and converting it.
- * The first place named is where the time is meant; the rest are converted.
+ * Reading "/meanwhile 9am tomorrow Manila New York": a time, a date and
+ * places, with anything unknown reported rather than guessed.
  */
 
 export interface ClockTime {
@@ -89,88 +88,4 @@ export function parseQuery(args: readonly string[]): Query {
   }
   const { places, unknown } = readPlaces(rest);
   return { time, date, places, unknown, problems };
-}
-
-export interface Row {
-  place: Place;
-  wall: Wall;
-  /** Calendar days ahead of (+) or behind (−) the source date. */
-  dayDelta: number;
-  offset: number;
-  abbrev: string;
-}
-
-export function rowsAt(instant: number, places: Place[], sourceDay: number): Row[] {
-  return places.map((place) => {
-    const wall = wallTime(place.zone, instant);
-    return { place, wall, dayDelta: wallDay(wall) - sourceDay, offset: offsetMinutes(place.zone, instant), abbrev: zoneAbbrev(place.zone, instant) };
-  });
-}
-
-export interface Conversion {
-  instant: number;
-  resolution: Resolution;
-  rows: Row[];
-}
-
-const civilOf = (day: number) => {
-  const d = new Date(day * DAY);
-  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
-};
-
-/** A clock time on a calendar day in the source place, everywhere else. */
-export function convertAt(source: Place, day: number, time: ClockTime, places: Place[]): Conversion {
-  const { y, m, d } = civilOf(day);
-  const resolution = resolveWall(source.zone, y, m, d, time.hour, time.minute);
-  return { instant: resolution.ms, resolution, rows: rowsAt(resolution.ms, places, day) };
-}
-
-/** The instant a local calendar day starts in a zone (or the first instant after, if midnight is skipped). */
-export function startOfDay(zone: string, day: number): number {
-  const { y, m, d } = civilOf(day);
-  return resolveWall(zone, y, m, d, 0, 0).ms;
-}
-
-/** "the next day", "2 days earlier", "" */
-export function dayDeltaLabel(delta: number): string {
-  if (delta === 0) return "";
-  if (delta === 1) return "next day";
-  if (delta === -1) return "previous day";
-  return delta > 0 ? `${delta} days later` : `${-delta} days earlier`;
-}
-
-export interface Hours {
-  /** Minutes after local midnight. */
-  start: number;
-  end: number;
-}
-
-export type CellKind = "work" | "awake" | "night" | "weekend";
-
-export interface Cell {
-  ms: number;
-  hour: number;
-  minute: number;
-  kind: CellKind;
-}
-
-const NIGHT_FROM = 22 * 60;
-const NIGHT_TO = 7 * 60;
-
-export function kindAt(wall: Wall, hours: Hours, weekends = true): CellKind {
-  const min = wall.hour * 60 + wall.minute;
-  if (min >= NIGHT_FROM || min < NIGHT_TO) return "night";
-  if (weekends && (wall.weekday === 0 || wall.weekday === 6)) return "weekend";
-  return min >= hours.start && min < hours.end ? "work" : "awake";
-}
-
-/** One cell per hour from `startMs`, in a zone's own clock. */
-export function hourCells(zone: string, startMs: number, hours: Hours, count = 24, weekends = true): Cell[] {
-  const cells: Cell[] = [];
-  for (let i = 0; i < count; i++) {
-    const ms = startMs + i * HOUR;
-    const wall = wallTime(zone, ms);
-    cells.push({ ms, hour: wall.hour, minute: wall.minute, kind: kindAt(wall, hours, weekends) });
-  }
-  return cells;
 }

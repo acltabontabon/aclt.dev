@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 import { BlockContext, TerminalContext } from "@/terminal/context";
 import type { SkillViewProps } from "./catalog";
 import Cron from "./cron/View";
-import Time from "./time/View";
+import Meanwhile from "./meanwhile/View";
 import Pay from "./payday/View";
 import Escape from "./escape/View";
 import Codec from "./codec/View";
@@ -29,13 +29,14 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Cron, "cron", ["0 0 0 13 * FRI"]],
   [Cron, "cron", ["0 25 * * *"]],
   [Cron, "cron", ["@reboot"]],
-  [Time, "time", ["9am Manila New York"]],
-  [Time, "time", []],
-  // the shortcuts: /meeting, /timezone, /epoch put their mode first
-  [Time, "time", ["meeting", "Manila Singapore London"]],
-  [Time, "time", ["convert", "2:30 2026-03-08 New York London Atlantis"]],
-  [Time, "time", ["timestamp", "1767225600"]],
-  [Time, "time", ["1767225600000"]],
+  [Meanwhile, "meanwhile", ["9am Manila New York"]],
+  [Meanwhile, "meanwhile", []],
+  // the shortcuts: /meeting and /epoch put their mode first; /time and /timezone add nothing
+  [Meanwhile, "meanwhile", ["meeting", "Manila Singapore London"]],
+  [Meanwhile, "meanwhile", ["convert", "2:30 2026-03-08 New York London Atlantis"]],
+  [Meanwhile, "meanwhile", ["timestamp", "1767225600"]],
+  [Meanwhile, "meanwhile", ["1767225600000"]],
+  [Meanwhile, "meanwhile", ["Tokyo"]],
   [Escape, "escape", []],
   [Escape, "escape", ["weekends"]],
   [Escape, "escape", ["holidays", "2027"]],

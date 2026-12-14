@@ -3,7 +3,7 @@ import { useBlock } from "@/terminal/context";
 import { Section } from "@/terminal/present";
 import { useNow } from "../hooks";
 import { CopyButton, Flavor, Note, TextField } from "../ui";
-import { isoWithOffset, relative, wallUtc } from "../time/epoch-core";
+import { isoWithOffset, relative, wallUtc } from "../lib/epoch";
 import {
   claimTime,
   CLAIMS,

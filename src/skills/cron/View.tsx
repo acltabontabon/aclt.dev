@@ -440,11 +440,11 @@ export default function CronView({ args }: SkillViewProps) {
       
 
       <Next>
-        <Cmd chip to="/time timestamp">
+        <Cmd chip to="/epoch">
           convert a timestamp
         </Cmd>
-        <Cmd chip to="/time">
-          compare time zones
+        <Cmd chip to="/meanwhile">
+          the same moment, elsewhere
         </Cmd>
         <Cmd chip to='/cron "30 2 * * *"'>
           a job in the DST gap

@@ -19,9 +19,9 @@ describe("resolve", () => {
     expect(resolve("Help me plan my vacation.").name).toBe("escape");
     expect(resolve("When is the next holiday?")).toEqual({ name: "escape", args: ["holidays", "next"] });
     expect(resolve("Format this JSON.").name).toBe("json");
-    expect(resolve("Convert Manila time to London.")).toEqual({ name: "time", args: ["manila", "london"] });
-    expect(resolve("convert 9am manila to london")).toEqual({ name: "time", args: ["9am", "manila", "london"] });
-    expect(resolve("find a meeting time for manila and london")).toEqual({ name: "time", args: ["meeting", "manila", "london"] });
+    expect(resolve("Convert Manila time to London.")).toEqual({ name: "meanwhile", args: ["manila", "london"] });
+    expect(resolve("convert 9am manila to london")).toEqual({ name: "meanwhile", args: ["9am", "manila", "london"] });
+    expect(resolve("find a meeting time for manila and london")).toEqual({ name: "meanwhile", args: ["meeting", "manila", "london"] });
     expect(resolve("Decode this JWT.")).toEqual({ name: "codec", args: ["jwt"] });
     expect(resolve("I need a break")).toEqual({ name: "focus", args: ["break"] });
     expect(resolve("flip a coin")).toEqual({ name: "decide", args: ["coin"] });
@@ -35,7 +35,7 @@ describe("resolve", () => {
     for (const [shortcut, skill] of [
       ["holidays", "escape"], ["longweekends", "escape"], ["leaves", "escape"],
       ["pomodoro", "focus"], ["break", "focus"],
-      ["timezone", "time"], ["meeting", "time"], ["epoch", "time"],
+      ["time", "meanwhile"], ["timezone", "meanwhile"], ["meeting", "meanwhile"], ["epoch", "meanwhile"],
       ["base64", "codec"], ["jwt", "codec"], ["hash", "codec"],
       ["dice", "decide"], ["coin", "decide"], ["pick", "decide"],
     ]) {
@@ -45,8 +45,12 @@ describe("resolve", () => {
     // the canonical form of a mode with a page is that page
     expect(COMMANDS.escape.path?.(["holidays"])).toBe("/holidays");
     expect(COMMANDS.codec.path?.(["jwt"])).toBe("/jwt");
-    expect(COMMANDS.time.path?.(["timestamp"])).toBe("/epoch");
-    expect(COMMANDS.time.path?.(["meeting"])).toBeNull();
+    expect(COMMANDS.meanwhile.path?.(["timestamp"])).toBe("/epoch");
+    expect(COMMANDS.meanwhile.path?.(["meeting"])).toBeNull();
+    expect(COMMANDS.meanwhile.path?.([])).toBe("/meanwhile");
+    // the old /time keeps its page, and anything after it is a block of its own
+    expect(COMMANDS.time.path?.([])).toBe("/time");
+    expect(COMMANDS.time.path?.(["1735689600"])).toBeNull();
   });
 
   it("no longer offers the retired notebook", () => {
@@ -65,6 +69,7 @@ describe("resolve", () => {
       expect(fromPath(`/${page}/`)).toEqual({ name: page, args: [] });
     }
     expect(fromPath("/time/")).toEqual({ name: "time", args: [] });
+    expect(fromPath("/meanwhile/")).toEqual({ name: "meanwhile", args: [] });
     expect(fromPath("/codec/")).toEqual({ name: "codec", args: [] });
   });
 
@@ -92,9 +97,10 @@ describe("the command menu", () => {
   it("offers one command per skill, and a shortcut only once it's typed", () => {
     const skills = complete("/", DEFAULT_PREFS).items.filter((item) => item.group === "skills").map((item) => item.label);
     expect(skills).toEqual(["/skills", "/escape", "/focus", "/json", "/greet"]);
-    const typed = complete("/ti", DEFAULT_PREFS).items.map((item) => item.label);
-    expect(typed[0]).toBe("/time");
-    expect(typed).not.toContain("/timezone");
+    const typed = complete("/me", DEFAULT_PREFS).items.map((item) => item.label);
+    expect(typed[0]).toBe("/meanwhile");
+    expect(typed).not.toContain("/meeting");
+    expect(complete("/tim", DEFAULT_PREFS).items.find((item) => item.label === "/time")).toMatchObject({ hint: "opens /meanwhile" });
     const holi = complete("/holi", DEFAULT_PREFS).items;
     expect(holi[0]).toMatchObject({ label: "/holidays", hint: "opens /escape" });
     for (const hidden of ["/http", "/deploy", "/touch-grass", "/wish"]) expect(complete(hidden.slice(0, 3), DEFAULT_PREFS).items.map((i) => i.label)).not.toContain(hidden);

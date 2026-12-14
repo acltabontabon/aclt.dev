@@ -7,7 +7,7 @@ import type { ArgOption } from "@/terminal/types";
  * each skill's interface is a separate chunk that loads when it is invoked.
  *
  * One purpose, one skill, one command. A skill's other views are modes, picked
- * by the first argument (`/time meeting`) or inside the view itself. Commands
+ * by the first argument (`/meanwhile meeting`) or inside the view itself. Commands
  * people already know (`/holidays`, `/jwt`, `/dice`) are shortcuts: they open
  * the skill in a mode, keep their old URL if they had one, and are never
  * listed. Adding a skill: an entry here and a `View.tsx` in its folder.
@@ -32,7 +32,7 @@ export interface SkillViewProps {
 export interface Shortcut {
   name: string;
   aliases?: string[];
-  /** The first argument it stands for. */
+  /** The first argument it stands for; "" for none: the skill just as it is. */
   mode: string;
   /** Keeps a prerendered page at /<name>, with its own title. */
   seo?: { title: string; description: string };
@@ -103,7 +103,7 @@ function yearAndMonth(text: string): string[] {
 
 /** Words of a question about time that aren't places. */
 const NOT_PLACES = new Set(
-  "convert conversion what whats is it time times in to from and the a an for between zone zones timezone timezones meeting meetings schedule find when difference right now today tomorrow at of me please call".split(" "),
+  "convert conversion what whats is it time times in to from and the a an for between zone zones timezone timezones meeting meetings schedule find when difference right now today tomorrow at of me please call meanwhile day night where morning".split(" "),
 );
 
 function placesIn(text: string): string[] {
@@ -235,53 +235,63 @@ export const SKILLS: Skill[] = [
     load: () => import("./payday/View"),
   },
   {
-    id: "time-is-a-construct",
-    name: "Time Is a Construct",
+    id: "meanwhile",
+    name: "Meanwhile, Elsewhere",
     category: "life",
-    glyph: "@",
-    line: "Time zones, meetings and timestamps",
-    command: "time",
+    glyph: "()",
+    line: "The same moment, everywhere you care about",
+    command: "meanwhile",
+    aliases: ["elsewhere"],
     page: true,
     wide: true,
     raw: true,
     argHint: "[time] [places…]",
     args: () => [
-      { value: "9am Manila London", hint: "a time, in other places" },
-      { value: "meeting", hint: "a time that works for everyone" },
-      { value: "timestamp", hint: "Unix time to dates and back" },
+      { value: "Tokyo", hint: "what it's like there, now" },
+      { value: "9am Manila London", hint: "a time, seen elsewhere" },
+      { value: "meeting", hint: "the next hours everyone shares" },
     ],
     shortcuts: [
       {
+        // the old name keeps its page
+        name: "time",
+        mode: "",
+        seo: { title: "Time Zones, Meanwhile", description: "What time it is for everyone you care about, on a map lit by the real sun. Find the hours you share. Daylight saving included." },
+      },
+      {
         name: "timezone",
         aliases: ["tz", "timezones"],
-        mode: "convert",
-        seo: { title: "Time Zones", description: "Convert a time between cities on a real date, daylight saving included." },
+        mode: "",
+        seo: { title: "Time Zones", description: "Convert a time between cities by dragging the daylight across a map, daylight saving included." },
       },
       { name: "meeting", aliases: ["meet"], mode: "meeting", cooking: ["Finding a meeting time that ruins the fewest lives.", "Investigating why this could not have been an email.", "Minimizing international sleep deprivation."] },
       {
         name: "epoch",
         aliases: ["timestamp", "unix"],
         mode: "timestamp",
-        seo: { title: "Unix Timestamp Converter", description: "Convert Unix timestamps in seconds or milliseconds to dates and back, with time zones." },
+        seo: { title: "Unix Timestamp Converter", description: "Turn a Unix timestamp (seconds or milliseconds) into a date, and see that moment on a map lit by the sun." },
         cooking: ["Converting machine time into existential awareness.", "Counting seconds since 1970. Again."],
       },
     ],
     intents: [
       { pattern: /\b(unix time|unix timestamp|epoch time|timestamp)\b/, args: (text) => ["timestamp", ...(/\b(\d{9,16})\b/.exec(text)?.slice(1) ?? [])] },
       { pattern: /\b(meeting time|schedule a meeting|find a time|time for a (call|meeting)|meeting (across|between))\b/, args: (text) => ["meeting", ...placesIn(text)] },
-      { pattern: /\b(time ?zones?|what time is it in|time difference)\b|\bconvert\b.*\b(time|\d{1,2}(:\d\d)? ?(am|pm)|noon|midnight)\b/, args: placesIn },
+      {
+        pattern: /\b(time ?zones?|what time is it in|time difference|meanwhile|day and night|where is it (day|night|morning))\b|\bconvert\b.*\b(time|\d{1,2}(:\d\d)? ?(am|pm)|noon|midnight)\b/,
+        args: placesIn,
+      },
     ],
     cooking: [
       "Negotiating with the rotation of the Earth.",
+      "Locating the sun. It was where we left it.",
+      "Asking everyone what time it is. Again.",
       "Synchronizing humans across availability zones.",
-      "Computing globally distributed suffering.",
-      "Converting machine time into existential awareness.",
     ],
     seo: {
-      title: "Time Is a Construct",
-      description: "Convert times between cities, find meeting hours across time zones and turn Unix timestamps into dates. Daylight saving included.",
+      title: "Meanwhile, Elsewhere",
+      description: "The same moment in every place you care about, on a braille map of the Earth lit by the real sun. Drag the daylight to move through time; find the hours everyone shares.",
     },
-    load: () => import("./time/View"),
+    load: () => import("./meanwhile/View"),
   },
   {
     id: "json-rehabilitation",

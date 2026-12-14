@@ -1,0 +1,779 @@
+/*
+ * Meanwhile, Elsewhere. A map of the Earth as the sun lights it, then the
+ * places hanging under it, each on a thread, all crossing one spine: the
+ * moment. Sand is daylight, terracotta the low sun, slate the night side,
+ * brass the sun itself and the hours everyone shares. Everything else is
+ * ivory, grey and space. No boxes, no cards.
+ */
+
+.meanwhile {
+  --mw-day: var(--sand);
+  --mw-low: var(--terra);
+  --mw-night: color-mix(in oklab, var(--fg-3) 48%, #6f8fc4);
+  --mw-dusk: color-mix(in oklab, var(--terra) 45%, var(--mw-night));
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* on paper the night is the shaded side: a darker, bluer ink */
+:global(:root[data-theme="paper"]) .meanwhile {
+  --mw-night: color-mix(in oklab, var(--fg-2) 55%, #2c4f8f);
+}
+
+.dim {
+  color: var(--fg-3);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 0.28em;
+  cursor: pointer;
+  transition: color 0.15s, text-decoration-color 0.15s;
+
+  &:hover {
+    color: var(--fg);
+    text-decoration-color: var(--fg-3);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+/* ── the map ─────────────────────────────────────────────────────────── */
+
+.atlasWrap {
+  position: relative;
+  padding-block: 1.35rem;
+  margin-top: 0.25rem;
+
+  /* the spine starts at the first place's meridian, the middle of the map */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(100% - 1.35rem);
+    bottom: -1.1rem;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--fg-2) 28%, transparent) 70%);
+    pointer-events: none;
+  }
+}
+
+.atlas {
+  position: relative;
+  aspect-ratio: 360 / 136;
+  cursor: grab;
+  touch-action: pan-y;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &[data-dragging] {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 1px dashed var(--hair);
+    outline-offset: 6px;
+  }
+}
+
+.earth {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  pointer-events: none;
+}
+
+.pins {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pin {
+  --size: 7px;
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+  background: var(--bg);
+  pointer-events: auto;
+  transition: box-shadow 0.2s, border-color 0.2s;
+
+  &[data-first] {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  &[data-pointed] {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 0 4px var(--accent);
+  }
+}
+
+.pinLabel {
+  position: absolute;
+  top: calc(-0.62em + var(--shift, 0) * 15px);
+  left: 9px;
+  font-size: 11.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--fg);
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 4px var(--bg),
+    0 0 8px var(--bg);
+
+  .pin[data-left] & {
+    right: 9px;
+    left: auto;
+  }
+}
+
+.pinName {
+  color: var(--fg-2);
+}
+
+.pinTime {
+  color: var(--fg);
+}
+
+.pin[data-first] .pinTime {
+  color: var(--accent);
+}
+
+.ghost {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border: 1px dashed var(--fg-2);
+  border-radius: 50%;
+}
+
+.readout {
+  position: absolute;
+  display: grid;
+  gap: 0.1rem;
+  margin: 14px 0 0 14px;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--fg-2);
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 5px var(--bg),
+    0 0 9px var(--bg);
+
+  &[data-left] {
+    translate: calc(-100% - 28px) 0;
+    text-align: right;
+  }
+
+  & > span:first-child {
+    color: var(--fg);
+  }
+}
+
+.readoutAdd {
+  color: var(--accent);
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.edgeMark {
+  position: absolute;
+  translate: -50% 0;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--fg-3);
+
+  &[data-edge="top"] {
+    top: 0.1rem;
+  }
+
+  &[data-edge="bottom"] {
+    bottom: 0.1rem;
+  }
+
+  &[data-mark="noon"] {
+    color: var(--accent);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 1px;
+    height: 0.45rem;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  &[data-edge="top"]::after {
+    top: calc(100% + 0.15rem);
+  }
+
+  &[data-edge="bottom"]::after {
+    bottom: calc(100% + 0.15rem);
+  }
+}
+
+.hint {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 2rem;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+  pointer-events: none;
+  animation: hint 1.2s 2.4s both;
+}
+
+@keyframes hint {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+/* ── the moment, on the spine ────────────────────────────────────────── */
+
+.moment,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 2.4rem;
+}
+
+.moment {
+  position: relative;
+  align-items: baseline;
+  min-height: 1.6em;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: -1.1rem;
+    width: 1px;
+    background: color-mix(in oklab, var(--fg-2) 28%, transparent);
+  }
+}
+
+.when {
+  justify-self: end;
+  text-align: right;
+  font-size: 0.95rem;
+  color: var(--fg);
+  letter-spacing: 0.01em;
+}
+
+.status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.9rem;
+  color: var(--fg-3);
+  font-size: 0.85rem;
+}
+
+.pulse {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.15rem;
+  border-radius: 50%;
+  background: var(--accent);
+  align-self: center;
+  animation: pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.note {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  background: var(--bg);
+  max-width: 44rem;
+  justify-self: center;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--fg-3);
+}
+
+/* ── the places, hanging on their threads ─────────────────────────────── */
+
+.ledger {
+  position: relative;
+  padding-block: 0.6rem 0.4rem;
+  touch-action: pan-y;
+}
+
+.threads {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  pointer-events: none;
+}
+
+.rows {
+  position: relative;
+  display: grid;
+  gap: 1.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  row-gap: 0.3rem;
+  align-items: baseline;
+  cursor: grab;
+
+  &[data-adder],
+  &[data-together] {
+    cursor: auto;
+  }
+
+  &[data-together] {
+    margin-top: 0.4rem;
+  }
+}
+
+.left {
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.25rem 0.7rem;
+  min-width: 0;
+  text-align: right;
+}
+
+.right {
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  min-width: 0;
+}
+
+.strand {
+  grid-column: 1 / -1;
+  height: 16px;
+}
+
+.name,
+.nameButton {
+  font-size: 0.95rem;
+  color: var(--fg);
+}
+
+.nameButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration-color: var(--hair);
+    outline: none;
+  }
+}
+
+.name[data-everyone] {
+  color: var(--accent);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
+.here {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.date,
+.offset {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--fg-3);
+}
+
+.tools {
+  display: inline-flex;
+  order: -1;
+}
+
+.tool {
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+
+  .row:hover &,
+  .row:focus-within &,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:hover {
+    color: var(--terra);
+  }
+
+  @media (hover: none) {
+    opacity: 0.6;
+  }
+}
+
+.time {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: clamp(1.35rem, 3.4cqi, 1.9rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  cursor: text;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 0.15s, color 0.15s;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    text-decoration-color: var(--hair);
+    outline: none;
+  }
+
+  .row[data-first] & {
+    color: var(--accent);
+  }
+}
+
+.timeEdit {
+  display: inline-grid;
+  gap: 0.25rem;
+}
+
+.timeInput {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--accent);
+  background: none;
+  color: var(--fg);
+  font-family: inherit;
+  font-size: clamp(1.35rem, 3.4cqi, 1.9rem);
+  line-height: 1;
+  outline: none;
+}
+
+.timeError {
+  font-size: 0.75rem;
+  color: var(--terra);
+  max-width: 22rem;
+}
+
+.caption {
+  font-size: 0.85rem;
+  color: var(--fg-2);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6em;
+  flex-basis: 100%;
+  font-size: 0.72rem;
+  color: var(--fg-3);
+
+  & > span {
+    white-space: nowrap;
+  }
+}
+
+.short {
+  display: none;
+}
+
+.row[data-pointed] .name,
+.row[data-pointed] .nameButton {
+  color: var(--accent);
+}
+
+/* adding a place */
+
+.adder {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.plus {
+  color: var(--fg-3);
+}
+
+.adderInput {
+  width: 11rem;
+  max-width: 16rem;
+
+  @supports (field-sizing: content) {
+    field-sizing: content;
+    width: auto;
+    min-width: 4ch;
+  }
+
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.15s;
+
+  &::placeholder {
+    color: var(--fg-3);
+  }
+
+  &:focus {
+    border-bottom-color: var(--hair);
+  }
+}
+
+.options {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 3;
+  display: grid;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.3rem 0;
+  list-style: none;
+  background: var(--bg-raise);
+  border: 1px solid var(--hair);
+  text-align: right;
+}
+
+.option {
+  padding: 0.2rem 0.7rem;
+  font-size: 0.85rem;
+  color: var(--fg-2);
+  cursor: pointer;
+
+  &[aria-selected="true"] {
+    color: var(--fg);
+    background: var(--bg-hover);
+  }
+}
+
+/* everyone */
+
+.aside {
+  margin: 0;
+  flex-basis: 100%;
+  font-size: 0.95rem;
+  color: var(--fg);
+}
+
+.verdict {
+  margin: 0;
+  flex-basis: 100%;
+  font-size: 0.82rem;
+  color: var(--fg-2);
+}
+
+.moves {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+  margin: 0.15rem 0 0;
+  flex-basis: 100%;
+  font-size: 0.82rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* ── the hours, and the machine's view of the moment ─────────────────── */
+
+.sentence {
+  margin: 0.6rem 0 0;
+  max-width: 46rem;
+  justify-self: center;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.9;
+  color: var(--fg-3);
+}
+
+.word {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted var(--fg-3);
+  border-radius: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--fg);
+    border-bottom-color: var(--fg-2);
+    outline: none;
+  }
+
+  & option {
+    background: var(--bg-raise);
+    color: var(--fg);
+  }
+}
+
+.stamp {
+  justify-self: center;
+  text-align: center;
+  font-size: 0.8rem;
+
+  & p {
+    margin: 0.15rem 0;
+  }
+}
+
+.code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  cursor: copy;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--fg);
+    outline: none;
+    text-decoration: underline;
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* ── narrow screens: the spine stays, the words stack ────────────────── */
+
+@container (max-width: 560px) {
+  .moment,
+  .row {
+    column-gap: 1.3rem;
+  }
+
+  .left {
+    gap: 0.15rem 0.5rem;
+  }
+
+  .name,
+  .nameButton {
+    flex-basis: 100%;
+    text-align: right;
+  }
+
+  .tools {
+    order: 5;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .hint {
+    left: 0;
+    bottom: 0.1rem;
+  }
+
+  .caption {
+    flex-basis: 100%;
+    font-size: 0.8rem;
+  }
+
+  .adderInput {
+    width: 8.5rem;
+  }
+
+  .pinLabel {
+    font-size: 10px;
+  }
+
+  .edgeMark[data-mark="sunrise"],
+  .edgeMark[data-mark="sunset"] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .hint {
+    animation: none;
+  }
+}

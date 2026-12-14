@@ -31,7 +31,7 @@ const HELP: { group: string; rows: [string, string][] }[] = [
       ["/skills", "Useful things. Questionable names."],
       ["/escape", "Plan leave around Philippine holidays"],
       ["/focus", "A focus timer that keeps running"],
-      ["/time", "Time zones, meetings, timestamps"],
+      ["/meanwhile", "The same moment, everywhere you care about"],
       ["/json", "Format, validate and compare JSON"],
       ["/greet", "Make a greeting someone opens as a link"],
     ],
