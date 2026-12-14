@@ -12,7 +12,7 @@ export type Algorithm = (typeof ALGORITHMS)[number]["id"];
 /** Web Crypto digests the whole buffer in memory; past this a tab may run out. */
 export const MAX_FILE_BYTES = 512 * 1024 * 1024;
 
-export async function digest(algorithm: Algorithm, data: BufferSource): Promise<Uint8Array> {
+async function digest(algorithm: Algorithm, data: BufferSource): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.digest(algorithm, data));
 }
 

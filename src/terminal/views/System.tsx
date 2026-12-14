@@ -135,7 +135,7 @@ export function MetaView() {
 export function TopicView({ args }: ViewProps) {
   const { depth } = useBlock();
   const topic = profile.topics.find((t) => t.id === args[0]);
-  if (!topic) return <FallbackView args={[]} data={undefined} />;
+  if (!topic) return <FallbackView args={[]} />;
   const lines = depth === 0 ? topic.lines.slice(0, 1) : topic.lines;
   return (
     <>
@@ -144,17 +144,11 @@ export function TopicView({ args }: ViewProps) {
       <Depth min={2}>{topic.quote && <Quote by={topic.quoteBy}>{topic.quote}</Quote>}</Depth>
       <Aside topic={topic.id === "architecture" ? "architecture" : "personal"} />
       <Next label="sources">
-        {topic.sources.map((source) =>
-          source.command.startsWith("/blog/") ? (
-            <a key={source.command} className={s.chip} href={source.command}>
-              {source.label}
-            </a>
-          ) : (
-            <Cmd chip key={source.command} to={source.command}>
-              {source.label}
-            </Cmd>
-          ),
-        )}
+        {topic.sources.map((source) => (
+          <Cmd chip key={source.command} to={source.command}>
+            {source.label}
+          </Cmd>
+        ))}
         {topic.id === "noodles" && <Cmd chip to="/noodles" />}
       </Next>
     </>
@@ -366,7 +360,6 @@ export function LsView() {
 drwxr-xr-x  coping/
 -rw-r--r--  releases.log
 -rw-r--r--  about.txt
--rw-r--r--  experience.log
 -rw-r--r--  stack.yml
 -rw-r--r--  now.status
 -rw-r--r--  contact.vcf

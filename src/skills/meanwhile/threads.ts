@@ -48,11 +48,14 @@ export class Ledger {
   private frame = 0;
   private cleanups: (() => void)[] = [];
 
-  constructor(
-    private root: HTMLElement,
-    private canvas: HTMLCanvasElement,
-    private ctx: CanvasRenderingContext2D,
-  ) {
+  private root: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D;
+
+  constructor(root: HTMLElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+    this.root = root;
+    this.canvas = canvas;
+    this.ctx = ctx;
     const resize = new ResizeObserver(() => this.resize());
     resize.observe(root);
     const theme = new MutationObserver(() => this.resize(true));

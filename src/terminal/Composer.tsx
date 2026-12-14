@@ -8,6 +8,7 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import { Art, Bowl } from "./art/Art";
@@ -23,7 +24,7 @@ import type { FocusClock } from "@/skills/focus/clock";
 import type { EffortId, Prefs } from "./types";
 import s from "./composer.module.css";
 
-export type Panel = "effort" | "model" | "theme" | null;
+type Panel = "effort" | "model" | "theme" | null;
 
 export interface ComposerHandle {
   focus: () => void;
@@ -243,7 +244,7 @@ function Typed({ value, head, known, caret, ghost }: { value: string; head: stri
       </>
     );
   }
-  const out: JSX.Element[] = [];
+  const out: ReactElement[] = [];
   let offset = 0;
   parts.forEach((part, i) => {
     const end = offset + part.text.length;

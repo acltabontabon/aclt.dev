@@ -10,7 +10,7 @@ import { merge, parseReleases, parseRepo, repoKey, type Facts, type ProjectFacts
 /** How long release facts count as fresh. A visitor exploring the site asks GitHub at most this often. */
 export const FRESH_FOR = 6 * 60 * 60 * 1000;
 /** Licence, language, stars and last push change slowly: those are read once a day. */
-export const REPO_FRESH_FOR = 24 * 60 * 60 * 1000;
+const REPO_FRESH_FOR = 24 * 60 * 60 * 1000;
 const TIMEOUT = 8000;
 const PARALLEL = 3;
 
@@ -27,8 +27,10 @@ export interface SyncResult {
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 class RateLimited extends Error {
-  constructor(readonly until: number) {
+  readonly until: number;
+  constructor(until: number) {
     super("rate limited");
+    this.until = until;
   }
 }
 

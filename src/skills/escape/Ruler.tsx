@@ -35,7 +35,7 @@ export function Ruler({
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const step: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 };
-    let next = budget;
+    let next: number;
     if (event.key in step) next = budget + step[event.key];
     else if (event.key === "Home") next = 1;
     else if (event.key === "End") next = top;

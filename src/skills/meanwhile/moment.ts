@@ -62,7 +62,7 @@ export interface Spot {
   here?: boolean;
 }
 
-export function spotOf(place: Place, here = false): Spot {
+function spotOf(place: Place, here = false): Spot {
   return { place, at: coordsOf(place), here: here || undefined };
 }
 
@@ -98,7 +98,7 @@ export function shortLabel(place: Place): string {
 export type State = "work" | "early" | "late" | "night" | "weekend";
 
 /** How much a state asks of someone, for ranking: night is the most. */
-export const COST: Record<State, number> = { work: 0, early: 1, late: 1, weekend: 2, night: 3 };
+const COST: Record<State, number> = { work: 0, early: 1, late: 1, weekend: 2, night: 3 };
 
 export function stateOfWall(w: Pick<Wall, "hour" | "minute" | "weekday">, s: Settings): State {
   const h = w.hour + w.minute / 60;
@@ -112,7 +112,10 @@ export function stateOfWall(w: Pick<Wall, "hour" | "minute" | "weekday">, s: Set
 export class Clockwork {
   private cache = new Map<string, State>();
   private walls = new Map<string, Wall>();
-  constructor(readonly settings: Settings) {}
+  readonly settings: Settings;
+  constructor(settings: Settings) {
+    this.settings = settings;
+  }
 
   wall(zone: string, ms: number): Wall {
     const key = `${zone}|${ms}`;
@@ -152,7 +155,7 @@ export class Clockwork {
 
 // ───────── the verdict ─────────
 
-export interface Outside {
+interface Outside {
   index: number;
   state: State;
 }
@@ -215,7 +218,7 @@ export function leastBad(clock: Clockwork, zones: string[], from: number): Verdi
 
 // ───────── reading what was typed ─────────
 
-export type Mode = "meeting" | "unix";
+type Mode = "meeting" | "unix";
 
 const MODE_WORDS: Record<string, Mode | "plain"> = {
   meeting: "meeting",

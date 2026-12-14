@@ -14,11 +14,9 @@ const DAY = 86_400_000;
 const SPIN = 360.98564736629 - 0.9856474;
 
 /** The sun's elevation at sunrise and sunset: its upper limb on the horizon, refraction included. */
-export const HORIZON = -0.833;
-/** Civil, nautical and astronomical twilight end at these elevations. */
-export const CIVIL = -6;
-export const NAUTICAL = -12;
-export const ASTRONOMICAL = -18;
+const HORIZON = -0.833;
+/** Astronomical twilight ends at this elevation: real night. */
+const ASTRONOMICAL = -18;
 
 export interface Sun {
   /** Latitude where the sun is overhead (its declination), degrees. */
@@ -59,7 +57,7 @@ export function solarMinutes(ms: number, lon: number): number {
 }
 
 /** The instant of solar noon at `lon` nearest to `ms`. */
-export function solarNoon(ms: number, lon: number): number {
+function solarNoon(ms: number, lon: number): number {
   let t = ms;
   // the sun's meridian drifts a little from day to day: two refinements are plenty
   for (let i = 0; i < 3; i++) t += (wrap180(subsolar(t).lon - lon) / SPIN) * DAY;

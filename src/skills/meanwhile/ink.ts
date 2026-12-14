@@ -8,7 +8,7 @@ import { buildAtlas, DOTS, type Atlas } from "../greet/art/engine";
  * theme's grey and a blue, darker on paper) and read back here as colours a
  * canvas understands.
  */
-export const INKS = {
+const INKS = {
   day: "var(--mw-day)",
   low: "var(--mw-low)",
   dusk: "var(--mw-dusk)",
@@ -20,7 +20,7 @@ export const INKS = {
 } as const;
 
 export type Ink = keyof typeof INKS;
-export const INK_NAMES = Object.keys(INKS) as Ink[];
+const INK_NAMES = Object.keys(INKS) as Ink[];
 export const INK = Object.fromEntries(INK_NAMES.map((name, i) => [name, i])) as Record<Ink, number>;
 
 export function resolveInks(root: HTMLElement): string[] {
@@ -69,11 +69,15 @@ export class Cells {
   alpha: Float32Array[] = [];
   dpr = 1;
 
-  constructor(
-    readonly canvas: HTMLCanvasElement,
-    readonly ctx: CanvasRenderingContext2D,
-    readonly layers: number,
-  ) {}
+  readonly canvas: HTMLCanvasElement;
+  readonly ctx: CanvasRenderingContext2D;
+  readonly layers: number;
+
+  constructor(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, layers: number) {
+    this.canvas = canvas;
+    this.ctx = ctx;
+    this.layers = layers;
+  }
 
   size(grid: Grid, inks: string[]) {
     const n = grid.cols * grid.rows;

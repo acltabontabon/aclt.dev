@@ -5,7 +5,7 @@ export type ModelId = "crisgpt" | "architect" | "overthinking" | "uncaffeinated"
 export type ThemeId = "black" | "phosphor" | "midnight" | "paper" | "broth";
 
 /** What a response is about; picks the pool of cooking messages and asides. */
-export type Topic = "general" | "projects" | "architecture" | "writing" | "personal" | "system";
+export type Topic = "general" | "projects" | "architecture" | "personal" | "system";
 
 /** 0 instant · 1 al dente · 2 slow-cooked · 3 extra spicy and beyond. */
 export type Depth = 0 | 1 | 2 | 3;
@@ -34,8 +34,6 @@ export interface Block {
   /** The voice and depth this block was cooked with; it never changes after. */
   model: ModelId;
   effort: EffortId;
-  /** Loader or lazily fetched data the view needs. */
-  data?: unknown;
   cooking?: Cooking;
   seed: number;
   /** True until its reveal has played (or been skipped). */
@@ -52,10 +50,9 @@ export interface ArgOption {
 
 export interface ViewProps {
   args: string[];
-  data: unknown;
 }
 
-export interface SeoMeta {
+interface SeoMeta {
   title?: string;
   description?: string;
   path: string;
@@ -75,10 +72,8 @@ export interface CommandDef {
   /** The URL this command owns, if any. Returning null means "no page for these args". */
   path?: (args: string[]) => string | null;
   topic: Topic;
-  seo?: (args: string[], data: unknown) => SeoMeta;
+  seo?: (args: string[]) => SeoMeta;
   View: ComponentType<ViewProps>;
-  /** Fetches what the view needs before the block is added. */
-  prepare?: (args: string[]) => Promise<unknown>;
   /** Remembered so "how does it work?" has something to refer to. */
   entity?: (args: string[]) => string | undefined;
   /** Set for the tools (src/skills): the invocation line and its status messages. */

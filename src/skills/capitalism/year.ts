@@ -40,7 +40,7 @@ export interface TaxInputs {
   previousWithheld?: number;
 }
 
-export interface Month {
+interface Month {
   month: number;
   basic: number;
   /** Share of the month employed. */

@@ -55,7 +55,7 @@ function readArgs(raw: string): Initial {
     t = t.slice(mode[0].length);
   }
   // the expression is the quoted part, or everything before the first --flag
-  let rest = "";
+  let rest: string;
   const quoted = /^(["'`“‘])(.*?)(["'`”’])(.*)$/.exec(t);
   if (quoted) {
     out.expr = quoted[2].trim();

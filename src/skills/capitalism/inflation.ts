@@ -27,7 +27,7 @@ export function cpiAt(period: Period, data: CpiData = CPI): number | undefined {
 }
 
 /** The same month, `years` earlier. */
-export function yearsBefore(period: Period, years: number): Period {
+function yearsBefore(period: Period, years: number): Period {
   const [y, m] = period.split("-");
   return m ? `${Number(y) - years}-${m}` : String(Number(y) - years);
 }
@@ -119,6 +119,3 @@ export function months(data: CpiData = CPI): Period[] {
   return Object.keys(data.monthly).sort().reverse();
 }
 
-export function years(data: CpiData = CPI): string[] {
-  return Object.keys(data.annual).sort().reverse();
-}

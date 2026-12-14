@@ -38,7 +38,7 @@ export interface DiffNode {
   duplicates?: boolean;
 }
 
-export interface Change {
+interface Change {
   op: Op;
   path: (string | number)[];
   a: number;
@@ -77,7 +77,7 @@ function mix(h: number): number {
 }
 
 /** A hash per value, equal for values that compare as the same (key order and number spelling aside). */
-export function hashes(doc: Doc): Uint32Array {
+function hashes(doc: Doc): Uint32Array {
   const { tape, text } = doc;
   const h = new Uint32Array(tape.count);
   const acc = new Uint32Array(tape.count);

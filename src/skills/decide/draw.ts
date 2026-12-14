@@ -10,7 +10,7 @@ import { openQuestion } from "./docket";
  */
 
 /** Fills a buffer with uniformly random 32-bit values. Injectable for tests. */
-export type Fill = (buffer: Uint32Array) => void;
+export type Fill = (buffer: Uint32Array<ArrayBuffer>) => void;
 
 const RANGE = 2 ** 32;
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { GarageSummary } from "@/content/types";
+import type { Contraband } from "@/content/contraband";
 import type { Release } from "@/github/facts";
 import { freshness, shelfOf } from "./shelf";
 
-const entry = (status?: string, date = "2026-01-01") => ({ slug: "x", meta: { title: "X", status, date } }) as unknown as GarageSummary;
+const entry = (status?: string, date = "2026-01-01") => ({ slug: "x", meta: { title: "X", status, date } }) as unknown as Contraband;
 const release = (publishedAt: string, prerelease = false) => ({ tag: "v1", version: "1.0.0", title: "", url: "", publishedAt, prerelease }) as Release;
 
 describe("the shelves in /contraband", () => {

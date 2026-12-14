@@ -85,7 +85,7 @@ export function nominalDays(schedule: Schedule, from: number, to: number): numbe
 export type DayOffLookup = (day: number) => string | undefined;
 
 /** What makes a day not a business day under this rule, if anything. */
-export function dayOffReason(rule: Pick<Rule, "restDays" | "holidays">, holidays: readonly Holiday[] = HOLIDAY_LIST): DayOffLookup {
+function dayOffReason(rule: Pick<Rule, "restDays" | "holidays">, holidays: readonly Holiday[] = HOLIDAY_LIST): DayOffLookup {
   const byDay = new Map<number, string>();
   if (rule.holidays) {
     for (const h of datedHolidays(holidays)) {

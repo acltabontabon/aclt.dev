@@ -115,12 +115,12 @@ export function decode(input: string): Decoded {
   let leftoverBits = 0;
   if (rem === 2) {
     const n = (values[i] << 18) | (values[i + 1] << 12);
-    bytes[o++] = (n >> 16) & 255;
+    bytes[o] = (n >> 16) & 255;
     leftoverBits = values[i + 1] & 15;
   } else if (rem === 3) {
     const n = (values[i] << 18) | (values[i + 1] << 12) | (values[i + 2] << 6);
     bytes[o++] = (n >> 16) & 255;
-    bytes[o++] = (n >> 8) & 255;
+    bytes[o] = (n >> 8) & 255;
     leftoverBits = values[i + 2] & 3;
   }
   if (leftoverBits) notes.push("The last character has stray bits set. Decoded anyway; the input may not have come from a strict encoder.");

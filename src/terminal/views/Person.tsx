@@ -1,9 +1,9 @@
 import { latestShipped } from "@/github/facts";
 import { useGithub } from "@/github/state";
 import { site } from "@/site";
-import { inProgress, post, profile, projectOf, projects, REPO_NAMES, shortUrl } from "../content";
+import { inProgress, profile, projectOf, projects, REPO_NAMES, shortUrl } from "../content";
 import Portrait from "../Portrait";
-import { Aside, Cmd, Depth, Ext, KV, Lead, Next, P, Quote, Section, Title } from "../present";
+import { Aside, Cmd, Depth, Ext, KV, Lead, Next, P, Section, Title } from "../present";
 import { useBlock, useTerminal } from "../context";
 import s from "../terminal.module.css";
 import { Provenance, Version } from "./github";
@@ -89,76 +89,9 @@ export function AboutView() {
         </Section>
       </Depth>
       <Next>
-        <Cmd chip to="/experience" />
         <Cmd chip to="/contact" />
         <Cmd chip to="/contraband" />
         <Cmd chip to="why noodles?" />
-      </Next>
-    </>
-  );
-}
-
-export function ExperienceView() {
-  const { depth } = useBlock();
-  return (
-    <>
-      <Title kicker="the professional journey, as told in the posts">Experience</Title>
-      <Lead>
-        The chapters so far.
-        <Depth min={1}>
-          {" "}
-          <span className={s.soft}>Quoted or condensed from what I wrote at the time.</span>
-        </Depth>
-      </Lead>
-      <ol className={s.timeline}>
-        {profile.experience.map((job) => {
-          const source = post(job.source);
-          return (
-            <li key={job.org} className={s.chapter}>
-              <div className={s.itemHead}>
-                <h3 className={s.chapterOrg}>{job.org}</h3>
-                <span className={s.itemMeta}>{job.when}</span>
-              </div>
-              <ul className={s.plainList}>
-                {(depth === 0 ? job.lines.slice(0, 1) : job.lines).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-              <Depth min={2}>
-                {job.detail.length > 0 && (
-                  <ul className={`${s.plainList} ${s.dim}`}>
-                    {job.detail.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                )}
-              </Depth>
-              <Depth min={3}>{job.quote && <Quote>{job.quote}</Quote>}</Depth>
-              {source && (
-                <p className={s.sourceLine}>
-                  <span className={s.itemMeta}>source</span>{" "}
-                  <a className={s.ext} href={`/blog/${source.slug}`}>
-                    {source.meta.title}
-                  </a>
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      <Depth min={1}>
-        <P dim>
-          After hours: {projects.length} pieces of contraband in <Cmd to="/contraband">/contraband</Cmd>. For titles and dates in
-          the usual format, <Ext href={site.social.linkedin}>LinkedIn</Ext> has them.
-        </P>
-      </Depth>
-      <Aside topic="personal" />
-      <Next>
-        <Cmd chip to="/contraband" />
-        <Cmd chip to="/contact" />
-        <Cmd chip to="what makes a good team?">
-          on teams
-        </Cmd>
       </Next>
     </>
   );
@@ -266,7 +199,6 @@ export function ContactView() {
       <Aside topic="personal" />
       <Next>
         <Cmd chip to="/about" />
-        <Cmd chip to="/experience" />
         <Cmd chip to="/contraband" />
       </Next>
     </>
@@ -285,7 +217,7 @@ uid=1000(acltabontabon) groups=engineers,makers,noodles`}
       </P>
       <Next>
         <Cmd chip to="/about" />
-        <Cmd chip to="/experience" />
+        <Cmd chip to="/contact" />
       </Next>
     </>
   );
@@ -303,10 +235,6 @@ export function HireView() {
         rows={[
           { k: "builds", v: "Backend systems, mostly Java and Spring Boot, with AWS and Kubernetes in the mix" },
           {
-            k: "has worked at",
-            v: profile.experience.map((job) => job.org).join(", "),
-          },
-          {
             k: "ships after hours",
             v: (
               <>
@@ -321,7 +249,6 @@ export function HireView() {
         <ContactRows />
       </Section>
       <Next>
-        <Cmd chip to="/experience" />
         <Cmd chip to="/contraband" />
         <Cmd chip to="/stack" />
       </Next>

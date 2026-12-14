@@ -1,29 +1,22 @@
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import nesting from "postcss-nesting";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: { "@": path.resolve(__dirname, "src") },
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
-  css: {
-    postcss: {
-      plugins: [nesting()],
-    },
-  },
+  // Lightning CSS (Vite's own) handles CSS Modules and lowers nesting for
+  // older browsers, in dev and build alike.
+  css: { transformer: "lightningcss" },
   ssgOptions: {
-    // NOTE: don't set script: "async" here — the main bundle reads
-    // window.__VITE_REACT_SSG_HASH__ from an inline <script> placed at the
-    // end of <body>, and an async module script can execute before the
-    // parser gets there, breaking hydration (manifest fetched as
-    // ".../undefined.json"). Default (module scripts are deferred by spec)
-    // keeps execution order correct.
-    // /blog/foo -> /blog/foo/index.html, so GitHub Pages serves clean URLs.
+    // Don't set script: "async": the client bundle reads
+    // window.__VITE_REACT_SSG_HASH__ from an inline <script> at the end of
+    // <body>, and an async module script can run before the parser gets
+    // there, breaking hydration. The default (deferred) keeps the order.
+    //
+    // /contraband/habi -> /contraband/habi/index.html, as GitHub Pages serves it.
     dirStyle: "nested",
   },
 });

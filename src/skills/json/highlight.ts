@@ -6,7 +6,7 @@
  * spans, and it is always rendered as text, never as markup.
  */
 
-export type Token = "key" | "string" | "number" | "literal" | "punct" | "comment" | "plain";
+type Token = "key" | "string" | "number" | "literal" | "punct" | "comment" | "plain";
 
 export interface Span {
   from: number;
@@ -15,7 +15,7 @@ export interface Span {
 }
 
 /** Past this many characters a line is drawn plain: colouring it would cost more than it tells. */
-export const COLOR_LIMIT = 2000;
+const COLOR_LIMIT = 2000;
 
 const RE = /("(?:[^"\\\n]|\\.)*"?)(\s*:)?|(-?\d[\d.eE+-]*)|\b(true|false|null)\b|([{}[\],:])|(\/\/.*|\/\*.*?(?:\*\/|$))/g;
 
@@ -100,7 +100,7 @@ export function paint(line: string, spans: readonly Span[], decorations: readonl
  * overrides and isolates, zero-width joiners) are shown as what they are,
  * so a value can't disguise itself or its neighbours.
  */
-export const INVISIBLE = /[\u202a-\u202e\u2066-\u2069\u200e\u200f\u200b-\u200d\u2060\ufeff]/g;
+const INVISIBLE = /[\u202a-\u202e\u2066-\u2069\u200e\u200f\u200b-\u200d\u2060\ufeff]/g;
 
 export function reveal(text: string): (string | { mark: string })[] {
   if (!INVISIBLE.test(text)) return [text];

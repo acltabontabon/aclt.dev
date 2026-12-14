@@ -7,12 +7,12 @@ import { decode, utf8 } from "./base64-core";
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export type JsonObject = { [key: string]: Json };
 
-export interface PartError {
+interface PartError {
   part: "header" | "payload" | "signature" | "token";
   message: string;
 }
 
-export interface DecodedJwt {
+interface DecodedJwt {
   header: JsonObject;
   /** Parsed claims, or null when the payload isn't a JSON object. */
   payload: JsonObject | null;
@@ -133,7 +133,7 @@ export const HEADER_FIELDS: Record<string, string> = {
 
 export const TIME_CLAIMS = ["exp", "nbf", "iat", "auth_time"] as const;
 
-export type Severity = "error" | "warn" | "info";
+type Severity = "error" | "warn" | "info";
 
 export interface Finding {
   severity: Severity;

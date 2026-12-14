@@ -13,7 +13,7 @@ import type { EffortId } from "../types";
  * same picture). The canvas around it is `Signature.tsx`.
  */
 
-export interface Wisp {
+interface Wisp {
   x: number;
   y: number;
   vx: number;
@@ -101,7 +101,7 @@ export function createSteam(seed = 1): Steam {
  * its own slow breath, sometimes going quiet altogether, so a thread thins,
  * gutters and starts again somewhere else.
  */
-export function vents(source: Source, t: number): { x: number; strength: number }[] {
+function vents(source: Source, t: number): { x: number; strength: number }[] {
   return VENTS.map(([at, weight], k) => ({
     x: source.x + at * source.spread + Math.sin(t * 0.11 + k * 2.1) * source.spread * 0.22,
     strength: weight * Math.max(0, Math.sin(t * (0.17 + k * 0.041) + k * 1.9) * 0.7 + 0.45),
@@ -112,7 +112,7 @@ export function vents(source: Source, t: number): { x: number; strength: number 
  * The room's draught, px/s: a lean to one side that drifts over minutes and
  * now and then turns back. It is why the steam is never a symmetrical shape.
  */
-export function draught(t: number): number {
+function draught(t: number): number {
   return 4 + 12 * Math.sin(t * 0.029 + 0.8) + 5 * Math.sin(t * 0.087 + 2.1);
 }
 
@@ -169,7 +169,7 @@ export function puff(steam: Steam, x: number, y: number, count: number, heat: He
 }
 
 /** The shared current: smooth in space and time, so wisps near each other drift together. */
-export function current(x: number, y: number, t: number): number {
+function current(x: number, y: number, t: number): number {
   return Math.sin(y * 0.017 + t * 0.55 + 1.7 * Math.sin(x * 0.0105 - t * 0.21)) + 0.5 * Math.sin(y * 0.043 - t * 0.85 + x * 0.006);
 }
 
@@ -213,13 +213,13 @@ export function step(steam: Steam, dt: number, heat: Heat, breath?: Breath | nul
 }
 
 /** How much a wisp shows now: in gently, out slowly. */
-export function presence(w: Wisp): number {
+function presence(w: Wisp): number {
   const p = w.age / w.life;
   return Math.min(1, w.age / 0.6) * (1 - p) ** 1.1 * w.heat;
 }
 
 /** Its radius now: it widens as it climbs. */
-export function radius(w: Wisp): number {
+function radius(w: Wisp): number {
   return w.size * (1 + 4.6 * (w.age / w.life));
 }
 

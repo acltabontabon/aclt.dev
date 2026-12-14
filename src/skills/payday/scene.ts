@@ -52,11 +52,6 @@ export function along(at: number, prevAt: number, nextAt: number): number {
   return clamp((at - prevAt) / (nextAt - prevAt));
 }
 
-/** Calendar days of the cycle as fractions of its width, for the islands and ticks. */
-export function dayBounds(day: number, firstDay: number, length: number): [number, number] {
-  return [(day - firstDay) / length, (day - firstDay + 1) / length];
-}
-
 /** A flash of the lighthouse, 0 to 1, sharp at its peak. */
 export function flash(seconds: number, period: number): number {
   const phase = (seconds / period) % 1;

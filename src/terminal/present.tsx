@@ -194,7 +194,3 @@ export function Aside({ topic = "general", salt = 0 }: { topic?: Topic; salt?: n
   );
 }
 
-/** A horizontal rule drawn with the font's own box characters. */
-export function Rule() {
-  return <hr className={s.rule} />;
-}

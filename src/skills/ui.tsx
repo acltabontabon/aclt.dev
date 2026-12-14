@@ -324,19 +324,6 @@ export function Flavor({ lines, salt = 0 }: { lines: readonly string[]; salt?: n
   return <p className={k.flavor}>{pick(lines, block.seed + salt * 131)}</p>;
 }
 
-/** A boxed area with a label in its top border. */
-export function Panel({ label, children, meta }: { label: string; children: ReactNode; meta?: ReactNode }) {
-  return (
-    <section className={k.panel}>
-      <header className={k.panelHead}>
-        <span>{label}</span>
-        {meta && <span className={k.panelMeta}>{meta}</span>}
-      </header>
-      {children}
-    </section>
-  );
-}
-
 /** A stack of right-aligned stat lines: "Consecutive days off     9". */
 export function Stats({ rows }: { rows: (readonly [string, ReactNode] | false | null | undefined)[] }) {
   return (

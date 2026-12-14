@@ -209,7 +209,7 @@ export interface Place {
   country?: string;
 }
 
-export function cityPlace(city: City): Place {
+function cityPlace(city: City): Place {
   return { label: city.name, zone: city.zone, key: city.name, country: city.country };
 }
 

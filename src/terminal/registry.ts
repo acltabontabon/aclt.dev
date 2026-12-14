@@ -2,15 +2,13 @@ import { createElement, Fragment, lazy, type ComponentType, type LazyExoticCompo
 import { SKILL_PAGES, SKILLS, type Skill, type SkillViewProps } from "@/skills/catalog";
 import SkillHeading from "@/skills/SkillHeading";
 import CopingView from "@/skills/CopingView";
-import { allTags } from "@/content/loader";
-import type { BlogEntry } from "@/content/types";
 import { site } from "@/site";
-import { post, posts, project, projects, stack } from "./content";
+import { project, projects, stack } from "./content";
 import { EFFORTS } from "./flavor/efforts";
 import { MODELS } from "./flavor/models";
 import { THEMES } from "./flavor/runtime";
 import type { CommandDef, ViewProps } from "./types";
-import { AboutView, ContactView, ExperienceView, HireView, NowView, WhoamiView } from "./views/Person";
+import { AboutView, ContactView, HireView, NowView, WhoamiView } from "./views/Person";
 import { WelcomeView } from "./views/Welcome";
 import { CONTRABAND_INTRO, ContrabandView, ContrabandItemView, HowView, StackView } from "./views/Contraband";
 import { RELEASES_INTRO, ReleasesView } from "./views/Releases";
@@ -26,7 +24,6 @@ import {
   ThanksView,
   TopicView,
 } from "./views/System";
-import { ARCHIVE_INTRO, ArchiveView, ArticleView, TagsView } from "./views/Archive";
 
 /**
  * The command registry: every command the terminal understands, in one
@@ -47,7 +44,7 @@ function egg(name: string): ComponentType<ViewProps> {
 }
 
 /** Hidden commands that are nothing but a few deadpan lines (and /noodles, a game). See views/Eggs.tsx. */
-export const EGGS = [
+const EGGS = [
   "sudo",
   "noodles",
   "coffee",
@@ -73,7 +70,7 @@ export const EGGS = [
  * Hidden, but not secret: offered in the menu once the first few letters are
  * typed, never listed. A little surprise for whoever goes looking.
  */
-export const FINDABLE: Record<string, string> = {
+const FINDABLE: Record<string, string> = {
   noodles: "Dissociate responsibly",
 };
 
@@ -157,7 +154,6 @@ const skillCommands: CommandDef[] = SKILLS.flatMap((skill): CommandDef[] => {
 export const SECRETS = [...EGGS, ...skillCommands.filter((def) => def.group === "hidden").map((def) => def.name)];
 
 const ContrabandOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ContrabandItemView, props) : createElement(ContrabandView));
-const ArchiveOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ArticleView, props) : createElement(ArchiveView));
 
 const list: CommandDef[] = [
   {
@@ -196,28 +192,6 @@ const list: CommandDef[] = [
     View: ContrabandOrOne,
   },
   {
-    // The old notebook: its URLs still work, nothing in the terminal points at it.
-    name: "archive",
-    summary: "",
-    group: "hidden",
-    topic: "writing",
-    args: () => posts.map((p) => ({ value: p.slug, label: p.meta.title })),
-    path: (args) => (args.length === 0 ? "/blog" : post(args[0]) ? `/blog/${args[0]}` : null),
-    seo: (args, data) => {
-      const entry = (data as BlogEntry | null) ?? post(args[0]);
-      return entry && args.length > 0
-        ? {
-            title: entry.meta.title,
-            description: entry.meta.description,
-            path: `/blog/${entry.slug}`,
-            image: entry.meta.image,
-            type: "article",
-          }
-        : { title: "Blog", description: ARCHIVE_INTRO, path: "/blog" };
-    },
-    View: ArchiveOrOne,
-  },
-  {
     name: "about",
     aliases: ["bio", "me"],
     summary: "The human responsible for all this",
@@ -231,20 +205,6 @@ const list: CommandDef[] = [
       description: `A little about ${site.shortName} — software, side projects, and life away from the keyboard.`,
     }),
     View: AboutView,
-  },
-  {
-    name: "experience",
-    aliases: ["career", "resume", "cv"],
-    summary: "The professional journey",
-    group: "explore",
-    topic: "personal",
-    path: () => "/experience",
-    seo: () => ({
-      title: "Experience",
-      path: "/experience",
-      description: `Where ${site.shortName} has worked, told through what he wrote at the time.`,
-    }),
-    View: ExperienceView,
   },
   {
     name: "stack",
@@ -297,21 +257,6 @@ const list: CommandDef[] = [
     path: () => "/releases",
     seo: () => ({ title: "Releases", path: "/releases", description: RELEASES_INTRO }),
     View: ReleasesView,
-  },
-  {
-    name: "tags",
-    aliases: ["tag"],
-    summary: "Everything, grouped by topic",
-    group: "hidden",
-    argHint: "[tag]",
-    topic: "writing",
-    args: () => allTags().map((tag) => ({ value: tag })),
-    path: (args) => (args.length === 0 ? "/tags" : `/tags/${encodeURIComponent(args[0])}`),
-    seo: (args) =>
-      args[0]
-        ? { title: `#${args[0]}`, path: `/tags/${encodeURIComponent(args[0])}`, description: `Everything tagged "${args[0]}".` }
-        : { title: "Tags", path: "/tags", description: "Everything on this site, grouped by topic." },
-    View: TagsView,
   },
   {
     name: "model",
@@ -450,9 +395,7 @@ export function fromPath(pathname: string): { name: string; args: string[] } {
   const [head, arg, ...extra] = parts;
   if (extra.length === 0) {
     if (head === "contraband") return arg === undefined || project(arg) ? { name: "contraband", args: arg ? [arg] : [] } : unknown(path);
-    if (head === "blog") return arg === undefined || post(arg) ? { name: "archive", args: arg ? [arg] : [] } : unknown(path);
-    if (head === "tags") return { name: "tags", args: arg ? [arg] : [] };
-    if (arg === undefined && ["about", "experience", "stack", "now", "contact", "releases"].includes(head)) return { name: head, args: [] };
+    if (arg === undefined && ["about", "stack", "now", "contact", "releases"].includes(head)) return { name: head, args: [] };
     if (arg === undefined && SKILL_PAGES.includes(head)) return { name: head, args: [] };
   }
   return unknown(path);

@@ -34,7 +34,7 @@ export interface Context {
   raise: Raise | null;
 }
 
-export type Basis = "calculated" | "official" | "illustrative";
+type Basis = "calculated" | "official" | "illustrative";
 
 export interface Reality {
   id: string;

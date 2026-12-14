@@ -44,7 +44,7 @@ export function tickOnce(now = Date.now()): TimerState | null {
   const { state: next, finished } = settle(state, loadPrefs(), now);
   if (finished.length === 0) return state;
   settling = true;
-  let fresh: HistoryEntry[] = [];
+  let fresh: HistoryEntry[];
   try {
     // only entries no other tab had recorded yet are announced
     fresh = addHistory(finished, now);

@@ -61,7 +61,7 @@ function insertText(ta: HTMLTextAreaElement, text: string, from: number, to: num
   ta.focus({ preventScroll: true });
   ta.setSelectionRange(from, to);
   // execCommand keeps the browser's undo history; setRangeText is the fallback where it is gone
-  let ok = false;
+  let ok: boolean;
   try {
     ok = document.execCommand("insertText", false, text);
   } catch {

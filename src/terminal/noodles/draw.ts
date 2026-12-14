@@ -8,7 +8,7 @@ import type { Variety } from "./varieties";
  * behind it. No images: paths and gradients only.
  */
 
-export const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif';
+const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif';
 
 export interface View {
   w: number;
@@ -36,7 +36,7 @@ export const unproject = (v: View, sx: number, sy: number): [number, number] => 
 // ——— colour ———
 
 const hex = (c: string) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-export function mix(a: string, b: string, t: number): string {
+function mix(a: string, b: string, t: number): string {
   if (t <= 0) return a;
   if (t >= 1) return b;
   const [r1, g1, b1] = hex(a);

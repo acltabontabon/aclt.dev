@@ -136,10 +136,6 @@ export function chain(code: string | undefined): Place[] {
   return out;
 }
 
-export function childrenOf(code: string): Place[] {
-  return [...PLACES, ...LEARNED.values()].filter((place) => place.parent === code);
-}
-
 /** Places a visitor can pick: the local governments the directory has been worked through for. */
 export function pickable(): Place[] {
   return PLACES.filter((place) => place.level === "city" || place.level === "municipality").sort((a, b) => a.short.localeCompare(b.short));

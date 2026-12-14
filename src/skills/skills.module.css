@@ -262,32 +262,6 @@ textarea.input {
   font-style: italic;
 }
 
-.panel {
-  border: 1px solid var(--line);
-  padding: 0.25rem 1rem 1rem;
-}
-
-.panelHead {
-  display: flex;
-  justify-content: space-between;
-  gap: 2ch;
-  margin: -0.95rem -0.5rem 0.5rem;
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-
-  & span {
-    padding: 0 0.5rem;
-    background: var(--bg);
-  }
-}
-
-.panelMeta {
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .stats {
   margin: 0;
   max-width: 44ch;
@@ -583,9 +557,5 @@ textarea.input {
 @media (max-width: 40rem) {
   .entry {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .panel {
-    padding-inline: 0.75rem;
   }
 }

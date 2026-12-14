@@ -12,7 +12,7 @@ import { fromDay, toDay, weekday, type ISODate } from "../lib/days";
  * before it and the day after it are unfilled working days.
  */
 
-export type DayKind = "work" | "rest" | "holiday" | "company-off" | "company-work";
+type DayKind = "work" | "rest" | "holiday" | "company-off" | "company-work";
 
 export interface DayInfo {
   day: number;
@@ -87,8 +87,6 @@ export interface Window {
   /** The break depends on a holiday that is not proclaimed yet. */
   tentative: boolean;
 }
-
-export const cost = (w: Window) => w.leave.length;
 
 /** Days off per leave credit, or null when the break is free. Never divides by zero. */
 export function efficiency(w: Window): number | null {

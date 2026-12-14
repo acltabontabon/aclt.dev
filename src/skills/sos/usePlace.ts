@@ -47,12 +47,12 @@ export function learnedChain(code: string): Place[] {
   return chain(code).filter((p) => p.code !== PH && !isFixed(p.code));
 }
 
-export function useSosPrefs() {
+function useSosPrefs() {
   return useStored<SosPrefs>(SOS_KEY, {}, cleanPrefs);
 }
 
 /** How the directory came to be looking where it is. */
-export type Source = "default" | "chosen" | "remembered" | "detected" | "approximate";
+type Source = "default" | "chosen" | "remembered" | "detected" | "approximate";
 
 export type Asking =
   | { kind: "idle" }

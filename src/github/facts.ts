@@ -60,9 +60,9 @@ export interface Facts {
 export const EMPTY_FACTS: Facts = { fetchedAt: null, repos: {} };
 
 /** How many releases per repository are kept. */
-export const KEEP_RELEASES = 6;
+const KEEP_RELEASES = 6;
 /** Longest release notes kept, in characters. */
-export const NOTES_LIMIT = 6000;
+const NOTES_LIMIT = 6000;
 
 const VERSION_TAG = /^v?(\d{1,6})\.(\d{1,6})\.(\d{1,6})(?:-([0-9A-Za-z.-]{1,40}))?$/;
 const REPO_NAME = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
@@ -78,7 +78,7 @@ function isoDate(value: unknown): string | undefined {
 }
 
 /** Only links that stay on github.com are kept. */
-export function githubUrl(value: unknown): string | undefined {
+function githubUrl(value: unknown): string | undefined {
   const s = text(value, 300);
   if (!s) return undefined;
   try {

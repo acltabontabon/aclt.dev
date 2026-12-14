@@ -1,4 +1,4 @@
-import { MONTHS, dateOf, monthOf, shortDate, weekday, WEEKDAYS } from "../lib/days";
+import { shortDate, weekday, WEEKDAYS } from "../lib/days";
 import type { Stage } from "./cycle";
 import { ordinal, WEEKDAY_NAMES, type Payday, type Rule, type Schedule } from "./schedule";
 
@@ -50,9 +50,6 @@ export const adjustLabel = (adjust: Rule["adjust"]) => ADJUSTS.find((a) => a.id 
 
 /** "midnight", "10:00" */
 export const hourLabel = (hour: number) => (hour === 0 ? "midnight" : `${String(hour).padStart(2, "0")}:00`);
-
-/** "Fri 18 Dec" without a year, "18 Dec" when the weekday is already said. */
-export const dayMonth = (day: number) => `${dateOf(day)} ${MONTHS[monthOf(day) - 1]}`;
 
 // ───────── why a payday moved ─────────
 
@@ -145,7 +142,7 @@ export const REMARKS: Record<Stage, readonly string[]> = {
 };
 
 /** A remark for something about this particular cycle, when there is one worth saying. */
-export function occasion(cycle: { stage: Stage; next: Payday; length: number }, typical: number): string | null {
+function occasion(cycle: { stage: Stage; next: Payday; length: number }, typical: number): string | null {
   if (cycle.stage === "payday") return null;
   const { next } = cycle;
   if (next.day < next.nominal && (cycle.stage === "night" || cycle.stage === "eve")) {

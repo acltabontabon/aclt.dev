@@ -29,7 +29,7 @@ async function get(path) {
  */
 export async function snapshot(repos, previous) {
   const before = parseFacts(previous);
-  if (process.env.GITHUB_SNAPSHOT === "off" || process.env.GARAGE_RELEASES === "off") {
+  if (process.env.GITHUB_SNAPSHOT === "off") {
     console.log("[github] snapshot skipped (GITHUB_SNAPSHOT=off)");
     return before;
   }

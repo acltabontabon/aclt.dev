@@ -11,7 +11,7 @@ import { areaFor, cleanPrefs, SOS_KEY } from "./usePlace";
  * anything about the visitor. /privacy can drop it.
  */
 
-export { forgetOfflineCopy, hasOfflineCopy } from "./offline-copy";
+;
 
 export type Offline =
   /** Prerendering, or the first render: nothing is known. */

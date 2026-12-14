@@ -1,43 +1,15 @@
-# What CrisGPT knows beyond /contraband and the posts.
+# What CrisGPT knows beyond /contraband: answers to questions that aren't a
+# command ("why noodles?").
 #
-# Everything here must be backed by something already published on the site.
-# `source` is a blog slug: the terminal links each entry to the post it came
-# from, so a visitor can read the real thing instead of a summary.
+# Everything here must already be said somewhere on the site. `match` words
+# are compared with what the visitor typed; `lines` are quoted or closely
+# paraphrased from the pages in `sources`, never new claims.
 # Schema: scripts/schema.mjs (profileFile). Rebuilt by `npm run content`.
 
-experience:
-  - org: Avaloq
-    when: Joined August 2021
-    lines:
-      - Answered a job ad for "something in wealth". Got hired.
-      - The plan was to stay a year and ride out the pandemic. The people changed the plan.
-    detail:
-      - A highly technical team that can still take a joke. Quality over rushing.
-      - No planning poker. Retros that open with a warm-up question. A scrum master who has written code.
-    quote: A culture that allows people to be tickled by memes is a culture that thrives.
-    source: tech-team-blueprint
-
-  - org: Globe Telecom
-    when: February 2018 to 2021
-    lines:
-      - Started as a vendor employee. First task, software for a data security concern.
-      - Absorbed as a full-time Data Engineer in April 2019. The only software developer on the team at the time.
-      - Built software, automated things, and was eventually given the chance to lead.
-    detail:
-      - "Don't just dwell on tech skills. Learn the domain."
-      - "Don't settle for \"okay\" quality."
-      - "Trust your teammates. Don't be the single point of failure."
-      - "Know where your yeses are."
-    quote: I'm sharing this article for my future self.
-    source: ka-globe-experience
-
 # An optional hand-written line for /now. Leave empty to show only what the
-# Garage's releases say.
+# releases say.
 now: ""
 
-# Answers to questions that aren't a command. `match` words are compared with
-# what the visitor typed; `lines` are quoted or closely paraphrased from the
-# site, never new claims.
 topics:
   - id: noodles
     title: Why noodles
@@ -50,67 +22,20 @@ topics:
 
   - id: architecture
     title: On software architecture
-    match: [architecture, architect, architectural, design, system, systems, distributed, diagram, diagrams, breaks]
+    match: [architecture, software architecture, architect, architectural, design, system, systems, distributed, diagram, diagrams, breaks]
     lines:
       - I care about how the pieces fit.
       - Mostly Java and Spring Boot, with AWS and Kubernetes in the mix. A fair amount of asking, "What happens if this breaks?"
       - Draft Canvas exists for the moment a meeting needs a diagram. Architecture at meeting speed.
-    quote: There are questions that I think I should have known as an Architect, but I still ask them anyway.
-    quoteBy: a mentor, in "A Diverse Team"
     sources:
       - { label: about, command: /about }
       - { label: Draft Canvas, command: /contraband draft-canvas }
-      - { label: A Diverse Team, command: /blog/diverse-team }
-
-  - id: teams
-    title: On teams
-    match: [team, teams, culture, agile, scrum, standup, retro, retrospective, meeting, meetings, colleagues, process, poker, diverse, diversity]
-    lines:
-      - "What makes a tech team work, beyond technical skill: humor and fun, shared values, and ways of working."
-      - No planning poker. Amen to this.
-      - Stop beating around the bush. You can only do so much a day. The only dumb question is the one you do not ask.
-    sources:
-      - { label: Personal Blueprint for a Tech Team, command: /blog/tech-team-blueprint }
-      - { label: A Diverse Team, command: /blog/diverse-team }
-
-  - id: open-source
-    title: On building things nobody asked for
-    match: [opensource, oss, motivation, motivated, learning, learn, nobody, asked, contribute, maintain, worth]
-    lines:
-      - I'll never walk away empty-handed, because I'm learning.
-      - You're not just building a project, you're building yourself.
-    sources:
-      - { label: Building Something No One Asked For, command: /blog/building-something }
-      - { label: the contraband, command: /contraband }
-
-  - id: time
-    title: On time
-    match: [time, burnout, balance, health, priorities, priority, friends, friend, family, rest, tired]
-    lines:
-      - The luxury of time is not just about having a plethora of hours to spend. It's about being able to nourish the different aspects of your life while still having the energy to give new experiences a chance.
-      - "Top three, revised: health, family and relationships, work."
-      - Life gets easier when you surround yourself with the right people.
-    sources:
-      - { label: The Luxury of Time, command: /blog/luxury-of-time }
-      - { label: Personal Blueprint for a Tech Team, command: /blog/tech-team-blueprint }
-      - { label: My Good Friends, command: /blog/my-good-friends }
 
   - id: off-hours
     title: Away from the keyboard
-    match: [hobby, hobbies, games, gaming, gamer, play, fun, weekend, podcast, podcasts, reddit, steam, jogging, jog, interests, outside]
+    match: [hobby, hobbies, games, gaming, gamer, play, fun, weekend, podcast, podcasts, reddit, steam, interests, outside]
     lines:
       - Games. Podcasts. One more Reddit thread.
       - Sometimes Steam "for a few minutes." That remains an unreliable estimate.
-      - Took up jogging, mostly so as not to be left out.
     sources:
       - { label: about, command: /about }
-      - { label: Personal Blueprint for a Tech Team, command: /blog/tech-team-blueprint }
-
-  - id: where
-    title: Location
-    match: [where, based, located, location, country, city, live, philippines, filipino, timezone]
-    lines:
-      - "\"Here in the Philippines,\" as of the May 2025 post. A Filipino bone in the body, per another."
-    sources:
-      - { label: Building Something No One Asked For, command: /blog/building-something }
-      - { label: A Diverse Team, command: /blog/diverse-team }

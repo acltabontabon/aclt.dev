@@ -16,8 +16,8 @@ import { subsolar } from "./sun";
  * changes.
  */
 
-export const NORTH = 78;
-export const SOUTH = -58;
+const NORTH = 78;
+const SOUTH = -58;
 const SPAN = NORTH - SOUTH;
 const RAD = Math.PI / 180;
 
@@ -70,11 +70,10 @@ export class Earth {
   private gridDot = new Uint8Array(0);
   private geoKey = "";
 
-  constructor(
-    private root: HTMLElement,
-    canvas: HTMLCanvasElement,
-    ctx: CanvasRenderingContext2D,
-  ) {
+  private root: HTMLElement;
+
+  constructor(root: HTMLElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+    this.root = root;
     this.cells = new Cells(canvas, ctx, 4);
     const resize = new ResizeObserver(() => this.resize());
     resize.observe(root);

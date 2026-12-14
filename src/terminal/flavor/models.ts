@@ -42,10 +42,6 @@ export const MODELS: Model[] = [
         "The backlog of unstarted side quests is not shown, for morale.",
         "Scope was managed. Scope escaped. Scope was managed again.",
       ],
-      writing: [
-        "Publishing cadence: eventually consistent.",
-        "Some of these opinions have since been refactored.",
-      ],
       personal: [
         "Biography generated without a single buzzword. Unusual.",
         "Further detail is available in person, over noodles.",
@@ -75,10 +71,6 @@ export const MODELS: Model[] = [
         "Single point of failure identified. It is the author.",
         "Each project is independently deployable. None are independently staffed.",
       ],
-      writing: [
-        "These are architecture decision records for a life. Format: prose.",
-        "No diagrams were attached. This has been flagged.",
-      ],
       personal: [
         "Component diagram of the author: one box, many responsibilities.",
         "Interface is stable. Implementation varies with sleep.",
@@ -106,10 +98,6 @@ export const MODELS: Model[] = [
         "Versions are read at build time. A release could have shipped a minute ago.",
         "\"Released\" means a release exists. It makes no claim about bugs.",
         "A tenth project may exist that is not ready to be looked at.",
-      ],
-      writing: [
-        "The author may no longer agree with all of this. The dates are provided for that reason.",
-        "Reading time assumes no rereading. That assumption rarely holds.",
       ],
       personal: [
         "A person is hard to serialise. Some fields were dropped.",
@@ -148,10 +136,6 @@ export const MODELS: Model[] = [
         "Every one of these could be rewritten in Rust. Some already were. It begins.",
         "The contraband is a monorepo of the mind.",
       ],
-      writing: [
-        "Each post is a commit message for a feeling.",
-        "The notebook has no tests. It has never needed them. Allegedly.",
-      ],
       personal: [
         "The man is a distributed system. Consensus is reached over dinner.",
         "Powered by noodles. The noodles have not been consulted about this.",
@@ -180,7 +164,6 @@ export const MODELS: Model[] = [
         "Working on something no one asked for, and definitely no one's paying for.",
         "Never walking away empty-handed. Learning counts.",
       ],
-      writing: ["Written at hours like this one, mostly."],
       personal: ["Still here. Still stubborn."],
     },
   },

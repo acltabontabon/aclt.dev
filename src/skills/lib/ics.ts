@@ -23,12 +23,12 @@ export interface TimedEvent {
   description?: string;
 }
 
-export function escapeText(text: string): string {
+function escapeText(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
 /** Folds a content line to 75 octets, never splitting a UTF-8 character. */
-export function fold(line: string): string {
+function fold(line: string): string {
   const encoder = new TextEncoder();
   const parts: string[] = [];
   let current = "";

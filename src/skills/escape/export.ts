@@ -9,7 +9,7 @@ import { operation, type Window } from "./plan";
  */
 
 /** "Mon 21 Dec, Tue 22 Dec" */
-export function leaveList(w: Window): string {
+function leaveList(w: Window): string {
   return w.leave.map((d) => shortDate(d)).join(", ");
 }
 

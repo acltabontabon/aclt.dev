@@ -1,5 +1,4 @@
-import { allTags } from "@/content/loader";
-import { matchPost, matchProject, matchTech, profile, projects, stack } from "./content";
+import { matchProject, matchTech, profile, projects, stack } from "./content";
 import { parseEffort } from "./flavor/efforts";
 import { parseModel } from "./flavor/models";
 import { parseTheme } from "./flavor/runtime";
@@ -39,10 +38,6 @@ const INTENTS: Record<string, string[]> = {
   ],
   coping: ["coping", "cope", "coping mechanism", "coping mechanisms", "tools", "tool", "utilities", "utility", "toolbox", "something useful", "useful", "in my browser", "browser tools"],
   about: ["about you", "about yourself", "who are you", "yourself", "bio", "introduce", "introduction", "alvin", "cris", "who is"],
-  experience: [
-    "experience", "career", "job", "jobs", "resume", "résumé", "cv", "worked", "work history", "employer", "employers",
-    "company", "companies", "background", "avaloq", "globe", "professional", "journey", "where do you work", "where have you worked",
-  ],
   stack: ["stack", "tech", "technology", "technologies", "language", "languages", "framework", "frameworks", "skills", "what do you use", "tech stack"],
   now: ["now", "currently", "lately", "these days", "working on", "up to", "recently", "right now", "at the moment", "busy with"],
   releases: [
@@ -72,7 +67,7 @@ const normalise = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-export function tokens(text: string): string[] {
+function tokens(text: string): string[] {
   return normalise(text)
     .split(" ")
     .map((word) => word.replace(/^[.\-/]+|[.\-/]+$/g, ""))
@@ -122,17 +117,9 @@ function withArgs(name: string, rest: string): Resolved {
       const found = matchProject(text);
       return { name, args: [found?.slug ?? text] };
     }
-    case "archive": {
-      const found = matchPost(text);
-      return { name, args: [found?.slug ?? text] };
-    }
     case "stack": {
       const found = matchTech(text);
       return { name, args: [found?.name ?? text] };
-    }
-    case "tags": {
-      const key = text.replace(/^#/, "").toLowerCase().replace(/\s+/g, "-");
-      return { name, args: [allTags().find((tag) => tag === key) ?? key] };
     }
     case "effort":
       return { name, args: [parseEffort(text) ?? `?${text}`] };

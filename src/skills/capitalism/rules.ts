@@ -114,7 +114,7 @@ export const TAX: TaxRules[] = [
   { from: "2023-01-01", basis: "TRAIN law, second schedule (2023 onward)", annual: TRAIN_2023, monthly: MONTHLY_2023, benefitsCap: 90_000, sources: [TRAIN_LAW, RR_11_2018, RR_EXEMPT] },
 ];
 
-export const SSS: SssRules[] = [
+const SSS: SssRules[] = [
   {
     from: "2025-01-01",
     basis: "RA 11199 schedule, 15% (SSS Circular 2024-006)",
@@ -130,7 +130,7 @@ export const SSS: SssRules[] = [
   },
 ];
 
-export const PHILHEALTH: PhilHealthRules[] = [
+const PHILHEALTH: PhilHealthRules[] = [
   {
     from: "2024-01-01",
     basis: "Universal Health Care Act (RA 11223), 5% premium",
@@ -146,7 +146,7 @@ export const PHILHEALTH: PhilHealthRules[] = [
   },
 ];
 
-export const PAGIBIG: PagIbigRules[] = [
+const PAGIBIG: PagIbigRules[] = [
   {
     from: "2024-02-01",
     basis: "HDMF Circular No. 460, maximum fund salary ₱10,000",

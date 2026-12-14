@@ -31,7 +31,7 @@ export type Located =
   | { kind: "abroad" };
 
 /** How far the simplified city outlines can stray from the real boundary, in metres. */
-export const OUTLINE_SLACK = 250;
+const OUTLINE_SLACK = 250;
 /** A fix worse than this can't name a city at all. */
 export const CITY_LIMIT = 3_000;
 
@@ -82,7 +82,7 @@ export function edgeDistance(shape: Shape, scale: number, lon: number, lat: numb
   return best;
 }
 
-export function inPhilippines(lat: number, lon: number): boolean {
+function inPhilippines(lat: number, lon: number): boolean {
   return lat >= PH_BOUNDS.south && lat <= PH_BOUNDS.north && lon >= PH_BOUNDS.west && lon <= PH_BOUNDS.east;
 }
 
@@ -143,13 +143,13 @@ export function locate(fix: Fix, cities: Shape[], regions: Shape[]): Located {
 // --- finer: barangays, provinces, towns ---------------------------------------------
 
 /** The barangay outlines are close to the source (a few metres); the source itself and its age leave a little more. */
-export const BARANGAY_SLACK = 40;
+const BARANGAY_SLACK = 40;
 /** A fix worse than this can't name a barangay: most in Metro Manila are a few hundred metres across. */
 export const BARANGAY_LIMIT = 250;
 /** Provinces are drawn coarsely: only ever used to find the right towns' file, never claimed on their own if a town can be. */
-export const PROVINCE_SLACK = 1_500;
+const PROVINCE_SLACK = 1_500;
 /** Towns outside Metro Manila are simplified to within a couple of hundred metres. */
-export const TOWN_SLACK = 400;
+const TOWN_SLACK = 400;
 
 /** An area file's outlines, as locate() reads them. */
 export interface Outlines {

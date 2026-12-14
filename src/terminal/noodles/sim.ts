@@ -13,7 +13,7 @@ import type { Kind, Variety } from "./varieties";
  * springy, cheap.
  */
 
-export const SEGMENT = 0.042;
+const SEGMENT = 0.042;
 const POINTS = 36;
 const MAX_POINTS = 140;
 const GRAVITY = 3.4;
@@ -69,7 +69,7 @@ export type Event =
   | { type: "plop"; kind: Kind }
   | { type: "empty" };
 
-export interface Hold {
+interface Hold {
   kind: "strand" | "piece";
   id: number;
   index: number;

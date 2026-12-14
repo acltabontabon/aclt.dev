@@ -204,7 +204,7 @@ export function appealLine(appeals: number, scenario: Scenario, first: string): 
 // ───────── while it works ─────────
 
 /** The procedure, shown under the chamber while it deliberates; three per run. */
-export const PROCEDURE = [
+const PROCEDURE = [
   "Escalating your indecision",
   "Convening a committee of one random number",
   "Consulting stakeholders. None found",

@@ -10,7 +10,7 @@ import { applyEdits, parse, place, type Diagnostic, type Edit, type Fix } from "
  * parser's honesty about whether its repair is certain or a guess.
  */
 
-export interface Step {
+interface Step {
   code: string;
   message: string;
   hint?: string;

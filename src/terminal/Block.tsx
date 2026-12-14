@@ -151,10 +151,10 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
   const content = useMemo(
     () => (
       <Suspense fallback={<p className={s.dim}>{plain ? "Loading…" : "Opening a drawer that is not usually opened…"}</p>}>
-        <View args={block.args} data={block.data} />
+        <View args={block.args} />
       </Suspense>
     ),
-    [View, block.args, block.data, plain],
+    [View, block.args, plain],
   );
 
   const stale = last && !welcome && !plain && (block.model !== prefs.model || block.effort !== prefs.effort);

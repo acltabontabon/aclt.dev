@@ -5,7 +5,6 @@
  */
 
 export const FLAGS = ["g", "i", "m", "s", "u", "y", "d"] as const;
-export type Flag = (typeof FLAGS)[number];
 
 export const FLAG_INFO: Record<string, string> = {
   g: "global: find every match, not just the first",
@@ -94,7 +93,7 @@ export interface MatchResult {
   groupNames: (string | undefined)[];
 }
 
-export const MATCH_LIMIT = 1000;
+const MATCH_LIMIT = 1000;
 
 export function collect(pattern: string, flags: string, text: string, limit = MATCH_LIMIT): MatchResult {
   const re = new RegExp(pattern, flags);

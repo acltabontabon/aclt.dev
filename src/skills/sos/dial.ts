@@ -43,12 +43,3 @@ export function sameNumber(a: string, b: string): boolean {
   return ta !== null && ta === telHref(b);
 }
 
-/**
- * Whether this browser is probably on a computer, where a tel: link opens
- * whatever calling app is set up, if any. A guess, used only to add a hint,
- * never to take the link away.
- */
-export function probablyCannotCall(): boolean {
-  if (typeof window === "undefined" || !window.matchMedia) return false;
-  return window.matchMedia("(hover: hover) and (pointer: fine)").matches && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-}

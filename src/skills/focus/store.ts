@@ -66,7 +66,7 @@ export const loadPrefs = () => read<FocusPrefs>(PREFS, DEFAULT_PREFS, cleanPrefs
 export const loadHistory = () => read<HistoryEntry[]>(HISTORY, [], cleanHistory);
 export const loadIntent = () => read<string>(INTENT, "", cleanIntent);
 
-export function emit(): void {
+function emit(): void {
   window.dispatchEvent(new Event(EVENT));
 }
 

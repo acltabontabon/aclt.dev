@@ -10,7 +10,7 @@ export const UNIT_NAME: Record<Unit, string> = { s: "seconds", ms: "milliseconds
 const PER_MS: Record<Unit, number> = { s: 1000, ms: 1, us: 1 / 1000, ns: 1 / 1e6 };
 
 /** The largest instant a JavaScript Date can hold: ±100,000,000 days. */
-export const MAX_MS = 8.64e15;
+const MAX_MS = 8.64e15;
 
 export interface Reading {
   unit: Unit;
@@ -161,7 +161,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 const pad = (n: number, width = 2) => String(n).padStart(width, "0");
 
-export function isoYear(year: number): string {
+function isoYear(year: number): string {
   if (year >= 0 && year <= 9999) return pad(year, 4);
   return `${year < 0 ? "-" : "+"}${pad(Math.abs(year), 6)}`;
 }
@@ -286,22 +286,3 @@ export function secondsOf(ms: number): string {
   return Number.isInteger(s) ? String(s) : s.toFixed(3).replace(/0+$/, "");
 }
 
-/** A few zones to offer before the browser's full list is available. */
-export const COMMON_ZONES = [
-  "UTC",
-  "Asia/Manila",
-  "Asia/Singapore",
-  "Asia/Tokyo",
-  "Asia/Kolkata",
-  "Asia/Dubai",
-  "Europe/London",
-  "Europe/Zurich",
-  "Europe/Berlin",
-  "America/New_York",
-  "America/Chicago",
-  "America/Denver",
-  "America/Los_Angeles",
-  "America/Sao_Paulo",
-  "Australia/Sydney",
-  "Pacific/Auckland",
-];

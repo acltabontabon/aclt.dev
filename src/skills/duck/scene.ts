@@ -50,8 +50,6 @@ export function pondLayout(w: number, h: number): PondLayout {
 
 /** How high the duck stands above the water, in units (the top of its head). */
 export const DUCK_TOP = 62;
-/** How far its reflection reaches under the water, in units. */
-export const DUCK_REFLECTION = 44;
 
 // ───────── the duck's own motion ─────────
 

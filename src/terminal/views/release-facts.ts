@@ -1,8 +1,7 @@
 import { useMemo } from "react";
-import type { GarageSummary } from "@/content/types";
-import { latestPreview, latestStable, repoKey, repoOf, type ProjectFacts, type Release } from "@/github/facts";
+import type { Contraband } from "@/content/contraband";
+import { latestPreview, latestStable, repoOf, type ProjectFacts, type Release } from "@/github/facts";
 import { factsFor, useGithub } from "@/github/state";
-import { useNow } from "@/skills/hooks";
 
 /** "12 Dec 2026", the same on the server and in every browser. */
 export function day(iso: string): string {
@@ -27,7 +26,7 @@ export interface ProjectRelease {
 }
 
 /** What GitHub says about one thing in /contraband, from the shared provider. */
-export function useProjectRelease(entry: GarageSummary | undefined): ProjectRelease {
+export function useProjectRelease(entry: Contraband | undefined): ProjectRelease {
   const { facts } = useGithub();
   return useMemo(() => {
     const repo = repoOf(entry?.meta.github);
@@ -36,17 +35,3 @@ export function useProjectRelease(entry: GarageSummary | undefined): ProjectRele
   }, [entry, facts]);
 }
 
-/** How old the facts for these repos are, in one plain sentence. */
-export function useProvenance(repos: string[]): { syncing: boolean; text: string } {
-  const { facts, syncing, failed } = useGithub();
-  const now = useNow(60_000);
-  const checked = repos
-    .map((repo) => facts.repos[repoKey(repo)]?.checkedAt)
-    .filter((at): at is string => Boolean(at))
-    .map((at) => Date.parse(at));
-  const oldest = checked.length ? Math.min(...checked) : undefined;
-  if (syncing) return { syncing, text: "Release facts via GitHub, checking now." };
-  if (oldest === undefined) return { syncing, text: "No release information from GitHub yet." };
-  const when = now === null ? `as of ${day(new Date(oldest).toISOString())}` : `checked ${ago(now - oldest)}`;
-  return { syncing, text: failed ? `Release facts via GitHub, which didn't answer just now; ${when}.` : `Release facts via GitHub, ${when}.` };
-}

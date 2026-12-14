@@ -1,4 +1,4 @@
-import type { GarageSummary } from "@/content/types";
+import type { Contraband } from "@/content/contraband";
 import type { Release } from "@/github/facts";
 
 /*
@@ -14,7 +14,7 @@ export type Shelf = "ready" | "rough";
  * (or, with none, a project whose own docs call it released) and nothing in
  * its docs saying otherwise. Previews, alphas and works in progress are rough.
  */
-export function shelfOf(entry: GarageSummary, stable?: Release): Shelf {
+export function shelfOf(entry: Contraband, stable?: Release): Shelf {
   const status = entry.meta.status;
   if (status === "alpha" || status === "wip" || status === "paused" || status === "archived") return "rough";
   if (stable) return "ready";
@@ -22,7 +22,7 @@ export function shelfOf(entry: GarageSummary, stable?: Release): Shelf {
 }
 
 /** When it last had something new: its newest release, else the date on file. */
-export function freshness(entry: GarageSummary, ...releases: (Release | undefined)[]): number {
+export function freshness(entry: Contraband, ...releases: (Release | undefined)[]): number {
   const times = releases.filter((r): r is Release => Boolean(r)).map((r) => Date.parse(r.publishedAt));
   return times.length ? Math.max(...times) : Date.parse(String(entry.meta.date));
 }

@@ -42,7 +42,7 @@ export const OCCASIONS = [
 ] as const;
 export const LANGS = ["en", "fil", "taglish"] as const;
 export const TONES = ["wholesome", "witty", "unhinged", "spicy", "sincere"] as const;
-export const ARTS = ["cake", "tree", "fireworks", "flowers", "hearts", "gift", "trophy", "sky"] as const;
+const ARTS = ["cake", "tree", "fireworks", "flowers", "hearts", "gift", "trophy", "sky"] as const;
 export const RELATIONS = ["friend", "colleague", "family", "partner", "someone"] as const;
 
 export type Occasion = (typeof OCCASIONS)[number];

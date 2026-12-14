@@ -1,5 +1,5 @@
 import { rng } from "@/terminal/lib/seed";
-import { clamp, createLayer, DOTS, easeOut, G, hash2, noise, rasterize, smooth, type Layer, type World } from "./engine";
+import { clamp, DOTS, easeOut, G, hash2, noise, rasterize, smooth, type Layer, type World } from "./engine";
 
 /**
  * One artwork per occasion. Each one sculpts the recipient's name out of its
@@ -13,7 +13,7 @@ import { clamp, createLayer, DOTS, easeOut, G, hash2, noise, rasterize, smooth, 
  * Every system answers a tap in its own way.
  */
 
-export interface SystemContext {
+interface SystemContext {
   seed: number;
   /** For New Year: the year being arrived at. */
   year: number;
@@ -1317,7 +1317,5 @@ export const SYSTEMS = {
   custom: constellation(false),
 } as const;
 
-export type SystemId = keyof typeof SYSTEMS;
-
 /** A fresh layer, for a system about to draw. */
-export { createLayer };
+;

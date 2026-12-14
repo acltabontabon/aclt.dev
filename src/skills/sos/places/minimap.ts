@@ -49,10 +49,9 @@ export function minimap(fix: Fix, shapes: Shape[], home: string | undefined, wid
   }
   const pad = 0.08;
   let w = Math.max(1500, (x1 - x0) * (1 + pad * 2));
-  let h = Math.max(1500 * (height / width), (y1 - y0) * (1 + pad * 2));
-  // keep the aspect of the box
-  if (w / h > width / height) h = w * (height / width);
-  else w = h * (width / height);
+  const h = Math.max(1500 * (height / width), (y1 - y0) * (1 + pad * 2));
+  // keep the aspect of the box: widen it when it is the taller one (only the width sets the scale)
+  if (w / h <= width / height) w = h * (width / height);
   const cx = (x0 + x1) / 2;
   const cy = (y0 + y1) / 2;
   const k = width / w;

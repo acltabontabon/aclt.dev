@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
  * Clipboard API, and an honest answer when neither works: the caller then
  * says so and leaves the text selectable for a manual copy.
  */
-export async function copy(text: string): Promise<boolean> {
+async function copy(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);

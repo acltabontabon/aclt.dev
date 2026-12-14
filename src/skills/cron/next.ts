@@ -18,7 +18,7 @@ import { dayRule, isWildcardJob, type Cron, type Item } from "./parse";
  *           skipped readings don't happen, repeated ones happen twice.
  */
 
-export type RunNote = "catch-up" | "first-of-two" | "second-of-two" | "once-of-two";
+type RunNote = "catch-up" | "first-of-two" | "second-of-two" | "once-of-two";
 
 export interface Run {
   /** The instant it runs. */
@@ -59,12 +59,12 @@ export function civil(day: number): { y: number; m: number; d: number } {
 }
 
 const leap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-export const monthLength = (y: number, m: number) => (m === 2 ? (leap(y) ? 29 : 28) : [4, 6, 9, 11].includes(m) ? 30 : 31);
+const monthLength = (y: number, m: number) => (m === 2 ? (leap(y) ? 29 : 28) : [4, 6, 9, 11].includes(m) ? 30 : 31);
 const weekdayOf = (day: number) => (((day + 4) % 7) + 7) % 7;
 const isWeekday = (wd: number) => wd !== 0 && wd !== 6;
 
 /** Quartz's "nearest weekday" to day n, never leaving the month. */
-export function nearestWeekday(n: number, y: number, m: number, firstDay: number): number | undefined {
+function nearestWeekday(n: number, y: number, m: number, firstDay: number): number | undefined {
   const dim = monthLength(y, m);
   if (n > dim) return undefined;
   const wd = weekdayOf(firstDay + n - 1);
@@ -95,7 +95,7 @@ function specialMatches(item: Item, y: number, m: number, d: number, day: number
   }
 }
 
-export interface Compiled {
+interface Compiled {
   cron: Cron;
   seconds: number[];
   minutes: number[];
@@ -103,7 +103,7 @@ export interface Compiled {
   matchesDay: (day: number) => boolean;
 }
 
-export function compile(cron: Cron): Compiled {
+function compile(cron: Cron): Compiled {
   const { fields } = cron;
   const months = new Set(fields.month.values);
   const doms = new Set(fields.dom.values);

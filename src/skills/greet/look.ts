@@ -38,7 +38,7 @@ const BASE: Record<Occasion, { bg: string; ink: string; a: string; b: string; c:
 const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const toHex = (rgb: number[]) => `#${rgb.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("")}`;
 /** Mixes `a` towards `b` by `t`. */
-export const mix = (a: string, b: string, t: number) => {
+const mix = (a: string, b: string, t: number) => {
   const x = hex(a);
   const y = hex(b);
   return toHex(x.map((v, i) => v + (y[i] - v) * t));

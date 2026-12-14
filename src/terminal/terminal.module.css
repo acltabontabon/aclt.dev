@@ -534,11 +534,6 @@
   }
 }
 
-.rule {
-  border: 0;
-  border-top: 1px solid var(--line);
-}
-
 .plainList {
   max-width: var(--measure);
 
@@ -1164,59 +1159,7 @@ a.itemMeta {
   font-size: var(--fs-s);
 }
 
-/* ───────── the archive ───────── */
-
-.notes {
-  display: grid;
-}
-
-.note {
-  display: grid;
-  grid-template-columns: 4ch 12ch minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0 2ch;
-  padding: 0.7rem 0;
-
-  & + & {
-    border-top: 1px solid var(--line);
-  }
-}
-
-.noteDate {
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  white-space: nowrap;
-}
-
-.noteTags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5ch;
-  font-size: var(--fs-s);
-
-  & a {
-    color: var(--fg-3);
-  }
-}
-
-.article > * + * {
-  margin-top: 1rem;
-}
-
-.standfirst {
-  max-width: 68ch;
-  color: var(--fg);
-  font-size: 1rem;
-  font-style: italic;
-}
-
-.tagCloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 3ch;
-}
-
-/* ───────── about, experience ───────── */
+/* ───────── about ───────── */
 
 .statements {
   display: grid;
@@ -1243,30 +1186,6 @@ a.itemMeta {
   }
 }
 
-.timeline {
-  display: grid;
-  gap: 1.75rem;
-  margin-top: 1.5rem !important;
-}
-
-.chapter {
-  padding-left: 2ch;
-  border-left: 1px solid var(--tint);
-
-  & > * + * {
-    margin-top: 0.5rem;
-  }
-}
-
-.chapterOrg {
-  font-size: 1.125rem;
-  letter-spacing: -0.02em;
-}
-
-.sourceLine {
-  font-size: var(--fs-s);
-}
-
 /* ───────── help, settings ───────── */
 
 .helpList {
@@ -1285,11 +1204,6 @@ a.itemMeta {
   font-weight: 500;
 }
 
-.helpArg {
-  color: var(--fg-3);
-  font-weight: 400;
-}
-
 .setLine {
   display: flex;
   align-items: center;
@@ -1304,21 +1218,6 @@ a.itemMeta {
 
 .eggArt {
   color: var(--tint);
-}
-
-/* /noodles: the bowl, and what is happening to it */
-.serving {
-  display: flex;
-  align-items: flex-end;
-  gap: 3ch;
-}
-
-.servingCaption {
-  padding-bottom: 0.2rem;
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  font-style: italic;
-  font-variant-numeric: tabular-nums;
 }
 
 .diagram {
@@ -1400,25 +1299,6 @@ a.itemMeta {
     & .drawerHook,
     & .drawerTech {
       grid-column: 2 / -1;
-    }
-
-    & .itemMeta {
-      grid-column: 3;
-      grid-row: 1;
-    }
-  }
-
-  .note {
-    grid-template-columns: 4ch minmax(0, 1fr) auto;
-
-    & .noteDate {
-      grid-column: 2;
-      grid-row: 2;
-    }
-
-    & .noteBody {
-      grid-column: 2;
-      grid-row: 1;
     }
 
     & .itemMeta {

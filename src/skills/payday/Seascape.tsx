@@ -25,7 +25,7 @@ export const Seascape = memo(function Seascape({
   length: number;
   marks: DayMark[];
   /** The countdown laid over the sky, which the stars and the arc keep clear of. */
-  quiet: RefObject<HTMLElement>;
+  quiet: RefObject<HTMLElement | null>;
   onPoint: (day: number | null) => void;
   children?: ReactNode;
 }) {

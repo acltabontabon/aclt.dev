@@ -18,6 +18,14 @@ describe("resolve", () => {
     expect(resolve("Create a birthday greeting.")).toEqual({ name: "greet", args: ["birthday"] });
   });
 
+  it("answers the questions its own pages suggest", () => {
+    // the chips on /stack and /about
+    expect(resolve("what do you think about software architecture?")).toEqual({ name: "topic", args: ["architecture"] });
+    expect(resolve("why noodles?")).toEqual({ name: "topic", args: ["noodles"] });
+    // and says so when the site has nothing on it
+    expect(resolve("where have you worked?").name).toBe("fallback");
+  });
+
   it("sends anyone looking for emergency numbers to /sos, and nobody else", () => {
     expect(resolve("emergency hotline").name).toBe("sos");
     expect(resolve("what's the number for an ambulance?")).toEqual({ name: "sos", args: ["medical"] });
@@ -78,16 +86,21 @@ describe("resolve", () => {
   it("no longer offers the retired notebook", () => {
     expect(resolve("/writing").name).toBe("notfound");
     expect(resolve("/blog").name).toBe("notfound");
-    expect(resolve("show me your articles").name).not.toBe("archive");
+    expect(resolve("/archive").name).toBe("notfound");
+    expect(resolve("/experience").name).toBe("notfound");
     expect(resolve("writing").name).toBe("fallback");
   });
 
   it("has one name for each thing, and no leftovers", () => {
-    for (const old of ["projects", "skills", "garage", "freeshit", "tools", "diff", "uuid", "guid"]) {
+    for (const old of ["projects", "skills", "garage", "freeshit", "tools", "diff", "uuid", "guid", "archive", "tags", "experience"]) {
       expect(COMMANDS[old], old).toBeUndefined();
       expect(resolve(`/${old}`).name, old).toBe("notfound");
     }
     expect(fromPath("/garage/")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/blog/")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/blog/diverse-team/")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/tags/java/")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/experience/")).toMatchObject({ name: "notfound" });
     expect(fromPath("/garage/habi")).toMatchObject({ name: "notfound" });
     expect(fromPath("/skills/")).toMatchObject({ name: "notfound" });
     expect(fromPath("/freeshit/habi/")).toMatchObject({ name: "notfound" });
@@ -101,8 +114,6 @@ describe("resolve", () => {
   });
 
   it("keeps the old URLs working", () => {
-    expect(fromPath("/blog")).toEqual({ name: "archive", args: [] });
-    expect(fromPath("/blog/diverse-team/")).toEqual({ name: "archive", args: ["diverse-team"] });
     expect(fromPath("/releases")).toEqual({ name: "releases", args: [] });
     for (const page of ["holidays", "longweekends", "timezone", "epoch", "base64", "jwt", "hash", "dice", "http", "deploy"]) {
       expect(fromPath(`/${page}/`)).toEqual({ name: page, args: [] });

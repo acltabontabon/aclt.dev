@@ -28,20 +28,11 @@ export const CONTACTS: Contact[] = DATASETS.flatMap((d) => d.contacts).filter((c
 /** Responders first, always: a location never puts a water utility above an ambulance. */
 export const KIND_ORDER: Kind[] = ["emergency", "crisis", "support", "service", "information"];
 
-/** What each tier is, said plainly (never by colour alone). */
-export const KIND_LABEL: Record<Kind, string> = {
-  emergency: "Emergency response",
-  crisis: "Crisis support",
-  support: "Help and assistance",
-  service: "Service lines",
-  information: "Information",
-};
-
 export const NATIONAL_EMERGENCY_ID = "emergency-911";
 
-export const CATEGORIES: Category[] = ["command", "rescue", "police", "fire", "ambulance", "hospital", "health", "barangay", "tanod", "welfare", "crisis", "travel", "overseas", "utility", "warning", "government"];
+const CATEGORIES: Category[] = ["command", "rescue", "police", "fire", "ambulance", "hospital", "health", "barangay", "tanod", "welfare", "crisis", "travel", "overseas", "utility", "warning", "government"];
 
-export const LINES: Line[] = ["dispatch", "hotline", "office"];
+const LINES: Line[] = ["dispatch", "hotline", "office"];
 
 /** How a row says what answers, beside the number: never by colour alone. */
 export const LINE_LABEL: Record<Line, string | null> = {
@@ -151,7 +142,7 @@ export function coverageOf(place: string | undefined, datasets: Dataset[] = DATA
 
 // --- search --------------------------------------------------------------
 
-export function normalise(text: string): string {
+function normalise(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFD")
@@ -234,7 +225,7 @@ function vocabulary(): string[] {
  * the nearest known word within a slip or two ("ambulanse" → ambulansya,
  * "earthqauke" → earthquake). Short words and numbers are never guessed.
  */
-export function understood(word: string, known: (w: string) => boolean): string | null {
+function understood(word: string, known: (w: string) => boolean): string | null {
   if (known(word)) return word;
   // a real word the directory knows elsewhere ("flood") is never "corrected" into a lookalike here ("blood")
   if (vocabulary().includes(word)) return null;
@@ -327,9 +318,9 @@ export function situationsMatching(query: string): SituationId[] {
 // --- freshness and provenance -----------------------------------------------
 
 /** After this long, a check is old enough to say so. */
-export const STALE_DAYS = 180;
+const STALE_DAYS = 180;
 
-export function daysSince(date: string, now: number): number {
+function daysSince(date: string, now: number): number {
   return Math.floor((now - Date.parse(`${date}T00:00:00+08:00`)) / 86_400_000);
 }
 
@@ -340,11 +331,6 @@ export function isStale(date: string, now: number | null): boolean {
 /** The directory's own date: the newest change to any file. */
 export function updatedOn(datasets: Dataset[] = DATASETS): string {
   return datasets.map((d) => d.updated).sort().at(-1) ?? "";
-}
-
-/** The oldest check among what is shown: how old the directory's weakest link is. */
-export function oldestCheck(contacts: Contact[] = CONTACTS): string {
-  return contacts.map((c) => c.checked).sort()[0] ?? "";
 }
 
 /** How many of the numbers shown a person has confirmed on their source. */

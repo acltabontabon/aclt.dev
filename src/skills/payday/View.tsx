@@ -115,7 +115,7 @@ function Composition({
   cycle: Cycle;
   rule: Rule;
   depth: number;
-  quiet: RefObject<HTMLDivElement>;
+  quiet: RefObject<HTMLDivElement | null>;
   pointed: number | null;
   setPointed: (day: number | null) => void;
   onArrive: () => void;

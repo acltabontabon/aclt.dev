@@ -12,7 +12,7 @@ export type Meter = "stability" | "morale" | "confidence" | "time";
 export type Meters = Record<Meter, number>;
 
 /** Minutes until 6:00 PM, when the weekend officially begins. */
-export const WEEKEND = 18 * 60;
+const WEEKEND = 18 * 60;
 
 export const START: Meters = { stability: 5, morale: 6, confidence: 5, time: 120 };
 
@@ -26,7 +26,7 @@ export const METER_LABEL: Record<Meter, string> = {
 /** Stability, morale and confidence run 0..10; time is minutes and may go negative. */
 export const METER_MAX = { stability: 10, morale: 10, confidence: 10, time: 120 } as const;
 
-export interface Branch {
+interface Branch {
   /** Taken when the meter is at least / below the value. No condition: always. */
   when?: { meter: Meter; atLeast?: number; below?: number };
   to: string;

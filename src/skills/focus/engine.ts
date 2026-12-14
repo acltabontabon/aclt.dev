@@ -74,7 +74,7 @@ export function seedOf(ms: number): number {
   return (h ^ (h >>> 13)) >>> 0;
 }
 
-export function durationOf(phase: Phase, prefs: FocusPrefs): number {
+function durationOf(phase: Phase, prefs: FocusPrefs): number {
   return (phase === "focus" ? prefs.focus : phase === "short" ? prefs.short : prefs.long) * MINUTE;
 }
 
@@ -201,7 +201,7 @@ export function lastSeed(history: readonly HistoryEntry[]): number | undefined {
 }
 
 /** One focus period on a day's line. */
-export interface Mark {
+interface Mark {
   start: number;
   end: number;
   spentMs: number;

@@ -269,7 +269,7 @@ export class TouchField {
 
 // ───────── the tree ─────────
 
-export interface Branch {
+interface Branch {
   /** From and to, in tree units: x across from the trunk, y up from the ground; the tree is about 1 tall. */
   x0: number;
   y0: number;
@@ -280,7 +280,7 @@ export interface Branch {
   depth: number;
 }
 
-export interface Clump {
+interface Clump {
   x: number;
   y: number;
   r: number;

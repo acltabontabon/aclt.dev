@@ -38,4 +38,3 @@ export const COFFEE: Price = { id: "coffee", thing: "a ₱180 café coffee", thi
 /** A day of ordinary spending, as a yardstick only: nobody's actual expenses. */
 export const DAY: Price = { id: "day", thing: "a ₱1,000 day", things: "days at ₱1,000 a day", amount: 1000, kind: "illustrative" };
 
-export const PRICES: Price[] = [RICE, LUNCH, COFFEE, DAY];

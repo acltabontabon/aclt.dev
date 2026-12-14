@@ -12,7 +12,7 @@ import { toDay, type ISODate } from "../lib/days";
  */
 
 export type HolidayType = "regular" | "special-non-working" | "special-working";
-export type HolidayStatus = "confirmed" | "tentative" | "pending";
+type HolidayStatus = "confirmed" | "tentative" | "pending";
 
 export interface Holiday {
   date?: ISODate;

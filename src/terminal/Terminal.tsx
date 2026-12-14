@@ -1,11 +1,10 @@
 import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { useLocation, useMatches, useNavigate, useNavigation, type Location } from "react-router-dom";
+import { useLocation, useNavigate, type Location } from "react-router-dom";
 import { Head } from "vite-react-ssg";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
-import Seo from "@/components/Seo";
+import Seo from "./Seo";
 import Block from "./Block";
-import { Art, Bowl } from "./art/Art";
-import { effortOf } from "./flavor/efforts";
+import { Art } from "./art/Art";
 import Composer, { type ComposerHandle } from "./Composer";
 import { DEFAULT_PREFS, usePrefs } from "./prefs";
 import { hash } from "./lib/seed";
@@ -36,7 +35,7 @@ interface NavState {
 // it the same id, and the browser's history key isn't known on the server.
 const INITIAL = "initial";
 
-function routeBlock(location: Location, data: unknown, prefs: Prefs, session: Session, id: string, fresh: boolean): BlockData {
+function routeBlock(location: Location, prefs: Prefs, session: Session, id: string, fresh: boolean): BlockData {
   const route = fromPath(location.pathname);
   // 404.html is prerendered once and served for every unknown URL, so the
   // block the page loads with can't name the path. It is filled in after
@@ -57,7 +56,6 @@ function routeBlock(location: Location, data: unknown, prefs: Prefs, session: Se
     args,
     model: prefs.model,
     effort: prefs.effort,
-    data,
     cooking: name === "home" ? undefined : cook(prefs.effort, COMMANDS[name].topic, seed, session.recent, COMMANDS[name].skill),
     seed,
     fresh,
@@ -95,9 +93,6 @@ const EFFORT_MOODS: Partial<Record<EffortId, Expression>> = {
 export default function Terminal() {
   const location = useLocation();
   const navigate = useNavigate();
-  const navigation = useNavigation();
-  const matches = useMatches();
-  const data = matches[matches.length - 1]?.data;
 
   const [prefs, setPrefs] = usePrefs();
   // the focus timer keeps running while other commands do
@@ -107,7 +102,7 @@ export default function Terminal() {
 
   const [session, dispatch] = useReducer(reducer, undefined, () => ({
     ...EMPTY,
-    blocks: [routeBlock(location, data, DEFAULT_PREFS, EMPTY, INITIAL, false)],
+    blocks: [routeBlock(location, DEFAULT_PREFS, EMPTY, INITIAL, false)],
   }));
 
   const [mood, setMood] = useState<Expression>("neutral");
@@ -145,7 +140,6 @@ export default function Terminal() {
     (input: string, name: string, args: string[]) => {
       const { session: current, prefs: now } = live.current;
       const def = COMMANDS[name] ?? COMMANDS.fallback;
-      const blockData: unknown = undefined;
       const finalName = def.name;
       const seed = hash(`${input}${Date.now()}${counter.current}`);
       const key = `${finalName} ${args.join(" ")}`.trim();
@@ -159,7 +153,6 @@ export default function Terminal() {
           args,
           model: now.model,
           effort: now.effort,
-          data: blockData,
           // a settings change gets one line in the new voice, not the whole routine
           cooking: { ...cook(now.effort, COMMANDS[finalName].topic, seed, current.recent, COMMANDS[finalName].skill), ...(finalName === "set" ? { tail: [] } : {}) },
           seed,
@@ -270,7 +263,7 @@ export default function Terminal() {
       }
       return;
     }
-    const block = routeBlock(location, data, now, current, id, true);
+    const block = routeBlock(location, now, current, id, true);
     const def = COMMANDS[block.name];
     if (state?.reset) {
       dispatch({ type: "reset", blocks: [{ ...block, fresh: false }] });
@@ -383,7 +376,7 @@ export default function Terminal() {
   );
 
   const route = fromPath(location.pathname);
-  const seo = COMMANDS[route.name].seo?.(route.args, data) ?? { path: location.pathname };
+  const seo = COMMANDS[route.name].seo?.(route.args) ?? { path: location.pathname };
   const bare = session.blocks.length === 0;
   // The welcome on its own: the prompt sits right under it. After the first
   // answer it settles at the bottom of the screen for the rest of the visit.
@@ -391,7 +384,6 @@ export default function Terminal() {
   // a workshop skill (the greeting maker, the duck) has its own inputs: the prompt steps aside while it's the latest thing on screen
   const latest = session.blocks[session.blocks.length - 1]?.name ?? "";
   const workshop = WORKSHOPS.has(latest) || Boolean(COMMANDS[latest]?.plain);
-  const waiting = navigation.state === "loading";
 
   if (gift) {
     return (
@@ -416,7 +408,7 @@ export default function Terminal() {
         <a className={s.skip} href="#main-content">
           Skip to content
         </a>
-        <main id="main-content" className={s.main} tabIndex={-1} aria-busy={waiting}>
+        <main id="main-content" className={s.main} tabIndex={-1}>
           {session.blocks.map((block, index) => (
             <Block
               key={block.id}
@@ -431,7 +423,7 @@ export default function Terminal() {
               onRecook={onRecook}
             />
           ))}
-          {bare && !waiting && (
+          {bare && (
             <div className={s.ready}>
               {/* rinsed and put away */}
               <Art className={s.readyBowl} lines={["     ", "\\_/ "]} />
@@ -439,12 +431,6 @@ export default function Terminal() {
                 Session cleared. The contraband will still be here.
                 <span className={s.caret} aria-hidden="true" />
               </p>
-            </div>
-          )}
-          {waiting && (
-            <div className={s.ready}>
-              <Bowl className={s.readyBowl} steam={effortOf(prefs.effort).steam} bowl={effortOf(prefs.effort).bowl} active />
-              <p>Consulting the broth…</p>
             </div>
           )}
         </main>

@@ -25,7 +25,7 @@ export type Kind = "emergency" | "crisis" | "support" | "service" | "information
  * - conflict: official sources disagree; shown with `note` saying how.
  * - unconfirmed: kept for maintainers, never shown.
  */
-export type Status = "verified" | "conflict" | "unconfirmed";
+type Status = "verified" | "conflict" | "unconfirmed";
 
 /**
  * What kind of service answers, whatever the tier: what a person means by
@@ -104,13 +104,13 @@ export interface Contact {
   status: Status;
 }
 
-export interface Gap {
+interface Gap {
   place: string;
   note: string;
 }
 
 /** An official page that lists numbers for an area: re-read every week for numbers the registry doesn't have yet. */
-export interface Watch {
+interface Watch {
   place: string;
   url: string;
   what: string;

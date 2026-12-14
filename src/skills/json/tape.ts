@@ -21,7 +21,7 @@ export const NUMBER = 3;
 export const TRUE = 4;
 export const FALSE = 5;
 export const NULL = 6;
-export type Kind = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type Kind = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /** The type names people use. */
 export const TYPE: readonly string[] = ["object", "array", "string", "number", "boolean", "boolean", "null"];
@@ -76,7 +76,7 @@ export interface Diagnostic {
 
 export type ParseResult = { ok: true; tape: Tape; bom: boolean } | { ok: false; error: Diagnostic; tape: Tape; bom: boolean };
 
-export const MAX_DEPTH = 65_535;
+const MAX_DEPTH = 65_535;
 
 class Builder {
   cap: number;
@@ -165,7 +165,10 @@ class Builder {
 }
 
 class Stop {
-  constructor(readonly diagnostic: Diagnostic) {}
+  readonly diagnostic: Diagnostic;
+  constructor(diagnostic: Diagnostic) {
+    this.diagnostic = diagnostic;
+  }
 }
 
 const isDigit = (c: number) => c >= 48 && c <= 57;
@@ -176,7 +179,7 @@ const isStrangeSpace = (c: number) => c === 0xa0 || c === 0xfeff || (c >= 0x2000
 const CURLY = new Set([0x201c, 0x201d, 0x2018, 0x2019, 0x201e, 0x00ab, 0x00bb]);
 
 /** How to name the character at `at` in a message. */
-export function describe(text: string, at: number): string {
+function describe(text: string, at: number): string {
   if (at >= text.length) return "the end of the document";
   const c = text.charCodeAt(at);
   if (c === 10 || c === 13) return "a line break";
@@ -366,7 +369,6 @@ function read(text: string, from: number, whole: boolean): { result: ParseResult
       }
       if (c === 10 || c === 13) {
         // the string runs into the end of its line: most often a missing closing quote
-        let lineEnd = i;
         let k = i;
         while (k < n && (text.charCodeAt(k) === 10 || text.charCodeAt(k) === 13 || text.charCodeAt(k) === 32 || text.charCodeAt(k) === 9)) k++;
         const next = text.charCodeAt(k);
@@ -379,11 +381,10 @@ function read(text: string, from: number, whole: boolean): { result: ParseResult
             ? { label: "close the string before the comma", edits: [{ from: content - 1, to: content - 1, insert: '"' }], guess: true }
             : { label: "close the string at the end of the line", edits: [{ from: content, to: content, insert: '"' }], guess: true }
           : { label: "write the line break as \\n", edits: [{ from: i, to: text.charCodeAt(i) === 13 && text.charCodeAt(i + 1) === 10 ? i + 2 : i + 1, insert: "\\n" }], guess: true };
-        lineEnd = content;
         fail({
           code: "string-line-break",
           at: start,
-          to: lineEnd,
+          to: content,
           related: i,
           message: looksStructural ? "This string isn't closed before the line ends." : "A string can't contain a raw line break.",
           hint: looksStructural ? "Probably a missing closing quote." : "Write a line break inside a string as \\n.",
@@ -876,15 +877,6 @@ export function decode(text: string, start: number, end: number): string {
 }
 
 export const keyOf = (tape: Tape, text: string, node: number): string | null => (tape.key[node] < 0 ? null : decode(text, tape.key[node], tape.keyEnd[node]));
-
-export const isContainer = (tape: Tape, node: number) => tape.kind[node] <= ARRAY;
-
-/** Calls `visit` with each child of a container, in order. */
-export function children(tape: Tape, node: number): number[] {
-  const out: number[] = [];
-  for (let c = node + 1; c < tape.skip[node]; c = tape.skip[c]) out.push(c);
-  return out;
-}
 
 /** The path segments from the root: keys for object members, indices for array items. */
 export function segments(tape: Tape, text: string, node: number): (string | number)[] {

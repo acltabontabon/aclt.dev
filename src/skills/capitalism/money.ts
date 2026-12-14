@@ -11,7 +11,7 @@ export function r2(value: number): number {
 }
 
 /** The largest monthly amount the tool takes seriously. */
-export const MAX_AMOUNT = 1_000_000_000;
+const MAX_AMOUNT = 1_000_000_000;
 
 export type Parsed = { kind: "empty" } | { kind: "ok"; value: number } | { kind: "invalid"; reason: string };
 

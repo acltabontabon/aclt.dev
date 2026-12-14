@@ -40,17 +40,6 @@ export const TONE_INFO: { id: Tone; label: string; note: string; hidden?: boolea
   { id: "sincere", label: "Emotionally Available", note: "Rare runtime configuration. Vulnerability detected.", hidden: true },
 ];
 
-export const ART_LABEL: Record<ArtId, string> = {
-  cake: "cake",
-  tree: "tree & snow",
-  fireworks: "fireworks",
-  flowers: "flowers",
-  hearts: "hearts",
-  gift: "gift box",
-  trophy: "trophy",
-  sky: "quiet sky",
-};
-
 export const LANG_LABEL: Record<Lang, string> = { en: "English", fil: "Filipino", taglish: "Taglish" };
 
 export function occasionInfo(id: Occasion): OccasionInfo {
@@ -67,10 +56,3 @@ export function lowerFirst(text: string): string {
   return /^(I\b|I'|[A-Z][a-z]+[A-Z])/.test(text) ? text : text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-/** How the recipient's header names the occasion. */
-export function transmissionLabel(occasion: Occasion, custom: string, tone: Tone): string {
-  const info = occasionInfo(occasion);
-  if (occasion === "custom") return custom || "Something worth marking";
-  if (tone === "sincere" || tone === "wholesome") return info.label.replace(/^\w/, (c) => c.toUpperCase());
-  return info.transmission;
-}

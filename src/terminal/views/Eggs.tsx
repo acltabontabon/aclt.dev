@@ -214,7 +214,7 @@ const LINES: Record<string, string[][]> = {
     ["git push --force: rejected. Not on a Friday."],
   ],
   ping: [["pong.", "64 bytes of noodles. time=3min"]],
-  pwd: [["/home/alvin/garage", "You are here. So is everything else."]],
+  pwd: [["/home/alvin/after-hours", "You are here. So is everything else."]],
   konami: [["↑ ↑ ↓ ↓ ← → ← → B A", "Thirty extra noodles awarded. They are not redeemable."]],
 };
 

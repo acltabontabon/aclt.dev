@@ -122,11 +122,10 @@ export function detectDialect(text: string): Detected {
 }
 
 class FieldError extends Error {
-  constructor(
-    message: string,
-    public suggest?: Dialect,
-  ) {
+  suggest?: Dialect;
+  constructor(message: string, suggest?: Dialect) {
     super(message);
+    this.suggest = suggest;
   }
 }
 

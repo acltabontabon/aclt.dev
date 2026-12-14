@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { actionsFor } from "@/components/garage/actions";
-import type { GarageSummary } from "@/content/types";
+import { actionsFor, statusLabel, type Contraband } from "@/content/contraband";
 import { latestPreview, latestStable, repoOf, type Release } from "@/github/facts";
 import { factsFor, useGithub } from "@/github/state";
-import { statusLabel } from "@/lib/garageStatus";
 import { Art } from "../art/Art";
 import { MARKS, shotText } from "../art/marks";
 import { matchTech, project, projects, REPO_NAMES, shortUrl, stack } from "../content";
@@ -25,7 +23,7 @@ import { freshness, shelfOf } from "./shelf";
 export const CONTRABAND_INTRO = "Software you can just take. Open source, no account, no newsletter, no “book a demo”.";
 
 interface Item {
-  entry: GarageSummary;
+  entry: Contraband;
   stable?: Release;
   preview?: Release;
   license?: string;
@@ -74,7 +72,7 @@ function ReleaseMeta({ item, rough }: { item: Item; rough?: boolean }) {
  * over them once it has loaded, so the artwork is also the loading state.
  * `plain` keeps it as characters (Instant effort has no time for JPEGs).
  */
-function Shot({ entry, plain = false, eager = false }: { entry: GarageSummary; plain?: boolean; eager?: boolean }) {
+function Shot({ entry, plain = false, eager = false }: { entry: Contraband; plain?: boolean; eager?: boolean }) {
   const { meta, screenshotSize, ascii } = entry;
   const img = useRef<HTMLImageElement>(null);
   // "ready" is the no-JS default: the image simply paints over the characters.
@@ -117,11 +115,11 @@ function Shot({ entry, plain = false, eager = false }: { entry: GarageSummary; p
 }
 
 /** How to get it: the thing itself, and its source when that's somewhere else. */
-function Links({ entry }: { entry: GarageSummary }) {
+function Links({ entry }: { entry: Contraband }) {
   const { primary, source } = actionsFor(entry);
   return (
     <>
-      {primary?.external && (
+      {primary && (
         <Ext chip href={primary.href}>
           {primary.label}
         </Ext>
@@ -259,7 +257,7 @@ export function ContrabandView() {
   );
 }
 
-function nextProject(slug: string): GarageSummary {
+function nextProject(slug: string): Contraband {
   const i = projects.findIndex((p) => p.slug === slug);
   return projects[(i + 1) % projects.length];
 }
@@ -441,7 +439,7 @@ export function HowView({ args }: ViewProps) {
       </Section>
       <P dim>
         That is everything on file here. The internals live with the project itself
-        {primary?.external || source ? ":" : "."}
+        {primary || source ? ":" : "."}
       </P>
       <div className={s.chips}>
         <Links entry={entry} />
@@ -521,7 +519,7 @@ export function StackView({ args }: ViewProps) {
       <Aside topic="architecture" />
       <Next>
         <Cmd chip to="/contraband" />
-        <Cmd chip to="/experience" />
+        <Cmd chip to="/about" />
         <Cmd chip to="what do you think about software architecture?">
           on architecture
         </Cmd>

@@ -29,7 +29,7 @@ export interface SkillViewProps {
 }
 
 /** A command of its own that opens a skill in one of its modes. */
-export interface Shortcut {
+interface Shortcut {
   name: string;
   aliases?: string[];
   /** The first argument it stands for; "" for none: the skill just as it is. */
@@ -41,7 +41,7 @@ export interface Shortcut {
   cooking?: string[];
 }
 
-export interface Intent {
+interface Intent {
   /** Tested against the lower-cased question with punctuation removed. */
   pattern: RegExp;
   args?: (text: string) => string[];
@@ -677,7 +677,7 @@ export const SKILLS: Skill[] = [
 export const LISTED: Skill[] = SKILLS.filter((skill) => skill.category && !skill.hidden);
 
 /** Every shortcut, with its skill. */
-export const SHORTCUTS: { skill: Skill; shortcut: Shortcut }[] = SKILLS.flatMap((skill) => (skill.shortcuts ?? []).map((shortcut) => ({ skill, shortcut })));
+const SHORTCUTS: { skill: Skill; shortcut: Shortcut }[] = SKILLS.flatMap((skill) => (skill.shortcuts ?? []).map((shortcut) => ({ skill, shortcut })));
 
 /** Commands with a page of their own, for the router. */
 export const SKILL_PAGES: string[] = [

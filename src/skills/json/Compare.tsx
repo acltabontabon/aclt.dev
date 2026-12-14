@@ -33,7 +33,7 @@ interface Props {
   b: Side;
   indent: Indent;
   depth: number;
-  editorA: React.RefObject<EditorHandle>;
+  editorA: React.RefObject<EditorHandle | null>;
   onA: (text: string) => void;
   onB: (text: string) => void;
   onSwap: () => void;

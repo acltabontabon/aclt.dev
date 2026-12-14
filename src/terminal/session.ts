@@ -115,7 +115,7 @@ export function totalNoodles(session: Session): number {
 }
 
 /** The "context window". A long session fills it; /clear empties it. */
-export const ATTENTION_SPAN = 3200;
+const ATTENTION_SPAN = 3200;
 
 export function attention(session: Session): number {
   return Math.min(100, Math.round((totalNoodles(session) / ATTENTION_SPAN) * 100));

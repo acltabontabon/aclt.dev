@@ -48,7 +48,7 @@ function formatter(zone: string): Intl.DateTimeFormat {
 }
 
 /** Whether Intl knows this zone. */
-export function isValidZone(zone: string): boolean {
+function isValidZone(zone: string): boolean {
   if (!zone || zone.length > 64) return false;
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: zone });
@@ -90,7 +90,7 @@ export function wallTime(zone: string, ms: number): Wall {
 }
 
 /** The wall reading as a "local" millisecond value. */
-export function wallMs(w: Pick<Wall, "year" | "month" | "day" | "hour" | "minute" | "second">): number {
+function wallMs(w: Pick<Wall, "year" | "month" | "day" | "hour" | "minute" | "second">): number {
   const d = new Date(0);
   d.setUTCFullYear(w.year, w.month - 1, w.day);
   d.setUTCHours(w.hour, w.minute, w.second, 0);

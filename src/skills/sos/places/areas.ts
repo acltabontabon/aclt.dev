@@ -10,7 +10,7 @@ import type { Shape } from "./shapes";
  * Loading one teaches places.ts the names in it.
  */
 
-export interface AreaPlace extends Shape {
+interface AreaPlace extends Shape {
   name: string;
   level: Level;
 }

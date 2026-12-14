@@ -40,14 +40,14 @@ export const ROLES: Role[] = ["shade", "wall", "rim", "band", "broth", "noodle",
 export type Tone = 0 | 1 | 2;
 
 /** A dotted line through `points` (x, y, x, y, …). */
-export interface Stroke {
+interface Stroke {
   role: Role;
   tone: Tone;
   points: number[];
 }
 
 /** A loose dot: shading, the broth, a bubble. */
-export interface Speck {
+interface Speck {
   x: number;
   y: number;
   role: Role;

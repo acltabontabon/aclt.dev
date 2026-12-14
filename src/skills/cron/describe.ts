@@ -5,12 +5,12 @@ import { dayRule, MACROS, type Cron, type Field, type FieldName, type Item } fro
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-export function ordinal(n: number): string {
+function ordinal(n: number): string {
   const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th";
   return `${n}${s}`;
 }
 
-export function joinList(items: string[], word = "and"): string {
+function joinList(items: string[], word = "and"): string {
   if (items.length <= 1) return items[0] ?? "";
   return `${items.slice(0, -1).join(", ")} ${word} ${items[items.length - 1]}`;
 }
@@ -37,7 +37,7 @@ const UNIT: Partial<Record<FieldName, [string, string]>> = {
 };
 
 /** One item, as a phrase: "every 15 minutes", "Monday through Friday", "the last day of the month". */
-export function itemPhrase(field: FieldName, item: Item): string {
+function itemPhrase(field: FieldName, item: Item): string {
   const [one, many] = UNIT[field] ?? ["", ""];
   switch (item.kind) {
     case "all":

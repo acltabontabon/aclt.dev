@@ -35,7 +35,7 @@ export interface Thinking {
 export const EMPTY: Thinking = { entries: [], asked: [], prompt: null, path: null, ending: null, conclusion: "", next: 1 };
 
 export const MAX_TEXT = 12_000;
-export const MAX_ENTRIES = 80;
+const MAX_ENTRIES = 80;
 
 export type Action =
   | { type: "write"; text: string }

@@ -4,7 +4,7 @@
  * different input says so instead of freezing the page.
  */
 
-export type EditType = "equal" | "delete" | "insert";
+type EditType = "equal" | "delete" | "insert";
 
 /** One step of an edit script: indices into a (delete/equal) and b (insert/equal). */
 export interface Edit {
@@ -112,7 +112,7 @@ export interface Segment {
   changed: boolean;
 }
 
-export interface Row {
+interface Row {
   type: EditType;
   /** 1-based line numbers. */
   aLine?: number;
