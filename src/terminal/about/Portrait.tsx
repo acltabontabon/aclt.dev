@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PORTRAIT } from "../art/portrait";
-import { MOOD_BIAS, type Medium } from "./portrait-core";
+import { MOOD_BIAS } from "./portrait-core";
 import type { Engraving } from "./engraving";
 import s from "./about.module.css";
 
@@ -10,8 +10,7 @@ export type Expression = keyof typeof MOOD_BIAS;
  * The self-portrait. Before any script runs (and for anyone without one) it is
  * the photo as a small grid of characters, drawn in the HTML. Once the page is
  * alive the engraving (engraving.ts, a lazy chunk) takes over on a canvas and
- * resolves from loose symbols into dots. The page owns which medium it is in,
- * so the caption can change it from the keyboard.
+ * comes up like a print, eyes first.
  */
 
 const COLS = PORTRAIT[0].length;
@@ -21,15 +20,14 @@ const SKIN_LIGHT = "##*+=-:.  ";
 const isHair = (cell: string) => cell >= "a" && cell <= "j";
 const levelOf = (cell: string) => (cell === "*" ? 9 : isHair(cell) ? cell.charCodeAt(0) - 97 : Number(cell));
 
-/** The photo as characters, thinning towards its lower edge. Deterministic, so the server and the browser agree. */
+/** The photo as characters. Deterministic, so the server and the browser agree. */
 function still(light: boolean): string {
   const lines: string[] = [];
   for (let y = 0; y < ROWS; y++) {
     let line = "";
-    const fall = y < ROWS * 0.88 ? 1 : Math.max(0, 1 - (y - ROWS * 0.88) / (ROWS * 0.12 + 1));
     for (let x = 0; x < COLS; x++) {
       const cell = PORTRAIT[y][x];
-      if (cell === " " || (fall < 1 && (x * 7919 + y * 104729) % 100 > fall * 100)) {
+      if (cell === " ") {
         line += " ";
         continue;
       }
@@ -42,21 +40,13 @@ function still(light: boolean): string {
   return lines.join("\n");
 }
 
-export default function Portrait({
-  medium,
-  expression = "neutral",
-  onCycle,
-}: {
-  medium: Medium;
-  expression?: Expression;
-  onCycle: () => void;
-}) {
+export default function Portrait({ expression = "neutral" }: { expression?: Expression }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<Engraving | null>(null);
   const [live, setLive] = useState(false);
-  const latest = useRef({ medium, expression, onCycle });
-  latest.current = { medium, expression, onCycle };
+  const latest = useRef(expression);
+  latest.current = expression;
 
   useEffect(() => {
     let dead = false;
@@ -66,9 +56,8 @@ export default function Portrait({
         const { Engraving, loadMap } = await import("./engraving");
         const map = await loadMap();
         if (dead || !root.current || !canvas.current) return;
-        const art = new Engraving(root.current, canvas.current, map, { onCycle: () => latest.current.onCycle() });
-        art.setMedium(latest.current.medium);
-        art.setBias(MOOD_BIAS[latest.current.expression]);
+        const art = new Engraving(root.current, canvas.current, map);
+        art.setBias(MOOD_BIAS[latest.current]);
         engine.current = art;
         setLive(true);
       } catch {
@@ -83,7 +72,6 @@ export default function Portrait({
     };
   }, []);
 
-  useEffect(() => engine.current?.setMedium(medium), [medium]);
   useEffect(() => engine.current?.setBias(MOOD_BIAS[expression]), [expression]);
 
   const dark = useMemo(() => still(false), []);
