@@ -50,6 +50,28 @@ export function parseLiteral(input: string): Literal {
   return { pattern: raw.slice(1), flags: "", rest: "" };
 }
 
+/**
+ * The pattern written as a JavaScript literal: every / outside a character
+ * class escaped, whatever came before it (`a//b` needs both, `\\/` is an escaped
+ * backslash and then a slash that still needs one).
+ */
+export function toLiteral(pattern: string, flags: string): string {
+  let out = "";
+  let inClass = false;
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i];
+    if (ch === "\\") {
+      out += ch + (pattern[i + 1] ?? "");
+      i++;
+      continue;
+    }
+    if (ch === "[") inClass = true;
+    else if (ch === "]") inClass = false;
+    out += ch === "/" && !inClass ? "\\/" : ch;
+  }
+  return `/${out || "(?:)"}/${flags}`;
+}
+
 /** Problems with a flags string, in words, or null when it's fine. */
 export function flagProblem(flags: string): string | null {
   const seen = new Set<string>();
@@ -201,6 +223,11 @@ function describeClass(body: string): string {
     let ch = inner[i];
     if (ch === "\\" && i + 1 < inner.length) {
       const e = inner[++i];
+      // inside a class \b is a backspace, not a word boundary
+      if (e === "b") {
+        parts.push("backspace");
+        continue;
+      }
       if (ESCAPES[e]) {
         parts.push(ESCAPES[e].replace(/^an? /, ""));
         continue;

@@ -81,7 +81,8 @@ export class Earth {
       this.inks = resolveInks(this.root);
       this.resize(true);
     });
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+    // the theme is the one thing that recolours the inks; `style` also changes with the on-screen keyboard (--keyboard), which must not rebuild the canvas
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     this.cleanups.push(
       () => resize.disconnect(),
       () => theme.disconnect(),

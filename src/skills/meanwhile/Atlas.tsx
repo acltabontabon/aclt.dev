@@ -176,15 +176,17 @@ export const Atlas = memo(function Atlas({ instant, lon0, spots, pointed, onPoin
     }
     if (event.pointerType === "mouse") setHover({ x: p.x, y: p.y });
   };
-  const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>, cancelled = false) => {
     const d = drag.current;
     drag.current = null;
     if (!d) return;
+    // a cancelled touch (the page took it to scroll) is not a click
     if (d.moved) {
       setDragging(false);
       onScrub(0, "end");
       return;
     }
+    if (cancelled) return;
     // a click: add the city under the pointer, if there is one close by
     const p = local(event);
     const { lat, lon } = unproject(p.x, p.y, lon0);
@@ -208,8 +210,8 @@ export const Atlas = memo(function Atlas({ instant, lon0, spots, pointed, onPoin
         onKeyDown={onKey}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerUp={(event) => onPointerUp(event)}
+        onPointerCancel={(event) => onPointerUp(event, true)}
         onPointerLeave={() => setHover(null)}
       >
         <canvas ref={canvas} className={c.earth} aria-hidden="true" />

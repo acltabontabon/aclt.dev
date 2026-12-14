@@ -1,4 +1,4 @@
-import { canonicalZone } from "./zones";
+import { canonicalZone, sameZone } from "./zones";
 
 /**
  * Places a visitor is likely to type, mapped to IANA zones. Curated, small,
@@ -243,7 +243,7 @@ export function findPlace(text: string): Place | undefined {
 
 /** A place for a zone, named after a city in it if there is one. */
 export function placeForZone(zone: string): Place {
-  const city = CITIES.find((c) => c.zone === zone);
+  const city = CITIES.find((c) => sameZone(c.zone, zone));
   if (city) return cityPlace(city);
   return { label: zone, zone, key: zone };
 }

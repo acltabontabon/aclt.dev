@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CITIES, findPlace } from "../timezone/cities";
-import { wallTime, type Wall } from "../timezone/zones";
+import { sameZone, wallTime, type Wall } from "../timezone/zones";
 import { COORDS, nearestCity } from "./coords";
 import { decodeLand, isLand } from "./land-mask";
 import { arrange, cleanSettings, Clockwork, DEFAULTS, leastBad, nextWindow, nudge, readOpening, readTyped, stateOfWall, stampInstant, verdict, type Settings } from "./moment";
@@ -252,5 +252,24 @@ describe("the words", () => {
     expect(fromNow(10 * 86_400_000, 0)).toBe("in 10 days");
     expect(fromNow(0, 2 * 3_600_000)).toBe("2 hours ago");
     expect(sunLine(sunNear(at("2026-12-14T11:00:00Z"), 78.22, 15.65), (ms) => wallTime("Europe/Oslo", ms))).toBe("no sunrise today");
+  });
+
+  it("says a single minute in the singular", () => {
+    expect(span(60_000)).toBe("a minute");
+    expect(fromNow(61_000, 0)).toBe("in a minute");
+  });
+
+  it("doesn't mistake Object.prototype names for a mode word", () => {
+    expect(readOpening(["constructor"])).toMatchObject({ mode: undefined, unknown: ["constructor"] });
+  });
+
+  it("knows the visitor's zone under its old name", () => {
+    // browsers say Asia/Calcutta where the city list says Asia/Kolkata
+    expect(sameZone("Asia/Calcutta", "Asia/Kolkata")).toBe(true);
+    expect(sameZone("Asia/Manila", "Asia/Kolkata")).toBe(false);
+    expect(sameZone("Not/AZone", "Asia/Kolkata")).toBe(false);
+    const spots = arrange([place("Manila"), place("Mumbai")], "Asia/Calcutta");
+    expect(spots.map((s) => s.place.label)).toEqual(["Mumbai", "Manila"]);
+    expect(spots[0].here).toBe(true);
   });
 });

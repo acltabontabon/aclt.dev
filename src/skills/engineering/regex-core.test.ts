@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collect, compile, explain, flagProblem, groupNames, parseLiteral } from "./regex-core";
+import { collect, compile, explain, flagProblem, groupNames, parseLiteral, toLiteral } from "./regex-core";
 
 describe("regex: reading the literal", () => {
   it("splits /pattern/flags and keeps the rest as test text", () => {
@@ -82,5 +82,22 @@ describe("regex: explanation", () => {
 
   it("nests group contents one level deeper", () => {
     expect(explain("(a)").map((t) => t.depth)).toEqual([0, 1, 0]);
+  });
+
+  it("writes the literal with every slash outside a class escaped", () => {
+    expect(toLiteral("a//b", "g")).toBe("/a\\/\\/b/g");
+    expect(toLiteral("^/", "")).toBe("/^\\//");
+    expect(toLiteral("a\\/b", "")).toBe("/a\\/b/");
+    expect(toLiteral("a\\\\/b", "")).toBe("/a\\\\\\/b/");
+    expect(toLiteral("[/]+", "")).toBe("/[/]+/");
+    expect(toLiteral("", "")).toBe("/(?:)/");
+    // and it reads back as the same pattern
+    for (const p of ["a//b", "a\\\\/b", "[/]+/x", "\\d/\\d"]) expect(parseLiteral(toLiteral(p, "g"))).toMatchObject({ pattern: expect.any(String), flags: "g" });
+    expect(new RegExp(parseLiteral(toLiteral("a//b", "")).pattern).test("a//b")).toBe(true);
+  });
+
+  it("calls \\b in a class a backspace, not a boundary", () => {
+    expect(explain("[\\b]").map((t) => t.meaning)).toEqual(["one of: backspace"]);
+    expect(explain("\\b").map((t) => t.meaning)).toEqual(["a word boundary"]);
   });
 });

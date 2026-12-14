@@ -3,7 +3,7 @@ import { useBlock } from "@/terminal/context";
 import { Cmd, Next, Section } from "@/terminal/present";
 import type { SkillViewProps } from "../catalog";
 import { Button, CopyButton, Flavor, Note, TextField, Toggle, Toolbar } from "../ui";
-import { compile, explain, FLAG_INFO, FLAGS, parseLiteral, type Match, type MatchResult } from "./regex-core";
+import { compile, explain, FLAG_INFO, FLAGS, parseLiteral, toLiteral, type Match, type MatchResult } from "./regex-core";
 import type { RegexRequest, RegexResponse } from "./regex.worker";
 import k from "../skills.module.css";
 import e from "./engineering.module.css";
@@ -179,7 +179,7 @@ export default function RegexView({ args }: SkillViewProps) {
 
   const current = run.status !== "waiting" && run.key === key ? run : null;
   const tokens = useMemo(() => (depth >= 1 && compiled.ok ? explain(pattern, flags) : []), [depth, compiled.ok, pattern, flags]);
-  const literal = `/${pattern.replace(/(^|[^\\])\//g, "$1\\/")}/${flags}`;
+  const literal = toLiteral(pattern, flags);
 
   return (
     <>

@@ -7,7 +7,14 @@
 export type Unit = "s" | "ms" | "us" | "ns";
 
 export const UNIT_NAME: Record<Unit, string> = { s: "seconds", ms: "milliseconds", us: "microseconds", ns: "nanoseconds" };
-const PER_MS: Record<Unit, number> = { s: 1000, ms: 1, us: 1 / 1000, ns: 1 / 1e6 };
+/** Divides, never multiplies by 1/1000 or 1/1e6: those are inexact, and 1750028617698000000 ns would read as …697.9998 ms. */
+const MS_PER: Record<Unit, (value: number) => number> = { s: (v) => v * 1000, ms: (v) => v, us: (v) => v / 1000, ns: (v) => v / 1e6 };
+
+/** Within a microsecond of a whole millisecond is that millisecond: a Date truncates, so …697.9998 would lose one. */
+function snapMs(ms: number): number {
+  const whole = Math.round(ms);
+  return Math.abs(ms - whole) < 0.0005 ? whole : ms;
+}
 
 /** The largest instant a JavaScript Date can hold: ±100,000,000 days. */
 const MAX_MS = 8.64e15;
@@ -81,7 +88,7 @@ function parseNumber(raw: string, m: RegExpExecArray): Parsed {
     units = digits >= 15 ? ["s", "ms", "us", "ns"] : ["s", "ms"];
     why = `${digits} digit${digits === 1 ? "" : "s"}: could be more than one unit. 10 digits would be seconds, 13 milliseconds. Add s or ms to say which.`;
   }
-  const readings = units.map((unit) => ({ unit, ms: value * PER_MS[unit] })).filter((r) => inRange(r.ms));
+  const readings = units.map((unit) => ({ unit, ms: snapMs(MS_PER[unit](value)) })).filter((r) => inRange(r.ms));
   if (readings.length === 0) {
     return { kind: "error", raw, message: `Out of range in every unit I know. A date can be at most ±${MAX_MS.toExponential(2)} ms from 1970.` };
   }
@@ -106,7 +113,8 @@ function parseIso(raw: string, noOffset: NoOffset): Parsed | null {
 
   if (month < 1 || month > 12) return { kind: "error", raw, message: `There is no month ${month}.` };
   const dim = new Date(Date.UTC(2000, month, 0)).getUTCDate();
-  const leap = new Date(Date.UTC(year, 1, 29)).getUTCDate() === 29;
+  // arithmetic, not Date.UTC: that maps the years 0–99 to 1900–1999, and year 0 is a leap year
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
   const maxDay = month === 2 ? (leap ? 29 : 28) : dim;
   if (day < 1 || day > maxDay) return { kind: "error", raw, message: `${ys}-${mos} has ${maxDay} days, not ${day}.` };
   if (hour > 24 || (hour === 24 && (minute > 0 || second > 0 || millis > 0))) return { kind: "error", raw, message: `${hs}:${mis} isn't a time of day.` };

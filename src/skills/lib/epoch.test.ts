@@ -109,4 +109,29 @@ describe("epoch: formatting", () => {
     expect(secondsOf(1500)).toBe("1.5");
     expect(secondsOf(2000)).toBe("2");
   });
+
+  it("reads a whole millisecond in nanoseconds as that millisecond", () => {
+    // ns × (1/1e6) gave …697.9998, which a Date truncates to the millisecond before
+    for (const ms of [1750028617698, 1732217569633, 1784890536725]) {
+      const p = parseInput(`${ms}000000ns`);
+      if (p.kind !== "number") throw new Error("not a number");
+      expect(Math.trunc(p.readings[0].ms)).toBe(ms);
+    }
+    const us = parseInput("1750028617698000us");
+    if (us.kind !== "number") throw new Error("not a number");
+    expect(us.readings[0].ms).toBe(1750028617698);
+  });
+
+  it("keeps real fractions of a millisecond", () => {
+    const p = parseInput("1750028617698500000ns");
+    if (p.kind !== "number") throw new Error("not a number");
+    expect(p.readings[0].ms).toBeCloseTo(1750028617698.5, 1);
+  });
+
+  it("knows year 0 was a leap year", () => {
+    expect(parseInput("0000-02-29")).toMatchObject({ kind: "date" });
+    expect(parseInput("0001-02-29")).toMatchObject({ kind: "error" });
+    expect(parseInput("1900-02-29")).toMatchObject({ kind: "error" });
+    expect(parseInput("2000-02-29")).toMatchObject({ kind: "date" });
+  });
 });

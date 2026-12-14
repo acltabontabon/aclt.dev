@@ -213,7 +213,8 @@ export class PondArt {
     });
     seen.observe(root);
     const theme = new MutationObserver(() => this.paint());
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+    // the theme is the one thing that recolours the inks; `style` also changes with the on-screen keyboard (--keyboard), which must not rebuild the canvas
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const onVisibility = () => {
       this.visible = document.visibilityState !== "hidden";
       this.wake();

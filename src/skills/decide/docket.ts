@@ -121,8 +121,10 @@ export function readArgs(args: readonly string[]): Start {
   let word: Mode | "dice" | "coin" | "yes" | undefined;
 
   const first = /^(\S+)\s*([\s\S]*)$/.exec(text);
-  if (first && MODE_WORDS[first[1].toLowerCase()]) {
-    word = MODE_WORDS[first[1].toLowerCase()];
+  // own keys only: "constructor" is a name a developer may well want to decide about
+  const modeWord = first?.[1].toLowerCase();
+  if (first && modeWord && Object.hasOwn(MODE_WORDS, modeWord)) {
+    word = MODE_WORDS[modeWord];
     text = first[2].trim();
   }
 

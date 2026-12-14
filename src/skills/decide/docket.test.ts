@@ -99,4 +99,11 @@ describe("readArgs", () => {
     expect(readArgs(["dice", "d20"]).names).toHaveLength(20);
     expect(readArgs(["dice", "nonsense"]).note).toMatch(/d6/);
   });
+
+  it("doesn't mistake names on Object.prototype for a mode word", () => {
+    // "constructor" is all lower case, so it used to find Object's own constructor
+    const s = readArgs(["constructor", "vs", "prototype"]);
+    expect(s).toMatchObject({ mode: "one", names: ["constructor", "prototype"], run: true });
+    expect(readArgs(["__proto__, toString"])).toMatchObject({ mode: "one", names: ["__proto__", "toString"] });
+  });
 });

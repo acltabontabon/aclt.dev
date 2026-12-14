@@ -59,9 +59,28 @@ function isValidZone(zone: string): boolean {
 }
 
 /** The zone's canonical spelling ("asia/manila" → "Asia/Manila"), or undefined. */
+const canonical = new Map<string, string | undefined>();
+
 export function canonicalZone(zone: string): string | undefined {
-  if (!isValidZone(zone)) return undefined;
-  return new Intl.DateTimeFormat("en-US", { timeZone: zone }).resolvedOptions().timeZone;
+  if (canonical.has(zone)) return canonical.get(zone);
+  let name: string | undefined;
+  if (isValidZone(zone)) name = new Intl.DateTimeFormat("en-US", { timeZone: zone }).resolvedOptions().timeZone;
+  // typed names are unbounded: keep the cache from growing without limit
+  if (canonical.size > 500) canonical.clear();
+  canonical.set(zone, name);
+  return name;
+}
+
+/**
+ * Whether two names are the same zone. Browsers report the visitor's zone by
+ * an old alias ("Asia/Calcutta", "Asia/Saigon") where the list of cities
+ * has the current one ("Asia/Kolkata"), so names are compared as Intl
+ * resolves them.
+ */
+export function sameZone(a: string, b: string): boolean {
+  if (a === b) return true;
+  const ca = canonicalZone(a);
+  return ca !== undefined && ca === canonicalZone(b);
 }
 
 /** The visitor's own zone. Only call after mounting. */

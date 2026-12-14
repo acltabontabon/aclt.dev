@@ -129,7 +129,7 @@ export function offsetFrom(minutesAhead: number): string {
 /** "15 minutes", "an hour", "1 h 30 min", "3 hours" */
 export function span(ms: number): string {
   const m = Math.round(Math.abs(ms) / MINUTE);
-  if (m < 60) return `${m} minutes`;
+  if (m < 60) return m === 1 ? "a minute" : `${m} minutes`;
   if (m === 60) return "an hour";
   if (m % 60 === 0) return `${m / 60} hours`;
   return `${Math.floor(m / 60)} h ${m % 60} min`;

@@ -2,7 +2,7 @@ import { parseInput, type Reading } from "../lib/epoch";
 import { isRecord } from "../lib/storage";
 import { findPlace, placeForZone, type Place } from "../timezone/cities";
 import { parseQuery, type ClockTime } from "../timezone/convert";
-import { DAY, MINUTE, resolveWall, wallDay, wallTime, type Resolution, type Wall } from "../timezone/zones";
+import { DAY, MINUTE, resolveWall, sameZone, wallDay, wallTime, type Resolution, type Wall } from "../timezone/zones";
 import { coordsOf } from "./coords";
 
 /**
@@ -76,7 +76,7 @@ export function arrange(places: Place[], hereZone: string | null, lead = false):
   const unique = places.filter((p, i) => places.findIndex((q) => q.key === p.key) === i);
   const spots = unique.map((p) => spotOf(p));
   if (!hereZone) return spots;
-  const mine = spots.findIndex((s) => s.place.zone === hereZone);
+  const mine = spots.findIndex((s) => sameZone(s.place.zone, hereZone));
   if (mine >= 0) {
     spots[mine].here = true;
     // the typed place keeps the lead; otherwise the visitor's comes first
@@ -247,7 +247,8 @@ const STAMP = /^(-?\d{9,19}(\.\d+)?\s*(s|ms|us|µs|ns)?|\d{4}-\d{2}-\d{2}T\S+)$/
 export function readOpening(args: readonly string[]): Opening {
   let words = args.join(" ").trim().split(/\s+/).filter(Boolean);
   let mode: Mode | undefined;
-  const first = MODE_WORDS[words[0]?.toLowerCase() ?? ""];
+  const head = words[0]?.toLowerCase() ?? "";
+  const first = Object.hasOwn(MODE_WORDS, head) ? MODE_WORDS[head] : undefined;
   if (first) {
     if (first !== "plain") mode = first;
     words = words.slice(1);

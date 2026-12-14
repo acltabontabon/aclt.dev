@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toDay } from "../lib/days";
-import { findPlace, readPlaces } from "./cities";
+import { findPlace, placeForZone, readPlaces } from "./cities";
 import { parseQuery, parseTime } from "./convert";
 import { dayMapper, formatOffset, offsetMinutes, resolveWall, transitionWalls, wallDay, wallTime } from "./zones";
 
@@ -144,5 +144,10 @@ describe("converting", () => {
   it("keeps the wall clock right far from today", () => {
     expect(wallTime("UTC", 0).year).toBe(1970);
     expect(wallTime("Asia/Tokyo", Date.parse("2099-12-31T15:00:00Z"))).toMatchObject({ year: 2100, month: 1, day: 1, hour: 0 });
+  });
+
+  it("finds a city for a zone's old name", () => {
+    expect(placeForZone("Asia/Calcutta").zone).toBe("Asia/Kolkata");
+    expect(placeForZone("Asia/Saigon").label).toBe("Ho Chi Minh City");
   });
 });
