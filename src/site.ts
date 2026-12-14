@@ -9,6 +9,8 @@ export const site = {
   description:
     "after hours: useful things, questionable experiments, contraband and entirely unnecessary distractions. Free open-source software, coping mechanisms that run in your browser, and a bowl of noodles somewhere.",
   url: "https://aclt.dev",
+  /** This site's own repository, which the public record calls aclt.dev. */
+  repo: "acltabontabon/acltabontabon.github.io",
   // mail still lives on the old domain
   email: "me@acltabontabon.com",
   social: {

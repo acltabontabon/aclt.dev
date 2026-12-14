@@ -16,18 +16,16 @@ topics:
     match: [noodle, noodles, ramen, broth, eat, food, hungry]
     lines:
       - An Asian man who codes to eat noodles.
-      - And yes, there are noodles. A recurring dependency.
+      - Games, podcasts, one more Reddit thread. And noodles.
     sources:
       - { label: about, command: /about }
 
   - id: architecture
-    title: On software architecture
-    match: [architecture, software architecture, architect, architectural, design, system, systems, distributed, diagram, diagrams, breaks, think, thinking, philosophy, approach, principles, fundamentals, complexity, complicated]
+    title: What the work is made of
+    match: [architecture, software architecture, architect, architectural, design, system, systems, distributed, diagram, diagrams, backend, day job, work, java, spring, kafka, kubernetes, aws]
     lines:
-      - I like to understand the problem before I pick a tool.
-      - Then I ask what happens when it breaks, and whether any of it needs to be this complicated.
-      - I'd rather get the fundamentals right than keep up with whatever is fashionable.
-      - It's mostly Java and Spring Boot, with AWS and Kubernetes in the mix, but the stack matters less than the trade-offs.
+      - "By day, a backend engineer: Java, Spring Boot, AWS, Kafka, Kubernetes."
+      - That code is private. The public code, after hours, is a different mix, and /about shows it from GitHub.
       - Draft Canvas exists for the moment a meeting needs a diagram. Architecture at meeting speed.
     sources:
       - { label: about, command: /about }
@@ -35,32 +33,30 @@ topics:
 
   - id: builds
     title: Why so many things
-    match: [build, built, building, many, rabbit, hole, annoy, annoyed, annoying, annoys, side project, side projects, why do you build]
+    match: [build, built, building, many, rabbit, hole, side project, side projects, why do you build, after hours, evidence, github, commits, activity, lately]
     lines:
-      - Most of the things I build started as something that annoyed me.
-      - Explaining a system takes too much effort, so there is Draft Canvas. "It should handle the load" isn't a number, so there is Vortex. Computers leave stuff everywhere, so there is Scuttle.
-      - The rest started the same way, or as a rabbit hole I had no business entering.
-      - There is always one more side project. Famous last words.
+      - aclt.dev is a small corner of the internet for the things I make after hours.
+      - "The evidence is on /about, read from GitHub: a year of public commits at the time of day they were written, and what was released lately."
+      - Everything released is in /contraband.
     sources:
       - { label: about, command: /about }
       - { label: contraband, command: /contraband }
 
   - id: site
     title: What aclt.dev is
-    match: [aclt, aclt.dev, crisgpt, website, corner, internet, business model, language model, llm, ai, chatbot, generated]
+    match: [aclt, aclt.dev, crisgpt, website, corner, internet, language model, llm, ai, chatbot, generated]
     lines:
-      - aclt.dev is a small corner of the internet for the things I make after hours. Useful things, questionable experiments, no particular business model.
-      - CrisGPT is how you get around it. It isn't a language model; it looks things up in this site, and says so when they aren't here.
-      - Nothing is generated. What you type is matched against this site's own content by hand-written rules, and if the answer isn't here, it says so.
+      - aclt.dev is a small corner of the internet for the things I make after hours.
+      - CrisGPT, the thing answering you, isn't a language model. It looks things up on this site, and says so when they aren't here.
+      - Nothing is generated. What you type is matched against this site's own content by hand-written rules.
     sources:
       - { label: about, command: /about }
       - { label: what it keeps, command: /privacy }
 
   - id: off-hours
-    title: Away from the keyboard
+    title: Outside production
     match: [hobby, hobbies, games, gaming, gamer, play, fun, weekend, podcast, podcasts, reddit, steam, interests, outside]
     lines:
-      - Games, podcasts, one more Reddit thread.
-      - Sometimes Steam, "for a few minutes." That remains an unreliable estimate.
+      - Games, podcasts, one more Reddit thread. And noodles.
     sources:
       - { label: about, command: /about }

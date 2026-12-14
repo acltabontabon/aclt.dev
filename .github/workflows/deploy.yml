@@ -4,10 +4,11 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
-  # Browsers read new releases from GitHub themselves; a weekly rebuild only
-  # keeps the first-visit snapshot (scripts/github.mjs) from getting old.
+  # Browsers read new releases from GitHub themselves; a daily rebuild keeps
+  # the first-visit snapshot (scripts/github.mjs) and /about's public record
+  # (scripts/footprint.mjs, build-time only) from getting old.
   schedule:
-    - cron: "17 3 * * 1"
+    - cron: "17 19 * * *"
 
 permissions:
   contents: read
@@ -23,9 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # content (in check and build) snapshots the projects' public GitHub
-      # releases (scripts/github.mjs) as a first-visit fallback; browsers
-      # refresh them on their own, so a new release needs no rebuild. The
-      # token only raises the API rate limit.
+      # releases (scripts/github.mjs) as a first-visit fallback, and /about's
+      # public record (scripts/footprint.mjs). The token only raises the API
+      # rate limit; it reads public data and never reaches the output.
       GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7

@@ -183,9 +183,10 @@ function Composition({
           {stage === "payday" ? (
             <>
               <p className={c.payword}>Payday.</p>
-              <p className={c.after}>
+              {/* a div: the clock is a paragraph of its own */}
+              <div className={c.after}>
                 Next, {shortDate(next.day)}: <Clock to={cycle.nextAt} compact onArrive={onArrive} />
-              </p>
+              </div>
             </>
           ) : (
             <Clock to={cycle.nextAt} onArrive={onArrive} />

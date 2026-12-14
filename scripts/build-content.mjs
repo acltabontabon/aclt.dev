@@ -7,6 +7,9 @@
 //   generated/profile.json      content/profile.yml
 //   generated/github.json       the release snapshot (scripts/github.mjs)
 //   generated/github-notes.json release notes, loaded only when asked for
+//   generated/footprint.json    my public GitHub record for /about (scripts/footprint.mjs):
+//                               loaded by the page only when it draws the year
+//   generated/footprint-summary.json  what /about says about it, read up front
 //
 // None of yaml/zod/sharp ever reaches the client bundle.
 import fs from "node:fs";
@@ -17,7 +20,10 @@ import { parse } from "yaml";
 import { contrabandEntry, profileFile } from "./schema.mjs";
 import { publicFile, screenshotGrid } from "./ascii.mjs";
 import { snapshot } from "./github.mjs";
+import { footprint } from "./footprint.mjs";
 import { repoOf } from "../src/github/facts.ts";
+import { summarize } from "../src/github/footprint.ts";
+import { site } from "../src/site.ts";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CONTENT_DIR = path.join(ROOT, "content");
@@ -75,6 +81,7 @@ function readJson(file) {
   }
 }
 const previous = readJson("github.json");
+const previousFootprint = readJson("footprint.json");
 const previousNotes = readJson("github-notes.json") ?? {};
 if (previous?.repos) {
   for (const [key, entry] of Object.entries(previous.repos)) {
@@ -100,3 +107,9 @@ for (const [key, entry] of Object.entries(facts.repos)) {
 }
 fs.writeFileSync(path.join(OUT_DIR, "github.json"), JSON.stringify(facts));
 fs.writeFileSync(path.join(OUT_DIR, "github-notes.json"), JSON.stringify(notes));
+
+// /about's public record: every public repository I own, not only /contraband's.
+const login = repoOf(`${site.social.github}/x`)?.split("/")[0];
+const record = await footprint(login, previousFootprint);
+fs.writeFileSync(path.join(OUT_DIR, "footprint.json"), JSON.stringify(record));
+fs.writeFileSync(path.join(OUT_DIR, "footprint-summary.json"), JSON.stringify(summarize(record)));

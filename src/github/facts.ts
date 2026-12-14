@@ -132,7 +132,7 @@ function clean(value: string): string {
  * and tags that are not versions ("updater-channels") are left out. Sorted
  * by when each was published, not by GitHub's own "latest" flag.
  */
-export function parseReleases(json: unknown): Release[] {
+export function parseReleases(json: unknown, keep = KEEP_RELEASES): Release[] {
   if (!Array.isArray(json)) return [];
   const releases: Release[] = [];
   for (const item of json.slice(0, 100)) {
@@ -160,7 +160,7 @@ export function parseReleases(json: unknown): Release[] {
   releases.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const stable = releases.find((r) => !r.prerelease);
   const preview = releases.find((r) => r.prerelease);
-  return releases.slice(0, KEEP_RELEASES).map((r) => (r === stable || r === preview ? r : { ...r, notes: undefined }));
+  return releases.slice(0, keep).map((r) => (r === stable || r === preview ? r : { ...r, notes: undefined }));
 }
 
 function trimNotes(body: string): string {

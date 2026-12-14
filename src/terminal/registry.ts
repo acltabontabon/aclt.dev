@@ -203,7 +203,7 @@ const list: CommandDef[] = [
     seo: () => ({
       title: "About",
       path: "/about",
-      description: `${site.name}: a backend engineer who builds useful things after hours and codes to eat noodles.`,
+      description: `${site.name}: a backend engineer in the Philippines, and a year of public commits, releases and side projects, read from GitHub.`,
     }),
     wide: true,
     plain: true,
