@@ -34,6 +34,11 @@
     outline: none;
   }
 
+  /* /about is a composition, not a column: on a big screen it takes more of it */
+  &:has([data-about]) {
+    max-width: min(100%, calc(160ch + 2 * var(--pad)));
+  }
+
   /* The welcome on its own: it and the prompt sit together, a little above the middle. */
   .terminal[data-stage="welcome"] & {
     flex: 0 0 auto;
@@ -576,134 +581,6 @@
   text-align: center;
 }
 
-.portrait {
-  position: relative;
-  display: block;
-  font-size: 0.4rem;
-  line-height: 1.2;
-  user-select: none;
-}
-
-/*
- * On the first load the prerendered portrait waits, hidden, for the page to
- * come alive and draw it from scattered characters (Portrait.tsx). If that
- * takes too long it simply appears. :root[data-motion] is set by the inline
- * script in index.html, so without JavaScript nothing is ever hidden.
- */
-@media (prefers-reduced-motion: no-preference) {
-  :global(:root[data-motion]) .portrait[data-assemble]:not([data-live]) {
-    visibility: hidden;
-    animation: appear 0s 2.2s forwards;
-  }
-}
-
-@keyframes appear {
-  to {
-    visibility: visible;
-  }
-}
-
-.portraitLayer {
-  margin: 0;
-  font: inherit;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
-  white-space: pre;
-}
-
-.portraitHair {
-  position: absolute;
-  inset: 0;
-  color: var(--hair);
-}
-
-.portraitSkin {
-  position: relative;
-  color: var(--fg);
-}
-
-/* nodded off: left alone for a few minutes */
-.portraitZ {
-  position: absolute;
-  top: 8%;
-  right: -1ch;
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  letter-spacing: 0.3em;
-  animation: doze 3.2s ease-in-out infinite;
-}
-
-@keyframes doze {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 0.9;
-    transform: translateY(-0.4rem);
-  }
-}
-
-.onLight {
-  display: none;
-}
-
-:global(:root[data-theme="paper"]) .onDark {
-  display: none;
-}
-
-:global(:root[data-theme="paper"]) .onLight {
-  display: block;
-}
-
-/* ───────── about: the portrait lives here now ───────── */
-
-/*
- *   portrait   │ Alvin Cris Tabontabon
- *   (dissolves │ A self-portrait, in the margins.
- *    downward) │ An Asian man who codes to eat noodles.
- *              │ Think it through. Then act.
- */
-.aboutHead {
-  --art-w: clamp(11rem, 19vw, 16rem);
-  display: grid;
-  grid-template-columns: var(--art-w) minmax(0, 1fr);
-  align-items: center;
-  gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
-  margin-bottom: 1rem;
-}
-
-.aboutArt {
-  margin: 0;
-  container-type: inline-size;
-
-  /* 84 columns at 0.6em fill the column */
-  & .portrait {
-    font-size: max(4px, calc(100cqi / 50.4));
-  }
-}
-
-.aboutIntro {
-  min-width: 0;
-}
-
-.tagline {
-  margin-top: 0.75rem;
-  color: var(--fg-2);
-}
-
-/* the signature, said quietly */
-.motto {
-  margin-top: 0.2rem;
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-
-  & span {
-    color: var(--accent);
-  }
-}
-
 /* ───────── github facts ───────── */
 
 .version {
@@ -1159,33 +1036,6 @@ a.itemMeta {
   font-size: var(--fs-s);
 }
 
-/* ───────── about ───────── */
-
-.statements {
-  display: grid;
-  gap: 1.75rem;
-  margin-top: 1.5rem !important;
-}
-
-.statement {
-  & h3 {
-    font-size: 1.3rem;
-    letter-spacing: -0.035em;
-
-    & em {
-      color: var(--accent);
-      font-weight: 500;
-    }
-  }
-
-  & p {
-    max-width: 72ch;
-    margin-top: 0.35rem;
-    padding-left: 2ch;
-    border-left: 1px solid var(--line);
-  }
-}
-
 /* ───────── help, settings ───────── */
 
 .helpList {
@@ -1265,17 +1115,6 @@ a.itemMeta {
 
   .featureShot {
     max-width: 26rem;
-  }
-}
-
-/* a phone: the portrait on top, then the words */
-@media (max-width: 44rem) {
-  .aboutHead {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .aboutArt {
-    width: min(100%, 13rem);
   }
 }
 

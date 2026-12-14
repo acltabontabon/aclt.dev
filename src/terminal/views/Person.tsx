@@ -2,100 +2,11 @@ import { latestShipped } from "@/github/facts";
 import { useGithub } from "@/github/state";
 import { site } from "@/site";
 import { inProgress, profile, projectOf, projects, REPO_NAMES, shortUrl } from "../content";
-import Portrait from "../Portrait";
 import { Aside, Cmd, Depth, Ext, KV, Lead, Next, P, Section, Title } from "../present";
-import { useBlock, useTerminal } from "../context";
+import { useBlock } from "../context";
 import s from "../terminal.module.css";
 import { Provenance, Version } from "./github";
 import { day } from "./release-facts";
-
-/**
- * The person behind the place: the portrait, the name and the motto live
- * here now, so the welcome can be about what there is to do.
- */
-export function AboutView() {
-  const { mood, prefs } = useTerminal();
-  const expression = mood !== "neutral" ? mood : prefs.effort === "forbidden" ? "wide" : "neutral";
-  return (
-    <>
-      <div className={s.aboutHead}>
-        <figure className={s.aboutArt}>
-          <Portrait expression={expression} assemble idle />
-        </figure>
-        <div className={s.aboutIntro}>
-          <Title kicker={site.name}>A self-portrait, in the margins.</Title>
-          <p className={s.tagline}>{site.tagline}.</p>
-          <p className={s.motto}>
-            Think it through. Then <span>act.</span>
-          </p>
-        </div>
-      </div>
-      <div className={s.statements}>
-        <section className={s.statement}>
-          <h3>
-            I build <em>useful things.</em>
-          </h3>
-          <Depth min={1}>
-            <p>
-              Useful to someone. Usually me, at first. <Cmd to="/contraband draft-canvas">Draft Canvas</Cmd> for a diagram to
-              explain. <Cmd to="/contraband vortex">Vortex</Cmd> for a service to test.{" "}
-              <Cmd to="/contraband scuttle">Scuttle</Cmd> for a computer to clean.
-            </p>
-          </Depth>
-        </section>
-        <section className={s.statement}>
-          <h3>I care about how the pieces fit.</h3>
-          <Depth min={1}>
-            <p>
-              Mostly Java and Spring Boot, with AWS and Kubernetes in the mix. A fair amount of asking, “What happens if
-              this breaks?”
-            </p>
-          </Depth>
-        </section>
-        <section className={s.statement}>
-          <h3>
-            And yes, there are <em>noodles.</em>
-          </h3>
-          <Depth min={1}>
-            <p>
-              Games. Podcasts. One more Reddit thread. Sometimes Steam “for a few minutes.” That remains an unreliable
-              estimate.
-            </p>
-          </Depth>
-        </section>
-      </div>
-      <P>
-        A frequent <Cmd to="/contraband">tinkerer.</Cmd>
-      </P>
-      <Depth min={2}>
-        <KV
-          rows={[
-            { k: "role", v: "Backend engineer, maker of useful software" },
-            { k: "system prompt", v: "Think it through. Then act." },
-          ]}
-        />
-      </Depth>
-      <Aside topic="personal" />
-      <Depth min={1}>
-        <Section label="about this site">
-          <P dim>
-            {site.brand} is a small, independent place for software made after hours, out of curiosity.
-          </P>
-          <P dim>
-            CrisGPT is not a language model. Nothing is generated: what you type is matched against this site's own
-            content by hand-written rules, and if the answer isn't here, it says so. Release facts come from GitHub. The
-            coping mechanisms run in your browser. <Cmd to="/privacy">What it keeps</Cmd>.
-          </P>
-        </Section>
-      </Depth>
-      <Next>
-        <Cmd chip to="/contact" />
-        <Cmd chip to="/contraband" />
-        <Cmd chip to="why noodles?" />
-      </Next>
-    </>
-  );
-}
 
 /**
  * /now, kept honest: what GitHub says shipped and where the repositories have

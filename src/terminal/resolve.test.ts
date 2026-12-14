@@ -34,6 +34,8 @@ describe("resolve", () => {
     // the chips on /stack and /about
     expect(resolve("what do you think about software architecture?")).toEqual({ name: "topic", args: ["architecture"] });
     expect(resolve("why noodles?")).toEqual({ name: "topic", args: ["noodles"] });
+    expect(resolve("why do you build so many things?")).toEqual({ name: "topic", args: ["builds"] });
+    expect(resolve("what is aclt.dev?")).toEqual({ name: "topic", args: ["site"] });
     // and says so when the site has nothing on it
     expect(resolve("where have you worked?").name).toBe("fallback");
   });

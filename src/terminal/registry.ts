@@ -8,7 +8,8 @@ import { EFFORTS } from "./flavor/efforts";
 import { MODELS } from "./flavor/models";
 import { THEMES } from "./flavor/runtime";
 import type { CommandDef, ViewProps } from "./types";
-import { AboutView, ContactView, HireView, NowView, WhoamiView } from "./views/Person";
+import { AboutView } from "./about/About";
+import { ContactView, HireView, NowView, WhoamiView } from "./views/Person";
 import { WelcomeView } from "./views/Welcome";
 import { CONTRABAND_INTRO, ContrabandView, ContrabandItemView, HowView, StackView } from "./views/Contraband";
 import { RELEASES_INTRO, ReleasesView } from "./views/Releases";
@@ -202,8 +203,10 @@ const list: CommandDef[] = [
     seo: () => ({
       title: "About",
       path: "/about",
-      description: `A little about ${site.shortName} — software, side projects, and life away from the keyboard.`,
+      description: `${site.name}: a backend engineer who builds useful things after hours and codes to eat noodles.`,
     }),
+    wide: true,
+    plain: true,
     View: AboutView,
   },
   {

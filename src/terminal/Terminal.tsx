@@ -12,7 +12,7 @@ import { useFocusClock } from "@/skills/focus/clock";
 import { GithubProvider } from "@/github/provider";
 import { giftFragment, looksLikeGreeting } from "@/skills/greet/link";
 import { REPO_NAMES } from "./content";
-import type { Expression } from "./Portrait";
+import type { Expression } from "./about/Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
 import { WelcomeMenu } from "./views/Welcome";
 import { COMMANDS, fromPath, SECRETS } from "./registry";

@@ -19,9 +19,7 @@ export const MEDIUMS: readonly Medium[] = ["dots", "characters", "words"];
 export const WALL = 0;
 export const HAIR = 1;
 export const FACE = 2;
-/** Below the photo: dust that used to be the rest of the face. */
-export const DUST = 3;
-export type Kind = typeof WALL | typeof HAIR | typeof FACE | typeof DUST;
+export type Kind = typeof WALL | typeof HAIR | typeof FACE;
 
 /** The map's alpha says what each pixel is. */
 export function kindOfAlpha(alpha: number): Kind {
@@ -34,29 +32,38 @@ export const smoothstep = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/**
- * Interleaved gradient noise: a stable, fine-grained threshold for every dot.
- * Where a dot's density beats it, the dot is cut.
- */
-export function threshold(x: number, y: number): number {
-  const f = 0.06711056 * x + 0.00583715 * y;
-  const g = (f - Math.floor(f)) * 52.9829189;
-  return g - Math.floor(g);
+/** How many sizes a halftone dot comes in (0 is no dot at all). */
+export const LEVELS = 14;
+
+/** The size step of a dot for a density: area follows tone, as in a printed halftone. */
+export function level(d: number): number {
+  return Math.max(0, Math.min(LEVELS, Math.round(clamp01(d) * LEVELS)));
+}
+
+/** A dot's radius at a level, as a fraction of the lattice pitch. */
+export function radius(l: number): number {
+  return 0.58 * Math.sqrt(l / LEVELS);
 }
 
 /**
  * How much ink a point of the photo gets, 0–1. On a dark theme light is ink
  * (the forehead glows, the eyes are dark voids) and the hair is a faint grain
  * so its outline survives; on paper it is the other way round, as an engraving
- * would be: dark is dense.
+ * would be: dark is dense. The middle is stretched a little so the brows and
+ * the eyes stay crisp.
  */
 export function density(tone: number, kind: Kind, light: boolean): number {
   if (kind === WALL) return 0;
   const t = tone / 255;
   if (light) {
-    return kind === HAIR ? clamp01(0.6 + (1 - t) * 0.4) : clamp01((1 - t) * 0.96 + 0.05);
+    return kind === HAIR ? clamp01(0.62 + (1 - t) * 0.38) : clamp01(smoothstep(0.03, 0.9, 1 - t) * 0.72 + 0.03);
   }
-  return kind === HAIR ? clamp01(0.07 + t * 1.5) * 0.7 : clamp01(Math.pow(t, 1.12) * 1.06);
+  return kind === HAIR ? clamp01(0.06 + t * 1.2) * 0.22 : smoothstep(0.05, 0.98, Math.pow(t, 1.05)) * 0.6;
+}
+
+/** Characters carry less tone than dots: stretch the middle so a face still reads in them. */
+export function inkOf(m: number): number {
+  return Math.pow(clamp01((m - 0.08) / 0.9), 1.7);
 }
 
 /** The ramp glyph for a density. */
@@ -86,7 +93,7 @@ export interface Grid {
  * whole number of device pixels so the dots never blur.
  */
 export function gridFor(cssW: number, cssH: number, dpr: number): Grid {
-  const pitch = Math.min(3.3, Math.max(2.4, cssW / 360));
+  const pitch = Math.min(3.8, Math.max(2.8, cssW / 190));
   const half = Math.max(2, Math.round(pitch * dpr));
   const W = half * 2;
   const H = half * 4;
@@ -98,6 +105,8 @@ export function gridFor(cssW: number, cssH: number, dpr: number): Grid {
 export interface Placement {
   /** Device pixels per map pixel. */
   scale: number;
+  /** Device pixel column of the photo's left edge (negative when it is cropped at the sides). */
+  left: number;
   /** Device pixel row of the photo's top edge (negative when it runs off the top). */
   top: number;
   /** Device pixel row of the photo's bottom edge. */
@@ -110,37 +119,35 @@ export interface Placement {
  * The photo covers the box's width and sits on its floor, a trail of dust
  * beneath: the top of the head runs off the page, the eyes stay in view.
  */
-export function placement(grid: Grid, mapW: number, mapH: number, trailFrac = 0.17): Placement {
-  const scale = grid.width / mapW;
+export function placement(grid: Grid, mapW: number, mapH: number, cssW: number, trailFrac = cssW < 600 ? 0.18 : 0.22): Placement {
+  // on a narrow screen the face is brought closer, so the eyes are still the picture
+  const zoom = 1 + 0.46 * clamp01((720 - cssW) / 340);
+  const scale = (grid.width / mapW) * zoom;
   const trail = Math.round(grid.height * trailFrac);
   const bottom = grid.height - trail;
-  return { scale, top: bottom - mapH * scale, bottom, trail };
-}
-
-/** How present the picture is at a point of the box, 0–1: it thins out at the sides and at the top. */
-export function vignette(x: number, y: number, w: number, h: number): number {
-  const side = Math.min(smoothstep(0, w * 0.045, x), smoothstep(0, w * 0.045, w - x));
-  const top = smoothstep(0, h * 0.16, y);
-  return side * top;
+  return { scale, left: (grid.width - mapW * scale) / 2, top: bottom - mapH * scale, bottom, trail };
 }
 
 /**
- * The photo's own lower edge thins before the dust starts: `u` is how far
- * down the stretch between the lower lids and the bottom of the photo we are.
+ * How present the picture is at a point of the box, 0–1: it thins out at the
+ * edges that meet the page (`left`, `right`, `top` are fractions of the box).
+ * `ragged` (a noise value 0–1) tears the edge instead of trimming it.
  */
-export function floorFade(u: number): number {
-  return 1 - 0.55 * smoothstep(0, 1, u);
+export function edgeFade(x: number, y: number, w: number, h: number, edges: { left: number; right: number; top: number }, ragged = 0.5): number {
+  const side = Math.min(edges.left > 0 ? smoothstep(0, w * edges.left, x) : 1, edges.right > 0 ? smoothstep(0, w * edges.right, w - x) : 1);
+  const top = edges.top > 0 ? smoothstep(0, h * edges.top, y) : 1;
+  const v = side * top;
+  return clamp01(v + (ragged - 0.5) * 0.9 * Math.sin(Math.PI * v));
 }
 
-/** How far down a column's dust falls, as a fraction of the trail, 0.15–1. */
-export function dustLength(col: number, hash: number, wave: number): number {
-  return 0.15 + 0.85 * Math.pow(clamp01(hash * 0.55 + wave * 0.6), 1.5);
-}
-
-/** The density of dust `f` of the way down its fall (0 at the photo, 1 at the end). */
-export function dustFall(base: number, f: number, length: number): number {
-  const x = clamp01(1 - f / length);
-  return base * Math.pow(x, 1.5) * 0.9;
+/**
+ * Below the lower lids the face comes apart. `e` is how far through that
+ * stretch a dot is (0 at the lids, 1 at the end of the dust) and `n` a noise
+ * value 0–1: the front of the erosion wanders a quarter of the stretch either
+ * way with it, so the picture thins out unevenly, like sand, never in a line.
+ */
+export function erode(e: number, n: number): number {
+  return 1 - smoothstep(0.3, 1, e + (n - 0.5) * 0.4);
 }
 
 // ───────── arriving ─────────
@@ -163,14 +170,9 @@ export function phaseOf(p: number, at: number): Phase {
 
 // ───────── the pointer ─────────
 
-/** How strongly the lens holds a cell: 1 at its centre, softly 0 at its rim. */
+/** How strongly the pointer's light holds a cell: 1 at its centre, softly 0 at its rim. */
 export function lensWeight(dist: number, radius: number): number {
   return smoothstep(radius, radius * 0.3, dist);
-}
-
-/** What the lens shows instead: dots become characters, anything else becomes dots. */
-export function otherMedium(m: Medium): Medium {
-  return m === "dots" ? "characters" : "dots";
 }
 
 // ───────── words ─────────

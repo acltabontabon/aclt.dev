@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { Effort } from "./flavor/efforts";
 import type { Model } from "./flavor/models";
-import type { Expression } from "./Portrait";
+import type { Expression } from "./about/Portrait";
 import type { Block, Depth as DepthLevel, Prefs } from "./types";
 
 /** What a view can ask the terminal to do. */

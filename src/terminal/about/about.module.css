@@ -1,0 +1,408 @@
+/*
+ * /about, as one composition.
+ *
+ *   ┌───────────────────────────┬──────────────────────────┐
+ *   │ Mostly human.             │   hair                   │
+ *   │ Occasionally useful.      │   brows                  │
+ *   │ I'm Alvin …               │  ◉ eyes ◉   ← pinned     │
+ *   │                           │   dust                   │
+ *   │ I like to understand …    │ fig. 1  Self-portrait    │
+ *   │ Most of the things …      └──────────────────────────┘
+ *   │ …
+ *   │ Think it through. Then act.
+ *   └──────────────────────────
+ *
+ * One column of words scrolls past a portrait that stays where it is and
+ * changes how it is drawn as the story moves. Everything is measured against
+ * the width of the page (cqw), so it keeps its proportions from a phone to a
+ * very large monitor.
+ */
+
+.about {
+  container-type: inline-size;
+  padding-bottom: clamp(2rem, 6vh, 5rem);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
+  column-gap: clamp(1.5rem, 4.5cqw, 4.5rem);
+  align-items: start;
+}
+
+.words {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+/* ───────── the portrait ───────── */
+
+.figure {
+  position: sticky;
+  top: 3.25rem;
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  height: min(calc(100vh - 6.5rem), 52rem);
+  min-height: 24rem;
+  margin: 0;
+}
+
+.stage {
+  --fade-left: 0.2;
+  --fade-right: 0.03;
+  --fade-top: 0.16;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* what shows before the engraving does, and for anyone without it: the photo as characters */
+.still {
+  position: absolute;
+  inset: 0 0 18% 0;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+
+  & pre {
+    flex: none;
+    width: 100%;
+    margin: 0;
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: calc(100cqw * 0.52 / 50.4);
+    line-height: 1.2;
+    letter-spacing: 0;
+    white-space: pre;
+  }
+}
+
+.stage[data-live] .still {
+  display: none;
+}
+
+/*
+ * On the first load the characters wait, hidden, for the engraving to start
+ * resolving. If that takes too long they simply appear. :root[data-motion] is
+ * set by the inline script in index.html, so without JavaScript nothing is
+ * ever hidden.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-motion]) .stage:not([data-live]) .still {
+    visibility: hidden;
+    animation: appear 0s 2.4s forwards;
+  }
+}
+
+@keyframes appear {
+  to {
+    visibility: visible;
+  }
+}
+
+.onLight {
+  display: none;
+}
+
+:global(:root[data-theme="paper"]) .onDark {
+  display: none;
+}
+
+:global(:root[data-theme="paper"]) .onLight {
+  display: block;
+}
+
+.caption {
+  display: flex;
+  gap: 1.5ch;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.medium {
+  color: var(--fg-2);
+  text-decoration: underline dotted;
+  text-decoration-color: var(--fg-3);
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+  transition: color 0.15s, text-decoration-color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+}
+
+/* ───────── the words ───────── */
+
+.display {
+  color: var(--fg);
+  font-size: clamp(2.1rem, 4.5cqw, 5rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+
+  & span {
+    color: var(--fg-3);
+  }
+}
+
+.lede {
+  max-width: 32ch;
+  margin-top: clamp(1.1rem, 2cqw, 1.8rem);
+  color: var(--fg-2);
+  font-size: clamp(1.1rem, 1.75cqw, 1.7rem);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
+/* the initials spell the word the page ends on */
+.name {
+  color: var(--fg);
+
+  & b {
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+
+.section {
+  margin-top: clamp(3.5rem, 11vh, 7rem);
+}
+
+.lead {
+  max-width: 24ch;
+  color: var(--fg);
+  font-size: clamp(1.4rem, 2.3cqw, 2.4rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.16;
+}
+
+.said {
+  max-width: 42ch;
+  color: var(--fg-2);
+  font-size: clamp(1rem, 1.3cqw, 1.3rem);
+  line-height: 1.7;
+
+  & b {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .lead + & {
+    margin-top: 1.1rem;
+  }
+
+  & + & {
+    margin-top: 0.9rem;
+  }
+}
+
+/* a question put to CrisGPT, in the middle of a sentence: it wraps like the words around it */
+.ask {
+  color: var(--fg);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+}
+
+/* the annoyance, then the thing it became: a ledger */
+.index {
+  margin: 1.4rem 0;
+  color: var(--fg-2);
+  font-size: clamp(1rem, 1.3cqw, 1.3rem);
+
+  & li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 2ch;
+    padding: 0.7rem 0;
+    border-bottom: 1px dotted var(--hair);
+    line-height: 1.45;
+
+    &:first-child {
+      border-top: 1px dotted var(--hair);
+    }
+  }
+
+  & a,
+  & button {
+    color: var(--fg);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+
+/* the machinery, said quietly */
+.place .said {
+  color: var(--fg-3);
+  font-size: clamp(0.85rem, 1.05cqw, 1rem);
+
+  & b {
+    color: var(--fg-2);
+  }
+}
+
+.fine {
+  margin-top: 0.8rem;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+
+  & summary {
+    width: fit-content;
+    color: var(--fg-3);
+    cursor: pointer;
+    list-style: none;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.3em;
+    transition: color 0.15s;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--fg);
+    }
+  }
+
+  & p {
+    max-width: 52ch;
+    margin-top: 0.6rem;
+    line-height: 1.7;
+  }
+
+  &[open] summary {
+    color: var(--fg-2);
+  }
+}
+
+/* ───────── the signature ───────── */
+
+.close {
+  margin-top: clamp(4rem, 14vh, 9rem);
+}
+
+.motto {
+  color: var(--fg);
+  font-size: clamp(1.9rem, 4.3cqw, 4.6rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1;
+
+  & em {
+    color: var(--accent);
+    font-style: normal;
+  }
+}
+
+.hello {
+  margin-top: clamp(0.9rem, 2cqw, 1.5rem);
+  color: var(--fg-3);
+}
+
+/* ───────── arriving ───────── */
+
+[data-reveal] {
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+}
+
+[data-reveal][data-pending] {
+  opacity: 0;
+  transform: translateY(0.9rem);
+}
+
+/* ───────── one column: the portrait comes first and scrolls away ───────── */
+
+@container (max-width: 52rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figure {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .stage {
+    --fade-left: 0.05;
+    --fade-right: 0.05;
+    flex: none;
+    height: min(calc(100cqw * 1.05), 70vh);
+  }
+
+  .still pre {
+    font-size: calc(100cqw / 50.4);
+  }
+
+  .words {
+    grid-row: 2;
+    grid-column: 1;
+    margin-top: 2rem;
+  }
+
+  .display {
+    font-size: clamp(1.85rem, 9cqw, 4rem);
+  }
+
+  .section {
+    margin-top: 3.25rem;
+  }
+
+  .lead {
+    max-width: none;
+    font-size: clamp(1.4rem, 5.6cqw, 2rem);
+  }
+
+  .said,
+  .index {
+    font-size: 1rem;
+  }
+
+  .lede {
+    font-size: clamp(1.1rem, 4.6cqw, 1.5rem);
+  }
+
+  .motto {
+    font-size: clamp(1.9rem, 9cqw, 3.4rem);
+  }
+
+  .index li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+}
