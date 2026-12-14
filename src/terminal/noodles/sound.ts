@@ -53,7 +53,10 @@ export function startSound(level: number, primed: Primed | null, onBlocked: () =
 
   const sources: AudioScheduledSourceNode[] = [];
   const timers = new Set<number>();
+  // set by stop(), which may be called more than once (switching off, then the bowl going away)
+  let stopped = false;
   const later = (fn: () => void, ms: number) => {
+    if (stopped) return;
     const id = window.setTimeout(() => {
       timers.delete(id);
       fn();
@@ -166,6 +169,8 @@ export function startSound(level: number, primed: Primed | null, onBlocked: () =
         musicGain.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 4);
       },
       (error: unknown) => {
+        // stop() pausing a track that was still loading rejects it: that is not a reason to play another
+        if (stopped) return;
         if (error instanceof DOMException && error.name === "NotAllowedError") onBlocked();
         else later(play, 30000);
       },
@@ -251,6 +256,8 @@ export function startSound(level: number, primed: Primed | null, onBlocked: () =
       }, "bandpass", 0.9);
     },
     stop() {
+      if (stopped) return;
+      stopped = true;
       timers.forEach((id) => window.clearTimeout(id));
       timers.clear();
       element.removeEventListener("ended", ended);

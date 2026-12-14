@@ -65,7 +65,11 @@ function flattenHtml(source: string): string {
   );
 }
 
-const INLINE = /(`[^`\n]+`)|(\*\*[^*\n]+?\*\*|__[^_\n]+?__)|(\*[^*\s][^*\n]*?\*|_[^_\s][^_\n]*?_)|(\[[^\]\n]*\]\([^)\s]*\))|(https:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/;
+// Underscores inside a word are part of the word (snake_case, max_retry_count), and a closing mark
+// never follows a space ("*.js and *.ts" is a glob, not emphasis): the same rules Markdown itself has.
+// A link's address may hold one level of parentheses ("…/Foo_(bar)").
+const INLINE =
+  /(`[^`\n]+`)|(\*\*[^*\n]+?\*\*|(?<![A-Za-z0-9])__[^_\n]+?__(?![A-Za-z0-9]))|(\*[^*\s](?:[^*\n]*?[^*\s])?\*|(?<![A-Za-z0-9])_[^_\s](?:[^_\n]*?[^_\s])?_(?![A-Za-z0-9]))|(\[[^\]\n]*\]\((?:[^()\s]|\([^()\s]*\))*\))|(https:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/;
 
 export function parseInline(source: string): Inline[] {
   const out: Inline[] = [];

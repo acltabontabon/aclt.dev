@@ -88,6 +88,15 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
   const quiet = useRef({ since: 0, nextSurprise: 70 + Math.random() * 90, nextIdle: 120 + Math.random() * 120 });
   const pointer = useRef<{ id: number; x: number; y: number; t: number; stirring: boolean } | null>(null);
   const stirSaid = useRef(false);
+  // the S and E keys run short animations on timers; they must not outlive the bowl
+  const ticking = useRef(new Set<number>());
+  useEffect(() => {
+    const running = ticking.current;
+    return () => {
+      running.forEach((id) => window.clearInterval(id));
+      running.clear();
+    };
+  }, []);
 
   /** Say something about this moment, perhaps. Not too often, and never over the last thing said. */
   const say = useCallback((moment: Moment, force = false) => {
@@ -334,8 +343,10 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
           if (t > 2) {
             b.stir = null;
             window.clearInterval(turn);
+            ticking.current.delete(turn);
           }
         }, 50);
+        ticking.current.add(turn);
       } else if (e.key === "e") {
         touched();
         const strand = b.strands.find((x) => x.eaten === undefined);
@@ -344,10 +355,15 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
         b.hold = { kind: "strand", id: strand.id, index: i, x: strand.x[i], z: strand.z[i], y: 0 };
         react([{ type: "tap" }]);
         const lift = window.setInterval(() => {
-          if (!b.hold) return window.clearInterval(lift);
+          if (!b.hold) {
+            window.clearInterval(lift);
+            ticking.current.delete(lift);
+            return;
+          }
           b.hold.y += 0.03;
           b.hold.x *= 0.97;
         }, 30);
+        ticking.current.add(lift);
       }
     },
      

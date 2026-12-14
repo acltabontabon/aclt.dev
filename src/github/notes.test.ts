@@ -84,3 +84,25 @@ describe("excerpt", () => {
     expect(excerpt(blocks, 100).more).toBe(false);
   });
 });
+
+describe("parseInline", () => {
+  const plain = (text: string) => parseInline(text).map((part) => (part.t === "text" ? part.v : `<${part.t}>`)).join("");
+
+  it("leaves underscores inside words alone", () => {
+    expect(parseInline("set max_retry_count and my_var_name")).toEqual([{ t: "text", v: "set max_retry_count and my_var_name" }]);
+    expect(plain("a _b_ c")).toBe("a <em> c");
+    expect(plain("a __b__ c")).toBe("a <strong> c");
+  });
+
+  it("does not turn a glob into emphasis", () => {
+    expect(parseInline("matches *.js and *.ts files")).toEqual([{ t: "text", v: "matches *.js and *.ts files" }]);
+    expect(plain("*one* and **two**")).toBe("<em> and <strong>");
+  });
+
+  it("keeps a link's own parentheses, and drops a link that isn't https whole", () => {
+    expect(parseInline("[Foo](https://en.wikipedia.org/wiki/Foo_(bar))")).toEqual([
+      { t: "link", href: "https://en.wikipedia.org/wiki/Foo_(bar)", c: [{ t: "text", v: "Foo" }] },
+    ]);
+    expect(parseInline("[x](javascript:alert(1)) done")).toEqual([{ t: "text", v: "x done" }]);
+  });
+});

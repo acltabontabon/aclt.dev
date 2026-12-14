@@ -18,6 +18,18 @@ describe("resolve", () => {
     expect(resolve("Create a birthday greeting.")).toEqual({ name: "greet", args: ["birthday"] });
   });
 
+  it("keeps shell habits for shell habits, and leaves questions alone", () => {
+    // `open`, `cat` and `less` are ordinary words: only a target that exists is a shell habit
+    expect(resolve("open source software").name).toBe("contraband");
+    expect(resolve("open source projects").name).toBe("contraband");
+    expect(resolve("cat videos").name).toBe("fallback");
+    expect(resolve("open habi")).toEqual({ name: "contraband", args: ["habi"] });
+    expect(resolve("cat about.txt").name).toBe("about");
+    // `cd` is only ever a shell habit
+    expect(resolve("cd nope").name).toBe("notfound");
+    expect(resolve("man").name).toBe("help");
+  });
+
   it("answers the questions its own pages suggest", () => {
     // the chips on /stack and /about
     expect(resolve("what do you think about software architecture?")).toEqual({ name: "topic", args: ["architecture"] });

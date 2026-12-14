@@ -427,6 +427,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const { key } = event;
 
+    // an input method is still composing: Enter confirms its candidate, arrows and Tab pick among them
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+
     if (key === "l" && event.ctrlKey && !event.metaKey && !event.altKey && isMac()) {
       event.preventDefault();
       submit("/clear");

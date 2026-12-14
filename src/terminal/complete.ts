@@ -87,7 +87,12 @@ export function complete(input: string, prefs: Prefs): Completion {
       if (typed.length >= 3) {
         for (const def of FINDABLE_DEFS) if (def.name.startsWith(typed)) items.push({ insert: `/${def.name}`, label: `/${def.name}`, hint: def.summary });
       }
-      return { mode: "command", items: items.slice(0, 12), initial: items.length > 0 ? 0 : -1 };
+      const listed = items.slice(0, 12);
+      // A complete command is what was meant: `/ping` is not `/coping`, `/time` is not `/focus` (its alias "timer").
+      // Highlight it if it is listed, otherwise leave the typed text in charge.
+      const exact = findCommand(typed);
+      const initial = exact ? listed.findIndex((item) => item.insert === `/${exact.name}`) : listed.length > 0 ? 0 : -1;
+      return { mode: "command", items: listed, initial };
     }
 
     const def = findCommand(input.slice(1, space));

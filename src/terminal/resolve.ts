@@ -156,12 +156,15 @@ function shell(text: string): Resolved | undefined {
   if (head === "sudo") return { name: "sudo", args: rest };
   if (head === "cd" || head === "cat" || head === "open" || head === "less" || head === "man") {
     const target = arg.replace(/^[~./]+/, "").replace(/\.[a-z]+$/, "").replace(/\/$/, "");
-    if (!target || target === "home") return { name: "home", args: [] };
+    if (!target) return head === "man" ? { name: "help", args: [] } : { name: "home", args: [] };
+    if (target === "home") return { name: "home", args: [] };
     const [first, ...more] = target.split(/[\s/]+/);
     const def = findCommand(first);
     if (def) return withArgs(def.name, more.join(" "));
     const found = matchProject(target);
     if (found) return { name: "contraband", args: [found.slug] };
+    // only `cd` is purely a shell habit; "open source projects" or "cat videos" are questions
+    if (head !== "cd") return undefined;
     return { name: "notfound", args: [`${head} ${arg}`, nearest(first)] };
   }
   if (head === "rm" || head === "git" || head === "ping" || head === "echo" || head === "vim" || head === "vi" || head === "nano" || head === "emacs") {

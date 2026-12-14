@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Head } from "vite-react-ssg";
-import { useBlock } from "@/terminal/context";
 import type { SkillViewProps } from "../catalog";
 import { download, useNow } from "../hooks";
 import Card from "./Card";
@@ -74,8 +73,8 @@ function fromArgs(args: string[]): { filter: Filter; share: boolean } {
 }
 
 export default function SosView({ args }: SkillViewProps) {
-  const { first } = useBlock();
-  const Title = first ? "h1" : "h2";
+  // the page's <h1> is SkillHeading's ("No Joke"); a second one here made two on /sos
+  const Title = "h2";
   const now = useNow(30_000);
   const start = fromArgs(args);
   const [filter, setFilter] = useState<Filter>(start.filter);
