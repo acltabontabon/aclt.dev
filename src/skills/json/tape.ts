@@ -530,7 +530,7 @@ function read(text: string, from: number, whole: boolean): { result: ParseResult
       if (text.charCodeAt(i) === 46 && isDigit(text.charCodeAt(i + 1))) {
         fail({ code: "number-leading-point", at: i, to: i + 1, message: "A JSON number can't start with a decimal point.", fix: { label: "write a 0 before it", edits: [{ from: i, to: i, insert: "0" }], guess: false } });
       }
-      if (!isDigit(text.charCodeAt(i))) fail({ code: "number-sign", at: start, to: i + 1, message: "A minus sign must be followed by digits." });
+      if (!isDigit(text.charCodeAt(i))) fail({ code: "number-sign", at: start, to: Math.min(n, i + 1), message: "A minus sign must be followed by digits." });
     }
     if (text.charCodeAt(i) === 48) {
       i++;
@@ -890,7 +890,8 @@ export function pointer(segs: readonly (string | number)[]): string {
   return segs.map((s) => "/" + String(s).replace(/~/g, "~0").replace(/\//g, "~1")).join("");
 }
 
-const IDENT = /^[A-Za-z_$][\w$]*$/;
+/** RFC 9535's member-name-shorthand: no $, which is only valid inside brackets. */
+const IDENT = /^[A-Za-z_]\w*$/;
 // eslint-disable-next-line no-control-regex -- control characters are exactly what it escapes
 const CONTROL = /[\u0000-\u001f]/g;
 

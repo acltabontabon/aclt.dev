@@ -3,7 +3,7 @@ import { useLayoutEffectInBrowser } from "../hooks";
 import { Word } from "../greet/Word";
 import { collapse, diffText } from "./text-diff";
 import type { Analysis } from "./analyze";
-import { compare, diffRows, suggestKey, type ArrayMode, type DiffNode, type DiffRow, type Doc } from "./compare-core";
+import { compare, COMPARE_DEPTH, diffRows, suggestKey, tooDeep, type ArrayMode, type DiffNode, type DiffRow, type Doc } from "./compare-core";
 import { Editor, type EditorHandle, type Mark } from "./Editor";
 import { count } from "./notes";
 import { INDENTS, print, type Indent } from "./print";
@@ -64,14 +64,15 @@ export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA
   const B: Doc | null = ready ? { tape: b.analysis!.tape, text: b.text } : null;
   const key = useMemo(() => (A && B ? suggestKey(A, B) : null), [A?.tape, B?.tape]); // eslint-disable-line react-hooks/exhaustive-deps
   const mode = arrays === "key" && !key ? "order" : arrays;
-  const result = useMemo(() => (A && B ? compare(A, B, { arrays: mode, key }) : null), [A?.tape, B?.tape, mode, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const deep = !!A && !!B && tooDeep(A, B);
+  const result = useMemo(() => (A && B && !deep ? compare(A, B, { arrays: mode, key }) : null), [A?.tape, B?.tape, mode, key, deep]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => (result && A && B && !textual ? diffRows(result, A, B, INDENTS[indent], open).slice(0, ROW_LIMIT) : []), [result, textual, indent, open]); // eslint-disable-line react-hooks/exhaustive-deps
   const text = useMemo(() => {
-    if (!A || !B || !textual) return null;
+    if (!A || !B || !textual || deep) return null;
     const r = diffText(print(A.tape, A.text, INDENTS[indent]), print(B.tape, B.text, INDENTS[indent]));
     if (!r.ok) return r;
     return { ...r, pieces: collapse(r.rows, (row) => row.type === "equal", 3) };
-  }, [A?.tape, B?.tape, textual, indent]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [A?.tape, B?.tape, textual, indent, deep]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the rows a change starts on, for stepping between them
   const stops = useMemo(() => {
@@ -294,6 +295,12 @@ export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA
           <div className={j.seamLine} />
           <StrataView tape={B.tape} layout={b.analysis!.strata} height={44} marks={marksB} selected={activeNode?.b ?? -1} label="The document after, with what was added or changed" onPick={(n) => editorB.current?.select(B.tape.start[n], B.tape.end[n], false)} />
         </div>
+      )}
+
+      {A && B && deep && (
+        <p className={j.dim}>
+          One of these nests {COMPARE_DEPTH.toLocaleString("en-US")} levels deep or more. Comparing by structure follows every level with the browser's own call stack, and that is not safe this far down, so it is declined here.
+        </p>
       )}
 
       {A && B && result && (

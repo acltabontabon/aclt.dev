@@ -172,6 +172,12 @@ describe("paths", () => {
     expect(find("/nope")).toBe(-1);
   });
 
+  it("writes only names RFC 9535 allows after a dot; $ needs brackets", () => {
+    expect(jsonPath(["$ref"])).toBe("$['$ref']");
+    expect(jsonPath(["a", "$defs", "b_1"])).toBe("$.a['$defs'].b_1");
+    expect(jsonPath(["_id", "x2"])).toBe("$._id.x2");
+  });
+
   it("finds the value under a cursor", () => {
     const at = text.indexOf("Ana");
     const n = nodeAt(tape, at);
@@ -271,6 +277,13 @@ describe("diagnostics", () => {
     expect(fixOf("[1_000_000]")).toMatchObject({ e: { code: "number-separator" }, fixed: "[1000000]" });
     expect(fixOf("[1.2.3]")).toMatchObject({ e: { code: "number-tail" }, fixed: '["1.2.3"]' });
     expect(fixOf("[-]").e.code).toBe("number-sign");
+    // a diagnostic never points past the end of what was typed
+    for (const cut of ["-", "[-", '{"a": -', "[1,\n-"]) {
+      const r = parse(cut);
+      if (r.ok) throw new Error("expected invalid");
+      expect(r.error.to).toBeLessThanOrEqual(cut.length);
+      expect(r.error.at).toBeLessThanOrEqual(r.error.to);
+    }
     expect(fixOf("[NaN]")).toMatchObject({ e: { code: "not-a-json-value" }, fixed: "[null]" });
     expect(fixOf("[-Infinity]").fixed).toBe("[null]");
   });

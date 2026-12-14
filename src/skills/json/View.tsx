@@ -72,11 +72,12 @@ function useAnalysis(text: string): { read: Read | null; busy: boolean; askPlan:
     }
     const withPlan = text.length <= PLAN_LIMIT || planned === text;
     const go = () => {
+      // whichever way this text is read, a worker's answer for an earlier text must no longer land
+      const id = ++counter.current;
       if (text.length <= WORKER_LIMIT) {
         setRead({ text, analysis: analyze(text, withPlan) });
         return;
       }
-      const id = ++counter.current;
       if (!worker.current) worker.current = new Worker(new URL("./json.worker.ts", import.meta.url), { type: "module" });
       const w = worker.current;
       const onMessage = (event: MessageEvent<{ id: number; analysis: Analysis }>) => {

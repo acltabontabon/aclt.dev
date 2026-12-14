@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { plan } from "./repair";
-import { buildRows, defaultOpen } from "./rows";
+import { buildRows, defaultOpen, landing } from "./rows";
 import { hit, pick, strata, weights } from "./strata-core";
 import { parse, resolvePointer } from "./tape";
 
@@ -68,6 +68,27 @@ describe("the structure lens rows", () => {
     expect(rows.length).toBe(7);
     expect(rows.rowOf[a + 1]).toBe(-1);
     expect(rows.rowOf[resolvePointer(tape, text, "/b/c")]).toBe(3);
+  });
+
+  it("steps over closing lines, however many close together, in the direction of travel", () => {
+    const nested = '{"a":{"b":{"c":1}},"d":2}';
+    const t = tapeOf(nested);
+    const rows = buildRows(t, () => true);
+    const c = rows.rowOf[resolvePointer(t, nested, "/a/b/c")];
+    const d = rows.rowOf[resolvePointer(t, nested, "/d")];
+    // "c" is followed by two closing lines: } for b, } for a
+    expect(rows.close[c + 1]).toBe(1);
+    expect(rows.close[c + 2]).toBe(1);
+    expect(landing(rows, c + 1, c)).toBe(d);
+    // and back up again, over the same two
+    expect(landing(rows, d - 1, d)).toBe(c);
+    // a page key that lands in the middle of a run of closers goes on to the next value
+    expect(landing(rows, c + 2, c)).toBe(d);
+    // at the very end there is nothing further: stay on the last value
+    const last = rows.rowOf[resolvePointer(t, nested, "/d")];
+    expect(landing(rows, last + 1, last)).toBe(last);
+    expect(landing(rows, rows.length + 10, last)).toBe(last);
+    expect(landing(rows, -5, last)).toBe(0);
   });
 
   it("opens everything in an ordinary document, two levels of a big one", () => {

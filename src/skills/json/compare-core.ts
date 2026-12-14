@@ -146,6 +146,15 @@ function memberValue(tape: Tape, text: string, object: number, key: string): num
   return -1;
 }
 
+/**
+ * The comparison and the rows it is read as walk both trees with ordinary
+ * recursion, unlike the parser. Past this nesting they are declined, rather
+ * than overflowing the call stack in the middle of a render.
+ */
+export const COMPARE_DEPTH = 500;
+
+export const tooDeep = (A: Doc, B: Doc): boolean => A.tape.maxDepth >= COMPARE_DEPTH || B.tape.maxDepth >= COMPARE_DEPTH;
+
 export function compare(A: Doc, B: Doc, options: { arrays?: ArrayMode; key?: string | null; limit?: number } = {}): Comparison {
   const mode = options.arrays ?? "order";
   const limit = options.limit ?? 5000;

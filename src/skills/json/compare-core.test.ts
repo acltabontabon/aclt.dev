@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compare, diffRows, suggestKey, type Comparison, type Doc } from "./compare-core";
+import { COMPARE_DEPTH, compare, diffRows, suggestKey, tooDeep, type Comparison, type Doc } from "./compare-core";
 import { parse } from "./tape";
 
 const doc = (text: string): Doc => {
@@ -98,5 +98,25 @@ describe("pairing inside a run of changes", () => {
 
   it("still pairs plain values position by position", () => {
     expect(ops(diff("[1,2,3]", "[1,5,3]"))).toEqual(["changed 1"]);
+  });
+});
+
+describe("very deep documents", () => {
+  const nest = (levels: number, leaf: string) => '{"a":'.repeat(levels) + leaf + "}".repeat(levels);
+
+  it("are declined rather than walked with the call stack", () => {
+    // the parser follows them; the recursive comparison would overflow the stack in a render
+    expect(tooDeep(doc(nest(COMPARE_DEPTH + 1, "1")), doc("1"))).toBe(true);
+    expect(tooDeep(doc("1"), doc(nest(COMPARE_DEPTH + 1, "1")))).toBe(true);
+    expect(tooDeep(doc(nest(30_000, "1")), doc(nest(30_000, "2")))).toBe(true);
+  });
+
+  it("leave ordinary nesting alone, and compare fine just under the limit", () => {
+    const a = doc(nest(COMPARE_DEPTH - 2, "1"));
+    const b = doc(nest(COMPARE_DEPTH - 2, "2"));
+    expect(tooDeep(a, b)).toBe(false);
+    const c = compare(a, b);
+    expect(c.counts.changed).toBe(1);
+    expect(diffRows(c, a, b, "  ").length).toBeGreaterThan(0);
   });
 });

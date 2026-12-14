@@ -75,3 +75,16 @@ export function formattedLines(tape: Tape): { open: Uint32Array; close: Uint32Ar
   while (stack.length) close[stack.pop()!] = line++;
   return { open, close, total: line };
 }
+
+/**
+ * The row an arrow key or page key lands on when asked for `row` from the
+ * row `from`: closing lines aren't values, so they are stepped over in the
+ * direction of travel (several in a row when brackets close together), and
+ * back over at the end of the document, where there is nothing further.
+ */
+export function landing(rows: Rows, row: number, from: number): number {
+  let k = Math.max(0, Math.min(rows.length - 1, row));
+  if (row > from) while (k < rows.length - 1 && rows.close[k]) k++;
+  while (k > 0 && rows.close[k]) k--;
+  return k;
+}

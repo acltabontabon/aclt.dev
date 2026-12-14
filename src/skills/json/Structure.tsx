@@ -3,7 +3,7 @@ import { useLayoutEffectInBrowser } from "../hooks";
 import { shown } from "./shown";
 import { count, size, type Note } from "./notes";
 import type { Indent } from "./print";
-import { ancestors, buildRows, defaultOpen, formattedLines } from "./rows";
+import { ancestors, buildRows, defaultOpen, formattedLines, landing } from "./rows";
 import { weights } from "./strata-core";
 import { ARRAY, NUMBER, OBJECT, STRING, type Tape } from "./tape";
 import j from "./json.module.css";
@@ -141,10 +141,7 @@ export const Structure = memo(
 
     const selectedRow = rows.rowOf[selected] ?? -1;
     const move = (row: number) => {
-      const r = Math.max(0, Math.min(rows.length - 1, row));
-      let k = r;
-      if (rows.close[k]) k = row > selectedRow ? Math.min(rows.length - 1, k + 1) : k;
-      while (k > 0 && rows.close[k]) k--;
+      const k = landing(rows, row, selectedRow);
       onSelect(rows.node[k]);
       scrollToRow(k);
     };
