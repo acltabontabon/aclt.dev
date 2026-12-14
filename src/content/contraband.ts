@@ -8,27 +8,44 @@ import entries from "../../generated/contraband.json";
 
 export type ContrabandStatus = "stable" | "beta" | "alpha" | "wip" | "paused" | "archived";
 
+export interface ContrabandShot {
+  /** The large picture (at most 2000 px wide) and the small one beside it (720 px). */
+  src: string;
+  small: string;
+  alt: string;
+  label: string;
+  width: number;
+  height: number;
+  /** The colour of the screenshot's own edge (it fills the frame around it), and whether it is a light surface. */
+  mat: string;
+  tone: "light" | "dark";
+}
+
 export interface Contraband {
   slug: string;
   meta: {
     title: string;
+    /** What it does, in one plain line. */
+    line: string;
     description: string;
     hook?: string;
     /** Omitted when the project's docs don't establish one. */
     status?: ContrabandStatus;
     date: string;
+    featured: boolean;
+    platform?: string;
     github?: string;
     sourceUrl?: string;
     liveUrl?: string;
+    actionUrl?: string;
     actionLabel?: string;
-    screenshot?: string;
+    sample?: { lang: string; code: string };
+    socialImage?: string;
     tech: string[];
     accentDark?: string;
   };
-  /** Intrinsic size of `meta.screenshot`, read at build time. */
-  screenshotSize?: { width: number; height: number };
-  /** The screenshot as a luminance grid (scripts/ascii.mjs), one string of digits per row. */
-  ascii?: string[];
+  /** Real screenshots, the first one leading (scripts/build-content.mjs adds sizes and mats). */
+  shots: ContrabandShot[];
 }
 
 /** Every free thing, newest first. */
@@ -49,7 +66,11 @@ export const statusLabel: Record<ContrabandStatus, string> = {
 
 type SourceProvider = "github" | "gitlab" | "generic";
 
-const providerName: Record<SourceProvider, string> = { github: "GitHub", gitlab: "GitLab", generic: "Source" };
+const providerName: Record<SourceProvider, string> = {
+  github: "GitHub",
+  gitlab: "GitLab",
+  generic: "Source",
+};
 
 /** Derived from the URL so a project never has to declare its own host. */
 function providerOf(url: string): SourceProvider {
@@ -63,27 +84,42 @@ function providerOf(url: string): SourceProvider {
   return "generic";
 }
 
+export interface Link {
+  href: string;
+  label: string;
+}
+
 /**
- * Where a thing's two links point: the primary is the live product if there
- * is one, else the repository; the source link is offered only when it isn't
- * already where the primary goes.
+ * Where a thing's links point. One primary action, named for what is really
+ * at the other end (the web app, the site that has the download, or the
+ * repository), then its site and its source, each only when it isn't already
+ * where the primary goes.
  */
 export function actionsFor({ meta }: Contraband): {
-  primary: { href: string; label: string } | undefined;
-  /** `label` is fuller phrasing for screen readers and contains `name`. */
-  source: { href: string; name: string; label: string } | undefined;
+  primary: Link | undefined;
+  site: Link | undefined;
+  source: Link | undefined;
 } {
   const sourceHref = meta.sourceUrl ?? meta.github;
-  const primary = meta.liveUrl
-    ? { href: meta.liveUrl, label: meta.actionLabel ?? "get it" }
-    : sourceHref
-      ? {
-          href: sourceHref,
-          label:
-            meta.actionLabel ?? (providerOf(sourceHref) === "generic" ? "get the source" : `get it on ${providerName[providerOf(sourceHref)]}`),
-        }
+  const provider = sourceHref ? providerName[providerOf(sourceHref)] : undefined;
+  const primaryHref = meta.actionUrl ?? meta.liveUrl ?? sourceHref;
+  const primary = primaryHref
+    ? {
+        href: primaryHref,
+        label:
+          meta.actionLabel ??
+          (primaryHref === meta.liveUrl
+            ? "Visit the site"
+            : provider === "Source"
+              ? "Get the source"
+              : `View on ${provider}`),
+      }
+    : undefined;
+  const site =
+    meta.liveUrl && meta.liveUrl !== primaryHref ? { href: meta.liveUrl, label: "Website" } : undefined;
+  const source =
+    sourceHref && sourceHref !== primaryHref
+      ? { href: sourceHref, label: provider === "Source" ? "Source" : `Source on ${provider}` }
       : undefined;
-  if (!sourceHref || sourceHref === primary?.href) return { primary, source: undefined };
-  const name = providerName[providerOf(sourceHref)];
-  return { primary, source: { href: sourceHref, name, label: `${meta.title} on ${name}` } };
+  return { primary, site, source };
 }

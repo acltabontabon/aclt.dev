@@ -2,8 +2,9 @@
 // content/, validates it against scripts/schema.mjs, and writes plain JSON
 // to generated/ for the app to import:
 //
-//   generated/contraband.json   every free thing, with its screenshot's size
-//                               and a luminance grid of it (scripts/ascii.mjs)
+//   generated/contraband.json   every free thing, with each screenshot's size and
+//                               the colour of its own edge (what fills the frame
+//                               around a screenshot of another shape)
 //   generated/profile.json      content/profile.yml
 //   generated/github.json       the release snapshot (scripts/github.mjs)
 //   generated/github-notes.json release notes, loaded only when asked for
@@ -18,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { parse } from "yaml";
 import { contrabandEntry, profileFile } from "./schema.mjs";
-import { publicFile, screenshotGrid } from "./ascii.mjs";
+import { publicFile } from "./ascii.mjs";
 import { snapshot } from "./github.mjs";
 import { footprint } from "./footprint.mjs";
 import { repoOf } from "../src/github/facts.ts";
@@ -31,7 +32,10 @@ const OUT_DIR = path.join(ROOT, "generated");
 
 function check(schema, data, file) {
   const result = schema.safeParse(data);
-  if (!result.success) throw new Error(`Invalid ${file}:\n${result.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n")}`);
+  if (!result.success)
+    throw new Error(
+      `Invalid ${file}:\n${result.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n")}`,
+    );
   return result.data;
 }
 
@@ -40,26 +44,65 @@ function frontmatter(file) {
   const raw = fs.readFileSync(file, "utf-8");
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
   if (!match) throw new Error(`${path.relative(ROOT, file)} has no frontmatter`);
-  if (match[2].trim()) throw new Error(`${path.relative(ROOT, file)} has a body; only its frontmatter is read`);
+  if (match[2].trim())
+    throw new Error(`${path.relative(ROOT, file)} has a body; only its frontmatter is read`);
   return parse(match[1]);
+}
+
+/**
+ * The colour a screenshot's own edge settles on: the mat it is framed in, so
+ * the software's surface carries on past its window (Scuttle stays cream).
+ */
+async function edgeOf(file) {
+  const size = 48;
+  const { data } = await sharp(file)
+    .flatten({ background: "#ffffff" })
+    .resize(size, size, { fit: "fill" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const sum = [0, 0, 0];
+  let n = 0;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (x > 1 && x < size - 2 && y > 1 && y < size - 2) continue;
+      for (let c = 0; c < 3; c++) sum[c] += data[(y * size + x) * 3 + c];
+      n++;
+    }
+  }
+  const [r, g, b] = sum.map((v) => Math.round(v / n));
+  const hex = `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  const light = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5;
+  return { mat: hex, tone: light ? "light" : "dark" };
 }
 
 async function buildContraband() {
   const dir = path.join(CONTENT_DIR, "contraband");
   const entries = [];
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".md"))) {
-    const meta = check(contrabandEntry, frontmatter(path.join(dir, file)), `content/contraband/${file}`);
+    const where = `content/contraband/${file}`;
+    const meta = check(contrabandEntry, frontmatter(path.join(dir, file)), where);
     if (meta.draft) continue;
-    const entry = { slug: file.replace(/\.md$/, ""), meta };
-    if (meta.screenshot) {
-      // The page reserves the screenshot's box from its size, and draws it in
-      // characters while the real image loads.
-      const { width, height } = await sharp(publicFile(meta.screenshot)).metadata();
-      entry.screenshotSize = { width, height };
-      entry.ascii = await screenshotGrid(meta.screenshot);
+    const entry = { slug: file.replace(/\.md$/, ""), meta, shots: [] };
+    for (const shot of meta.shots) {
+      // The page reserves each picture's box from its size, and fills the
+      // frame around a screenshot of another shape with its own colour.
+      const small = shot.src.replace(/\.webp$/, ".sm.webp");
+      for (const src of [shot.src, small]) {
+        if (!fs.existsSync(publicFile(src)))
+          throw new Error(`${where}: ${src} is missing (prepare it with scripts/shots.mjs)`);
+      }
+      const { width, height } = await sharp(publicFile(shot.src)).metadata();
+      entry.shots.push({ ...shot, small, width, height, ...(await edgeOf(publicFile(shot.src))) });
     }
+    if (meta.socialImage && !fs.existsSync(publicFile(meta.socialImage)))
+      throw new Error(`${where}: ${meta.socialImage} is missing`);
+    delete meta.shots;
     entries.push(entry);
   }
+  const featured = entries.filter((entry) => entry.meta.featured);
+  if (featured.length > 2)
+    throw new Error(`At most two things can be featured; ${featured.map((e) => e.slug).join(", ")} are`);
   entries.sort((a, b) => b.meta.date.localeCompare(a.meta.date));
   fs.writeFileSync(path.join(OUT_DIR, "contraband.json"), JSON.stringify(entries));
   console.log(`Built ${entries.length} contraband entries`);
@@ -67,7 +110,11 @@ async function buildContraband() {
 }
 
 function buildProfile() {
-  const profile = check(profileFile, parse(fs.readFileSync(path.join(CONTENT_DIR, "profile.yml"), "utf-8")), "content/profile.yml");
+  const profile = check(
+    profileFile,
+    parse(fs.readFileSync(path.join(CONTENT_DIR, "profile.yml"), "utf-8")),
+    "content/profile.yml",
+  );
   fs.writeFileSync(path.join(OUT_DIR, "profile.json"), JSON.stringify(profile));
   console.log(`Built profile (${profile.topics.length} topics)`);
 }

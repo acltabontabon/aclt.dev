@@ -1,0 +1,433 @@
+/*
+ * /contraband: one index, one preview.
+ *
+ *   Contraband   Free, open source, technically legal.
+ *
+ *   READY WHEN YOU ARE                    ┌────────────────────────────────┐
+ * › Draft Canvas                  2.0.0   │ the selected piece's screenshot │
+ *   An architecture whiteboard …          │ (one frame shape, always)       │
+ *   Habi                          0.5.0   └────────────────────────────────┘
+ *   …                                     Sketching  Depth  Presenting
+ *   ROUGH EDGES                           Draft Canvas
+ *   Muni                        preview   A local-first whiteboard for …
+ *   …                                     Open the app ↗  Source ↗  Release notes
+ *                                         Released 12 Dec 2026 · Browser · …
+ *   via GitHub · checked 3 h ago  Every release  Who made these
+ *
+ * On a phone there is no preview beside the list: the selected row opens in
+ * place. Sizes are the terminal's own (--fs, --fs-s, --fs-xs); the only
+ * larger type is the page's title and the selected piece's name.
+ */
+
+.catalogue {
+  container: page / inline-size;
+  padding-bottom: 1.5rem;
+}
+
+/* links are underlined only where this page says so */
+:where(.catalogue) a {
+  text-decoration: none;
+}
+
+/* ───────── the title ───────── */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 2.2ch;
+  row-gap: 0.2rem;
+  margin-bottom: clamp(1.25rem, 2.2cqw, 1.75rem);
+}
+
+.title {
+  color: var(--fg);
+  font-size: clamp(1.35rem, 1.9cqw, 1.7rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.tagline {
+  color: var(--fg-3);
+  font-size: var(--fs);
+}
+
+/* ───────── the index ───────── */
+
+.library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.index {
+  display: grid;
+  gap: 1.4rem;
+  min-width: 0;
+}
+
+.shelfName {
+  margin-bottom: 0.25rem;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/*
+ * A row: the name and where it is on one line, what it does under it. The
+ * selected one is marked the way the terminal marks a prompt, with a "›" in
+ * the piece's own colour, and its words come up a step.
+ */
+.rowLink {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name standing"
+    "line line";
+  column-gap: 2ch;
+  row-gap: 0.1rem;
+  padding: 0.5rem 0 0.55rem 2ch;
+
+  &::before {
+    content: "›";
+    position: absolute;
+    left: 0.2ch;
+    top: 0.5rem;
+    color: var(--accent-project, var(--accent));
+    font-size: var(--fs);
+    opacity: 0;
+    transform: translateX(-0.4ch);
+    transition:
+      opacity 0.15s,
+      transform 0.15s var(--ease);
+  }
+
+  [data-on] > &::before {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rowName {
+  grid-area: name;
+  color: var(--fg-2);
+  font-size: var(--fs);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: color 0.15s;
+
+  a:hover > &,
+  [data-on] > a > & {
+    color: var(--fg);
+  }
+}
+
+.rowStanding {
+  grid-area: standing;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rowLine {
+  grid-area: line;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  line-height: 1.45;
+  transition: color 0.15s;
+
+  a:hover > &,
+  [data-on] > a > & {
+    color: var(--fg-2);
+  }
+}
+
+/* ───────── the preview ───────── */
+
+/* beside the list on a wide screen; on a phone, inside the selected row */
+.side {
+  display: none;
+  min-width: 0;
+}
+
+.opened {
+  padding: 0.3rem 0 1.4rem 2ch;
+}
+
+/*
+ * One frame shape for everything, so changing pieces never moves the page.
+ * Its colour is the screenshot's own edge, so the space around a phone or a
+ * tall panel is that product's surface.
+ */
+.frame {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 0.4rem;
+  background: var(--bg-raise);
+  transition: background-color 0.2s;
+
+  /* a hairline over the edge, so a light screenshot on a light page still has one */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 9%, transparent);
+    pointer-events: none;
+  }
+}
+
+.shot {
+  display: block;
+  user-select: none;
+  animation: arrive 0.22s var(--ease);
+
+  /* about the frame's shape: it fills the frame, nothing cropped; the sliver left over is its own edge colour, so it disappears */
+  &[data-fit="fill"] {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* another shape: whole, centred, as large as the frame allows */
+  &[data-fit="whole"] {
+    width: min(92cqw, calc((100cqw / 1.5 - 8cqw) * var(--aspect)));
+    height: auto;
+    border-radius: 0.3rem;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 8%),
+      0 0.8rem 1.6rem -1rem rgb(0 0 0 / 40%);
+  }
+
+  &[data-portrait] {
+    border-radius: 0.8rem;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* a library's picture: how it is used, set as large as its longest line allows */
+.sample {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 6cqw;
+
+  & pre {
+    margin: 0;
+    color: var(--fg-2);
+    font-size: min(1.1rem, calc(84cqw / (var(--longest) * 0.6)));
+    line-height: 1.6;
+    white-space: pre;
+  }
+
+  & b {
+    color: var(--accent-project, var(--accent));
+    font-weight: 500;
+  }
+
+  & figcaption {
+    position: absolute;
+    left: 6cqw;
+    bottom: 4cqw;
+    color: var(--fg-3);
+    font-size: var(--fs-xs);
+  }
+}
+
+/* the other screenshots, by name */
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2.2ch;
+  row-gap: 0.2rem;
+  margin-top: 0.55rem;
+  font-size: var(--fs-xs);
+
+  & button {
+    color: var(--fg-3);
+    transition: color 0.15s;
+
+    &:hover {
+      color: var(--fg-2);
+    }
+
+    &[aria-pressed="true"] {
+      color: var(--fg);
+    }
+  }
+}
+
+.about {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.name {
+  color: var(--fg);
+  font-size: clamp(1.1rem, 1.5cqw, 1.3rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.description {
+  max-width: 66ch;
+  color: var(--fg-2);
+  font-size: var(--fs);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* one way to get it, in ivory; the quieter ways beside it */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 2.4ch;
+  row-gap: 0.3rem;
+  margin-top: 0.2rem;
+  font-size: var(--fs-s);
+
+  & a,
+  & button {
+    color: var(--fg-3);
+    transition: color 0.15s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--fg);
+    }
+  }
+
+  & button[aria-expanded="true"] {
+    color: var(--fg);
+  }
+}
+
+.get.get {
+  color: var(--fg);
+  font-size: var(--fs);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-project, var(--accent));
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent-project, var(--accent));
+  }
+}
+
+.arrow {
+  margin-left: 0.25em;
+  font-size: 0.85em;
+}
+
+.small {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+.notes {
+  margin-top: 0.3rem;
+}
+
+/* ───────── the foot ───────── */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 2.4ch;
+  row-gap: 0.3rem;
+  margin-top: 2rem;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+
+  & > p {
+    margin: 0;
+  }
+}
+
+.footLink {
+  color: var(--fg-3);
+  transition: color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--fg);
+  }
+}
+
+.nothing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.5ch;
+
+  & a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.3em;
+  }
+}
+
+/* ───────── a wide screen: the preview beside the list ───────── */
+
+@container page (width >= 52rem) {
+  .library {
+    /* wide enough for a row's one line on a laptop; the preview takes the rest */
+    grid-template-columns: clamp(22rem, 42cqw, 34rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 4cqw, 4rem);
+    align-items: start;
+  }
+
+  .side {
+    display: block;
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .opened {
+    display: none;
+  }
+}
+
+/* ───────── a phone: the selected row opens in place ───────── */
+
+@container page (width < 52rem) {
+  /* the opened preview says what it does, and the row already has its name */
+  [data-on] > a > .rowLine,
+  .opened .name {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot {
+    animation: none;
+  }
+
+  .rowLink::before,
+  .frame {
+    transition: none;
+  }
+}

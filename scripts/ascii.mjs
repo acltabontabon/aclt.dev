@@ -1,9 +1,5 @@
-// Image → luminance grid, for the ASCII artwork the terminal renders.
-//
-// A grid is an array of equal-length strings, one per text row. Each cell is
-// a digit 0–9 (0 darkest, 9 brightest) or a space for "nothing here". The
-// client picks the glyph ramp, so the same grid works on a dark theme (bright
-// pixels become dense glyphs) and on a light one (the ramp is reversed).
+// Image → luminance grid, for character artwork drawn from a picture (the
+// /about portrait, scripts/portrait.mjs): one 0–255 value per text cell.
 //
 // Build-time only: sharp never reaches the client bundle.
 import path from "node:path";
@@ -50,24 +46,4 @@ export async function luminance(file, { cols, crop, gamma = 1, clahe }) {
     .raw()
     .toBuffer({ resolveWithObject: true });
   return { cols, rows, cells: new Uint8Array(data.buffer, data.byteOffset, cols * rows) };
-}
-
-/** Quantises 0–255 luminance to the digits the client understands. */
-export function toDigits({ cols, rows, cells }, mask) {
-  const out = [];
-  for (let y = 0; y < rows; y++) {
-    let line = "";
-    for (let x = 0; x < cols; x++) {
-      const i = y * cols + x;
-      line += mask?.[i] ? " " : String(Math.min(9, Math.floor((cells[i] / 256) * 10)));
-    }
-    out.push(line);
-  }
-  return out;
-}
-
-/** A screenshot as a grid the terminal can show while the real image loads. */
-export async function screenshotGrid(src, cols = 80) {
-  const lum = await luminance(publicFile(src), { cols });
-  return toDigits(lum);
 }
