@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * Everything this site keeps in the visitor's browser, in one list. /privacy
  * shows it and clears it. Only preferences and timer history belong here,
  * plus the one line a visitor may write for their focus session and the last
- * few groups of candidates given to /decide, and the city chosen in /sos: pasted payloads, tokens, other
+ * few groups of candidates given to /decide, and the place chosen in /sos: pasted payloads, tokens, other
  * notes and greeting messages are never stored.
  */
 export const STORED: { key: string; label: string; what: string }[] = [
@@ -20,7 +20,7 @@ export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.json", label: "JSON Rehabilitation Center", what: "How you like your JSON indented. Never a payload." },
   { key: "act.greet", label: "Human Connection Protocol", what: "Preferred language and tone. Never the names or the message." },
   { key: "act.noodles", label: "Just Noodles", what: "How many bowls you have had; whether you turned the sound off, and its volume; which noodles you had last; and which remarks have had their turn (as short codes, not words)." },
-  { key: "act.sos", label: "Emergency numbers (/sos)", what: "The city you chose for local numbers, and light or dark. Never your location or a message." },
+  { key: "act.sos", label: "Emergency numbers (/sos)", what: "The city or barangay you chose for local numbers. Never your location or a message." },
   { key: "act.github", label: "Project releases", what: "Public release facts from GitHub, so the site asks GitHub at most every six hours." },
 ];
 

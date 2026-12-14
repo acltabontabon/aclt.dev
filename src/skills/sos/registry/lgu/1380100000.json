@@ -1,0 +1,610 @@
+{
+  "id": "1380100000",
+  "label": "Caloocan",
+  "coverage": "1380100000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1380100000"
+  ],
+  "gaps": [
+    {
+      "place": "1380100000",
+      "note": "The emergency hotline lists on the CDRRMD page and the GAD Corner page are images (e.g. https://caloocancity.gov.ph/wp-content/uploads/2024/06/FINAL-1024x819.png); not read. The 888-ALONG name and the mobiles 0916-797-6365 / 0947-796-4372 turned up only in search snippets and news, never on a page I could read, so they are left out."
+    },
+    {
+      "place": "1380100000",
+      "note": "The emergency hotline (02) 888-25664 / 0908-81-25664 / 0998-51-25664 is printed in an undated city health advisory post (/15732-2/), not on a dedicated hotline page. A person should confirm it is current."
+    },
+    {
+      "place": "1380100000",
+      "note": "Existing entries 5310-7536, 5310-2700, 5310-6972 confirmed on the city directory, written there as 53107536 (Rescue, local 2287) and 53102700/ 53106972 (CDRRMO, local 2295). The CDRRMO North City Hall line 82772885 is new."
+    },
+    {
+      "place": "1380100000",
+      "note": "No barangay hall, tanod or health center numbers for Caloocan's 188 barangays on any official page I could read. Caloocan City North Medical Center has no phone number on its page or in the directory. 'CCMTC F. Roxas 53101461' is in the directory, but I don't know what CCMTC is, so it's left out. The PDAO page prints '(8)2-88-8211' and the OSCA page '253105864', both malformed; neither is included."
+    },
+    {
+      "place": "1380100000",
+      "note": "Dr. Jose N. Rodriguez Memorial Hospital (DOH, Tala) has no reachable official site (djnrmh.doh.gov.ph did not resolve), so there is no verified number for it."
+    },
+    {
+      "place": "1380100000",
+      "note": "caloocancity.gov.ph blocks non-browser clients with a Cloudflare 403, so an automated weekly check with fetch/curl will fail there. Pages were read in a real browser."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1380100000",
+      "url": "https://caloocancity.gov.ph/about-us/directory/",
+      "what": "Official city directory (direct lines and trunkline locals: CDRRMO, rescue, medical center ER, police, fire, CSWDD, health). Behind Cloudflare: plain curl/WebFetch get HTTP 403; it opens in a real browser"
+    },
+    {
+      "place": "1380100000",
+      "url": "https://caloocancity.gov.ph/15732-2/",
+      "what": "City post that prints the Emergency Hotline (02) 888-25664 / 0908-81-25664 / 0998-51-25664; undated, check it still exists"
+    },
+    {
+      "place": "1380100000",
+      "url": "https://caloocancity.gov.ph/cdrrmd/",
+      "what": "CDRRMD page: CONTACT INFORMATION 53102700/53106972; its EMERGENCY HOTLINES section is an image"
+    },
+    {
+      "place": "1380100000",
+      "url": "https://caloocancity.gov.ph/gad-corner/",
+      "what": "GAD office: (02) 8288-8811 loc2270; EMERGENCY HOTLINES section is an image"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "caloocan-command",
+      "org": "Caloocan City",
+      "service": "City emergency hotline (urgent help)",
+      "kind": "emergency",
+      "category": "command",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 888-25664"
+        },
+        {
+          "type": "phone",
+          "value": "0908-81-25664"
+        },
+        {
+          "type": "phone",
+          "value": "0998-51-25664"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/15732-2/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-disaster-risk-reduction-management",
+      "org": "Caloocan City Disaster Risk Reduction and Management Office",
+      "service": "Disaster risk reduction and management office (CDRRMO)",
+      "kind": "support",
+      "category": "rescue",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53102700"
+        },
+        {
+          "type": "phone",
+          "value": "53106972"
+        },
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line, local 2295"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-disaster-risk-reduction-management-2",
+      "org": "Caloocan City Disaster Risk Reduction and Management Office",
+      "service": "Rescue (CDRRMO)",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53107536"
+        },
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line, local 2287"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-disaster-risk-reduction-management-3",
+      "org": "Caloocan City Disaster Risk Reduction and Management Office (North City Hall)",
+      "service": "Disaster risk reduction office, North City Hall",
+      "kind": "support",
+      "category": "rescue",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "82772885"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-police-department",
+      "org": "Caloocan City Police Department",
+      "service": "City police",
+      "kind": "support",
+      "category": "police",
+      "line": "office",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53106528"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-philippine-national-police",
+      "org": "Philippine National Police (Caloocan)",
+      "service": "Police (listed as Philippine National Police in the city directory)",
+      "kind": "support",
+      "category": "police",
+      "line": "office",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "89620457"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-police-station-3-9th-ave-cor-d-aquino",
+      "org": "Police Station 3, 9th Ave. Cor. D. Aquino",
+      "service": "Police station",
+      "kind": "support",
+      "category": "police",
+      "line": "office",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53107144"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-fire-department",
+      "org": "Caloocan City Fire Department",
+      "service": "City fire station",
+      "kind": "support",
+      "category": "fire",
+      "line": "office",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53106527"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-bureau-fire",
+      "org": "Bureau of Fire (Caloocan)",
+      "service": "Fire (listed as Bureau of Fire in the city directory)",
+      "kind": "support",
+      "category": "fire",
+      "line": "office",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "82360396"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-medical-center-hospital",
+      "org": "Caloocan City Medical Center",
+      "service": "City hospital, Emergency Room",
+      "kind": "support",
+      "category": "hospital",
+      "line": "hotline",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53101463",
+          "note": "Emergency Room"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-medical-center-hospital-2",
+      "org": "Caloocan City Medical Center",
+      "service": "City hospital (main lines)",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53100308"
+        },
+        {
+          "type": "phone",
+          "value": "53100464"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-health-department",
+      "org": "Caloocan City Health Department",
+      "service": "City health office",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53365695"
+        },
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line, local 2280"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-social-welfare-development-department",
+      "org": "Caloocan City Social Welfare Development Department",
+      "service": "Social welfare (CSWDD)",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53365705"
+        },
+        {
+          "type": "phone",
+          "value": "82772931",
+          "note": "North City Hall"
+        },
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line, local 2302"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-gender-development-resource",
+      "org": "Caloocan City Gender and Development Resource and Coordinating Office",
+      "service": "Gender and development office (VAWC, sexual harassment concerns)",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8288-8811",
+          "note": "local 2270"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/gad-corner/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-public-safety-traffic-management",
+      "org": "Caloocan City Public Safety and Traffic Management Department",
+      "service": "Public safety and traffic (PSTMD)",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53104742"
+        },
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line, local 2303"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-veterinary-services-government",
+      "org": "Caloocan City Veterinary Services",
+      "service": "City veterinary office",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line, local 2234"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-mayor-s-action-center-government",
+      "org": "Caloocan City Mayor's Action Center",
+      "service": "Mayor's action center (complaints and requests)",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line, local 2226"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-people-s-law-enforcement-board",
+      "org": "People's Law Enforcement Board (Caloocan)",
+      "service": "Complaints against police officers (PLEB)",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53102330"
+        },
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line, local 2244"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-barangay-secretariat-government",
+      "org": "Caloocan City Barangay Secretariat",
+      "service": "City office for barangay affairs",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "53365592"
+        },
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line, local 2310"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-red-cross-government",
+      "org": "Red Cross Caloocan",
+      "service": "Red Cross chapter (listed in the city directory)",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "83660380"
+        },
+        {
+          "type": "phone",
+          "value": "83645752"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "caloocan-hall-government",
+      "org": "Caloocan City Hall",
+      "service": "City hall trunkline",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8288-8811",
+          "note": "trunk line 8288-8811 to 19"
+        }
+      ],
+      "coverage": "1380100000",
+      "source": "https://caloocancity.gov.ph/about-us/directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

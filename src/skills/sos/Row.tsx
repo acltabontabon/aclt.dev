@@ -2,8 +2,8 @@ import { useId, useState } from "react";
 import { useCopy } from "./copy";
 import { telHref } from "./dial";
 import { Icon } from "./icons";
-import { placeOf, PH } from "./places/places";
-import { day, isStale } from "./registry/registry";
+import { label } from "./places/places";
+import { day, isStale, LINE_LABEL } from "./registry/registry";
 import type { Channel, Contact } from "./registry/types";
 import x from "./sos.module.css";
 
@@ -12,6 +12,10 @@ import x from "./sos.module.css";
  *
  *   ▪ Philippine Red Cross                   143               ☎  ⧉
  *     ambulance, rescue · nationwide         +1 number
+ *
+ * Beside where it applies, what answers: "dispatch" (it sends help),
+ * "office line" (an office's number, which may keep office hours); a
+ * purpose-made help line says nothing extra.
  *
  * The number is the thing to read; call (or text) and copy sit in the same
  * place on every row. Limits that change how you dial (a local number, a
@@ -27,9 +31,6 @@ function host(url: string): string {
   }
 }
 
-function where(code: string): string {
-  return code === PH ? "nationwide" : (placeOf(code)?.short ?? code);
-}
 
 /** A number in groups that never break inside: "(02) 8790-2300" wraps only at its spaces. */
 function Digits({ value }: { value: string }) {
@@ -105,6 +106,7 @@ export function Row({ contact, now }: { contact: Contact; now: number | null }) 
   const urgent = contact.kind === "emergency";
   const limits = [contact.hours, contact.restrictions].filter(Boolean).join(" · ");
   const stale = isStale(contact.checked, now);
+  const answers = LINE_LABEL[contact.line];
   return (
     <li className={x.row} data-kind={contact.kind} data-open={open || undefined}>
       <button type="button" className={x.who} aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
@@ -116,7 +118,8 @@ export function Row({ contact, now }: { contact: Contact; now: number | null }) 
           {contact.status === "conflict" && <span className={x.differ}> · sources differ</span>}
         </span>
         <span className={x.meta}>
-          {contact.coverage !== PH && <span className={x.local}>{where(contact.coverage)}</span>}
+          {answers && <span className={x.answers} data-line={contact.line}>{answers}</span>}
+          {contact.coverage !== "PH" && <span className={x.local}>{label(contact.coverage)}</span>}
           <Icon name="next" className={x.caret} />
         </span>
       </button>

@@ -1,14 +1,18 @@
 /**
  * Checks the /sos emergency directory against its sources: does each official
- * page still publish the number we show? Run weekly by
- * .github/workflows/sos-sources.yml, which turns the report into an issue.
+ * page still publish the number we show? And discovery: does an official
+ * directory page a file watches (its `watch` list) now publish numbers the
+ * directory doesn't have? Run weekly by .github/workflows/sos-sources.yml,
+ * which turns the report into an issue.
  *
  * It never edits the registry. A page that still shows a number doesn't
  * prove the line answers, and a page that no longer shows it may only have
  * been redesigned, so everything here is for a person to go and look at:
- * they update src/skills/sos/registry/*.json (and `checked`) in a reviewed
- * change, or leave it. Pages that refuse automated requests are listed as
- * unreachable, never as "changed".
+ * they update src/skills/sos/registry/**.json (and `checked`) in a reviewed
+ * change, or leave it. A discovered number is only a lead, with the words
+ * around it on the page: it is never added by this script, because what a
+ * number is for has to be read by someone. Pages that refuse automated
+ * requests are listed as unreachable, never as "changed".
  *
  *   node scripts/check-sos-sources.mjs          # prints a Markdown report
  *   node scripts/check-sos-sources.mjs --quiet  # prints nothing when all is well
@@ -22,10 +26,16 @@ const DIR = path.join(ROOT, "src/skills/sos/registry");
 const quiet = process.argv.includes("--quiet");
 const STALE_DAYS = 180;
 
-const datasets = fs
-  .readdirSync(DIR)
-  .filter((file) => file.endsWith(".json"))
-  .map((file) => ({ file, data: JSON.parse(fs.readFileSync(path.join(DIR, file), "utf8")) }));
+/** Every registry file: national.json, ncr.json, lgu/<PSGC>.json. */
+export function registryFiles(dir = DIR) {
+  return fs
+    .readdirSync(dir, { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".json"))
+    .sort();
+}
+
+const datasets = registryFiles().map((file) => ({ file, data: JSON.parse(fs.readFileSync(path.join(DIR, file), "utf8")) }));
 
 const contacts = datasets.flatMap(({ file, data }) => data.contacts.filter((c) => c.status !== "unconfirmed").map((c) => ({ ...c, file })));
 
@@ -74,6 +84,50 @@ export function published(written, numbers) {
     if (run.includes(want)) return true;
   }
   return false;
+}
+
+/** Page text without tags, for reading numbers with the words around them. */
+function textOf(html) {
+  return html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&[a-z#0-9]+;/gi, " ")
+    .replace(/\s+/g, " ");
+}
+
+/**
+ * Philippine phone numbers written on a page, with what precedes them:
+ * mobiles (0917 …, +63 917 …) and landlines written with a separator
+ * ((02) 8790-2300, 8-643-0000, 8352 5000). Bare runs of digits (dates, ids,
+ * prices) are left alone; three- and four-digit hotlines are too, because
+ * they can't be told from anything else without reading. Only numbers whose
+ * digits `known` doesn't have, and whose label (the words just before them)
+ * sounds like emergency or local help, are returned: a city directory's
+ * accounting office is not a lead.
+ */
+const HELP = /emergenc|rescue|hotline|command|drrm|disaster|alert|police|pnp|fire|bfp|ambulance|ems\b|medical|hospital|health|clinic|barangay|brgy|tanod|bpso|bpat|vaw|women|children|child|welfare|social|crisis|traffic|evacuat|responder|saklolo|tulong|sagip|bantay/i;
+
+export function candidates(html, known = new Set()) {
+  const text = textOf(html);
+  const out = new Map();
+  const pattern = /(?:\+?63[\s-]?|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}|(?:\(?\+?63\s?2\)?|\(0?2\)|02)?[\s-]?\b[2-9](?:\d{3}[\s-]\d{4}|-\d{3}-\d{4})\b/g;
+  for (const match of text.matchAll(pattern)) {
+    const written = match[0].trim();
+    const key = significant(written);
+    if (key.length < 7 || known.has(key) || out.has(key)) continue;
+    const from = Math.max(0, match.index - 70);
+    const before = text.slice(from, match.index).trim();
+    // the label is what comes right before (or, in a table that puts the number first, right after)
+    // …each only as far as the neighbouring number, so a row never borrows the next row's label
+    const after = text.slice(match.index + match[0].length, match.index + match[0].length + 50).split(/\d/)[0];
+    const label = before.split(/\d[\d\s().\-–/]*\d/).pop() ?? "";
+    if (!HELP.test(label) && !HELP.test(after)) continue;
+    // a cut-off first word says nothing
+    out.set(key, { written, context: from > 0 ? before.replace(/^\S*\s/, "") : before });
+  }
+  return [...out.values()];
 }
 
 async function fetchPage(url) {
@@ -128,7 +182,25 @@ async function main() {
   const today = Date.now();
   const stale = contacts.filter((c) => (today - Date.parse(c.checked)) / 86_400_000 > STALE_DAYS);
 
-  if (missing.length === 0 && stale.length === 0 && (unreachable.size === 0 || quiet)) {
+  // discovery: numbers on watched pages that no entry has (shown or kept unconfirmed)
+  const known = new Set(datasets.flatMap(({ data }) => data.contacts.flatMap((c) => c.channels.filter((ch) => ch.type !== "web").map((ch) => significant(ch.value)))));
+  const watched = datasets.flatMap(({ file, data }) => (data.watch ?? []).map((w) => ({ ...w, file })));
+  const discovered = [];
+  for (let i = 0; i < watched.length; i += 4) {
+    const batch = watched.slice(i, i + 4);
+    const results = await Promise.all(batch.map((w) => (pages.has(w.url) ? pages.get(w.url) : fetchPage(w.url))));
+    batch.forEach((w, j) => {
+      const page = results[j];
+      if (page.error) {
+        unreachable.set(w.url, page.error);
+        return;
+      }
+      const found = candidates(page.html, known);
+      if (found.length) discovered.push({ watch: w, found });
+    });
+  }
+
+  if (missing.length === 0 && stale.length === 0 && discovered.length === 0 && (unreachable.size === 0 || quiet)) {
     if (!quiet) console.log("Every number was found on its source, and nothing is overdue for a check.");
     return;
   }
@@ -142,6 +214,15 @@ async function main() {
   if (stale.length) {
     out.push(`### Not checked in over ${STALE_DAYS} days`, "", "The page says how old each check is; a fresh look keeps it honest.", "");
     for (const c of stale) out.push(`- [ ] **${c.org}**, ${c.service}: last checked ${c.checked} (\`${c.file}\` → \`${c.id}\`)`);
+    out.push("");
+  }
+  if (discovered.length) {
+    out.push("### Numbers on watched pages that the directory doesn't have", "", "Leads, not entries: read the page, work out what each number is for, and add it (or a gap) by hand if it belongs. Nothing here is published.", "");
+    for (const { watch, found } of discovered) {
+      out.push(`- **${watch.what}** (\`${watch.file}\`) — ${watch.url}`);
+      for (const f of found.slice(0, 25)) out.push(`  - [ ] \`${f.written}\` after “${f.context}”`);
+      if (found.length > 25) out.push(`  - …and ${found.length - 25} more`);
+    }
     out.push("");
   }
   if (unreachable.size) {

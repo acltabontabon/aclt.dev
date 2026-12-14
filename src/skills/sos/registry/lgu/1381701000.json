@@ -1,0 +1,26 @@
+{
+  "id": "1381701000",
+  "label": "Pateros",
+  "coverage": "1381701000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1381701000"
+  ],
+  "gaps": [
+    {
+      "place": "1381701000",
+      "note": "pateros.gov.ph (and www.pateros.gov.ph) answers every automated request with a Cloudflare bot challenge (HTTP 403, 'Just a moment...'), so no Pateros page could be read; not bypassed. No Pateros MDRRMO/rescue, police, fire, health or barangay number could be verified from any acceptable source this session."
+    },
+    {
+      "place": "1381701000",
+      "note": "Search results attribute an MDRRMO landline and a mobile number to the DILG NCR IDRRM LGU profile (idrrm.ncr.dilg.gov.ph/lgu-profile/36), but that host did not resolve (DNS failure), so the page could not be read and nothing from it was recorded. Worth retrying; it is a DILG .gov.ph page."
+    },
+    {
+      "place": "1381701000",
+      "note": "The DILG NCR contact page (https://ncr.dilg.gov.ph/contact-us/) lists '8424-8370–79 local 112' for the DILG Pateros field office at the Pateros Municipal Hall. That is a DILG office line, not an emergency or municipal help line, so it was not recorded."
+    }
+  ],
+  "places": [],
+  "watch": [],
+  "contacts": []
+}

@@ -1,0 +1,2126 @@
+{
+  "id": "1381600000",
+  "label": "Valenzuela",
+  "coverage": "1381600000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1381600000"
+  ],
+  "gaps": [
+    {
+      "place": "1381600000",
+      "note": "Valenzuela Medical Center (vmc.doh.gov.ph): site shows \"Page Under Maintenance\"."
+    },
+    {
+      "place": "1381600000",
+      "note": "The existing entry 0917-630-0255 for Valenzuela DRRMO does not appear on any valenzuela.gov.ph page I read. The official emergency hotlines page instead lists 0919 009 4045 and 0917 881 1639 under the DRRMO. 8352-5000 and 8292-1405 are confirmed."
+    },
+    {
+      "place": "1381600000",
+      "note": "Sources differ for Valenzuela Medical Center: 8294-6711 on the homepage and the emergency hotlines page, 8294-7111 on the hospitals and health stations page. Both are recorded. VMC's own site (vmc.doh.gov.ph) was under maintenance."
+    },
+    {
+      "place": "1381600000",
+      "note": "The homepage lists the City Epidemiology & Surveillance Unit (CESU) as '137-160', which is not a recognisable phone format, so it is left out. The Red Cross chapter's landlines are old 7-digit ([02] 293-8375 / [02] 432-0273) and are left out; its mobiles are included."
+    },
+    {
+      "place": "1381600000",
+      "note": "The government offices page gives only local extensions (for example police 'Womens 4113', 'Traffic 4116', City Health 1111) without saying which trunk they belong to. Only locals whose trunk is printed on the same page are included. Individual barangay pages have no numbers, so the barangay numbers come from the 3S Centers and Barangays page, which doesn't say whether a number reaches the barangay hall or the 3S center."
+    }
+  ],
+  "places": [
+    {
+      "code": "1381600001",
+      "name": "Arkong Bato",
+      "short": "Arkong Bato",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600002",
+      "name": "Bagbaguin",
+      "short": "Bagbaguin",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600003",
+      "name": "Balangkas",
+      "short": "Balangkas",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600004",
+      "name": "Parada",
+      "short": "Parada",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600005",
+      "name": "Bignay",
+      "short": "Bignay",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600006",
+      "name": "Bisig",
+      "short": "Bisig",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600007",
+      "name": "Canumay West",
+      "short": "Canumay West",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600008",
+      "name": "Karuhatan",
+      "short": "Karuhatan",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600009",
+      "name": "Coloong",
+      "short": "Coloong",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600010",
+      "name": "Dalandanan",
+      "short": "Dalandanan",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600011",
+      "name": "Gen. T. De Leon",
+      "short": "Gen. T. De Leon",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600012",
+      "name": "Isla",
+      "short": "Isla",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600013",
+      "name": "Lawang Bato",
+      "short": "Lawang Bato",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600014",
+      "name": "Lingunan",
+      "short": "Lingunan",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600015",
+      "name": "Mabolo",
+      "short": "Mabolo",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600016",
+      "name": "Malanday",
+      "short": "Malanday",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600017",
+      "name": "Malinta",
+      "short": "Malinta",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600018",
+      "name": "Mapulang Lupa",
+      "short": "Mapulang Lupa",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600019",
+      "name": "Marulas",
+      "short": "Marulas",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600020",
+      "name": "Maysan",
+      "short": "Maysan",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600021",
+      "name": "Palasan",
+      "short": "Palasan",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600022",
+      "name": "Pariancillo Villa",
+      "short": "Pariancillo Villa",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600023",
+      "name": "Paso De Blas",
+      "short": "Paso De Blas",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600024",
+      "name": "Pasolo",
+      "short": "Pasolo",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600025",
+      "name": "Poblacion",
+      "short": "Poblacion",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600026",
+      "name": "Pulo",
+      "short": "Pulo",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600027",
+      "name": "Punturin",
+      "short": "Punturin",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600028",
+      "name": "Rincon",
+      "short": "Rincon",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600029",
+      "name": "Tagalag",
+      "short": "Tagalag",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600030",
+      "name": "Ugong",
+      "short": "Ugong",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600032",
+      "name": "Wawang Pulo",
+      "short": "Wawang Pulo",
+      "level": "barangay",
+      "parent": "1381600000"
+    },
+    {
+      "code": "1381600033",
+      "name": "Canumay East",
+      "short": "Canumay East",
+      "level": "barangay",
+      "parent": "1381600000"
+    }
+  ],
+  "watch": [
+    {
+      "place": "1381600000",
+      "url": "https://valenzuela.gov.ph/emergency-hotlines-numbers/",
+      "what": "Official emergency hotlines (DRRMO with mobiles, fire, police main station with mobiles, city emergency hospital, VMC)"
+    },
+    {
+      "place": "1381600000",
+      "url": "https://valenzuela.gov.ph/",
+      "what": "Homepage EMERGENCY HOTLINES block (police, BFP, DRRMO, VCEH, VMC, ALERT Center, CSWDO, CESU)"
+    },
+    {
+      "place": "1381600000",
+      "url": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "what": "Every barangay's number (33 barangays)"
+    },
+    {
+      "place": "1381600000",
+      "url": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "what": "Hospitals, 5 lying-in centers and 24 barangay health stations with numbers"
+    },
+    {
+      "place": "1381600000",
+      "url": "https://valenzuela.gov.ph/government-offices/",
+      "what": "Local extension numbers for every city office and the police offices (e.g. police Womens desk 4113); trunk not stated on the page"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "valenzuela-drrmo",
+      "org": "Valenzuela City Disaster Risk Reduction and Management Office",
+      "service": "Disaster risk reduction and management office (CDRRMO)",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-5000"
+        },
+        {
+          "type": "phone",
+          "value": "8292-1405"
+        },
+        {
+          "type": "phone",
+          "value": "0919 009 4045"
+        },
+        {
+          "type": "phone",
+          "value": "0917 881 1639"
+        },
+        {
+          "type": "phone",
+          "value": "0917-630-0255",
+          "source": "https://e911.gov.ph/local-call-centers/"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/emergency-hotlines-numbers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-alert-center-command",
+      "org": "ALERT Center (Valenzuela City)",
+      "service": "City emergency and rescue center (ALERT Center, VCC3)",
+      "kind": "emergency",
+      "category": "command",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-5000"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-police-station-main-station",
+      "org": "Valenzuela City Police Station - Main Station",
+      "service": "City police, main station",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-4000"
+        },
+        {
+          "type": "phone",
+          "value": "0906 419 7676"
+        },
+        {
+          "type": "phone",
+          "value": "0998 598 7868"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/emergency-hotlines-numbers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-philippine-national-police-pnp",
+      "org": "Philippine National Police (PNP) - Valenzuela",
+      "service": "City police station (direct line)",
+      "kind": "support",
+      "category": "police",
+      "line": "office",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "82940656",
+          "note": "direct line"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/philippine-national-police-pnp-valenzuela/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-fire-station",
+      "org": "Valenzuela City Fire Station",
+      "service": "Fire station (BFP Valenzuela)",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8292 - 3519"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/emergency-hotlines-numbers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-bureau-fire-protection-bfp",
+      "org": "Bureau of Fire Protection (BFP) - Valenzuela",
+      "service": "Fire station office",
+      "kind": "support",
+      "category": "fire",
+      "line": "office",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-3000",
+          "note": "locals 232"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/bureau-of-fire-protection-bfp-valenzuela/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-emergency-hospital",
+      "org": "Valenzuela City Emergency Hospital",
+      "service": "City hospital",
+      "kind": "support",
+      "category": "hospital",
+      "line": "hotline",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-6000"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/emergency-hotlines-numbers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-medical-center-hospital",
+      "org": "Valenzuela Medical Center",
+      "service": "Government hospital (DOH)",
+      "kind": "support",
+      "category": "hospital",
+      "line": "hotline",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8294-6711"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/emergency-hotlines-numbers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-medical-center-hospital-2",
+      "org": "Valenzuela Medical Center",
+      "service": "Government hospital (DOH) — number as printed on the city's hospitals page; differs from the emergency hotlines page",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8294-7111"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-social-welfare-development",
+      "org": "Valenzuela City Social Welfare and Development Office",
+      "service": "Social welfare (CSWDO)",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-1000",
+          "note": "local 1406 / 1407 / 1416 / 1129 / 1103 / 1105"
+        },
+        {
+          "type": "phone",
+          "value": "8277-3929",
+          "note": "direct line"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/social-welfare-and-development-office/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-health",
+      "org": "Valenzuela City Health Office",
+      "service": "City health office",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-1000",
+          "note": "local 1111"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/health-office/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-veterinary-services-government",
+      "org": "Valenzuela City Veterinary Services Office",
+      "service": "Veterinary office (animals, rabies control, city pound)",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-2000",
+          "note": "local 2111"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/veterinary-services-office/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-traffic-management-travel",
+      "org": "Valenzuela City Traffic Management Office",
+      "service": "Traffic management",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-2000",
+          "note": "local 2102"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/traffic-management-office/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-public-safety-division-government",
+      "org": "Valenzuela City Public Safety Division",
+      "service": "Public safety and order",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-2000",
+          "note": "local 2114"
+        },
+        {
+          "type": "phone",
+          "value": "8293-4851",
+          "note": "direct line"
+        },
+        {
+          "type": "phone",
+          "value": "3432-0474",
+          "note": "direct line"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/public-safety-division/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-bantay-bayan-patrol-tanod",
+      "org": "Valenzuela City Bantay Bayan/ Patrol",
+      "service": "City peace-and-order volunteer patrol (Bantay Bayan)",
+      "kind": "support",
+      "category": "tanod",
+      "line": "office",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-2000",
+          "note": "local 2106"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/bantay-bayan-patrol/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-philippine-red-cross-chapter",
+      "org": "Philippine Red Cross-Valenzuela City Chapter",
+      "service": "Red Cross chapter (blood bank and volunteer center)",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(+63) 922 848 3819"
+        },
+        {
+          "type": "phone",
+          "value": "(+63) 917 806 8529"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/philippine-red-cross-valenzuela-city-chapter/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-government",
+      "org": "Valenzuela City Government",
+      "service": "City government offices trunkline",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-1000"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-canumay-west-health",
+      "org": "Canumay West Lying-in Center",
+      "service": "City lying-in (birthing) center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "86464754"
+        }
+      ],
+      "coverage": "1381600007",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-ugong-health",
+      "org": "Ugong Lying-in Center",
+      "service": "City lying-in (birthing) center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "09324475088"
+        }
+      ],
+      "coverage": "1381600030",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-polo-lying-in-center-health",
+      "org": "Polo Lying-in Center",
+      "service": "City lying-in (birthing) center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "09310284868"
+        }
+      ],
+      "coverage": "1381600000",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-gen-t-de-leon-health",
+      "org": "Gen. T. De Leon Lying-in Center",
+      "service": "City lying-in (birthing) center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "09254932428"
+        }
+      ],
+      "coverage": "1381600011",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-lawang-bato-health",
+      "org": "Lawang Bato Lying-in Center",
+      "service": "City lying-in (birthing) center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "09813905544"
+        }
+      ],
+      "coverage": "1381600013",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-arkong-bato-health",
+      "org": "Arkong Bato Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8277-37-48"
+        }
+      ],
+      "coverage": "1381600001",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-bagbaguin-health",
+      "org": "Bagbaguin Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8985-9926"
+        }
+      ],
+      "coverage": "1381600002",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-balangkas-health",
+      "org": "Balangkas Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3444-9226"
+        }
+      ],
+      "coverage": "1381600003",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-bignay-health",
+      "org": "Bignay Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8984-0291"
+        }
+      ],
+      "coverage": "1381600005",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-canumay-east-health",
+      "org": "Canumay East Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3445-0598"
+        }
+      ],
+      "coverage": "1381600033",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-canumay-west-health-2",
+      "org": "Canumay West Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3432-2488"
+        }
+      ],
+      "coverage": "1381600007",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-coloong-health",
+      "org": "Coloong Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3445-3914"
+        }
+      ],
+      "coverage": "1381600009",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-marulas-health",
+      "org": "Elysian Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3445-1864"
+        }
+      ],
+      "coverage": "1381600019",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-gen-t-de-leon-health-2",
+      "org": "Gen. T. de Leon I Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8277-9614"
+        }
+      ],
+      "coverage": "1381600011",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-isla-health",
+      "org": "Isla Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3444-5547"
+        }
+      ],
+      "coverage": "1381600012",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-lawang-bato-health-2",
+      "org": "Lawang Bato Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3445-2950"
+        }
+      ],
+      "coverage": "1381600013",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-mabolo-health",
+      "org": "Mabolo Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3444-5730"
+        }
+      ],
+      "coverage": "1381600015",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-malanday-health",
+      "org": "Malanday Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8294-6951"
+        }
+      ],
+      "coverage": "1381600016",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-malinta-health",
+      "org": "Malinta Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3445-1406"
+        }
+      ],
+      "coverage": "1381600017",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-marulas-health-2",
+      "org": "Manotok Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3445-0587"
+        }
+      ],
+      "coverage": "1381600019",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-maysan-health",
+      "org": "Maysan Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3444-4919"
+        }
+      ],
+      "coverage": "1381600020",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-palasan-health",
+      "org": "Palasan Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8277-9619"
+        }
+      ],
+      "coverage": "1381600021",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-pasolo-health",
+      "org": "Pasolo Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8292-7203"
+        }
+      ],
+      "coverage": "1381600024",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-malinta-health-2",
+      "org": "Pinalagad Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8292-7297"
+        }
+      ],
+      "coverage": "1381600017",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-poblacion-health",
+      "org": "Polo Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8294-5137"
+        }
+      ],
+      "coverage": "1381600025",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-punturin-health",
+      "org": "Punturin Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3445-2554"
+        }
+      ],
+      "coverage": "1381600027",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-tagalag-health",
+      "org": "Tagalag Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3443-1850"
+        }
+      ],
+      "coverage": "1381600029",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-ugong-health-2",
+      "org": "Ugong Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3443-7663"
+        }
+      ],
+      "coverage": "1381600030",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-wawang-pulo-health",
+      "org": "Wawang Pulo Health Station",
+      "service": "Barangay health station",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3445-0949"
+        }
+      ],
+      "coverage": "1381600032",
+      "source": "https://valenzuela.gov.ph/hospitals-health-stations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-arkong-bato",
+      "org": "Barangay Arkong Bato",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-478-4073"
+        }
+      ],
+      "coverage": "1381600001",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-balangkas",
+      "org": "Barangay Balangkas",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-294-5661"
+        }
+      ],
+      "coverage": "1381600003",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-bignay",
+      "org": "Barangay Bignay",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-294-4640"
+        },
+        {
+          "type": "phone",
+          "value": "8-961-7732"
+        }
+      ],
+      "coverage": "1381600005",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-bisig",
+      "org": "Barangay Bisig",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-636-3070"
+        }
+      ],
+      "coverage": "1381600006",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-canumay-east",
+      "org": "Barangay Canumay East",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-432-5768"
+        }
+      ],
+      "coverage": "1381600033",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-canumay-west",
+      "org": "Barangay Canumay West",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-291-1182"
+        }
+      ],
+      "coverage": "1381600007",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-coloong",
+      "org": "Barangay Coloong",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-277-5319"
+        }
+      ],
+      "coverage": "1381600009",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-dalandanan",
+      "org": "Barangay Dalandanan",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-291-1400"
+        },
+        {
+          "type": "phone",
+          "value": "8-277-3540"
+        }
+      ],
+      "coverage": "1381600010",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-isla",
+      "org": "Barangay Isla",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-277-0377"
+        }
+      ],
+      "coverage": "1381600012",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-lawang-bato",
+      "org": "Barangay Lawang Bato",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-445-6007"
+        }
+      ],
+      "coverage": "1381600013",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-lingunan",
+      "org": "Barangay Lingunan",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-277-0486"
+        }
+      ],
+      "coverage": "1381600014",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-mabolo",
+      "org": "Barangay Mabolo",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-294-0763"
+        }
+      ],
+      "coverage": "1381600015",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-malanday",
+      "org": "Barangay Malanday",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-962-7327"
+        },
+        {
+          "type": "phone",
+          "value": "8-962-7325"
+        }
+      ],
+      "coverage": "1381600016",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-malinta",
+      "org": "Barangay Malinta",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "7000-2238"
+        },
+        {
+          "type": "phone",
+          "value": "7900-3943"
+        }
+      ],
+      "coverage": "1381600017",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-palasan",
+      "org": "Barangay Palasan",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-277-6297"
+        }
+      ],
+      "coverage": "1381600021",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-pariancillo-villa",
+      "org": "Barangay Pariancillo Villa",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-293-5705"
+        }
+      ],
+      "coverage": "1381600022",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-pasolo",
+      "org": "Barangay Pasolo",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-292-0369"
+        }
+      ],
+      "coverage": "1381600024",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-poblacion",
+      "org": "Barangay Poblacion",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-291-2422"
+        },
+        {
+          "type": "phone",
+          "value": "8-292-2245"
+        }
+      ],
+      "coverage": "1381600025",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-pulo",
+      "org": "Barangay Pulo",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-294-7637"
+        }
+      ],
+      "coverage": "1381600026",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-punturin",
+      "org": "Barangay Punturin",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "7-505-4870"
+        }
+      ],
+      "coverage": "1381600027",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-rincon",
+      "org": "Barangay Rincon",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "7-501-8536"
+        }
+      ],
+      "coverage": "1381600028",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-tagalag",
+      "org": "Barangay Tagalag",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-906-2782"
+        }
+      ],
+      "coverage": "1381600029",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-wawang-pulo",
+      "org": "Barangay Wawang Pulo",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-442-5681"
+        }
+      ],
+      "coverage": "1381600032",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-bagbaguin",
+      "org": "Barangay Bagbaguin",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-962-0014"
+        }
+      ],
+      "coverage": "1381600002",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-gen-t-de-leon",
+      "org": "Barangay Gen. T. De Leon",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-577-9385"
+        }
+      ],
+      "coverage": "1381600011",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-karuhatan",
+      "org": "Barangay Karuhatan",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-962-5631"
+        }
+      ],
+      "coverage": "1381600008",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-mapulang-lupa",
+      "org": "Barangay Mapulang Lupa",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-961-8642"
+        }
+      ],
+      "coverage": "1381600018",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-marulas",
+      "org": "Barangay Marulas",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-577-8462"
+        }
+      ],
+      "coverage": "1381600019",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-maysan",
+      "org": "Barangay Maysan",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-294-4712"
+        },
+        {
+          "type": "phone",
+          "value": "8-361-8968"
+        }
+      ],
+      "coverage": "1381600020",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-parada",
+      "org": "Barangay Parada",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-777-9766"
+        }
+      ],
+      "coverage": "1381600004",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-paso-de-blas",
+      "org": "Barangay Paso De Blas",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-277-5755"
+        },
+        {
+          "type": "phone",
+          "value": "8-242-9422"
+        }
+      ],
+      "coverage": "1381600023",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "valenzuela-ugong",
+      "org": "Barangay Ugong",
+      "service": "Barangay hall / 3S Center",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "3-432-2645"
+        }
+      ],
+      "coverage": "1381600030",
+      "source": "https://valenzuela.gov.ph/3s-centers-barangays/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

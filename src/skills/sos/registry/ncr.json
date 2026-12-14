@@ -4,56 +4,17 @@
   "coverage": "1300000000",
   "updated": "2026-12-14",
   "surveyed": [
-    "1380100000",
-    "1380200000",
-    "1380300000",
-    "1380400000",
-    "1380500000",
-    "1380600000",
-    "1380700000",
-    "1380800000",
-    "1380900000",
-    "1381000000",
-    "1381100000",
-    "1381200000",
-    "1381300000",
-    "1381400000",
-    "1381500000",
-    "1381600000",
-    "1381701000"
+    "1300000000"
   ],
-  "gaps": [
-    {
-      "place": "1380200000",
-      "note": "the city's site lists no emergency or rescue number"
-    },
-    {
-      "place": "1380300000",
-      "note": "the city's site lists only its trunk line, (02) 8870-1000, and its emergency hotlines link leads nowhere"
-    },
-    {
-      "place": "1380500000",
-      "note": "the city's site lists hotlines, but which number belongs to rescue can't be told from it"
-    },
-    {
-      "place": "1380800000",
-      "note": "the city's site couldn't be read when this was checked"
-    },
-    {
-      "place": "1381400000",
-      "note": "the city's site lists a general hotline, not an emergency one"
-    },
-    {
-      "place": "1381701000",
-      "note": "the municipality's site couldn't be read when this was checked"
-    }
-  ],
+  "gaps": [],
   "contacts": [
     {
       "id": "mmda",
       "org": "MMDA",
       "service": "Metro Manila hotline: traffic, roads, flooding",
       "kind": "support",
+      "category": "travel",
+      "line": "hotline",
       "for": [
         "transport",
         "disaster",
@@ -76,6 +37,8 @@
       "org": "Meralco",
       "service": "Power outages, fallen and live wires",
       "kind": "service",
+      "category": "utility",
+      "line": "hotline",
       "for": [
         "utility"
       ],
@@ -98,6 +61,8 @@
       "org": "Manila Water",
       "service": "Water service: leaks, outages (East Zone)",
       "kind": "service",
+      "category": "utility",
+      "line": "hotline",
       "for": [
         "utility"
       ],
@@ -118,6 +83,8 @@
       "org": "Maynilad",
       "service": "Water service: leaks, outages (West Zone)",
       "kind": "service",
+      "category": "utility",
+      "line": "hotline",
       "for": [
         "utility"
       ],
@@ -134,399 +101,6 @@
       ],
       "coverage": "1300000000",
       "source": "https://ehotlines.e.gov.ph/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "caloocan-rescue",
-      "org": "Caloocan City",
-      "service": "Rescue, and the disaster office (CDRRMO)",
-      "kind": "emergency",
-      "for": [
-        "medical",
-        "fire",
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "53107536",
-          "note": "Rescue"
-        },
-        {
-          "type": "phone",
-          "value": "53102700",
-          "note": "CDRRMO"
-        },
-        {
-          "type": "phone",
-          "value": "53106972",
-          "note": "CDRRMO"
-        }
-      ],
-      "coverage": "1380100000",
-      "source": "https://caloocancity.gov.ph/about-us/directory/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "malabon-drrmo",
-      "org": "Malabon City",
-      "service": "Disaster office",
-      "kind": "support",
-      "for": [
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "(02) 8281-4999",
-          "note": "local 1017 or 1018"
-        }
-      ],
-      "coverage": "1380400000",
-      "source": "https://malabon.gov.ph/emergency-hotlines/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "manila-mdrrmo",
-      "org": "City of Manila",
-      "service": "Disaster risk reduction and management office (MDRRMO): emergencies",
-      "kind": "emergency",
-      "for": [
-        "medical",
-        "fire",
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "8568-6909"
-        },
-        {
-          "type": "phone",
-          "value": "0932-662-2322"
-        },
-        {
-          "type": "phone",
-          "value": "0950-700-3710"
-        }
-      ],
-      "coverage": "1380600000",
-      "note": "The office's hotline card gives 8568-6909; its own page lists 8565-4316 for inquiries.",
-      "source": "https://manila.gov.ph/wp-content/uploads/2024/08/MDRRMO-Hotline.jpg",
-      "also": [
-        "https://manila.gov.ph/mdrrmo/"
-      ],
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "conflict"
-    },
-    {
-      "id": "marikina-rescue",
-      "org": "Marikina City Rescue 161",
-      "service": "Emergency and rescue",
-      "kind": "emergency",
-      "for": [
-        "medical",
-        "fire",
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "161"
-        },
-        {
-          "type": "phone",
-          "value": "8-646-2436",
-          "note": "to 38"
-        },
-        {
-          "type": "phone",
-          "value": "0917-584-2168",
-          "note": "Globe"
-        },
-        {
-          "type": "phone",
-          "value": "0928-559-3341",
-          "note": "Smart"
-        }
-      ],
-      "coverage": "1380700000",
-      "source": "https://marikina.gov.ph/contact-us",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "navotas-drrmo",
-      "org": "Navotas City",
-      "service": "Disaster office (an office line, not a hotline)",
-      "kind": "support",
-      "for": [
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "8-283-7415",
-          "note": "local 407"
-        }
-      ],
-      "coverage": "1380900000",
-      "source": "https://navotas.gov.ph/OurGovernment/Directory",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "paranaque-911",
-      "org": "Parañaque City",
-      "service": "Local emergency call center",
-      "kind": "emergency",
-      "for": [
-        "medical",
-        "fire",
-        "danger",
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "(02) 8820-7783"
-        },
-        {
-          "type": "phone",
-          "value": "(02) 8826-7663"
-        },
-        {
-          "type": "phone",
-          "value": "0961-096-6249"
-        }
-      ],
-      "coverage": "1381000000",
-      "note": "Listed by the Emergency 911 National Office.",
-      "source": "https://e911.gov.ph/local-call-centers/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "pasay-command",
-      "org": "Pasay City",
-      "service": "Disaster risk management office command center",
-      "kind": "emergency",
-      "for": [
-        "medical",
-        "fire",
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "0917-867-2263"
-        },
-        {
-          "type": "phone",
-          "value": "7758-5746"
-        }
-      ],
-      "coverage": "1381100000",
-      "source": "https://pasay.gov.ph/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "pasig-hotline",
-      "org": "Pasig City",
-      "service": "City hotline",
-      "kind": "support",
-      "for": [
-        "local",
-        "disaster"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "8643-0000"
-        }
-      ],
-      "coverage": "1381200000",
-      "source": "https://pasigcity.gov.ph/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "qc-122",
-      "org": "Quezon City Helpline 122",
-      "service": "The city's emergency and help line",
-      "kind": "emergency",
-      "for": [
-        "medical",
-        "fire",
-        "danger",
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "122"
-        }
-      ],
-      "coverage": "1381300000",
-      "source": "https://quezoncity.gov.ph/contact-us/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "qc-drrmo",
-      "org": "Quezon City DRRMO",
-      "service": "Disaster risk reduction and management office",
-      "kind": "support",
-      "for": [
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "8927-5914"
-        },
-        {
-          "type": "phone",
-          "value": "8928-4396"
-        },
-        {
-          "type": "phone",
-          "value": "0919-0670096"
-        }
-      ],
-      "coverage": "1381300000",
-      "source": "https://quezoncity.gov.ph/contact-us/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "taguig-command",
-      "org": "Taguig City",
-      "service": "Command center and rescue",
-      "kind": "emergency",
-      "for": [
-        "medical",
-        "fire",
-        "danger",
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "(02) 8789 3200",
-          "note": "Command center"
-        },
-        {
-          "type": "phone",
-          "value": "0919 070 3112",
-          "note": "Rescue"
-        }
-      ],
-      "coverage": "1381500000",
-      "source": "https://taguig.gov.ph/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "taguig-doctor",
-      "org": "Taguig City",
-      "service": "Doctor on call",
-      "kind": "support",
-      "for": [
-        "medical"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "0919 079 9112"
-        }
-      ],
-      "coverage": "1381500000",
-      "source": "https://taguig.gov.ph/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "taguig-roadside",
-      "org": "Taguig City",
-      "service": "Roadside emergency assistance",
-      "kind": "service",
-      "for": [
-        "transport"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "(02) 8640 7006"
-        },
-        {
-          "type": "phone",
-          "value": "0929 631 5924"
-        }
-      ],
-      "coverage": "1381500000",
-      "source": "https://taguig.gov.ph/",
-      "checked": "2026-12-14",
-      "checkedBy": "assistant",
-      "status": "verified"
-    },
-    {
-      "id": "valenzuela-drrmo",
-      "org": "Valenzuela City",
-      "service": "Disaster office and ALERT Center",
-      "kind": "emergency",
-      "for": [
-        "medical",
-        "fire",
-        "disaster",
-        "local"
-      ],
-      "channels": [
-        {
-          "type": "phone",
-          "value": "8352-5000",
-          "note": "ALERT Center"
-        },
-        {
-          "type": "phone",
-          "value": "8292-1405",
-          "note": "DRRMO"
-        },
-        {
-          "type": "phone",
-          "value": "0917-630-0255",
-          "source": "https://e911.gov.ph/local-call-centers/"
-        }
-      ],
-      "coverage": "1381600000",
-      "source": "https://valenzuela.gov.ph/",
       "checked": "2026-12-14",
       "checkedBy": "assistant",
       "status": "verified"

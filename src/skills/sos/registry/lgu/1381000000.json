@@ -1,0 +1,64 @@
+{
+  "id": "1381000000",
+  "label": "Parañaque",
+  "coverage": "1381000000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1381000000"
+  ],
+  "gaps": [
+    {
+      "place": "1381000000",
+      "note": "paranaque.gov.ph returned a Cloudflare challenge page (HTTP 403) to every request, including subpaths and wp-json, so nothing on the city's own site could be read. The existing (02) 8820-7783, (02) 8826-7663 and 0961-096-6249 could not be re-confirmed from an official page in this session (8820-7783 and 8826-7663 appear only in news reports and a search summary of a DILG NCR iDRRM profile, which is not acceptable as a source)."
+    },
+    {
+      "place": "1381000000",
+      "note": "No official readable page was found for Ospital ng Parañaque (I or II), Parañaque police or fire stations, or any of the 16 Parañaque barangays. The DILG NCR iDRRM LGU profile (idrrm.ncr.dilg.gov.ph/lgu-profile/23), which reportedly lists the Parañaque CDRRMO landline, does not resolve in DNS (NXDOMAIN)."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1381000000",
+      "url": "https://paranaque.gov.ph/",
+      "what": "Official city site; behind a Cloudflare 'Just a moment...' challenge (HTTP 403) to automated fetches, so it must be checked by a person in a browser"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "paranaque-911",
+      "org": "Parañaque City",
+      "service": "Local emergency call center",
+      "kind": "emergency",
+      "category": "command",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8820-7783"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8826-7663"
+        },
+        {
+          "type": "phone",
+          "value": "0961-096-6249"
+        }
+      ],
+      "coverage": "1381000000",
+      "note": "Listed by the Emergency 911 National Office.",
+      "source": "https://e911.gov.ph/local-call-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

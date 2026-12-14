@@ -1,8 +1,11 @@
 # The /sos emergency contact registry
 
-What `/sos` shows, one JSON file per area: `national.json` (the whole country)
-and `ncr.json` (Metro Manila). The shape is `types.ts`; the rules are
-`validate()` in `registry.ts`, which `npm test` runs on every entry.
+What `/sos` shows, one JSON file per jurisdiction: `national.json` (the whole
+country), `ncr.json` (Metro Manila-wide lines) and `lgu/<PSGC>.json`, one per
+city or municipality, holding its own lines and its barangays'. The shape is
+`types.ts`; the rules are `validate()` in `registry.ts`, which `npm test` runs
+on every entry. Every file is bundled with the page, so a local number works
+offline as surely as a national one.
 
 ## What "verified" means here
 
@@ -33,8 +36,18 @@ corroboration, never as `source`.
    link itself (`dial.ts`).
 2. Fill in only what the source states: `hours` and `restrictions` stay out
    unless the source says them.
-3. `kind` is what the line is for, not how important the organisation is.
-   Customer service and trouble lines are `service`, never `emergency`.
+3. `kind` is the tier, what the line is for, not how important the
+   organisation is. Customer service and trouble lines are `service`, never
+   `emergency`.
+   - `category` is what answers: `command` (911, a city's own hotline),
+     `rescue` (DRRMO, coast guard), `police`, `fire`, `ambulance`, `hospital`,
+     `health`, `barangay` (the hall), `tanod`, `welfare`, `crisis`, `travel`,
+     `overseas`, `utility`, `warning`, `government`.
+   - `line` is how it's answered, and every row says so: `dispatch` (takes
+     emergency calls and sends help), `hotline` (staffed for a purpose) or
+     `office` (an office's number: a trunk line and a local, a barangay hall).
+     The `emergency` tier only holds dispatch lines; an office number of a
+     rescue office is a help line, said so.
 4. `status`:
    - `verified`: seen on the source on `checked`.
    - `conflict`: two official sources disagree. Keep both numbers, link the
@@ -59,8 +72,40 @@ updates the entry (and `checked`) or leaves it.
 
 ## Places
 
-Coverage is a PSGC code (`places/places.ts`): a city's lines apply in that
-city, a region's in its cities, `"PH"` everywhere. Adding a province or a
-barangay is adding places and an area file; nothing about matching changes.
-Barangay hotlines aren't listed yet: there are about 1,700 in Metro Manila
-alone and few publish a number on an official page.
+Coverage is a PSGC code: a barangay's lines apply in that barangay, a city's
+in the city and its barangays, a region's in its cities, `"PH"` everywhere.
+Regions and Metro Manila's cities are in `places/places.ts`. A barangay a
+file's contacts need goes in that file's `places`, written exactly as the PSGC
+names it (`npm test` checks the code, name and parent against
+`places/areas/<city>.json`). A health center or station whose page names its
+barangay belongs to that barangay.
+
+Adding a city or municipality elsewhere is a new `lgu/<PSGC>.json` (its
+`coverage` and `id` the PSGC code) plus its place in `places.ts`; the visitor's
+location already resolves to towns nationwide (`places/areas`, from
+`node scripts/sos-shapes.mjs`), so its numbers show up as soon as they exist.
+
+Barangays only appear where the city publishes them on an official page as
+text: Makati, Quezon City, San Juan, Marikina, Valenzuela and a few in
+Muntinlupa so far. Where two official pages disagree (Quezon City's two
+barangay directories often do), only a number both share, or the only usable
+one, is kept; the rest are listed in `gaps`.
+
+## Watching for new numbers
+
+A file's `watch` lists the official directory pages its numbers came from.
+The weekly check reads them and lists phone numbers on them that no entry
+has, with the words before each, under "Numbers on watched pages". Those are
+leads for a person: what a number is for has to be read, so nothing is ever
+added automatically.
+
+## Where numbers came from
+
+Public datasets were looked at first. ehotlines.e.gov.ph (DICT) lists national
+agencies only; data.gov.ph has no hotline dataset; DILG's barangay lists are
+names, not numbers; OpenStreetMap has phone tags on few Metro Manila stations
+(and is a lead at most, never a source); the community repositories on GitHub
+copy the national list. BFP, PNP/NCRPO, DOH's facility registry and
+e911.gov.ph sit behind bot checks, so stations and hospitals come from the
+cities' own pages and the hospitals' own sites. Pages drawn by scripts
+(Makati's) were read in a browser.

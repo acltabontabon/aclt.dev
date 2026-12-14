@@ -86,33 +86,113 @@ export function inPhilippines(lat: number, lon: number): boolean {
   return lat >= PH_BOUNDS.south && lat <= PH_BOUNDS.north && lon >= PH_BOUNDS.west && lon <= PH_BOUNDS.east;
 }
 
+/** One place among several, as precisely as a fix and the outlines allow. */
+export interface Pick {
+  code: string;
+  /** Inside it, and clear of its edges by more than the fix's error and the outline's slack. */
+  sure: boolean;
+  /** Every other place the fix could fall in, nearest first. */
+  others: string[];
+}
+
+function radius(fix: Fix): number {
+  return Number.isFinite(fix.accuracy) && fix.accuracy > 0 ? fix.accuracy : CITY_LIMIT;
+}
+
+/**
+ * Which of `shapes` a fix is in. Inside one and clear of every edge: sure.
+ * Inside one but near others, or just outside all of them (the bay, a
+ * simplified corner) and within reach of one: not sure, with the others it
+ * could be. Out of reach of all: null.
+ */
+export function pick(fix: Fix, shapes: Shape[], scale: number, slack: number): Pick | null {
+  const { lat, lon } = fix;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const reach = radius(fix) + slack;
+  const home = shapes.find((shape) => inside(shape, scale, lon, lat));
+  const near = shapes
+    .filter((shape) => shape !== home)
+    .map((shape) => ({ code: shape.code, d: edgeDistance(shape, scale, lon, lat) }))
+    .filter((n) => n.d <= reach)
+    .sort((a, b) => a.d - b.d)
+    .map((n) => n.code);
+  if (home) {
+    const clear = edgeDistance(home, scale, lon, lat);
+    return { code: home.code, sure: clear > reach && near.length === 0, others: near };
+  }
+  return near.length > 0 ? { code: near[0], sure: false, others: near.slice(1) } : null;
+}
+
 /** Where a fix is, as precisely as it honestly can be said. */
 export function locate(fix: Fix, cities: Shape[], regions: Shape[]): Located {
   const { lat, lon } = fix;
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { kind: "country" };
-  const accuracy = Number.isFinite(fix.accuracy) && fix.accuracy > 0 ? fix.accuracy : CITY_LIMIT;
-  const reach = accuracy + OUTLINE_SLACK;
 
-  if (accuracy <= CITY_LIMIT) {
-    const home = cities.find((shape) => inside(shape, 1e4, lon, lat));
-    // every other city the fix could fall in
-    const near = cities
-      .filter((shape) => shape !== home)
-      .map((shape) => ({ code: shape.code, d: edgeDistance(shape, 1e4, lon, lat) }))
-      .filter((n) => n.d <= reach)
-      .sort((a, b) => a.d - b.d)
-      .map((n) => n.code);
-    if (home) {
-      const clear = edgeDistance(home, 1e4, lon, lat);
-      if (clear > reach && near.length === 0) return { kind: "city", code: home.code, sure: true, others: [] };
-      return { kind: "city", code: home.code, sure: false, others: near };
-    }
-    // just outside every outline (the bay, a simplified corner): the nearest, if it's within reach
-    if (near.length > 0) return { kind: "city", code: near[0], sure: false, others: near.slice(1) };
+  if (radius(fix) <= CITY_LIMIT) {
+    const city = pick(fix, cities, 1e4, OUTLINE_SLACK);
+    if (city?.sure) return { kind: "city", code: city.code, sure: true, others: [] };
+    if (city) return { kind: "city", code: city.code, sure: false, others: city.others };
   }
 
   const region = regions.find((shape) => inside(shape, 1e3, lon, lat));
   if (region) return { kind: "region", code: region.code };
   if (inPhilippines(lat, lon)) return { kind: "country" };
   return { kind: "abroad" };
+}
+
+// --- finer: barangays, provinces, towns ---------------------------------------------
+
+/** The barangay outlines are close to the source (a few metres); the source itself and its age leave a little more. */
+export const BARANGAY_SLACK = 40;
+/** A fix worse than this can't name a barangay: most in Metro Manila are a few hundred metres across. */
+export const BARANGAY_LIMIT = 250;
+/** Provinces are drawn coarsely: only ever used to find the right towns' file, never claimed on their own if a town can be. */
+export const PROVINCE_SLACK = 1_500;
+/** Towns outside Metro Manila are simplified to within a couple of hundred metres. */
+export const TOWN_SLACK = 400;
+
+/** An area file's outlines, as locate() reads them. */
+export interface Outlines {
+  scale: number;
+  places: Shape[];
+}
+
+export interface Resolution {
+  /** The most specific place that can honestly be named, or undefined for nationwide. */
+  code: string | undefined;
+  sure: boolean;
+  /** Places at the same level it could also be. */
+  others: string[];
+  /** When the city is known but the barangay isn't: the barangays the fix is on the edge of. */
+  between: string[];
+}
+
+/**
+ * Takes a city or region from locate() as far down as the outlines go: a
+ * Metro Manila city to its barangay, a region to its province and town.
+ * `load` fetches an area file (null if there is none or it can't be had);
+ * each step only happens when the one before it gave something to go on.
+ */
+export async function refine(fix: Fix, located: Located, load: (code: string) => Promise<Outlines | null>): Promise<Resolution> {
+  if (located.kind === "city") {
+    const city: Resolution = { code: located.code, sure: located.sure, others: located.others, between: [] };
+    if (radius(fix) > BARANGAY_LIMIT) return city;
+    const area = await load(located.code);
+    const bgy = area && pick(fix, area.places, area.scale, BARANGAY_SLACK);
+    if (!bgy) return city;
+    if (bgy.sure) return { code: bgy.code, sure: true, others: [], between: [] };
+    return { ...city, between: [bgy.code, ...bgy.others].slice(0, 3) };
+  }
+  if (located.kind === "region") {
+    const region: Resolution = { code: located.code, sure: false, others: [], between: [] };
+    if (radius(fix) > CITY_LIMIT) return region;
+    const provinces = await load(located.code);
+    const province = provinces && pick(fix, provinces.places, provinces.scale, PROVINCE_SLACK);
+    if (!province) return region;
+    const towns = await load(province.code);
+    const town = towns && pick(fix, towns.places, towns.scale, TOWN_SLACK);
+    if (town) return { code: town.code, sure: town.sure, others: town.others, between: [] };
+    return { code: province.code, sure: province.sure, others: province.others, between: [] };
+  }
+  return { code: undefined, sure: false, others: [], between: [] };
 }

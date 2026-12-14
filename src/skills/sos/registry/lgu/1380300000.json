@@ -1,0 +1,1898 @@
+{
+  "id": "1380300000",
+  "label": "Makati",
+  "coverage": "1380300000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1380300000"
+  ],
+  "gaps": [
+    {
+      "place": "1380300000",
+      "note": "Makati: no official police or fire station numbers found (city site renders no readable text to tools)."
+    },
+    {
+      "place": "1380300000",
+      "note": "No official page found listing per-station Makati police sub-stations or a women and children protection desk; only the Makati Police Department line on the hotlines page. pnp.gov.ph / SPD pages had no station numbers."
+    },
+    {
+      "place": "1380300000",
+      "note": "Ospital ng Makati has no website of its own that I could find; the city lists only '8882-6316 to 36' with no separate emergency room line. Makati Life Medical Center (formerly OsMak 2) not checked."
+    },
+    {
+      "place": "1380300000",
+      "note": "No Makati VAWC/women's desk number found on an official page. The city's 'Emergency Hotlines' footer link has no target; the real page is /content/makati-hotlines (reached via the HOTLINES menu)."
+    },
+    {
+      "place": "1380300000",
+      "note": "Barangay numbers on the Makati barangay pages are unlabeled (they follow the hall address), most written as bare 8-digit landlines; recorded as barangay hall 'office' lines exactly as written. Health center numbers are blank on 7 of the 23 barangay pages (Bangkal, Carmona, La Paz, Singkamas, Sta. Cruz, Tejeros, Valenzuela)."
+    },
+    {
+      "place": "1380300000",
+      "note": "EMBO barangays (Cembo, South Cembo, West Rembo, East Rembo, Comembo, Pembo, Pitogo, Rizal, Post Proper Northside, Post Proper Southside) are not on Makati's site (it lists 23 barangays); Taguig's hospitals page lists their health centers under Taguig, without phone numbers."
+    }
+  ],
+  "places": [
+    {
+      "code": "1380300001",
+      "name": "Bangkal",
+      "short": "Bangkal",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300002",
+      "name": "Bel-Air",
+      "short": "Bel-Air",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300005",
+      "name": "Carmona",
+      "short": "Carmona",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300006",
+      "name": "Dasmariñas",
+      "short": "Dasmariñas",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300008",
+      "name": "Forbes Park",
+      "short": "Forbes Park",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300009",
+      "name": "Guadalupe Nuevo",
+      "short": "Guadalupe Nuevo",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300010",
+      "name": "Guadalupe Viejo",
+      "short": "Guadalupe Viejo",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300011",
+      "name": "Kasilawan",
+      "short": "Kasilawan",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300012",
+      "name": "La Paz",
+      "short": "La Paz",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300013",
+      "name": "Magallanes",
+      "short": "Magallanes",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300014",
+      "name": "Olympia",
+      "short": "Olympia",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300015",
+      "name": "Palanan",
+      "short": "Palanan",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300017",
+      "name": "Pinagkaisahan",
+      "short": "Pinagkaisahan",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300018",
+      "name": "Pio Del Pilar",
+      "short": "Pio Del Pilar",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300020",
+      "name": "Poblacion",
+      "short": "Poblacion",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300023",
+      "name": "San Antonio",
+      "short": "San Antonio",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300024",
+      "name": "San Isidro",
+      "short": "San Isidro",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300025",
+      "name": "San Lorenzo",
+      "short": "San Lorenzo",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300026",
+      "name": "Santa Cruz",
+      "short": "Santa Cruz",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300027",
+      "name": "Singkamas",
+      "short": "Singkamas",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300029",
+      "name": "Tejeros",
+      "short": "Tejeros",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300030",
+      "name": "Urdaneta",
+      "short": "Urdaneta",
+      "level": "barangay",
+      "parent": "1380300000"
+    },
+    {
+      "code": "1380300031",
+      "name": "Valenzuela",
+      "short": "Valenzuela",
+      "level": "barangay",
+      "parent": "1380300000"
+    }
+  ],
+  "watch": [
+    {
+      "place": "1380300000",
+      "url": "https://www.makati.gov.ph/content/makati-hotlines",
+      "what": "Makati's official hotlines page (C3 168, police, BFP, EMS, SRF, hospital, offices); Angular app, numbers render client-side"
+    },
+    {
+      "place": "1380300000",
+      "url": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "what": "Makati's fire stations hotlines page (11 stations); renders client-side"
+    },
+    {
+      "place": "1380300000",
+      "url": "https://www.makati.gov.ph/barangay/bel--air/30",
+      "what": "Pattern for Makati's 23 barangay pages (/barangay/<slug>/<id>): hall and health-center numbers in the banner; data from https://www.makati.gov.ph/api/BarangayBanners/<001..032>"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "makati-c3",
+      "org": "Makati Command Control and Communication Center (C3)",
+      "service": "Emergency rescue operations; the city's emergency hotline",
+      "kind": "emergency",
+      "category": "command",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "168"
+        },
+        {
+          "type": "phone",
+          "value": "8236-5790"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-police-department",
+      "org": "Makati Police Department",
+      "service": "Police assistance",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8887-1798"
+        },
+        {
+          "type": "phone",
+          "value": "0929-7936525"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-bureau-fire-protection",
+      "org": "Bureau of Fire Protection (Makati)",
+      "service": "Firefighting, fire prevention",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8818-5150"
+        },
+        {
+          "type": "phone",
+          "value": "8816-2553"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-central-ems-ambulance",
+      "org": "Makati Central EMS",
+      "service": "Emergency medical services",
+      "kind": "emergency",
+      "category": "ambulance",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "9682507956",
+          "note": "written without its leading 0"
+        },
+        {
+          "type": "phone",
+          "value": "8818-5150"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-central-srf-rescue",
+      "org": "Makati Central SRF",
+      "service": "Special rescue",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "9686900743",
+          "note": "written without its leading 0"
+        },
+        {
+          "type": "phone",
+          "value": "8818-5150"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-ospital-ng-hospital",
+      "org": "Ospital ng Makati",
+      "service": "Hospital services",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8882-6316",
+          "note": "the page lists \"8882-6316 to 36\" (a range of lines)"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-health-department",
+      "org": "Makati Health Department",
+      "service": "Sanitation, anti-smoking",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8870-1607"
+        },
+        {
+          "type": "phone",
+          "value": "8870-1605"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-veterinary-services-government",
+      "org": "Veterinary Services Office",
+      "service": "Free rabies vaccination, pet microchipping",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8889-7949"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-public-safety-department-travel",
+      "org": "Public Safety Department",
+      "service": "Traffic advisory, rerouting",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8819-3270"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-social-welfare-department",
+      "org": "Makati Social Welfare Department",
+      "service": "Social welfare (the page lists it for the curfew ordinance)",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8870-1639"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-anti-drug-abuse-council-government",
+      "org": "Makati Anti Drug Abuse Council",
+      "service": "Drug information and education campaign",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8870-1713"
+        },
+        {
+          "type": "phone",
+          "value": "8870-1715"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-action-center-government",
+      "org": "Makati Action Center",
+      "service": "Clamping, towing, cake distribution",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8870-1436"
+        },
+        {
+          "type": "phone",
+          "value": "8896-3443"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-hall-government",
+      "org": "Makati City Hall",
+      "service": "City Hall trunkline, connecting all departments and offices",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8870-1000"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-ayala-satellite",
+      "org": "Makati fire station: Ayala Satellite",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0968-6900761"
+        },
+        {
+          "type": "phone",
+          "value": "7750-4840"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-bel-air-fss",
+      "org": "Makati fire station: Bel-Air FSS",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0962-6673887"
+        },
+        {
+          "type": "phone",
+          "value": "8818-5150"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-central-fire-station",
+      "org": "Makati fire station: Makati Central Fire Station",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0946-6920319"
+        },
+        {
+          "type": "phone",
+          "value": "8818-5150"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-barangay-bangkal",
+      "org": "Makati fire station: Barangay Bangkal",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0968-6900753"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-barangay-guadalupe",
+      "org": "Makati fire station: Barangay Guadalupe",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8997-7407"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-barangay-la-paz",
+      "org": "Makati fire station: Barangay La Paz",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0968-6900750"
+        },
+        {
+          "type": "phone",
+          "value": "8899-2225"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-barangay-pio-del-pilar",
+      "org": "Makati fire station: Barangay Pio Del Pilar",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0968-6900786"
+        },
+        {
+          "type": "phone",
+          "value": "8818-4868"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-barangay-palanan",
+      "org": "Makati fire station: Barangay Palanan",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0968-6900785"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-barangay-poblacion",
+      "org": "Makati fire station: Barangay Poblacion",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0968-2507966"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-barangay-tejeros",
+      "org": "Makati fire station: Barangay Tejeros",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0968-6900778"
+        },
+        {
+          "type": "phone",
+          "value": "7799-1918"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-fire-station-barangay-valenzuela",
+      "org": "Makati fire station: Barangay Valenzuela",
+      "service": "Fire station listed on the city's fire stations hotlines page",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0960-2092655"
+        },
+        {
+          "type": "phone",
+          "value": "8899-9035"
+        }
+      ],
+      "coverage": "1380300000",
+      "source": "https://www.makati.gov.ph/content/makati-hotlines-firestations",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-bel-air",
+      "org": "Barangay Bel-Air",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88954408"
+        },
+        {
+          "type": "phone",
+          "value": "88954011"
+        },
+        {
+          "type": "phone",
+          "value": "88951515"
+        }
+      ],
+      "coverage": "1380300002",
+      "source": "https://www.makati.gov.ph/barangay/bel--air/30",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-bel-air-health",
+      "org": "Barangay Bel-Air Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88954011",
+          "note": "written \"88954011 local 323\""
+        }
+      ],
+      "coverage": "1380300002",
+      "source": "https://www.makati.gov.ph/barangay/bel--air/30",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-bangkal",
+      "org": "Barangay Bangkal",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88864489"
+        }
+      ],
+      "coverage": "1380300001",
+      "source": "https://www.makati.gov.ph/barangay/bangkal/29",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-carmona",
+      "org": "Barangay Carmona",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "86504427"
+        },
+        {
+          "type": "phone",
+          "value": "82939489"
+        }
+      ],
+      "coverage": "1380300005",
+      "source": "https://www.makati.gov.ph/barangay/carmona/31",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-dasmarinas",
+      "org": "Barangay Dasmariñas",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88930215"
+        },
+        {
+          "type": "phone",
+          "value": "88930102"
+        },
+        {
+          "type": "phone",
+          "value": "88123335"
+        },
+        {
+          "type": "phone",
+          "value": "88172603"
+        }
+      ],
+      "coverage": "1380300006",
+      "source": "https://www.makati.gov.ph/barangay/dasmari%C3%B1as/32",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-dasmarinas-health",
+      "org": "Barangay Dasmariñas Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88123335",
+          "note": "written \"88123335loc. 106-107\""
+        }
+      ],
+      "coverage": "1380300006",
+      "source": "https://www.makati.gov.ph/barangay/dasmari%C3%B1as/32",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-forbes-park",
+      "org": "Barangay Forbes Park",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88870461"
+        }
+      ],
+      "coverage": "1380300008",
+      "source": "https://www.makati.gov.ph/barangay/forbes-park/23",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-forbes-park-health",
+      "org": "Barangay Forbes Park Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88870461",
+          "note": "written \"88870461 local 14\""
+        }
+      ],
+      "coverage": "1380300008",
+      "source": "https://www.makati.gov.ph/barangay/forbes-park/23",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-guadalupe-nuevo",
+      "org": "Barangay Guadalupe Nuevo",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88011773"
+        },
+        {
+          "type": "phone",
+          "value": "88821992"
+        },
+        {
+          "type": "phone",
+          "value": "86889067"
+        },
+        {
+          "type": "phone",
+          "value": "85519810"
+        },
+        {
+          "type": "phone",
+          "value": "87277059"
+        }
+      ],
+      "coverage": "1380300009",
+      "source": "https://www.makati.gov.ph/barangay/guadalupe-nuevo/13",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-guadalupe-nuevo-health",
+      "org": "Barangay Guadalupe Nuevo Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "70019871"
+        }
+      ],
+      "coverage": "1380300009",
+      "source": "https://www.makati.gov.ph/barangay/guadalupe-nuevo/13",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-guadalupe-viejo",
+      "org": "Barangay Guadalupe Viejo",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8672-0032"
+        },
+        {
+          "type": "phone",
+          "value": "84700081"
+        },
+        {
+          "type": "phone",
+          "value": "85521098"
+        },
+        {
+          "type": "phone",
+          "value": "88069548"
+        }
+      ],
+      "coverage": "1380300010",
+      "source": "https://www.makati.gov.ph/barangay/guadalupe-viejo/14",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-guadalupe-viejo-health",
+      "org": "Barangay Guadalupe Viejo Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "85596429"
+        }
+      ],
+      "coverage": "1380300010",
+      "source": "https://www.makati.gov.ph/barangay/guadalupe-viejo/14",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-kasilawan",
+      "org": "Barangay Kasilawan",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "70053533"
+        },
+        {
+          "type": "phone",
+          "value": "85323850"
+        },
+        {
+          "type": "phone",
+          "value": "71490256"
+        }
+      ],
+      "coverage": "1380300011",
+      "source": "https://www.makati.gov.ph/barangay/kasilawan/24",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-kasilawan-health",
+      "org": "Barangay Kasilawan Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "70003233"
+        }
+      ],
+      "coverage": "1380300011",
+      "source": "https://www.makati.gov.ph/barangay/kasilawan/24",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-la-paz",
+      "org": "Barangay La Paz",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "85355056"
+        },
+        {
+          "type": "phone",
+          "value": "88952755"
+        },
+        {
+          "type": "phone",
+          "value": "87355703"
+        }
+      ],
+      "coverage": "1380300012",
+      "source": "https://www.makati.gov.ph/barangay/la-paz/25",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-magallanes",
+      "org": "Barangay Magallanes",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88530564"
+        },
+        {
+          "type": "phone",
+          "value": "88540380"
+        },
+        {
+          "type": "phone",
+          "value": "88540387"
+        },
+        {
+          "type": "phone",
+          "value": "87134820"
+        }
+      ],
+      "coverage": "1380300013",
+      "source": "https://www.makati.gov.ph/barangay/magallanes/26",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-magallanes-health",
+      "org": "Barangay Magallanes Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88530564"
+        }
+      ],
+      "coverage": "1380300013",
+      "source": "https://www.makati.gov.ph/barangay/magallanes/26",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-olympia",
+      "org": "Barangay Olympia",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88979718"
+        },
+        {
+          "type": "phone",
+          "value": "88975019"
+        },
+        {
+          "type": "phone",
+          "value": "88979764"
+        },
+        {
+          "type": "phone",
+          "value": "88055096"
+        },
+        {
+          "type": "phone",
+          "value": "85518892"
+        },
+        {
+          "type": "phone",
+          "value": "87850626"
+        },
+        {
+          "type": "phone",
+          "value": "09683494634"
+        }
+      ],
+      "coverage": "1380300014",
+      "source": "https://www.makati.gov.ph/barangay/olympia/27",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-olympia-health",
+      "org": "Barangay Olympia Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88991212"
+        }
+      ],
+      "coverage": "1380300014",
+      "source": "https://www.makati.gov.ph/barangay/olympia/27",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-palanan",
+      "org": "Barangay Palanan",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "87031593"
+        },
+        {
+          "type": "phone",
+          "value": "86402945"
+        },
+        {
+          "type": "phone",
+          "value": "85519007"
+        }
+      ],
+      "coverage": "1380300015",
+      "source": "https://www.makati.gov.ph/barangay/palanan/28",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-palanan-health",
+      "org": "Barangay Palanan Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88327935"
+        },
+        {
+          "type": "phone",
+          "value": "70020658"
+        }
+      ],
+      "coverage": "1380300015",
+      "source": "https://www.makati.gov.ph/barangay/palanan/28",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-pinagkaisahan",
+      "org": "Barangay Pinagkaisahan",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88814536"
+        },
+        {
+          "type": "phone",
+          "value": "88214530"
+        },
+        {
+          "type": "phone",
+          "value": "88814403"
+        }
+      ],
+      "coverage": "1380300017",
+      "source": "https://www.makati.gov.ph/barangay/pinagkaisahan/16",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-pinagkaisahan-health",
+      "org": "Barangay Pinagkaisahan Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88818128"
+        }
+      ],
+      "coverage": "1380300017",
+      "source": "https://www.makati.gov.ph/barangay/pinagkaisahan/16",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-pio-del-pilar",
+      "org": "Barangay Pio del Pilar",
+      "service": "Barangay hall (Washington Circle)",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88162072"
+        },
+        {
+          "type": "phone",
+          "value": "85502616"
+        },
+        {
+          "type": "phone",
+          "value": "77798922"
+        },
+        {
+          "type": "phone",
+          "value": "85561714"
+        },
+        {
+          "type": "phone",
+          "value": "85413235"
+        }
+      ],
+      "coverage": "1380300018",
+      "source": "https://www.makati.gov.ph/barangay/pio-del-pilar/33",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-pio-del-pilar-health",
+      "org": "Barangay Pio del Pilar Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "84007383"
+        },
+        {
+          "type": "phone",
+          "value": "85539531"
+        }
+      ],
+      "coverage": "1380300018",
+      "source": "https://www.makati.gov.ph/barangay/pio-del-pilar/33",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-poblacion",
+      "org": "Barangay Poblacion",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "86814034"
+        },
+        {
+          "type": "phone",
+          "value": "88897027"
+        },
+        {
+          "type": "phone",
+          "value": "88673419"
+        }
+      ],
+      "coverage": "1380300020",
+      "source": "https://www.makati.gov.ph/barangay/poblacion/34",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-poblacion-health",
+      "org": "Barangay Poblacion Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0969-2799793"
+        }
+      ],
+      "coverage": "1380300020",
+      "source": "https://www.makati.gov.ph/barangay/poblacion/34",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-san-antonio",
+      "org": "Barangay San Antonio",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88904366"
+        }
+      ],
+      "coverage": "1380300023",
+      "source": "https://www.makati.gov.ph/barangay/san-antonio/35",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-san-antonio-health",
+      "org": "Barangay San Antonio Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88972626"
+        }
+      ],
+      "coverage": "1380300023",
+      "source": "https://www.makati.gov.ph/barangay/san-antonio/35",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-san-isidro",
+      "org": "Barangay San Isidro",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88875065"
+        },
+        {
+          "type": "phone",
+          "value": "88450260"
+        }
+      ],
+      "coverage": "1380300024",
+      "source": "https://www.makati.gov.ph/barangay/san-isidro/36",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-san-lorenzo",
+      "org": "Barangay San Lorenzo",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "85411163"
+        },
+        {
+          "type": "phone",
+          "value": "85410658"
+        },
+        {
+          "type": "phone",
+          "value": "84239783"
+        },
+        {
+          "type": "phone",
+          "value": "82419319"
+        },
+        {
+          "type": "phone",
+          "value": "88239675"
+        }
+      ],
+      "coverage": "1380300025",
+      "source": "https://www.makati.gov.ph/barangay/san-lorenzo/37",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-san-lorenzo-health",
+      "org": "Barangay San Lorenzo Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "82451775"
+        }
+      ],
+      "coverage": "1380300025",
+      "source": "https://www.makati.gov.ph/barangay/san-lorenzo/37",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-singkamas",
+      "org": "Barangay Singkamas",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88956727"
+        },
+        {
+          "type": "phone",
+          "value": "88956728"
+        },
+        {
+          "type": "phone",
+          "value": "72548121"
+        }
+      ],
+      "coverage": "1380300027",
+      "source": "https://www.makati.gov.ph/barangay/singkamas/38",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-santa-cruz",
+      "org": "Barangay Sta. Cruz",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88968775"
+        },
+        {
+          "type": "phone",
+          "value": "88041343"
+        }
+      ],
+      "coverage": "1380300026",
+      "source": "https://www.makati.gov.ph/barangay/sta.-cruz/39",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-tejeros",
+      "org": "Barangay Tejeros",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "70925038"
+        },
+        {
+          "type": "phone",
+          "value": "88800851"
+        },
+        {
+          "type": "phone",
+          "value": "88800852"
+        },
+        {
+          "type": "phone",
+          "value": "82514511"
+        }
+      ],
+      "coverage": "1380300029",
+      "source": "https://www.makati.gov.ph/barangay/tejeros/7",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-urdaneta",
+      "org": "Barangay Urdaneta",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88923039"
+        },
+        {
+          "type": "phone",
+          "value": "88925431"
+        },
+        {
+          "type": "phone",
+          "value": "88938186"
+        }
+      ],
+      "coverage": "1380300030",
+      "source": "https://www.makati.gov.ph/barangay/urdaneta/8",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-urdaneta-health",
+      "org": "Barangay Urdaneta Health Center",
+      "service": "Barangay health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88938186"
+        }
+      ],
+      "coverage": "1380300030",
+      "source": "https://www.makati.gov.ph/barangay/urdaneta/8",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "makati-valenzuela",
+      "org": "Barangay Valenzuela",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "85199234"
+        },
+        {
+          "type": "phone",
+          "value": "85199232"
+        },
+        {
+          "type": "phone",
+          "value": "88960283"
+        }
+      ],
+      "coverage": "1380300031",
+      "source": "https://www.makati.gov.ph/barangay/valenzuela/9",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

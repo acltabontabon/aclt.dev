@@ -1,0 +1,351 @@
+{
+  "id": "1380400000",
+  "label": "Malabon",
+  "coverage": "1380400000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1380400000"
+  ],
+  "gaps": [
+    {
+      "place": "1380400000",
+      "note": "Malabon police list includes \"(02) 8281-999\" (7 digits, malformed). It was left out."
+    },
+    {
+      "place": "1380400000",
+      "note": "The existing entry '(02) 8281-4999' is the city hall trunkline. The official Disaster line is (02) 8281-4999 Loc. 1017 & 1018."
+    },
+    {
+      "place": "1380400000",
+      "note": "The police list on the emergency hotlines page includes '(02) 8281-999', which has only 7 digits and is probably a typo. It is left out."
+    },
+    {
+      "place": "1380400000",
+      "note": "The D.R.R.M.O. row in the department directory has labels 'Smart', 'Sun' and the numbers '921-6009', '939-9565640', '942-3729891' (old format or missing leading 0), and they can't be matched to labels for certain. News reports give a Malabon Command Center at 8921-6009 / 8921-6029 / 0942-372-9891 / 0919-062-5588, but no official page I read prints those. Not included."
+    },
+    {
+      "place": "1380400000",
+      "note": "The directory's POLICE row (0936-0811661/ 0928-7058231, 0921-7050770, 0998-5987864 / 89326739) and FIRE row (8292-7339/ 8332-7848, 7005-8538, Potrero Fire Sub-Station) are laid out in columns. The numbers can't be matched to their sub-labels (Chief of Police, Station Operation Center, Operation, Potrero sub-station) for certain, so they are left out. A person should look at the rendered page."
+    },
+    {
+      "place": "1380400000",
+      "note": "Health rows in the directory: Pagamutan Bayan, Animal Bite-Anti Rabbies and PBM (Records) are listed with old 7-digit numbers (285-2898, 373-3431, 258-0200) that no longer dial as written. The Health OIC is listed as 'loc.1 801'. Neither is included. Ospital ng Malabon has one number (8518-8602, beside the Chief of Hospital) and no separate ER line. San Lorenzo Ruiz General Hospital (DOH) has no reachable official site."
+    },
+    {
+      "place": "1380400000",
+      "note": "No barangay hall, tanod or health center numbers on malabon.gov.ph; the PSD Health page is placeholder text. No VAWC desk number."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1380400000",
+      "url": "https://malabon.gov.ph/emergency-hotlines/",
+      "what": "Malabon emergency hotlines: police, fire, disaster"
+    },
+    {
+      "place": "1380400000",
+      "url": "https://malabon.gov.ph/our-government/",
+      "what": "Longer MALABON HOTLINE NUMBERS block that also has Mayor's Office and Health"
+    },
+    {
+      "place": "1380400000",
+      "url": "https://malabon.gov.ph/department-services-directory/",
+      "what": "Department/services directory (Ospital ng Malabon, CSWDD, PSTMO, DRRMO, fire, police, health); column layout, several numbers in old 7-digit format"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "malabon-fire-bfp",
+      "org": "Malabon fire (BFP)",
+      "service": "Fire hotlines listed by the city",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8361-9712"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8281-1141"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8281-4607"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/emergency-hotlines/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-police-pnp",
+      "org": "Malabon police (PNP)",
+      "service": "Police hotlines listed by the city",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8281-1133"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8281-1135"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8281-1137"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8288-3895"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8281-4999",
+          "note": "loc, 1008 & 1012"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/emergency-hotlines/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-drrmo",
+      "org": "Malabon City Disaster Risk Reduction and Management Office",
+      "service": "Disaster (DRRMO)",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8281-4999",
+          "note": "local 1017 & 1018"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/emergency-hotlines/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-mayor-s-complaint-action-team-mcat",
+      "org": "Mayor's Complaint and Action Team (MCAT), Malabon",
+      "service": "Mayor's complaint and action team",
+      "kind": "support",
+      "category": "government",
+      "line": "hotline",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8281-4999",
+          "note": "local 1010"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/emergency-hotlines/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-public-information-government",
+      "org": "Malabon City Public Information Office",
+      "service": "Public information office",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8281-4999",
+          "note": "local 6001 & 6002"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/emergency-hotlines/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-health",
+      "org": "Malabon City Health",
+      "service": "City health office",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8281-4999",
+          "note": "local 1801"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8285-2804"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/our-government/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-ospital-ng-hospital",
+      "org": "Ospital ng Malabon",
+      "service": "City hospital",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8518-8602",
+          "note": "listed beside the Chief of Hospital"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/department-services-directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-social-welfare-development-department",
+      "org": "Malabon City Social Welfare and Development Department",
+      "service": "Social welfare (C.S.W.D.D.)",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8281-4999",
+          "note": "local 3014/3016"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/department-services-directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-public-safety-traffic-management-travel",
+      "org": "Malabon City Public Safety and Traffic Management Office",
+      "service": "Public safety and traffic (P.S.T.M.O.)",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-8268269"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8281-4999",
+          "note": "local 1015 / 1017 (listed as Staff)"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/department-services-directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-gender-development-government",
+      "org": "Malabon City Gender and Development Office",
+      "service": "Gender and development (GAD) office",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8281-4999",
+          "note": "local 1719"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/department-services-directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "malabon-hall-government",
+      "org": "Malabon City Hall",
+      "service": "City hall information desk (telephone operator)",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8281-4999",
+          "note": "local 1001"
+        }
+      ],
+      "coverage": "1380400000",
+      "source": "https://malabon.gov.ph/department-services-directory/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

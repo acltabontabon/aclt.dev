@@ -15,7 +15,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DIR = path.join(ROOT, "src/skills/sos/registry");
-const files = fs.readdirSync(DIR).filter((f) => f.endsWith(".json"));
+// national.json, ncr.json and lgu/<PSGC>.json
+const files = fs
+  .readdirSync(DIR, { recursive: true })
+  .map(String)
+  .filter((f) => f.endsWith(".json"))
+  .sort();
 const load = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8"));
 
 const [command, id] = process.argv.slice(2);

@@ -581,7 +581,7 @@ export const SKILLS: Skill[] = [
     seo: {
       title: "Emergency Hotlines, Philippines",
       description:
-        "Who to call in an emergency in the Philippines: 911 first, then ambulance, fire, police, disaster, crisis and Metro Manila city numbers, each from an official source. Works offline once it has loaded.",
+        "Who to call in an emergency in the Philippines: 911 first, then ambulance, fire, police, disaster and crisis lines, and Metro Manila's city and barangay numbers, each from an official source. Works offline once it has loaded.",
     },
     load: () => import("./sos/View"),
   },

@@ -1,18 +1,26 @@
 import { SITUATION_IDS, SITUATIONS, type SituationId } from "../situations";
-import { chain, PH, PLACES, placeOf } from "../places/places";
+import { chain, isPlace, knownPlaces, learn, PH, placeOf } from "../places/places";
 import { telHref } from "../dial";
 import national from "./national.json";
 import ncr from "./ncr.json";
-import type { Contact, Dataset, Kind } from "./types";
+import type { Category, Contact, Dataset, Kind, Line } from "./types";
 
 /**
  * The emergency contact registry: curated, version-controlled, bundled with
  * the page so it works offline and never waits on anyone else's server.
+ * national.json, ncr.json, and one file per local government
+ * (lgu/<PSGC>.json: the city or municipality and its barangays), all in the
+ * page: a local number must never depend on the network either.
  * Pure functions over the datasets; validate() is what the tests and the
  * source check hold every entry to.
  */
 
-export const DATASETS: Dataset[] = [national as Dataset, ncr as Dataset];
+const LGUS = Object.values(import.meta.glob<Dataset>("./lgu/*.json", { eager: true, import: "default" })).sort((a, b) => a.id.localeCompare(b.id));
+
+export const DATASETS: Dataset[] = [national as Dataset, ncr as Dataset, ...LGUS];
+
+// the barangays a file names become places, here and in the prerendered page alike
+learn(DATASETS.flatMap((d) => d.places ?? []));
 
 /** Everything that may be shown. Unconfirmed entries never are. */
 export const CONTACTS: Contact[] = DATASETS.flatMap((d) => d.contacts).filter((c) => c.status !== "unconfirmed");
@@ -31,6 +39,17 @@ export const KIND_LABEL: Record<Kind, string> = {
 
 export const NATIONAL_EMERGENCY_ID = "emergency-911";
 
+export const CATEGORIES: Category[] = ["command", "rescue", "police", "fire", "ambulance", "hospital", "health", "barangay", "tanod", "welfare", "crisis", "travel", "overseas", "utility", "warning", "government"];
+
+export const LINES: Line[] = ["dispatch", "hotline", "office"];
+
+/** How a row says what answers, beside the number: never by colour alone. */
+export const LINE_LABEL: Record<Line, string | null> = {
+  dispatch: "dispatch",
+  hotline: null,
+  office: "office line",
+};
+
 export function contactById(id: string): Contact | undefined {
   return CONTACTS.find((c) => c.id === id);
 }
@@ -46,14 +65,21 @@ export function applies(contact: Contact, place: string | undefined): boolean {
   return chain(place).some((p) => p.code === contact.coverage);
 }
 
-/** Tier first; within a tier the most local line, then the registry's own order. */
+const INDEX = new Map(CONTACTS.map((c, i) => [c.id, i]));
+
+/**
+ * Tier first; within a tier the most local line (barangay, city, region,
+ * country), lines that answer before offices, a command center before
+ * rescue, police, fire and the rest (CATEGORIES), then the registry's order.
+ */
 export function order(contacts: Contact[]): Contact[] {
-  const index = new Map(CONTACTS.map((c, i) => [c.id, i]));
   return [...contacts].sort(
     (a, b) =>
       KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
       depth(b.coverage) - depth(a.coverage) ||
-      (index.get(a.id) ?? 0) - (index.get(b.id) ?? 0),
+      LINES.indexOf(a.line) - LINES.indexOf(b.line) ||
+      CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) ||
+      (INDEX.get(a.id) ?? 0) - (INDEX.get(b.id) ?? 0),
   );
 }
 
@@ -72,30 +98,55 @@ export function localTo(place: string | undefined, contacts: Contact[] = CONTACT
   return order(contacts.filter((c) => c.coverage !== PH && applies(c, place)));
 }
 
+/** Stations a city lists one by one (police, fire, ambulance units): many of the same are for a situation's list, not the first screen. */
+const STATIONS: Category[] = ["police", "fire", "ambulance"];
+
 /**
  * The numbers worth seeing before choosing anything: local responders where
- * the visitor is, then national responders and crisis lines. Never utilities
- * or information lines because a city is known.
+ * the visitor is (a city's command center and rescue; its police or fire
+ * station when it lists just one) and their own barangay's lines, then
+ * national responders and crisis lines. Never utilities or information lines
+ * because a city is known.
  */
 export function essentials(place: string | undefined, contacts: Contact[] = CONTACTS): Contact[] {
-  const local = localTo(place, contacts).filter((c) => c.kind === "emergency");
+  const local = localTo(place, contacts);
+  const many = (c: Contact) => STATIONS.includes(c.category) && local.filter((o) => o.coverage === c.coverage && o.category === c.category).length > 1;
+  const barangay = (c: Contact) => placeOf(c.coverage)?.level === "barangay" && c.kind !== "service" && c.kind !== "information";
+  const key = local.filter((c) => barangay(c) || (c.kind === "emergency" && !many(c)));
   const national = contacts.filter((c) => c.coverage === PH && (c.kind === "emergency" || c.kind === "crisis") && c.id !== NATIONAL_EMERGENCY_ID);
-  return [...order(local), ...order(national)];
+  return [...order(key), ...order(national)];
 }
 
 export type Coverage =
   /** Nationwide view: nothing local asked for. */
   | { kind: "national" }
-  /** Numbers of the place's own were found on official sources. */
-  | { kind: "local"; count: number }
-  /** Nothing of the place's own could be verified (looked into or not): national lines apply. */
+  /**
+   * Local numbers were found on official sources: the place's own, or (`at`
+   * a broader place) its city's when its barangay has none listed.
+   */
+  | { kind: "local"; count: number; at: string }
+  /** Nothing local could be verified (looked into or not): regional and national lines apply. */
   | { kind: "none"; surveyed: boolean };
+
+/** The place and the local levels above it, up to its city or municipality: where a "local number" can come from. */
+function localLevels(place: string): string[] {
+  const out: string[] = [];
+  for (const p of chain(place)) {
+    if (p.level === "region" || p.level === "country") break;
+    out.push(p.code);
+  }
+  return out;
+}
 
 export function coverageOf(place: string | undefined, datasets: Dataset[] = DATASETS, contacts: Contact[] = CONTACTS): Coverage {
   if (!place || place === PH) return { kind: "national" };
-  const own = contacts.filter((c) => c.coverage === place);
-  if (own.length > 0) return { kind: "local", count: own.length };
-  return { kind: "none", surveyed: datasets.some((d) => d.surveyed.includes(place)) };
+  const levels = localLevels(place);
+  for (const code of levels) {
+    const own = contacts.filter((c) => c.coverage === code);
+    if (own.length > 0) return { kind: "local", count: own.length, at: code };
+  }
+  const looked = levels.length ? levels : [place];
+  return { kind: "none", surveyed: datasets.some((d) => d.surveyed.some((s) => looked.includes(s))) };
 }
 
 // --- search --------------------------------------------------------------
@@ -132,11 +183,31 @@ export function distance(a: string, b: string, max = 2): number {
   return prev[b.length];
 }
 
+/** What people call each kind of service, for search: "presinto", "barangay hall", "health center". */
+const CATEGORY_WORDS: Record<Category, string> = {
+  command: "command center emergency hotline",
+  rescue: "rescue drrmo disaster",
+  police: "police station presinto pulis",
+  fire: "fire station bumbero",
+  ambulance: "ambulance ambulansya",
+  hospital: "hospital ospital emergency room er",
+  health: "health center health office clinic",
+  barangay: "barangay hall brgy",
+  tanod: "tanod barangay peacekeeping",
+  welfare: "social welfare women children",
+  crisis: "crisis",
+  travel: "road traffic",
+  overseas: "abroad",
+  utility: "utility",
+  warning: "warning bulletin",
+  government: "city hall municipal hall",
+};
+
 function haystack(contact: Contact): string {
   const situations = SITUATIONS.filter((s) => contact.for.includes(s.id)).flatMap((s) => [s.label, s.who, ...s.words]);
   const places = chain(contact.coverage).map((p) => `${p.name} ${p.short}`);
   const numbers = contact.channels.filter((ch) => ch.type !== "web").map((ch) => ch.value.replace(/\D/g, ""));
-  return normalise([contact.org, contact.service, contact.note ?? "", ...situations, ...places, ...numbers].join(" "));
+  return normalise([contact.org, contact.service, contact.note ?? "", CATEGORY_WORDS[contact.category] ?? "", ...situations, ...places, ...numbers].join(" "));
 }
 
 const HAYSTACKS = new Map<string, string>();
@@ -182,6 +253,9 @@ export function understood(word: string, known: (w: string) => boolean): string 
   return best;
 }
 
+/** How many search results are shown at once: the rest are said, and a word more narrows them. */
+export const SEARCH_LIMIT = 40;
+
 /**
  * Every word typed must be found somewhere (as typed, or as the word it was
  * nearly): the organisation, the service, a situation it's for, its area, or
@@ -212,20 +286,31 @@ export function search(query: string, place?: string, contacts: Contact[] = CONT
     .filter((x): x is { contact: Contact; score: number } => x !== null);
   const scores = new Map(scored.map((s) => [s.contact.id, s.score]));
   const elsewhere = (c: Contact) => (applies(c, place) ? 0 : 1);
+  // where the visitor is: their barangay's lines before their city's, their city's before the country's
+  const near = (c: Contact) => (applies(c, place) ? depth(c.coverage) : 0);
   return order(scored.map((s) => s.contact)).sort(
     (a, b) =>
       elsewhere(a) - elsewhere(b) ||
       KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
+      near(b) - near(a) ||
       (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0),
   );
 }
 
-/** Places a query names ("makati", "QC" aside), so search can offer to look there. */
+/**
+ * Places a query names ("makati", "bel-air"), so search can offer to look
+ * there: regions, cities, and the barangays this page knows (those the
+ * directory lists, and the visitor's own city's once its outlines are here).
+ * Cities before barangays; a barangay's name has to start with the query.
+ */
 export function placesMatching(query: string): string[] {
-  const q = normalise(query);
+  const q = normalise(query.replace(/^(brgy|barangay)\.?\s+(?=\D)/i, ""));
   if (q.length < 3) return [];
-  return PLACES.filter((p) => p.level === "city" || p.level === "municipality" || p.level === "region")
-    .filter((p) => normalise(p.short).startsWith(q) || normalise(p.name).split(" ").some((w) => w.length > 3 && w.startsWith(q)))
+  const rank = (level: string) => (level === "barangay" ? 1 : 0);
+  return knownPlaces()
+    .filter((p) => p.level !== "country")
+    .filter((p) => normalise(p.short).startsWith(q) || (p.level !== "barangay" && normalise(p.name).split(" ").some((w) => w.length > 3 && w.startsWith(q))))
+    .sort((a, b) => rank(a.level) - rank(b.level))
     .map((p) => p.code);
 }
 
@@ -300,6 +385,15 @@ export function validate(datasets: Dataset[] = DATASETS, today = Date.now()): st
     const at = (what: string) => problems.push(`${dataset.id}: ${what}`);
     if (!DATE.test(dataset.updated)) at(`updated "${dataset.updated}" is not a date`);
     if (dataset.coverage !== PH && !placeOf(dataset.coverage)) at(`coverage ${dataset.coverage} is not a known place`);
+    for (const place of dataset.places ?? []) {
+      if (!isPlace(place)) at(`place ${JSON.stringify(place)} is not a place (code, name, short, level, parent)`);
+      else if (!placeOf(place.parent)) at(`place ${place.code}'s parent ${place.parent} is not a known place`);
+      else if (dataset.coverage !== PH && !chain(place.code).some((p) => p.code === dataset.coverage)) at(`place ${place.code} is outside ${dataset.id}`);
+    }
+    for (const w of dataset.watch ?? []) {
+      if (!/^https:\/\//.test(w.url)) at(`watched page ${w.url} must be an https URL`);
+      if (!placeOf(w.place)) at(`watched page for ${w.place}, which is not a known place`);
+    }
     for (const code of dataset.surveyed) if (!placeOf(code)) at(`surveyed ${code} is not a known place`);
     for (const gap of dataset.gaps) if (!placeOf(gap.place)) at(`gap for ${gap.place}, which is not a known place`);
     for (const c of dataset.contacts) {
@@ -308,6 +402,10 @@ export function validate(datasets: Dataset[] = DATASETS, today = Date.now()): st
       ids.add(c.id);
       if (!c.org || !c.service) is("needs an organisation and a service");
       if (!KIND_ORDER.includes(c.kind)) is(`unknown kind ${c.kind}`);
+      if (!CATEGORIES.includes(c.category)) is(`unknown category ${c.category}`);
+      if (!LINES.includes(c.line)) is(`unknown line ${c.line}`);
+      // the emergency tier is for numbers that send help: an office's number is a help line, said so
+      if (c.kind === "emergency" && c.line !== "dispatch") is("an emergency line must be a dispatch line; an office number belongs with the help lines");
       if (!["verified", "conflict", "unconfirmed"].includes(c.status)) is(`unknown status ${c.status}`);
       if (c.checkedBy !== "person" && c.checkedBy !== "assistant") is(`checkedBy must be "person" or "assistant"`);
       if (c.for.length === 0) is("isn't for any situation");

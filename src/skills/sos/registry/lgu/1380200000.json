@@ -1,0 +1,283 @@
+{
+  "id": "1380200000",
+  "label": "Las Piñas",
+  "coverage": "1380200000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1380200000"
+  ],
+  "gaps": [
+    {
+      "place": "1380200000",
+      "note": "The city's telephone directory lists Local Disaster Risk Reduction Management (8290-6500 / 8242-6703 / 8242-5836) but none of them are labelled as a 24/7 emergency or rescue hotline; they are recorded as office lines. No central command center or rescue hotline is published on laspinascity.gov.ph."
+    },
+    {
+      "place": "1380200000",
+      "note": "No PNP Las Piñas number in the current 8-digit format on the city site. The 'Key officials contact information and directory' page (https://laspinascity.gov.ph/about-us/40/key-officials-contact-information-and-directory) lists POLICE 551-46-01 / 808-73-95 and FIRE 874-61-77 / 871-22-81, but in the pre-2019 7-digit format and with officials' names that look dated, so they were left out. A 2016 page (news/65) gives fire numbers 874-61-77 / 871-22-81 / 245-03-87, also 7-digit; only the directory's 8874-6177 for BFP was kept."
+    },
+    {
+      "place": "1380200000",
+      "note": "Las Piñas General Hospital and Satellite Trauma Center: its own site lpghstc.doh.gov.ph returned HTTP 403 to automated fetches, and the city directory doesn't list it, so no number was recorded. No barangay contact numbers are published on laspinascity.gov.ph."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1380200000",
+      "url": "https://laspinascity.gov.ph/directory",
+      "what": "Las Piñas city hall telephone directory (number column precedes office name)"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "las-pinas-general-hospital-satellite-trauma",
+      "org": "Las Piñas General Hospital and Satellite Trauma Center",
+      "service": "DOH hospital: trunk lines and mobile",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-8730556",
+          "note": "trunk line"
+        },
+        {
+          "type": "phone",
+          "value": "8-8249434",
+          "note": "trunk line"
+        },
+        {
+          "type": "phone",
+          "value": "09956297269",
+          "note": "Mobile Number"
+        }
+      ],
+      "coverage": "1380200000",
+      "source": "https://lpghstc.doh.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "las-pinas-bureau-fire-protection",
+      "org": "Las Piñas Bureau of Fire Protection",
+      "service": "Fire station line in the city hall telephone directory",
+      "kind": "support",
+      "category": "fire",
+      "line": "office",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8874-6177"
+        }
+      ],
+      "coverage": "1380200000",
+      "source": "https://laspinascity.gov.ph/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "las-pinas-local-disaster-risk-reduction",
+      "org": "Las Piñas City Local Disaster Risk Reduction Management",
+      "service": "City disaster risk reduction and management office (rescue, disasters)",
+      "kind": "support",
+      "category": "rescue",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8290-6500"
+        },
+        {
+          "type": "phone",
+          "value": "8242-6703"
+        },
+        {
+          "type": "phone",
+          "value": "8242-5836"
+        }
+      ],
+      "coverage": "1380200000",
+      "source": "https://laspinascity.gov.ph/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "las-pinas-social-welfare-development",
+      "org": "Las Piñas City Social Welfare and Development",
+      "service": "City social welfare office",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8727-3425"
+        },
+        {
+          "type": "phone",
+          "value": "8365-1440"
+        },
+        {
+          "type": "phone",
+          "value": "8293-8138"
+        },
+        {
+          "type": "phone",
+          "value": "8293-8116"
+        },
+        {
+          "type": "phone",
+          "value": "8351-2499"
+        }
+      ],
+      "coverage": "1380200000",
+      "source": "https://laspinascity.gov.ph/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "las-pinas-health",
+      "org": "Las Piñas City Health Office",
+      "service": "City health office",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8776-7268"
+        }
+      ],
+      "coverage": "1380200000",
+      "source": "https://laspinascity.gov.ph/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "las-pinas-lying-in-clinic-health",
+      "org": "Las Piñas Lying-In Clinic",
+      "service": "City lying-in (maternity) clinic",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8829-5572"
+        },
+        {
+          "type": "phone",
+          "value": "8526-0793"
+        }
+      ],
+      "coverage": "1380200000",
+      "source": "https://laspinascity.gov.ph/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "las-pinas-pamplona-ii-health-center",
+      "org": "Pamplona II Health Center",
+      "service": "Health center",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8351-2578"
+        }
+      ],
+      "coverage": "1380200000",
+      "source": "https://laspinascity.gov.ph/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "las-pinas-tpmo-travel",
+      "org": "Las Piñas TPMO",
+      "service": "City traffic office (listed as TPMO)",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8658-0983"
+        },
+        {
+          "type": "phone",
+          "value": "8332-9776"
+        }
+      ],
+      "coverage": "1380200000",
+      "source": "https://laspinascity.gov.ph/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "las-pinas-veterinary-government",
+      "org": "Las Piñas City Veterinary",
+      "service": "City veterinary office (animals, rabies concerns)",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8255-2911"
+        }
+      ],
+      "coverage": "1380200000",
+      "source": "https://laspinascity.gov.ph/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

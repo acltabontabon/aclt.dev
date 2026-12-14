@@ -11,6 +11,8 @@
       "org": "Emergency 911",
       "service": "National emergency hotline: police, fire, medical and rescue",
       "kind": "emergency",
+      "category": "command",
+      "line": "dispatch",
       "for": [
         "medical",
         "fire",
@@ -46,6 +48,8 @@
       "org": "Philippine Red Cross",
       "service": "Emergency hotline: ambulance, rescue, disaster response",
       "kind": "emergency",
+      "category": "ambulance",
+      "line": "dispatch",
       "for": [
         "medical",
         "disaster"
@@ -76,6 +80,8 @@
       "org": "Bureau of Fire Protection",
       "service": "National headquarters lines",
       "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
       "for": [
         "fire"
       ],
@@ -101,6 +107,8 @@
       "org": "Philippine Coast Guard",
       "service": "Maritime search, rescue and safety",
       "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
       "for": [
         "transport",
         "disaster"
@@ -137,6 +145,8 @@
       "org": "Philippine National Police",
       "service": "Text hotline and national headquarters",
       "kind": "support",
+      "category": "police",
+      "line": "hotline",
       "for": [
         "danger"
       ],
@@ -166,6 +176,8 @@
       "org": "PNP Women and Children Protection Center",
       "service": "Aleng Pulis hotline: violence against women and children",
       "kind": "support",
+      "category": "police",
+      "line": "hotline",
       "for": [
         "violence",
         "child",
@@ -194,6 +206,8 @@
       "org": "National Center for Mental Health",
       "service": "Crisis hotline",
       "kind": "crisis",
+      "category": "crisis",
+      "line": "hotline",
       "for": [
         "crisis"
       ],
@@ -223,6 +237,8 @@
       "org": "In Touch Community Services",
       "service": "Crisis line",
       "kind": "crisis",
+      "category": "crisis",
+      "line": "hotline",
       "for": [
         "crisis"
       ],
@@ -258,6 +274,8 @@
       "org": "Department of Health",
       "service": "Health hotline: questions, referrals, public health concerns",
       "kind": "support",
+      "category": "health",
+      "line": "hotline",
       "for": [
         "medical"
       ],
@@ -279,6 +297,8 @@
       "org": "NDRRMC / Office of Civil Defense",
       "service": "National disaster operations center",
       "kind": "support",
+      "category": "rescue",
+      "line": "hotline",
       "for": [
         "disaster"
       ],
@@ -305,6 +325,8 @@
       "org": "Department of Social Welfare and Development",
       "service": "Social welfare assistance",
       "kind": "support",
+      "category": "welfare",
+      "line": "hotline",
       "for": [
         "child",
         "violence",
@@ -346,6 +368,8 @@
       "org": "Bantay Bata 163 (ABS-CBN Foundation)",
       "service": "Child protection helpline",
       "kind": "support",
+      "category": "welfare",
+      "line": "hotline",
       "for": [
         "child"
       ],
@@ -367,6 +391,8 @@
       "org": "OWWA and Department of Migrant Workers",
       "service": "Help for overseas Filipino workers and their families",
       "kind": "support",
+      "category": "overseas",
+      "line": "hotline",
       "for": [
         "overseas"
       ],
@@ -398,6 +424,8 @@
       "org": "Department of Foreign Affairs",
       "service": "Assistance to Nationals: Filipinos in trouble abroad",
       "kind": "support",
+      "category": "overseas",
+      "line": "office",
       "for": [
         "overseas"
       ],
@@ -419,6 +447,8 @@
       "org": "NLEX",
       "service": "Expressway hotline: breakdowns and incidents on NLEX",
       "kind": "service",
+      "category": "travel",
+      "line": "hotline",
       "for": [
         "transport"
       ],
@@ -439,6 +469,8 @@
       "org": "PAGASA",
       "service": "Weather, typhoon and flood information",
       "kind": "information",
+      "category": "warning",
+      "line": "office",
       "for": [
         "disaster"
       ],
@@ -465,6 +497,8 @@
       "org": "PHIVOLCS",
       "service": "Earthquake, tsunami and volcano information",
       "kind": "information",
+      "category": "warning",
+      "line": "office",
       "for": [
         "disaster"
       ],
@@ -494,6 +528,8 @@
       "org": "HOPELINE (Natasha Goulbourn Foundation)",
       "service": "Crisis line",
       "kind": "crisis",
+      "category": "crisis",
+      "line": "hotline",
       "for": [
         "crisis"
       ],

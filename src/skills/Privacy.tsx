@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useBlock } from "@/terminal/context";
 import { Cmd, Next, P, Section } from "@/terminal/present";
 import { STORED } from "./lib/storage";
-import { forgetOfflineCopy, hasOfflineCopy } from "./sos/offline";
+import { forgetOfflineCopy, hasOfflineCopy } from "./sos/offline-copy";
 import { Button, Note, Toolbar } from "./ui";
 import k from "./skills.module.css";
 

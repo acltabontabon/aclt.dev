@@ -1,0 +1,573 @@
+{
+  "id": "1381500000",
+  "label": "Taguig",
+  "coverage": "1381500000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1381500000"
+  ],
+  "gaps": [
+    {
+      "place": "1381500000",
+      "note": "Taguig's footer lists a third roadside number written '0921 2780 0569' (12 digits, malformed); left out."
+    },
+    {
+      "place": "1381500000",
+      "note": "Peace and order page lists 'PNP RESCUE: +63 998 598 932' (one digit short); the footer lists TAGUIG PNP as (02) 8642 3582 and 0998 598 7932. Only the footer's well-formed numbers were recorded; the two pages disagree."
+    },
+    {
+      "place": "1381500000",
+      "note": "Taguig City General Hospital laboratory number is written '+63 9640 6302' (too short) and the Office of the City Veterinarian number '+639 961 704 4743' (one digit too many); both left out. Pembo Health Center's animal bite listing has no number."
+    },
+    {
+      "place": "1381500000",
+      "note": "No official Taguig page lists barangay hall, tanod or barangay health center phone numbers (the hospitals page lists ~40 health centers with addresses only), nor individual fire or police station numbers, nor a VAWC desk number (the abused women and children page gives only a Facebook link). Taguig BFP numbers 8837-4496 / 0906-211-0919 appear only on taguig.com news (blocked by a bot check, not .gov.ph) and aggregators; not recorded."
+    },
+    {
+      "place": "1381500000",
+      "note": "The Taguig Rescue number 0919 070 3112 is labelled TAGUIG RESCUE (not the command center) on both the footer and the peace and order page; the command center is (02) 8789 3200. Doctor-on-call 0919 079 9112 and roadside (02) 8640 7006, 0929 631 5924 re-confirmed."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1381500000",
+      "url": "https://www.taguig.gov.ph/",
+      "what": "Taguig homepage footer: BFP, PNP, rescue, R.E.A.C.T."
+    },
+    {
+      "place": "1381500000",
+      "url": "https://www.taguig.gov.ph/peace-and-order/",
+      "what": "Taguig peace and order page: CDRRMO emergency numbers"
+    },
+    {
+      "place": "1381500000",
+      "url": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "what": "Taguig hospitals and health centers: TPDH, TCGH, animal bite centers, social hygiene clinic"
+    },
+    {
+      "place": "1381500000",
+      "url": "https://www.taguig.gov.ph/transportation/",
+      "what": "Taguig transportation: REACT roadside assistance numbers and hours"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "taguig-bureau-fire-protection",
+      "org": "Taguig Bureau of Fire Protection",
+      "service": "Fire hotline listed by the city",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8837 0740"
+        }
+      ],
+      "coverage": "1381500000",
+      "source": "https://www.taguig.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-pnp-police",
+      "org": "Taguig PNP",
+      "service": "City police hotline listed by the city",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8642 3582"
+        },
+        {
+          "type": "phone",
+          "value": "0998 598 7932"
+        }
+      ],
+      "coverage": "1381500000",
+      "source": "https://www.taguig.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-command",
+      "org": "Taguig Command Center",
+      "service": "Command center: monitors, assists and directs response during emergencies",
+      "kind": "emergency",
+      "category": "command",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8789 3200"
+        }
+      ],
+      "coverage": "1381500000",
+      "source": "https://www.taguig.gov.ph/peace-and-order/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-rescue",
+      "org": "Taguig Rescue (City Disaster Risk Reduction and Management Office)",
+      "service": "Rescue",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0919 070 3112"
+        }
+      ],
+      "coverage": "1381500000",
+      "source": "https://www.taguig.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-doctor",
+      "org": "Taguig Doctor-on-Call",
+      "service": "Doctor on call (listed under the city's emergency hotlines)",
+      "kind": "support",
+      "category": "health",
+      "line": "hotline",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0919 079 9112"
+        }
+      ],
+      "coverage": "1381500000",
+      "source": "https://www.taguig.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-roadside",
+      "org": "Roadside Emergency Assistance in the City of Taguig (R.E.A.C.T.), Taguig Mobility Office",
+      "service": "Free roadside help for motorists: towing within Taguig, battery jump-start, flat tire, minor repairs",
+      "kind": "service",
+      "category": "travel",
+      "line": "hotline",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8640 7006"
+        },
+        {
+          "type": "phone",
+          "value": "+63 929 631 5924",
+          "note": "Smart"
+        },
+        {
+          "type": "phone",
+          "value": "+63 977 311 6359",
+          "note": "Globe"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday 6:00 AM to 12:00 MN; Tuesday to Saturday 24/7; Sunday 12:00 MN to 10:00 PM",
+      "source": "https://www.taguig.gov.ph/transportation/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-pateros-district-hospital-tpdh",
+      "org": "Taguig-Pateros District Hospital (TPDH)",
+      "service": "Level 1 hospital: outpatient, inpatient and emergency cases",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8705 0390"
+        }
+      ],
+      "coverage": "1381500000",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-general-hospital",
+      "org": "Taguig City General Hospital",
+      "service": "Outpatient services: ECG, minor surgery, spirometry, nebulization (C6, Brgy. Hagonoy)",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 968 377 6440"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Outpatient Department: Monday to Friday 8:00 AM to 5:00 PM",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-ligid-super-health-center-animal-bite",
+      "org": "Ligid Super Health Center — Animal Bite Treatment Center",
+      "service": "Free anti-rabies vaccination and treatment of animal bites and scratches",
+      "kind": "support",
+      "category": "health",
+      "line": "hotline",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 961 704 4388"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "24/7",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-north-signal-super-health-center-animal",
+      "org": "North Signal Super Health Center — Animal Bite Treatment Center",
+      "service": "Free anti-rabies vaccination and treatment of animal bites and scratches",
+      "kind": "support",
+      "category": "health",
+      "line": "hotline",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 929 642 0874"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "24/7",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-ibayo-health-center-animal-bite",
+      "org": "Ibayo Health Center — Animal Bite Treatment Center",
+      "service": "Free anti-rabies vaccination and treatment of animal bites and scratches",
+      "kind": "support",
+      "category": "health",
+      "line": "hotline",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 961 734 0848"
+        },
+        {
+          "type": "phone",
+          "value": "+63 961 734 0886"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday to Friday 7:00 AM to 4:00 PM",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-lower-bicutan-health-center-animal-bite",
+      "org": "Lower Bicutan Health Center — Animal Bite Treatment Center",
+      "service": "Free anti-rabies vaccination and treatment of animal bites and scratches",
+      "kind": "support",
+      "category": "health",
+      "line": "hotline",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 969 312 9394"
+        },
+        {
+          "type": "phone",
+          "value": "+63 969 312 9392"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday to Friday 7:00 AM to 4:00 PM",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-north-signal-health-center-animal-bite",
+      "org": "North Signal Health Center — Animal Bite Treatment Center",
+      "service": "Free anti-rabies vaccination and treatment of animal bites and scratches",
+      "kind": "support",
+      "category": "health",
+      "line": "hotline",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 961 734 0882"
+        },
+        {
+          "type": "phone",
+          "value": "+63 961 734 0851"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday to Friday 7:00 AM to 4:00 PM",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-pinagsama-health-center-animal-bite",
+      "org": "Pinagsama Health Center — Animal Bite Treatment Center",
+      "service": "Free anti-rabies vaccination and treatment of animal bites and scratches (2nd floor, Multi-Purpose Building, Pinagsama Village Phase 1, Brgy. Pinagsama)",
+      "kind": "support",
+      "category": "health",
+      "line": "hotline",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 929 410 8718"
+        },
+        {
+          "type": "phone",
+          "value": "+63 948 955 8917"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday to Friday 7:00 AM to 4:00 PM",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-upper-bicutan-health-center-animal-bite",
+      "org": "Upper Bicutan Health Center — Animal Bite Treatment Center",
+      "service": "Free anti-rabies vaccination and treatment of animal bites and scratches (CIM Court, Brgy. Upper Bicutan)",
+      "kind": "support",
+      "category": "health",
+      "line": "hotline",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 961 734 0858"
+        },
+        {
+          "type": "phone",
+          "value": "+63 961 704 4347"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday to Friday 7:00 AM to 4:00 PM",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-social-hygiene-clinic-main-health",
+      "org": "Taguig Social Hygiene Clinic (Main), Taguig City Health Office",
+      "service": "STI and HIV testing and treatment",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 960 508 1732"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday to Friday 7:00 AM to 4:00 PM",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-social-hygiene-drop-in-center-pateros",
+      "org": "Taguig Social Hygiene Drop-In Center (Taguig Pateros District Hospital)",
+      "service": "STI and HIV testing and treatment",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 975 265 7466"
+        },
+        {
+          "type": "phone",
+          "value": "+63 929 302 8855"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday to Friday 7:00 AM to 8:00 PM",
+      "source": "https://www.taguig.gov.ph/health/hospitals-and-centers/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-social-welfare-development-cswdo",
+      "org": "City Social Welfare and Development Office (CSWDO)",
+      "service": "Social welfare",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8555 7919"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday to Friday 7:00 AM to 4:00 PM",
+      "source": "https://www.taguig.gov.ph/other-services/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-medical-assistance-health",
+      "org": "Taguig City Medical Assistance Office",
+      "service": "Medical assistance requests",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 7795 9939"
+        }
+      ],
+      "coverage": "1381500000",
+      "hours": "Monday to Friday 7:00 AM to 4:00 PM",
+      "source": "https://www.taguig.gov.ph/health/free-medical-services/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "taguig-hall-government",
+      "org": "Taguig City Hall",
+      "service": "City Hall trunkline",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8555 7800"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 7795 8888"
+        }
+      ],
+      "coverage": "1381500000",
+      "source": "https://www.taguig.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

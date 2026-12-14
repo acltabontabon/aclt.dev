@@ -132,7 +132,7 @@ describe("priority", () => {
     const looked: Dataset = { ...none, surveyed: ["1380300000"] };
     expect(coverageOf("0700000000", [none], [])).toEqual({ kind: "none", surveyed: false });
     expect(coverageOf("1380300000", [looked], [])).toEqual({ kind: "none", surveyed: true });
-    expect(coverageOf("1380300000", [none], [cityLine])).toEqual({ kind: "local", count: 1 });
+    expect(coverageOf("1380300000", [none], [cityLine])).toEqual({ kind: "local", count: 1, at: "1380300000" });
     expect(coverageOf(undefined)).toEqual({ kind: "national" });
     expect(localTo(PH)).toEqual([]);
   });
@@ -208,6 +208,7 @@ describe("dialling", () => {
     expect(telHref("1-35000")).toBe("tel:135000");
     expect(telHref("(02) 8790-2300")).toBe("tel:+63287902300");
     expect(telHref("0917 899 8727")).toBe("tel:+639178998727");
+    expect(telHref("9682507956")).toBe("tel:+639682507956");
     expect(telHref("(+63 2) 8790-2300")).toBe("tel:+63287902300");
     expect(telHref("(632) 8 834-4000")).toBe("tel:+63288344000");
     expect(telHref("(02) 16211")).toBe("tel:0216211");
@@ -369,7 +370,7 @@ describe("the card", () => {
   it("adds a place's own side only when it has verified numbers", () => {
     expect(hasLocalCard("1381300000")).toBe(true);
     expect(localLines("1381300000")[0].number).toBe("122");
-    expect(hasLocalCard("1380300000")).toBe(false);
+    expect(hasLocalCard("1381701000")).toBe(false);
     expect(hasLocalCard(undefined)).toBe(false);
   });
 
@@ -378,7 +379,7 @@ describe("the card", () => {
     expect(text).toContain("Quezon City, Metro Manila");
     expect(text).toContain(cardFooter());
     expect(text).not.toMatch(/\d+\.\d{4,}/);
-    expect(pocketText("1380300000")).toContain("No verified numbers for Makati");
+    expect(pocketText("1381701000")).toContain("No verified numbers for Pateros");
   });
 });
 

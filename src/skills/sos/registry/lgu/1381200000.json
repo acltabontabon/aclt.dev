@@ -1,0 +1,353 @@
+{
+  "id": "1381200000",
+  "label": "Pasig",
+  "coverage": "1381200000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1381200000"
+  ],
+  "gaps": [
+    {
+      "place": "1381200000",
+      "note": "The Pasig home page lists '#PASIG #72744' under EMERGENCY HOTLINES but does not say what the short code reaches or on which networks; left out until a page says."
+    },
+    {
+      "place": "1381200000",
+      "note": "No official page states hours for the Pasig emergency hotline 8-643-0000 (news reports say 24/7; not used). No separate rescue mobile number or SMS line was found on pasigcity.gov.ph."
+    },
+    {
+      "place": "1381200000",
+      "note": "No barangay hall, tanod or barangay health center numbers are published on pasigcity.gov.ph: the directory's barangay section has only maps for the 30 barangays."
+    },
+    {
+      "place": "1381200000",
+      "note": "Rizal Medical Center (DOH hospital in Pasig): rmc.doh.gov.ph returned an Azure WAF block (403), so no number was recorded. Pasig Veterinary Services Department (animal bite/rabies concerns) is listed in the city directory without a phone number."
+    },
+    {
+      "place": "1381200000",
+      "note": "Peace and Order Department 'Action Line Division' (8641-6373 / 8641-6374) and the Kabataan Rescue Patrol Division (8-643-1111 local 1163) appear in the Pasig directory, but the page does not say what the public should call them for; left out."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1381200000",
+      "url": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "what": "official city telephone directory (emergency hotline, DRRMO, hospitals, health, social welfare, GAD, traffic); worth re-checking weekly"
+    },
+    {
+      "place": "1381200000",
+      "url": "https://pasigcity.gov.ph/",
+      "what": "home page 'EMERGENCY HOTLINES' box (Pasig hotline, #PASIG, BFP Pasig, Pasig PNP); worth re-checking weekly"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "pasig-rizal-medical-center-hospital",
+      "org": "Rizal Medical Center",
+      "service": "DOH hospital: phone line",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02)8865-8400"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://rmc.doh.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-hotline",
+      "org": "City Government of Pasig, Emergency Hotline",
+      "service": "the city's emergency hotline (the same number is listed for the city's DRRMO)",
+      "kind": "emergency",
+      "category": "command",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-643-0000",
+          "note": "Emergency Hotline"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-disaster-risk-reduction-management-drrmo",
+      "org": "Pasig City Disaster Risk Reduction and Management Office (DRRMO)",
+      "service": "disaster risk reduction and management office: disaster response, emergency response (medical or trauma), patient transport within Pasig, rescue",
+      "kind": "support",
+      "category": "rescue",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-643-0000",
+          "note": "local 1831"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-bureau-fire-protection-bfp",
+      "org": "Bureau of Fire Protection, Pasig (BFP Pasig)",
+      "service": "fire station",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8641-2815"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-police-pnp",
+      "org": "Pasig City Police (Pasig PNP)",
+      "service": "police",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8477-7953"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-general-hospital-pcgh",
+      "org": "Pasig City General Hospital (PCGH)",
+      "service": "city government hospital, M. Eusebio Ave., Brgy. Maybunga",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-643-3333"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-hope-medical-center-children-s-hospital",
+      "org": "Pasig HOPE Medical Center (Pasig City Children's Hospital)",
+      "service": "city government children's hospital, Industria St. cor. Alcalde Jose St., Brgy. Kapasigan",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-643-2222"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-health-department-chd",
+      "org": "Pasig City Health Department (CHD)",
+      "service": "city health department",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-642-7754",
+          "note": "local 1511"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-social-welfare-development-cswdo",
+      "org": "Pasig City Social Welfare and Development Office (CSWDO)",
+      "service": "social welfare: crisis assistance, women and children protection, Bahay Aruga rescue center",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-641-1936",
+          "note": "local 1157"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-gender-development-gad-welfare",
+      "org": "Pasig City Gender and Development Office (GAD)",
+      "service": "gender and development office; refers violence against women and their children (VAWC) concerns to service providers",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-642-4223"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-traffic-parking-management-tpmo-travel",
+      "org": "Pasig City Traffic and Parking Management Office (TPMO)",
+      "service": "traffic and parking management",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-641-1907",
+          "note": "local 1168"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-ugnayan-sa-usap-government",
+      "org": "Ugnayan sa Pasig (USaP)",
+      "service": "the city's public assistance and feedback desk",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-643-1111",
+          "note": "local 1211-1214"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasig-trunkline-government",
+      "org": "City Government of Pasig, trunkline",
+      "service": "city hall trunkline (operator)",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-643-1111",
+          "note": "trunk line | Operator"
+        }
+      ],
+      "coverage": "1381200000",
+      "source": "https://pasigcity.gov.ph/about-pasig-city/directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

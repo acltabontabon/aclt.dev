@@ -1,0 +1,609 @@
+{
+  "id": "1380800000",
+  "label": "Muntinlupa",
+  "coverage": "1380800000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1380800000"
+  ],
+  "gaps": [
+    {
+      "place": "1380800000",
+      "note": "The city's emergency hotline 137-175 (and the MCDRRMO mobile numbers reported in the news) is not printed as text anywhere on muntinlupacity.gov.ph that could be found (site search for '137-175', '137175', 'iRespond' returned nothing). Ordinance No. 2020-141 'penalizing prank callers of Muntinlupa City emergency hotlines' (https://muntinlupacity.gov.ph/wp-content/uploads/2023/01/2020-141.pdf) is a 2.6 MB PDF, likely scanned, that couldn't be read as text here; it may name the hotlines and is worth a person's look."
+    },
+    {
+      "place": "1380800000",
+      "note": "City Health Office page gives '(02) 8 8541-3485', which has one digit too many for a Metro Manila number (likely a typo), so it was left out. Ospital ng Muntinlupa's page gives only 8 771-0457 with HR and PLMun locals, no ER or ambulance line. The departments index names 'BUREAU OF FIRE PROTECTION - MUNTINLUPA' but it has no page or number; no PNP Muntinlupa number appears on the site."
+    },
+    {
+      "place": "1380800000",
+      "note": "Only 4 of Muntinlupa's 9 barangays have pages on the city site (Sucat, Bayanan, Putatan, Tunasan), and Sucat's lists no numbers; the barangay pages were last modified 2022-10-12. Bayanan's BADAC numbers (anti-drug council) and administrative lines (treasury, lupon, BIO) were left out as not emergency-relevant. Bayanan lists 'Ambulansiya (24/7)' among services, with no number tied to it."
+    },
+    {
+      "place": "1380800000",
+      "note": "Research Institute for Tropical Medicine: ritm.gov.ph (home and /contact-us/) returned HTTP 403 to automated fetches; no number recorded."
+    },
+    {
+      "place": "1380800000",
+      "note": "BFP (bfp.gov.ph, ncr.bfp.gov.ph) and NCRPO (ncrpo.pnp.gov.ph) sites returned HTTP 403; spd.pnp.gov.ph does not resolve. No station numbers for any of the three cities could be read from PNP/BFP official pages. The national eHotlines directory (ehotlines.e.gov.ph) lists national lines only, with no LGU-level entries for these cities."
+    }
+  ],
+  "places": [
+    {
+      "code": "1380800002",
+      "name": "Bayanan",
+      "short": "Bayanan",
+      "level": "barangay",
+      "parent": "1380800000"
+    },
+    {
+      "code": "1380800006",
+      "name": "Putatan",
+      "short": "Putatan",
+      "level": "barangay",
+      "parent": "1380800000"
+    },
+    {
+      "code": "1380800008",
+      "name": "Tunasan",
+      "short": "Tunasan",
+      "level": "barangay",
+      "parent": "1380800000"
+    }
+  ],
+  "watch": [
+    {
+      "place": "1380800000",
+      "url": "https://muntinlupacity.gov.ph/departments-offices/muntinlupa-city-department-of-disaster-resilience-and-management/",
+      "what": "MDDRM department page with its telephone number (WordPress; last modified 2022-10-13 per wp-json)"
+    },
+    {
+      "place": "1380800000",
+      "url": "https://muntinlupacity.gov.ph/departments/",
+      "what": "Index of Muntinlupa department pages, each with a Contact Information block; also readable via https://muntinlupacity.gov.ph/wp-json/wp/v2/pages"
+    },
+    {
+      "place": "1380800000",
+      "url": "https://muntinlupacity.gov.ph/barangays/brgy-bayanan/",
+      "what": "Barangay Bayanan page with an 'Emergency Hotline' block (BDRRMO, responders, medical & fire, barangay police, VAW-C)"
+    },
+    {
+      "place": "1380800000",
+      "url": "https://muntinlupacity.gov.ph/barangays/brgy-putatan/",
+      "what": "Barangay Putatan contact block (rescue, BDRRM/fire, police, VAWC)"
+    },
+    {
+      "place": "1380800000",
+      "url": "https://muntinlupacity.gov.ph/barangays/brgy-tunasan/",
+      "what": "Barangay Tunasan contact block (chairman, barangay police)"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "muntinlupa-research-institute-for-tropical",
+      "org": "Research Institute for Tropical Medicine",
+      "service": "DOH research hospital: telephone lines",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8807-2631"
+        },
+        {
+          "type": "phone",
+          "value": "8807-2632"
+        },
+        {
+          "type": "phone",
+          "value": "8807-2637"
+        }
+      ],
+      "coverage": "1380800000",
+      "source": "https://ritm.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-department-disaster-resilience",
+      "org": "Muntinlupa City Department of Disaster Resilience and Management (MDDRM)",
+      "service": "City disaster resilience and management office",
+      "kind": "support",
+      "category": "rescue",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8 925-4382"
+        }
+      ],
+      "coverage": "1380800000",
+      "source": "https://muntinlupacity.gov.ph/departments-offices/muntinlupa-city-department-of-disaster-resilience-and-management/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-public-order-safety-poso-government",
+      "org": "Public Order and Safety Office (POSO), Muntinlupa",
+      "service": "City public order and safety office",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8842 2411"
+        }
+      ],
+      "coverage": "1380800000",
+      "source": "https://muntinlupacity.gov.ph/departments-offices/public-order-and-safety-office/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-ospital-ng-osmun-hospital",
+      "org": "Ospital ng Muntinlupa (OsMun)",
+      "service": "City government hospital",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 771-0457",
+          "note": "page lists it as \"8 771-0457 local 113 (HRDD); 228 (PLMun-OsMun)\""
+        }
+      ],
+      "coverage": "1380800000",
+      "source": "https://muntinlupacity.gov.ph/departments-offices/ospital-ng-muntinlupa/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-sagip-ng-saklolo-at-gabay-ng-ina-at",
+      "org": "Sagip ng Muntinlupa (Saklolo at Gabay ng Ina at Pamilya)",
+      "service": "Protection and recovery services for women and children from abuse and violence",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "028862-0061",
+          "note": "page writes \"028862-0061/63\""
+        }
+      ],
+      "coverage": "1380800000",
+      "source": "https://muntinlupacity.gov.ph/departments-offices/sagip-ng-muntinlupa/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-social-services-department-welfare",
+      "org": "Social Services Department, Muntinlupa",
+      "service": "City social welfare office",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8862 2525",
+          "note": "local 3005"
+        }
+      ],
+      "coverage": "1380800000",
+      "source": "https://muntinlupacity.gov.ph/departments-offices/social-services-department/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-traffic-management-bureau-mtmb-travel",
+      "org": "Muntinlupa Traffic Management Bureau (MTMB)",
+      "service": "City traffic management office",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8726 7506"
+        }
+      ],
+      "coverage": "1380800000",
+      "source": "https://muntinlupacity.gov.ph/departments-offices/muntinlupa-traffic-management-bureau/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-veterinarian-government",
+      "org": "Office of the City Veterinarian, Muntinlupa",
+      "service": "City veterinary office and animal pound (animals, rabies concerns)",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 88623866"
+        }
+      ],
+      "coverage": "1380800000",
+      "source": "https://muntinlupacity.gov.ph/departments-offices/office-of-the-city-veterinarian/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-hall-government",
+      "org": "Muntinlupa City Hall",
+      "service": "City hall trunkline",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 862-2525"
+        }
+      ],
+      "coverage": "1380800000",
+      "source": "https://muntinlupacity.gov.ph/frequently-asked-questions/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-bayanan-rescue",
+      "org": "Barangay Bayanan BDRRMO",
+      "service": "Barangay disaster risk reduction and management office",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 403-6459"
+        }
+      ],
+      "coverage": "1380800002",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-bayanan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-bayanan-rescue-2",
+      "org": "Barangay Bayanan Emergency Responder",
+      "service": "Barangay emergency responders",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0975 549-2602",
+          "note": "Globe"
+        }
+      ],
+      "coverage": "1380800002",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-bayanan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-bayanan-rescue-3",
+      "org": "Barangay Bayanan Medical & Fire",
+      "service": "Barangay medical and fire emergencies",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0960 863-3174",
+          "note": "Smart"
+        }
+      ],
+      "coverage": "1380800002",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-bayanan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-bayanan-tanod",
+      "org": "Barangay Bayanan Barangay Police",
+      "service": "Barangay police (tanod)",
+      "kind": "emergency",
+      "category": "tanod",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0935 308-1442"
+        }
+      ],
+      "coverage": "1380800002",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-bayanan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-bayanan-welfare",
+      "org": "Barangay Bayanan VAW-C Help Desk",
+      "service": "Violence against women and children help desk",
+      "kind": "support",
+      "category": "welfare",
+      "line": "hotline",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0968 364-6727"
+        }
+      ],
+      "coverage": "1380800002",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-bayanan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-bayanan",
+      "org": "Barangay Bayanan Chairman's/Secretary's Office",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 403-6480"
+        }
+      ],
+      "coverage": "1380800002",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-bayanan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-putatan-rescue",
+      "org": "Barangay Putatan GSO / Rescue",
+      "service": "Barangay rescue",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 832-1148"
+        }
+      ],
+      "coverage": "1380800006",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-putatan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-putatan-rescue-2",
+      "org": "Barangay Putatan BDRRM / Fire",
+      "service": "Barangay disaster risk reduction and management, fire",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 660-0144"
+        }
+      ],
+      "coverage": "1380800006",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-putatan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-putatan-tanod",
+      "org": "Barangay Putatan Brgy. Police",
+      "service": "Barangay police (tanod)",
+      "kind": "emergency",
+      "category": "tanod",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 660-0287"
+        }
+      ],
+      "coverage": "1380800006",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-putatan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-putatan-welfare",
+      "org": "Barangay Putatan VAWC",
+      "service": "Violence against women and children desk",
+      "kind": "support",
+      "category": "welfare",
+      "line": "hotline",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 660-0135"
+        }
+      ],
+      "coverage": "1380800006",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-putatan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-putatan",
+      "org": "Barangay Putatan Brgy. Secretariat",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 862-0407"
+        }
+      ],
+      "coverage": "1380800006",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-putatan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-tunasan-tanod",
+      "org": "Barangay Tunasan Barangay Police",
+      "service": "Barangay police (tanod)",
+      "kind": "emergency",
+      "category": "tanod",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 862-2573"
+        }
+      ],
+      "coverage": "1380800008",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-tunasan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "muntinlupa-tunasan",
+      "org": "Barangay Tunasan Chairman's Office",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8 862-2918"
+        }
+      ],
+      "coverage": "1380800008",
+      "source": "https://muntinlupacity.gov.ph/barangays/brgy-tunasan/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

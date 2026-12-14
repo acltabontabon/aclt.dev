@@ -256,6 +256,34 @@
   font-size: var(--fs-s);
 }
 
+.bgyFind {
+  display: flex;
+  max-width: 22rem;
+  margin: 0.125rem 0 0.25rem;
+  border-bottom: 1px solid var(--hair);
+
+  &:focus-within {
+    border-color: var(--accent);
+  }
+
+  & input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--tap);
+    border: 0;
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    font-size: max(1rem, 16px);
+    outline: none;
+    appearance: none;
+
+    &::placeholder {
+      color: var(--fg-3);
+    }
+  }
+}
+
 .cities {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
@@ -777,6 +805,18 @@
 
 .local {
   color: var(--sage);
+}
+
+/* what answers: a dispatch line is said in the alarm's colour and words, an office in plain words */
+.answers {
+  &[data-line="dispatch"] {
+    color: var(--alarm);
+  }
+
+  & + .local::before {
+    content: "· ";
+    color: var(--fg-3);
+  }
 }
 
 .web {

@@ -1,0 +1,156 @@
+{
+  "id": "1380900000",
+  "label": "Navotas",
+  "coverage": "1380900000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1380900000"
+  ],
+  "gaps": [
+    {
+      "place": "1380900000",
+      "note": "The existing entry 'Navotas DRRMO 8-283-7415' is really the city hall trunkline shown in the site header. The official directory gives the CDRRMO as 8-283-7415 loc. 407."
+    },
+    {
+      "place": "1380900000",
+      "note": "navotas.gov.ph prints no direct emergency/rescue hotline, police, fire, or Navotas City Hospital number as text, and the barangay pages (all 18) give captains and history but no phone numbers. The 2020 ARTA citizen's charter PDF (646 pages, /Content/downloadables/2020_ALL%20OFFICES%20ARTA%20Navotas%20City.pdf) was not read (no PDF tool here). Search snippets suggest it lists locals such as 'Ambulance Conduction / Barangay Assistance 104' and 'Emergency Quick Response Services 105'."
+    },
+    {
+      "place": "1380900000",
+      "note": "Makabata Helpline 1383 (CWC) and the lines 8281-1111 / 0917-5218578 etc. came up only in news and aggregator lists, not on an official page I read."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1380900000",
+      "url": "https://www.navotas.gov.ph/OurGovernment/Directory",
+      "what": "Office directory; each office's number loads from https://www.navotas.gov.ph/OurGovernment/GetDirectoryProfile?id=N (ids 1-35; 26 = CDRRMO, 8 = Action and Command Center, 17 = CSWDO, 18 = CTPMO)"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "navotas-drrmo",
+      "org": "Navotas City Disaster Risk Reduction and Management Office",
+      "service": "Disaster risk reduction and management office (CDRRMO)",
+      "kind": "support",
+      "category": "rescue",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-283-7415",
+          "note": "local 407"
+        }
+      ],
+      "coverage": "1380900000",
+      "source": "https://www.navotas.gov.ph/OurGovernment/GetDirectoryProfile?id=26",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "navotas-action-command-center",
+      "org": "Navotas City Action and Command Center Office",
+      "service": "City action and command center",
+      "kind": "support",
+      "category": "command",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-283-7415",
+          "note": "local 804,405"
+        }
+      ],
+      "coverage": "1380900000",
+      "source": "https://www.navotas.gov.ph/OurGovernment/GetDirectoryProfile?id=8",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "navotas-social-welfare-development",
+      "org": "Navotas City Social Welfare and Development Office",
+      "service": "Social welfare (CSWDO)",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-283-7415",
+          "note": "local 500,501"
+        }
+      ],
+      "coverage": "1380900000",
+      "source": "https://www.navotas.gov.ph/OurGovernment/GetDirectoryProfile?id=17",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "navotas-traffic-parking-management-travel",
+      "org": "Navotas City Traffic and Parking Management Office",
+      "service": "Traffic and parking (CTPMO)",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8-283-7415",
+          "note": "local 601,602"
+        }
+      ],
+      "coverage": "1380900000",
+      "source": "https://www.navotas.gov.ph/OurGovernment/GetDirectoryProfile?id=18",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "navotas-hall-government",
+      "org": "Navotas City Hall",
+      "service": "City hall trunkline",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(+632) 8-283-7415"
+        }
+      ],
+      "coverage": "1380900000",
+      "source": "https://www.navotas.gov.ph/OurGovernment/Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

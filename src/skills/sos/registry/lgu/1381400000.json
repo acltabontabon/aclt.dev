@@ -1,0 +1,814 @@
+{
+  "id": "1381400000",
+  "label": "San Juan",
+  "coverage": "1381400000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1381400000"
+  ],
+  "gaps": [
+    {
+      "place": "1381400000",
+      "note": "San Juan emergency line: the CDRRMO citizen's charter (official PDF) calls 137-135 the 'City Disaster Risk Reduction and Management Office (CDRRMO) Hotline' for trauma and medical emergencies. The same 137-135 is also the city hall's general number: the footer says 'Hotline: 137-135', the directory says 'DIAL 137-135, THEN THE LOCAL NUMBER', and the directory gives CDRRMO local 532 and the Central Emergency and Disaster Operations Center (CEDOC) local 160. So it is a city hotline that reaches the CDRRMO, not a dedicated emergency-only number. No 24/7 statement was found. Older search snippets cite '7004 04 32' from an earlier charter version, but the current PDF on the official page no longer shows it, so it was not recorded."
+    },
+    {
+      "place": "1381400000",
+      "note": "San Juan CSWD, City Health and other offices are listed in the directory only by local extension (e.g. CSWD local 337 to 342, City Health 356), with no direct line, so they were not recorded as separate contacts. The barangay numbers on the homepage 'Barangay Corner' match the directory, except Maytunas, which the homepage writes as '825-40070 / 09270163219'. The directory version was used."
+    }
+  ],
+  "places": [
+    {
+      "code": "1381400001",
+      "name": "Addition Hills",
+      "short": "Addition Hills",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400002",
+      "name": "Balong-Bato",
+      "short": "Balong-Bato",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400003",
+      "name": "Batis",
+      "short": "Batis",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400004",
+      "name": "Corazon De Jesus",
+      "short": "Corazon De Jesus",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400005",
+      "name": "Ermitaño",
+      "short": "Ermitaño",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400007",
+      "name": "Isabelita",
+      "short": "Isabelita",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400008",
+      "name": "Kabayanan",
+      "short": "Kabayanan",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400009",
+      "name": "Little Baguio",
+      "short": "Little Baguio",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400010",
+      "name": "Maytunas",
+      "short": "Maytunas",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400011",
+      "name": "Onse",
+      "short": "Onse",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400012",
+      "name": "Pasadeña",
+      "short": "Pasadeña",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400013",
+      "name": "Pedro Cruz",
+      "short": "Pedro Cruz",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400014",
+      "name": "Progreso",
+      "short": "Progreso",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400015",
+      "name": "Rivera",
+      "short": "Rivera",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400016",
+      "name": "Salapan",
+      "short": "Salapan",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400017",
+      "name": "San Perfecto",
+      "short": "San Perfecto",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400018",
+      "name": "Santa Lucia",
+      "short": "Santa Lucia",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400019",
+      "name": "Tibagan",
+      "short": "Tibagan",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400020",
+      "name": "West Crame",
+      "short": "West Crame",
+      "level": "barangay",
+      "parent": "1381400000"
+    },
+    {
+      "code": "1381400021",
+      "name": "Greenhills",
+      "short": "Greenhills",
+      "level": "barangay",
+      "parent": "1381400000"
+    }
+  ],
+  "watch": [
+    {
+      "place": "1381400000",
+      "url": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "what": "San Juan directory: PNP, fire station, mayor hotlines"
+    },
+    {
+      "place": "1381400000",
+      "url": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Departments_Selected/45",
+      "what": "CDRRMO department page linking the citizen's charter PDFs that name the CDRRMO hotline"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "san-juan-fire-station-bfp",
+      "org": "San Juan fire station (BFP)",
+      "service": "Fire station hotline listed by the city",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8725-2079"
+        },
+        {
+          "type": "phone",
+          "value": "8725-8044"
+        }
+      ],
+      "coverage": "1381400000",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-pnp-police",
+      "org": "PNP San Juan",
+      "service": "City police hotline listed by the city",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8724-2515"
+        }
+      ],
+      "coverage": "1381400000",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-police-station-pnp",
+      "org": "San Juan City Police Station (PNP San Juan)",
+      "service": "City police station",
+      "kind": "support",
+      "category": "police",
+      "line": "office",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8724-2515",
+          "note": "PNP SAN JUAN"
+        },
+        {
+          "type": "phone",
+          "value": "8298-7603"
+        },
+        {
+          "type": "phone",
+          "value": "0998-598-7884"
+        }
+      ],
+      "coverage": "1381400000",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-medical-center-hospital",
+      "org": "San Juan Medical Center",
+      "service": "City hospital",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8725-9764"
+        },
+        {
+          "type": "phone",
+          "value": "8724-3266"
+        },
+        {
+          "type": "phone",
+          "value": "8725-9247"
+        },
+        {
+          "type": "phone",
+          "value": "8725-9804"
+        },
+        {
+          "type": "phone",
+          "value": "8725-9412"
+        }
+      ],
+      "coverage": "1381400000",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-addition-hills",
+      "org": "Barangay Addition Hills",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8352-0211"
+        }
+      ],
+      "coverage": "1381400001",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-balong-bato",
+      "org": "Barangay Balong Bato",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8723-9561"
+        }
+      ],
+      "coverage": "1381400002",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-batis",
+      "org": "Barangay Batis",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "7744-0737"
+        },
+        {
+          "type": "phone",
+          "value": "8295-6220"
+        },
+        {
+          "type": "phone",
+          "value": "0968-854-8301"
+        }
+      ],
+      "coverage": "1381400003",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-corazon-de-jesus",
+      "org": "Barangay Corazon De Jesus",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8254-9102"
+        },
+        {
+          "type": "phone",
+          "value": "8811-6227"
+        }
+      ],
+      "coverage": "1381400004",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-ermitano",
+      "org": "Barangay Ermitaño",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "7919-4885"
+        }
+      ],
+      "coverage": "1381400005",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-greenhills",
+      "org": "Barangay Greenhills",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8724-5156"
+        },
+        {
+          "type": "phone",
+          "value": "8724-5163"
+        },
+        {
+          "type": "phone",
+          "value": "8367-9339"
+        }
+      ],
+      "coverage": "1381400021",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-isabelita",
+      "org": "Barangay Isabelita",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8722-6948"
+        }
+      ],
+      "coverage": "1381400007",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-kabayanan",
+      "org": "Barangay Kabayanan",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8461-7073"
+        }
+      ],
+      "coverage": "1381400008",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-little-baguio",
+      "org": "Barangay Little Baguio",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8661-7493"
+        }
+      ],
+      "coverage": "1381400009",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-maytunas",
+      "org": "Barangay Maytunas",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8254-0070"
+        },
+        {
+          "type": "phone",
+          "value": "0927-016-3219"
+        }
+      ],
+      "coverage": "1381400010",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-onse",
+      "org": "Barangay Onse",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "7744-0740"
+        }
+      ],
+      "coverage": "1381400011",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-pasadena",
+      "org": "Barangay Pasadena",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "7745-3451"
+        }
+      ],
+      "coverage": "1381400012",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-pedro-cruz",
+      "org": "Barangay Pedro Cruz",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8288-6467"
+        }
+      ],
+      "coverage": "1381400013",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-progreso",
+      "org": "Barangay Progreso",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8727-5635"
+        }
+      ],
+      "coverage": "1381400014",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-rivera",
+      "org": "Barangay Rivera",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8942-2543"
+        },
+        {
+          "type": "phone",
+          "value": "0917-863-6334"
+        }
+      ],
+      "coverage": "1381400015",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-salapan",
+      "org": "Barangay Salapan",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8251-3116"
+        }
+      ],
+      "coverage": "1381400016",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-perfecto",
+      "org": "Barangay San Perfecto",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8633-3596"
+        }
+      ],
+      "coverage": "1381400017",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-santa-lucia",
+      "org": "Barangay Sta. Lucia",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8726-5385"
+        }
+      ],
+      "coverage": "1381400018",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-tibagan",
+      "org": "Barangay Tibagan",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8723-9837"
+        }
+      ],
+      "coverage": "1381400019",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-west-crame",
+      "org": "Barangay West Crame",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8635-0169"
+        }
+      ],
+      "coverage": "1381400020",
+      "source": "https://www.sanjuancity.gov.ph/Makabagong_SJ_Directory",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "san-juan-disaster-risk-reduction-management",
+      "org": "San Juan City Disaster Risk Reduction and Management Office (CDRRMO)",
+      "service": "Trauma and medical emergencies and emergency response during calamities in San Juan (Emergency Response Team of first aiders and EMTs)",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "137-135",
+          "note": "CDRRMO Hotline"
+        }
+      ],
+      "coverage": "1381400000",
+      "source": "https://www.sanjuancity.gov.ph/department_files/CDRRMO/01_RESPONDING_TO_TRAUMA_AND_MEDICAL_EMERGENCIES_WITHIN_AOR_AND_EMERGENCY_RESPONSE_SERVICE_DURING_CALAMITIES_WITHIN_AOR.pdf",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "unconfirmed",
+      "note": "Kept for a person to read: the source couldn't be read automatically."
+    },
+    {
+      "id": "san-juan-disaster-risk-reduction-management-2",
+      "org": "San Juan City Disaster Risk Reduction and Management Office (CDRRMO)",
+      "service": "Non-emergency patient transport (conduction) to hospitals outside San Juan City, e.g. bedridden patients",
+      "kind": "support",
+      "category": "ambulance",
+      "line": "hotline",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "02-7238-43-33"
+        }
+      ],
+      "coverage": "1381400000",
+      "source": "https://www.sanjuancity.gov.ph/department_files/CDRRMO/03_FOR_PATIENT_CONDUCTION_OUTSIDE_SAN_JUAN_CITY.pdf",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "unconfirmed",
+      "note": "Kept for a person to read: the source couldn't be read automatically."
+    }
+  ]
+}

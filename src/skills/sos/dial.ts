@@ -19,6 +19,8 @@ export function telHref(written: string): string | null {
   if (/^\d{3,6}$/.test(d)) return `tel:${d}`;
   if (/^0\d{9,10}$/.test(d)) return `tel:+63${d.slice(1)}`;
   if (/^63\d{9,10}$/.test(d)) return `tel:+${d}`;
+  // a mobile written without its leading 0, as some LGU pages do: 968 250 7956
+  if (/^9\d{9}$/.test(d)) return `tel:+63${d}`;
   // a short code behind an area code, dialled as written: Meralco's (02) 16211
   if (/^0\d{5,7}$/.test(d)) return `tel:${d}`;
   // eight digits with no area code: a Metro Manila landline, as LGU sites write them (only Metro Manila is listed this way)

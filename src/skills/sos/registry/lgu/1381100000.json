@@ -1,0 +1,561 @@
+{
+  "id": "1381100000",
+  "label": "Pasay",
+  "coverage": "1381100000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1381100000"
+  ],
+  "gaps": [
+    {
+      "place": "1381100000",
+      "note": "Pasay City General Hospital has two different numbers on the city's own site: 8551-0121 on the home page's Emergency Numbers list and 8833-0622 on the hospital's department page. Both recorded as separate entries; which reaches the emergency room is not stated."
+    },
+    {
+      "place": "1381100000",
+      "note": "City Health Office: the home page says '8887-2729 Loc 1142'; the department page (https://pasay.gov.ph/departments/city-health-office/) says '88872729 local 1141'. Recorded the home page version; the local number differs between pages."
+    },
+    {
+      "place": "1381100000",
+      "note": "Animal bite treatment centers (Doña Nena Health Center, Brgy. 186; San Isidro Health Center, Brgy. 47) and several health centers (Leveriza, Kalayaan, M. Dela Cruz, MIA) are listed on https://pasay.gov.ph/programa/health-care/ without phone numbers."
+    },
+    {
+      "place": "1381100000",
+      "note": "No official page with the 201 barangays' hall/tanod numbers was found on pasay.gov.ph. A Pasay DRRMO landline/mobile attributed to the DILG IDRRM profile (idrrm.ncr.dilg.gov.ph/lgu-profile/29) could not be read (DNS failure). PNP (ncrpo.pnp.gov.ph, spd.ncrpo.pnp.gov.ph) and BFP (bfp.gov.ph, ncr.bfp.gov.ph) sites all returned Cloudflare challenges, so police and fire numbers come only from the city sites."
+    },
+    {
+      "place": "1381100000",
+      "note": "City Veterinarian's Office is in the Pasay department directory with '09196184600; 095273830125'; the second number has 12 digits and looks malformed, and the office isn't an emergency line, so it was left out."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1381100000",
+      "url": "https://pasay.gov.ph/",
+      "what": "home page 'Emergency Numbers' list (DRRMO C3, BFP, PNP, CHO, PCGH, TPMO); worth re-checking weekly"
+    },
+    {
+      "place": "1381100000",
+      "url": "https://pasay.gov.ph/programa/health-care/",
+      "what": "city health centers with addresses and phone numbers"
+    },
+    {
+      "place": "1381100000",
+      "url": "https://pasay.gov.ph/pamahalaan/department-directory/",
+      "what": "paginated department directory (?jsf=jet-engine&pagenum=1..9); each department also has its own /departments/<slug>/ page with contact info"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "pasay-command",
+      "org": "Pasay City Disaster Risk Reduction and Management Office Command Center (DRRMO C3)",
+      "service": "city emergency command center: emergency calls, response teams, rescue",
+      "kind": "emergency",
+      "category": "command",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0917-867-2263"
+        },
+        {
+          "type": "phone",
+          "value": "7758-5746"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-bureau-fire-protection-fire-station",
+      "org": "Bureau of Fire Protection (Pasay City Fire Station)",
+      "service": "fire station",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88442120"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-philippine-national-police-police-station",
+      "org": "Philippine National Police (Pasay City Police Station)",
+      "service": "police",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "0956-8005277"
+        },
+        {
+          "type": "phone",
+          "value": "0998-5987922"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-general-hospital-pcgh",
+      "org": "Pasay City General Hospital (PCGH)",
+      "service": "city government hospital",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8551-0121"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-general-hospital",
+      "org": "Pasay City General Hospital",
+      "service": "city government hospital, P. Burgos St. (number from the hospital's department page; differs from the home page's emergency list)",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8833-0622"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/departments/pasay-city-general-hospital/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-health-cho",
+      "org": "Pasay City Health Office (CHO)",
+      "service": "city health office",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8887-2729",
+          "note": "local 1142"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-traffic-parking-management-tpmo-travel",
+      "org": "Pasay City Traffic and Parking Management Office (TPMO)",
+      "service": "traffic and parking management",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8889-0218"
+        },
+        {
+          "type": "phone",
+          "value": "8252-3846"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-disaster-risk-reduction-management-2",
+      "org": "Pasay City Disaster Risk Reduction and Management Office (PCDRRMO)",
+      "service": "DRRM office (administration, training, operations and warning)",
+      "kind": "support",
+      "category": "rescue",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88872729",
+          "note": "local 1372"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/departments/pasay-city-disaster-risk-reduction-and-management-office/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-social-welfare-development-department",
+      "org": "Pasay Social Welfare and Development Department (PSWDD)",
+      "service": "social welfare: crisis intervention, child protection, help for women experiencing violence or abuse, disaster relief",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88872729",
+          "note": "local 1258"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/departments/pasay-social-welfare-and-development-department/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-senior-citizen-s-affairs-osca-welfare",
+      "org": "Pasay City Office of the Senior Citizen's Affairs (OSCA)",
+      "service": "senior citizens' affairs office",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8846-7703"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/departments/office-of-the-senior-citizens-affairs/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-persons-with-disability-affairs-pdao",
+      "org": "Pasay City Persons with Disability Affairs Office (PDAO)",
+      "service": "persons with disability affairs office",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8831-4792"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/departments/persons-with-disability-affairs-office/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-barangay-bureau-government",
+      "org": "Pasay City Barangay Bureau",
+      "service": "city office for barangay affairs",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "88872729",
+          "note": "local 1351"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/departments/pasay-city-barangay-bureau/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-trunkline-public-information-government",
+      "org": "Pasay City Government trunkline (Public Information Office)",
+      "service": "city hall single trunkline; ext. 1285 is the Public Information Office",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "888-72729",
+          "note": "ext. 1285"
+        }
+      ],
+      "coverage": "1381100000",
+      "hours": "8:00AM -5:00PM",
+      "source": "https://pasay.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-dona-marta-health-center-super-health",
+      "org": "Doña Marta Health Center (Super Health Center)",
+      "service": "city health center, 37 Don Carlos Revilla St., Brgy. 147",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8660-7919"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/programa/health-care/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-cuyegkeng-health-center-satellite",
+      "org": "Cuyegkeng Health Center (Satellite Treatment Center)",
+      "service": "city health center, 1810 Cuyegkeng St. cor. Layug St., Barangay 3",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8733-5500",
+          "note": "G/F"
+        },
+        {
+          "type": "phone",
+          "value": "8733-5803",
+          "note": "3rd Flr."
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/programa/health-care/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-dr-elvira-m-lagrosa-health-center",
+      "org": "Dr. Elvira M. Lagrosa Health Center",
+      "service": "city health center, Duay Calixto Bldg., A. Hidalgo St., Barangay 67",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8735-6345"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/programa/health-care/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-dona-marta-lying-in-clinic-health",
+      "org": "Doña Marta Lying-In Clinic",
+      "service": "city lying-in (birthing) clinic, 37 Don Carlos Revilla St., Brgy. 147",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8683-0267"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/programa/health-care/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-malibay-health-center",
+      "org": "Malibay Health Center",
+      "service": "city health center, Malibay Plaza, C. Jose St., Barangay 162",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8732-0214"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/programa/health-care/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-san-pablo-health-center",
+      "org": "San Pablo Health Center",
+      "service": "city health center, #8 St. Peter St., Barangay 179, Maricaban",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8373-5932"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/programa/health-care/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-san-roque-health-center",
+      "org": "San Roque Health Center",
+      "service": "city health center, 612 Gamban St., Barangay 138, Cabrera",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8735-6401"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/programa/health-care/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pasay-villamor-health-center",
+      "org": "Villamor Health Center",
+      "service": "city health center, 12th St. cor Andrew Ave, Brgy. 183",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8712-7248"
+        }
+      ],
+      "coverage": "1381100000",
+      "source": "https://pasay.gov.ph/programa/health-care/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

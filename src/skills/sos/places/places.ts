@@ -1,12 +1,20 @@
 /**
  * The places /sos knows, keyed by their Philippine Standard Geographic Code
  * (PSA, 10 digits). The hierarchy is the PSGC's own: country → region →
- * province or district → city or municipality → barangay. A contact's
- * coverage is one of these codes, so adding a province or a barangay is data,
- * never a change to how contacts are matched.
+ * province → city or municipality → barangay. A contact's coverage is one of
+ * these codes, so adding a province or a barangay is data, never a change to
+ * how contacts are matched.
+ *
+ * Two kinds of place: the ones here, always known (regions, Metro Manila's
+ * cities, and any place a registry file names: its `places`), and the ones
+ * learned from the outlines in areas/ once a position or a choice has
+ * narrowed things down (a province's towns, a city's barangays). A place's
+ * parent is always written down, never worked out from its code: Manila's
+ * barangays are coded under its districts (1380613001 under Port Area,
+ * 1380613000), a level /sos skips.
  */
 
-export type Level = "country" | "region" | "city" | "municipality" | "barangay";
+export type Level = "country" | "region" | "province" | "city" | "municipality" | "barangay";
 
 export interface Place {
   code: string;
@@ -66,9 +74,54 @@ export const PLACES: Place[] = [
 ];
 
 const BY_CODE = new Map(PLACES.map((place) => [place.code, place]));
+/** Places learned in this page's life: from area files, a registry file's `places`, a remembered choice. */
+const LEARNED = new Map<string, Place>();
 
 export function placeOf(code: string | undefined): Place | undefined {
-  return code ? BY_CODE.get(code) : undefined;
+  return code ? (BY_CODE.get(code) ?? LEARNED.get(code)) : undefined;
+}
+
+const PSGC = /^\d{10}$/;
+const LEVELS: Level[] = ["region", "province", "city", "municipality", "barangay"];
+
+/** One of the places always known (not learned from an area file). */
+export function isFixed(code: string | undefined): boolean {
+  return Boolean(code && BY_CODE.has(code));
+}
+
+/** Whether something read from storage or a file is a place that can be learned. */
+export function isPlace(value: unknown): value is Place {
+  if (!value || typeof value !== "object") return false;
+  const p = value as Place;
+  return (
+    typeof p.code === "string" &&
+    PSGC.test(p.code) &&
+    typeof p.name === "string" &&
+    p.name.length > 0 &&
+    p.name.length < 120 &&
+    typeof p.short === "string" &&
+    LEVELS.includes(p.level) &&
+    typeof p.parent === "string" &&
+    (p.parent === PH || PSGC.test(p.parent))
+  );
+}
+
+/**
+ * Makes places known, so contacts can apply to them and sentences can name
+ * them. The fixed list always wins: a learned place never renames a city.
+ * Only ever called in the browser after the page is live, or by a registry
+ * file at import, so the prerendered page and its first render agree.
+ */
+export function learn(places: Place[]): void {
+  for (const place of places) if (isPlace(place) && !BY_CODE.has(place.code)) LEARNED.set(place.code, place);
+}
+
+/** "Brgy. Bel-Air", "Barangay 649", "Makati": how a place is said on its own. */
+export function label(code: string | undefined): string {
+  const place = placeOf(code);
+  if (!place) return code === PH || !code ? "nationwide" : code;
+  if (place.level === "barangay" && !/^(barangay|brgy)\b/i.test(place.short)) return `Brgy. ${place.short}`;
+  return place.short;
 }
 
 /** The place and everything above it, nearest first: Makati → Metro Manila → the Philippines. */
@@ -84,7 +137,7 @@ export function chain(code: string | undefined): Place[] {
 }
 
 export function childrenOf(code: string): Place[] {
-  return PLACES.filter((place) => place.parent === code);
+  return [...PLACES, ...LEARNED.values()].filter((place) => place.parent === code);
 }
 
 /** Places a visitor can pick: the local governments the directory has been worked through for. */
@@ -92,7 +145,17 @@ export function pickable(): Place[] {
   return PLACES.filter((place) => place.level === "city" || place.level === "municipality").sort((a, b) => a.short.localeCompare(b.short));
 }
 
-/** "Makati, Metro Manila" */
+/** Every place this page knows right now: the fixed list, then what it has learned. */
+export function knownPlaces(): Place[] {
+  return [...PLACES, ...LEARNED.values()];
+}
+
+/** The city or municipality a place is in (itself, if it is one). */
+export function lguOf(code: string | undefined): Place | undefined {
+  return chain(code).find((p) => p.level === "city" || p.level === "municipality");
+}
+
+/** "Bel-Air, Makati", "Makati, Metro Manila", "Cebu City, Cebu" */
 export function describe(code: string | undefined): string {
   const [place, parent] = chain(code);
   if (!place || place.code === PH) return "the Philippines";

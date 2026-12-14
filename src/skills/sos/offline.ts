@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
+import { SW_SCOPE, SW_URL } from "./offline-copy";
+import { loadArea } from "./places/areas";
 import { directoryVersion } from "./registry/registry";
+import { areaFor, cleanPrefs, SOS_KEY } from "./usePlace";
 
 /**
  * Keeping /sos for offline use: a service worker (public/sos-sw.js) with the
@@ -8,8 +11,7 @@ import { directoryVersion } from "./registry/registry";
  * anything about the visitor. /privacy can drop it.
  */
 
-export const SW_URL = "/sos-sw.js";
-export const SW_SCOPE = "/sos";
+export { forgetOfflineCopy, hasOfflineCopy } from "./offline-copy";
 
 export type Offline =
   /** Prerendering, or the first render: nothing is known. */
@@ -22,6 +24,14 @@ export type Offline =
   /** `date`: when the kept copy was fetched, as the server dated it. */
   | { kind: "saved"; date: string | null }
   | { kind: "failed" };
+
+function storedPrefs() {
+  try {
+    return cleanPrefs(JSON.parse(localStorage.getItem(SOS_KEY) ?? "null"));
+  } catch {
+    return undefined;
+  }
+}
 
 /** Same-origin files this page has loaded: the lazy chunks the HTML doesn't name. */
 function loadedFiles(): string[] {
@@ -101,8 +111,10 @@ export function useOfflineCopy(): { offline: Offline; online: boolean; updated: 
         const registration = await navigator.serviceWorker.register(`${SW_URL}?v=${directoryVersion()}`, { scope: SW_SCOPE });
         const worker = await activeWorker(registration);
         if (!worker) throw new Error("no worker");
-        // the location outlines load only when asked for; fetch them now so offline location works too
+        // the location outlines load only when asked for; fetch them now so offline location works too,
+        // and the barangays of a city chosen here before
         await import("./places/shapes").catch(() => undefined);
+        await loadArea(areaFor(storedPrefs()));
         worker.postMessage({ type: "keep", urls: loadedFiles() });
         const status = await ask(worker);
         if (cancelled) return;
@@ -124,25 +136,4 @@ export function useOfflineCopy(): { offline: Offline; online: boolean; updated: 
   }, []);
 
   return { offline, online, updated };
-}
-
-/** For /privacy: drop the offline copy and its worker. */
-export async function forgetOfflineCopy(): Promise<boolean> {
-  try {
-    const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
-    await Promise.all(registrations.filter((r) => new URL(r.scope).pathname.startsWith(SW_SCOPE)).map((r) => r.unregister()));
-    for (const key of await caches.keys()) if (key.startsWith("sos-")) await caches.delete(key);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export async function hasOfflineCopy(): Promise<boolean> {
-  try {
-    if (typeof caches === "undefined") return false;
-    return (await caches.keys()).some((key) => key.startsWith("sos-"));
-  } catch {
-    return false;
-  }
 }

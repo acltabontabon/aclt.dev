@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Head } from "vite-react-ssg";
 import { useBlock } from "@/terminal/context";
 import type { SkillViewProps } from "../catalog";
@@ -9,7 +9,8 @@ import { telHref } from "./dial";
 import { Icon } from "./icons";
 import { EMPTY_DRAFT, accuracyWords, type ShareDraft } from "./message";
 import { useOfflineCopy } from "./offline";
-import { describe, NCR, pickable, placeOf } from "./places/places";
+import { hasArea, loadArea, placesIn } from "./places/areas";
+import { describe, label, lguOf, NCR, pickable, placeOf, type Place } from "./places/places";
 import { hasLocalCard, pocketText } from "./pocket";
 import {
   byKind,
@@ -23,6 +24,7 @@ import {
   NATIONAL_EMERGENCY_ID,
   placesMatching,
   search,
+  SEARCH_LIMIT,
   situationsMatching,
   updatedOn,
 } from "./registry/registry";
@@ -190,6 +192,14 @@ function how(place: PlaceState, fix: TimedFix | null): string | null {
   return null;
 }
 
+/** The place as the context line says it: "Makati", "Bel-Air, Makati", "Cebu City, Cebu". */
+function placeName(code: string | undefined): string {
+  const place = placeOf(code);
+  if (!place) return "Nationwide";
+  if (place.level === "region" || place.parent === NCR) return place.short;
+  return describe(code);
+}
+
 function said(asking: Asking, place: PlaceState): string | null {
   switch (asking.kind) {
     case "asking":
@@ -209,8 +219,9 @@ function said(asking: Asking, place: PlaceState): string | null {
       const l = asking.located;
       if (l.kind === "abroad") return "You seem to be outside the Philippines: 911 here won't reach local services there. See Abroad.";
       if (l.kind === "country") return "Couldn't place you in a city. Showing nationwide numbers.";
-      if (l.kind === "city" && !l.sure && place.others.length) return `Could also be ${place.others.map((c) => placeOf(c)?.short).join(" or ")}.`;
-      return null;
+      if (place.between.length) return null;
+      if (!place.others.length || place.source !== "approximate") return null;
+      return `Could also be ${place.others.map((c) => label(c)).join(" or ")}.`;
     }
     default:
       return null;
@@ -242,14 +253,27 @@ function Context({
 }) {
   const detail = how(place, fix);
   const note = said(asking, place);
+  const lgu = lguOf(place.code);
+  // a city with barangay outlines, and no barangay yet: one quiet word to add it
+  const barangayToo = lgu && lgu.code === place.code && hasArea(lgu.code) && place.between.length === 0;
   return (
     <section className={x.context} aria-label="Where you are">
       <p className={x.where}>
         <Icon name="pin" className={x.pin} />
         <span className={x.placeName} title={place.code ? describe(place.code) : undefined}>
-          {place.code ? placeOf(place.code)?.short : "Nationwide"}
+          {placeName(place.code)}
         </span>
         {detail && <span className={x.quiet}>{detail}</span>}
+        {barangayToo && (
+          <>
+            <span className={x.sep} aria-hidden="true">
+              ·
+            </span>
+            <button type="button" className={x.link} aria-expanded={choosing} onClick={() => onChoosing(!choosing)}>
+              barangay
+            </button>
+          </>
+        )}
         <span className={x.sep} aria-hidden="true">
           ·
         </span>
@@ -269,6 +293,23 @@ function Context({
           {note}
         </p>
       )}
+      {place.between.length > 0 && (
+        <p className={x.quiet} role="status">
+          On the edge of {place.between.length === 2 ? "two barangays" : "a few barangays"}. Yours?{" "}
+          {place.between.map((code, i) => (
+            <span key={code}>
+              {i > 0 && (
+                <span className={x.sep} aria-hidden="true">
+                  {" · "}
+                </span>
+              )}
+              <button type="button" className={x.link} onClick={() => onChoose(code)}>
+                {label(code)}
+              </button>
+            </span>
+          ))}
+        </p>
+      )}
       {choosing && (
         <div className={x.chooser}>
           <p className={x.chooserTop}>
@@ -280,6 +321,7 @@ function Context({
               nationwide
             </button>
           </p>
+          {lgu && hasArea(lgu.code) && <Barangays city={lgu} current={place.code} onChoose={onChoose} />}
           <p className={x.chooserLabel}>Metro Manila</p>
           <ul className={x.cities}>
             {pickable()
@@ -292,10 +334,56 @@ function Context({
                 </li>
               ))}
           </ul>
-          <p className={x.quiet}>Elsewhere, the nationwide numbers apply: local ones are Metro Manila only, for now.</p>
+          <p className={x.quiet}>Elsewhere, your location says where you are; local numbers are Metro Manila only, for now, so the nationwide ones apply.</p>
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * The barangays of the visitor's city, to pick from: from the city's own
+ * outlines file (fetched once, kept offline after), typed to narrow. The
+ * names are the PSGC's.
+ */
+function Barangays({ city, current, onChoose }: { city: Place; current: string | undefined; onChoose: (code: string) => void }) {
+  const [list, setList] = useState<Place[] | null | "failed">(null);
+  const [typed, setTyped] = useState("");
+  useEffect(() => {
+    let live = true;
+    loadArea(city.code).then((area) => live && setList(area ? placesIn(area) : "failed"));
+    return () => {
+      live = false;
+    };
+  }, [city.code]);
+  const q = typed.trim().toLowerCase().replace(/^(brgy|barangay)\.?\s*/, "");
+  const shown = Array.isArray(list) ? list.filter((p) => !q || p.short.toLowerCase().includes(q)).sort((a, b) => a.short.localeCompare(b.short, undefined, { numeric: true })) : [];
+  const many = shown.length > 30;
+  return (
+    <>
+      <p className={x.chooserLabel}>Barangay in {city.short}</p>
+      {list === null && <p className={x.quiet}>Loading {city.short}&rsquo;s barangays…</p>}
+      {list === "failed" && <p className={x.quiet}>{city.short}&rsquo;s barangays can&rsquo;t be loaded right now; its city numbers still apply.</p>}
+      {Array.isArray(list) && (
+        <>
+          <label className={x.bgyFind}>
+            <span className="visually-hidden">Find your barangay</span>
+            <input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`${list.length} barangays: type yours`} autoComplete="off" spellCheck={false} />
+          </label>
+          <ul className={x.cities}>
+            {shown.slice(0, many ? 24 : 30).map((p) => (
+              <li key={p.code}>
+                <button type="button" className={x.city} aria-pressed={current === p.code} onClick={() => onChoose(p.code)}>
+                  {p.short}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {many && <p className={x.quiet}>{shown.length - 24} more: type to narrow it down.</p>}
+          {shown.length === 0 && <p className={x.quiet}>No barangay in {city.short} by that name.</p>}
+        </>
+      )}
+    </>
   );
 }
 
@@ -328,9 +416,16 @@ function Directory({
     return forSituation(filter, place.code);
   }, [searching, query, filter, place.code]);
   const coverage = coverageOf(place.code);
-  const localName = place.code ? placeOf(place.code)?.short : undefined;
+  const localName = place.code ? label(place.code) : undefined;
   const missingLocal = place.code && coverage.kind !== "local" && placeOf(place.code)?.level !== "region";
+  // a barangay with nothing of its own listed: its city's numbers lead instead, said once
+  const broader = coverage.kind === "local" && coverage.at !== place.code ? label(coverage.at) : undefined;
+  // responders lead from the city; a barangay's own lines (its hall, its health center) follow with the help lines
+  const lgu = lguOf(place.code);
+  const firstName = coverage.kind === "local" && lgu ? label(lgu.code) : undefined;
+  const ownBarangay = coverage.kind === "local" && coverage.at !== lgu?.code ? label(coverage.at) : undefined;
   const situation = !searching && filter !== "key" ? situationOf(filter) : undefined;
+  const shown = searching ? contacts.slice(0, SEARCH_LIMIT) : contacts;
 
   return (
     <section className={x.find} aria-label="Find a service">
@@ -393,7 +488,9 @@ function Directory({
         {searching ? (
           <p className={x.quiet}>
             {contacts.length
-              ? `${contacts.length} for “${query.trim()}”`
+              ? contacts.length > shown.length
+                ? `${shown.length} of ${contacts.length} for “${query.trim()}”, nearest first: add a word or a place to narrow it.`
+                : `${contacts.length} for “${query.trim()}”`
               : places.length
                 ? `No service is named “${query.trim()}”; pick the place above for its numbers.`
                 : `Nothing for “${query.trim()}”. If anyone is in danger, call ${NUMBER}.`}
@@ -401,13 +498,21 @@ function Directory({
         ) : situation ? (
           <p className={x.quiet}>{situation.who}</p>
         ) : (
-          <p className={x.quiet}>Responders and crisis lines{localName && coverage.kind === "local" ? `, ${localName} first` : ""}. Pick a situation or search for more.</p>
+          <p className={x.quiet}>
+            Responders and crisis lines{firstName ? `, ${firstName}’s first` : ""}
+            {ownBarangay ? `, ${ownBarangay}’s below` : ""}. Pick a situation or search for more.
+          </p>
+        )}
+        {broader && !searching && (
+          <p className={x.quiet}>
+            Nothing listed for {localName} itself yet; {broader}&rsquo;s numbers apply.
+          </p>
         )}
         {missingLocal && !searching && <p className={x.quiet}>No verified numbers for {localName} yet. Nationwide services below.</p>}
         {situation?.id === "overseas" && <p className={x.quiet}>In another country, call that country&rsquo;s emergency number first.</p>}
       </div>
 
-      {byKind(contacts).map(({ kind, contacts: list }) => (
+      {byKind(shown).map(({ kind, contacts: list }) => (
         <section key={kind} className={x.tier} data-kind={kind} aria-label={TIER[kind]}>
           <h3 className={x.tierLabel}>{TIER[kind]}</h3>
           <ul className={x.rows}>
@@ -466,7 +571,7 @@ function Utilities({ place, onClear }: { place: string | undefined; onClear?: ()
         </button>
         {local && (
           <button type="button" className={x.link} onClick={() => print(true)}>
-            card with {placeOf(place)?.short}
+            card with {label(place)}
           </button>
         )}
         <button type="button" className={x.link} onClick={() => download("emergency-numbers-ph.txt", pocketText(place))}>
@@ -491,7 +596,7 @@ function Utilities({ place, onClear }: { place: string | undefined; onClear?: ()
             ), shown under each entry with the day it was read. {confirmed === total ? "A person has confirmed each one." : `${total - confirmed} of ${total} were read by an AI research assistant and await a person's check.`} Updated {day(updatedOn())}. A listed number can&rsquo;t promise someone answers.
           </p>
           <p>
-            Your location is worked out on this device and never stored or sent; your message stays here until you copy or send it. Opening a map sends Google the coordinates. Only the city you pick is remembered. <a href="/privacy">What&rsquo;s kept</a>
+            Your location is worked out on this device and never stored or sent; your message stays here until you copy or send it. Opening a map sends Google the coordinates. Only the place you pick is remembered. <a href="/privacy">What&rsquo;s kept</a>
           </p>
           <p>
             Wrong or missing number?{" "}

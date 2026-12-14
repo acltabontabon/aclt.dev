@@ -1,0 +1,306 @@
+{
+  "id": "1380600000",
+  "label": "Manila",
+  "coverage": "1380600000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1380600000"
+  ],
+  "gaps": [
+    {
+      "place": "1380600000",
+      "note": "Manila (manila.gov.ph), Caloocan, Muntinlupa, Parañaque and Pateros city sites are behind Cloudflare/blocked; no police or fire numbers read for those cities. Makati and Marikina homepages render nothing readable; Pasay, Pasig, Valenzuela and Navotas pages read showed no police or fire station numbers."
+    },
+    {
+      "place": "1380600000",
+      "note": "Tondo Medical Center (tmc.doh.gov.ph): Cloudflare bot check, not read."
+    },
+    {
+      "place": "1380600000",
+      "note": "San Lazaro Hospital (slh.doh.gov.ph): site shows \"Page Under Maintenance\"."
+    },
+    {
+      "place": "1380600000",
+      "note": "MDRRMO conflict, what each source shows: the city's emergency hotlines page (manila.gov.ph/emergency-police-fire-station-hotlines/, also on /home2/) has only an image, MDRRMO-Hotline.jpg, headed 'City of Manila, Manila Disaster Risk Reduction and Management Office, EMERGENCY HOTLINES', showing 8568-6909, 0932-662-2322 and 0950-700-3710 (read visually, not as text, so not recorded). The /mdrrmo/ page's text, under 'FOR YOUR INQUIRIES / CONTACT', gives 8565-4316 / 0932-6622-322. The mobile number is the same in both (09326622322). 8568-6909 and 0950-700-3710 appear only in the image, and 8565-4316 only as text. The office is now called the Manila City Disaster Risk Reduction and Management Department (MCDRRMD). A person needs to look at the image to confirm the emergency landline."
+    },
+    {
+      "place": "1380600000",
+      "note": "Manila Police District station numbers and BFP Manila fire station numbers are published on manila.gov.ph only as images (MPD-Hotline_1.jpg, MPD-Hotline_2.jpg, BFP-Hotline.jpg). The MPD image shows mostly 7-digit numbers in the old format without the 8 prefix (e.g. Station 1 Balut 253-6808). Not recorded. ncrpo.pnp.gov.ph, ncr.bfp.gov.ph and bfp.gov.ph showed a Cloudflare bot challenge or 403, and mpd.pnp.gov.ph did not resolve, so none of them could be read."
+    },
+    {
+      "place": "1380600000",
+      "note": "Manila city hospitals (Ospital ng Maynila, Ospital ng Tondo, Gat Andres Bonifacio, Justice Abad Santos, Ospital ng Sampaloc, Sta. Ana) and the district health centres: manila.gov.ph/health-services/ lists only old 7-digit numbers (e.g. GABMMC '245-4366 Trunkline', JASGH '353-7001'), and none for Ospital ng Maynila. These can't be dialed as written since the 2019 change to 8 digits, and adding a digit would be inference, so they were left out. The health page also has MEOC-Hotline and MHD-Hotlines images (not read)."
+    },
+    {
+      "place": "1380600000",
+      "note": "DOH hospitals in Manila: San Lazaro (slh.doh.gov.ph 'Page Under Maintenance'), Tondo Medical Center (tmc.doh.gov.ph Cloudflare challenge), Jose R. Reyes Memorial Medical Center (no official site found): no numbers recorded. PGH and Fabella were recorded."
+    },
+    {
+      "place": "1380600000",
+      "note": "No official text list of Manila barangay hall numbers was found. The Manila Barangay Bureau page (manila.gov.ph/mbb/) has no directory. There was also no text on manila.gov.ph for a Manila VAWC/women's desk, an animal bite centre or a Manila Emergency Operations Center line."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1380600000",
+      "url": "https://jrrmmc.gov.ph/",
+      "what": "JRRMMC homepage: 24/7 emergency care hotline"
+    },
+    {
+      "place": "1380600000",
+      "url": "https://www.pgh.gov.ph/contact-us/",
+      "what": "PGH trunkline and operator hours"
+    },
+    {
+      "place": "1380600000",
+      "url": "https://manila.gov.ph/emergency-police-fire-station-hotlines/",
+      "what": "City's emergency/police/fire hotline page; the numbers are published only as images (MDRRMO-Hotline.jpg, MPD-Hotline_1/2.jpg, BFP-Hotline.jpg). Re-check for a text version."
+    },
+    {
+      "place": "1380600000",
+      "url": "https://manila.gov.ph/mdrrmo/",
+      "what": "MCDRRMD page; contact line in text"
+    },
+    {
+      "place": "1380600000",
+      "url": "https://manila.gov.ph/health-services/",
+      "what": "City hospitals and health centre directory (numbers still in pre-2019 7-digit form)"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "manila-mdrrmo",
+      "org": "City of Manila",
+      "service": "Disaster risk reduction and management office (MDRRMO): emergencies",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8568-6909"
+        },
+        {
+          "type": "phone",
+          "value": "0932-662-2322"
+        },
+        {
+          "type": "phone",
+          "value": "0950-700-3710"
+        }
+      ],
+      "coverage": "1380600000",
+      "note": "The office's hotline card gives 8568-6909; its own page lists 8565-4316 for inquiries.",
+      "source": "https://manila.gov.ph/wp-content/uploads/2024/08/MDRRMO-Hotline.jpg",
+      "also": [
+        "https://manila.gov.ph/mdrrmo/"
+      ],
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "conflict"
+    },
+    {
+      "id": "manila-jose-r-reyes-memorial-medical-center",
+      "org": "Jose R. Reyes Memorial Medical Center",
+      "service": "DOH hospital: emergency care hotline",
+      "kind": "support",
+      "category": "hospital",
+      "line": "hotline",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 53236300",
+          "note": "Emergency Care Hotline; page gives the range 53236300-53236305"
+        }
+      ],
+      "coverage": "1380600000",
+      "hours": "24/7",
+      "source": "https://jrrmmc.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "manila-fabella-hospital",
+      "org": "Dr. Jose Fabella Memorial Hospital",
+      "service": "DOH hospital: trunk line",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8866-7960",
+          "note": "lines 7960 to 7974; the page writes it 02 - (8) 866 - 7960 - 74"
+        }
+      ],
+      "coverage": "1380600000",
+      "source": "https://fabella.doh.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "manila-up-philippine-general-hospital",
+      "org": "UP-Philippine General Hospital",
+      "service": "National university hospital: trunk line (operator)",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 2 8554 8400",
+          "note": "trunk line, to speak with the operator"
+        }
+      ],
+      "coverage": "1380600000",
+      "hours": "6 AM to 10 PM daily (operator)",
+      "source": "https://www.pgh.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "manila-disaster-risk-reduction-management",
+      "org": "Manila City Disaster Risk Reduction and Management Department (MCDRRMD)",
+      "service": "City disaster risk reduction and management office (inquiries line on its own page)",
+      "kind": "support",
+      "category": "rescue",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8565-4316"
+        },
+        {
+          "type": "phone",
+          "value": "0932-6622-322"
+        }
+      ],
+      "coverage": "1380600000",
+      "source": "https://manila.gov.ph/mdrrmo/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "manila-department-social-welfare-mdsw",
+      "org": "Manila Department of Social Welfare (MDSW)",
+      "service": "City social welfare department",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8-527-4916"
+        },
+        {
+          "type": "phone",
+          "value": "3-302-6835"
+        }
+      ],
+      "coverage": "1380600000",
+      "source": "https://manila.gov.ph/mdsw/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "manila-traffic-parking-bureau-mtpb-travel",
+      "org": "Manila Traffic & Parking Bureau (MTPB)",
+      "service": "City traffic enforcement and parking bureau",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8-527-9860"
+        }
+      ],
+      "coverage": "1380600000",
+      "source": "https://manila.gov.ph/mtpb/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "manila-hall-bulwagan-information-government",
+      "org": "Manila City Hall, Bulwagan Information",
+      "service": "City hall information desk",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8527-4991"
+        }
+      ],
+      "coverage": "1380600000",
+      "source": "https://manila.gov.ph/departments/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "manila-up-philippine-general-hospital-2",
+      "org": "UP-Philippine General Hospital",
+      "service": "Hospital trunkline (operator) for general concerns",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 2 8554 8400",
+          "note": "trunk line; call any day from 6 AM to 10 PM to speak with the operator"
+        }
+      ],
+      "coverage": "1380600000",
+      "hours": "any day, 6 AM to 10 PM (Manila time)",
+      "source": "https://www.pgh.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

@@ -1,0 +1,673 @@
+{
+  "id": "1380700000",
+  "label": "Marikina",
+  "coverage": "1380700000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1380700000"
+  ],
+  "gaps": [
+    {
+      "place": "1380700000",
+      "note": "Marikina Rescue 161: the contact page prints '8-161' as the landline form and the heading 'MARIKINA CITY RESCUE 161'; it doesn't say whether 161 works from mobile phones. '8-646-2436 TO 38' was recorded once as 8-646-2436 with the range in the note. The page's commented-out older line (161 / 646-2436 to 38 / 646-0427 / 586-7344) is not shown to visitors and was ignored. Hours for Rescue 161 are not stated."
+    },
+    {
+      "place": "1380700000",
+      "note": "Most Marikina office numbers on https://www.marikina.gov.ph/contact-us are still in the old 7-digit form (e.g. Health Office 997-1108 / 942-2359, Animal Bite Treatment Center 997-1021, DSWD/social welfare 369-4132, OPSS 682-9572 / 369-9228, CTMDO 948-1208, fire stations Malanday 998-7412, IVC 477-7003, Central 681-0233, Nangka 586-4397, Concepcion Uno 706-1663, Parang 636-2915, PNP precincts Barangka 508-8287 and Concepcion II 942-3618, Amang Rodriguez Hospital 942-0055, barangay health centers). Adding the 8 prefix would be inference, so all were left out."
+    },
+    {
+      "place": "1380700000",
+      "note": "Barangay Tumana: the Marikina contact page lists its punong barangay but no number."
+    },
+    {
+      "place": "1380700000",
+      "note": "No Marikina DRRMO, health office, social welfare or VAWC page with current 8-digit numbers was found on marikina.gov.ph; the city appears to publish these mostly on Facebook, which couldn't be read."
+    },
+    {
+      "place": "1380700000",
+      "note": "Amang Rodriguez Memorial Medical Center: the trunk line is written '02 842-AMANG o 02-842-26264'; recorded as 02-842-26264. No emergency room line is printed."
+    }
+  ],
+  "places": [
+    {
+      "code": "1380700001",
+      "name": "Barangka",
+      "short": "Barangka",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700002",
+      "name": "Calumpang",
+      "short": "Calumpang",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700003",
+      "name": "Concepcion Uno",
+      "short": "Concepcion Uno",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700004",
+      "name": "Jesus De La Peña",
+      "short": "Jesus De La Peña",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700005",
+      "name": "Malanday",
+      "short": "Malanday",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700006",
+      "name": "Nangka",
+      "short": "Nangka",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700007",
+      "name": "Parang",
+      "short": "Parang",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700008",
+      "name": "San Roque",
+      "short": "San Roque",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700009",
+      "name": "Santa Elena",
+      "short": "Santa Elena",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700010",
+      "name": "Santo Niño",
+      "short": "Santo Niño",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700011",
+      "name": "Tañong",
+      "short": "Tañong",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700012",
+      "name": "Concepcion Dos",
+      "short": "Concepcion Dos",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700013",
+      "name": "Marikina Heights",
+      "short": "Marikina Heights",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700014",
+      "name": "Industrial Valley",
+      "short": "Industrial Valley",
+      "level": "barangay",
+      "parent": "1380700000"
+    },
+    {
+      "code": "1380700015",
+      "name": "Fortune",
+      "short": "Fortune",
+      "level": "barangay",
+      "parent": "1380700000"
+    }
+  ],
+  "watch": [
+    {
+      "place": "1380700000",
+      "url": "https://www.marikina.gov.ph/contact-us",
+      "what": "Marikina's only directory page: Rescue 161, city hall offices, barangays, PNP, fire stations"
+    },
+    {
+      "place": "1380700000",
+      "url": "https://armmc.doh.gov.ph/contact-us/",
+      "what": "Amang Rodriguez Memorial Medical Center trunk line"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "marikina-amang-rodriguez-memorial-medical",
+      "org": "Amang Rodriguez Memorial Medical Center",
+      "service": "DOH hospital: information trunk line",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "02-842-26264",
+          "note": "INFORMATION TRUNK LINE (also written as 02 842-AMANG)"
+        }
+      ],
+      "coverage": "1380700000",
+      "source": "https://armmc.doh.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-rescue",
+      "org": "Marikina City Rescue 161 (City Disaster Risk Reduction and Management Office)",
+      "service": "City emergency hotline: rescue, medical, fire and police response",
+      "kind": "emergency",
+      "category": "command",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "161"
+        },
+        {
+          "type": "phone",
+          "value": "8-161"
+        },
+        {
+          "type": "phone",
+          "value": "8-646-2436",
+          "note": "written \"8-646-2436 TO 38\""
+        },
+        {
+          "type": "phone",
+          "value": "8-646-0427"
+        },
+        {
+          "type": "phone",
+          "value": "7-116-5532"
+        },
+        {
+          "type": "phone",
+          "value": "0917-584-2168",
+          "note": "Globe"
+        },
+        {
+          "type": "phone",
+          "value": "0928-559-3341",
+          "note": "Smart"
+        },
+        {
+          "type": "phone",
+          "value": "0998-997-0115",
+          "note": "Smart"
+        },
+        {
+          "type": "phone",
+          "value": "0998-579-6435",
+          "note": "Smart"
+        }
+      ],
+      "coverage": "1380700000",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-hall-government",
+      "org": "Marikina City Hall",
+      "service": "City government main line",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8646-0462"
+        }
+      ],
+      "coverage": "1380700000",
+      "hours": "Monday to Friday, 8:00 a.m. to 5:00 p.m.",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-gender-development-gad-welfare",
+      "org": "Marikina Gender and Development (GAD) Office",
+      "service": "City gender and development office",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8354-4390"
+        }
+      ],
+      "coverage": "1380700000",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-pnp-police",
+      "org": "PNP Marikina",
+      "service": "Marikina City Police Station",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8405-0091"
+        }
+      ],
+      "coverage": "1380700000",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-amang-rodriguez-memorial-medical-2",
+      "org": "Amang Rodriguez Memorial Medical Center (ARMMC)",
+      "service": "DOH hospital, Sumulong Highway, Sto. Niño, Marikina",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "02-842-26264",
+          "note": "Information trunk line, written \"02 842-AMANG o 02-842-26264\""
+        }
+      ],
+      "coverage": "1380700000",
+      "source": "https://armmc.doh.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-barangka",
+      "org": "Barangay Barangka",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8948-1274"
+        }
+      ],
+      "coverage": "1380700001",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-calumpang",
+      "org": "Barangay Calumpang",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8647-7205"
+        }
+      ],
+      "coverage": "1380700002",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-concepcion-uno",
+      "org": "Barangay Concepcion I",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8942-0419"
+        }
+      ],
+      "coverage": "1380700003",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-concepcion-dos",
+      "org": "Barangay Concepcion II",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8942-0561"
+        }
+      ],
+      "coverage": "1380700012",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-fortune",
+      "org": "Barangay Fortune",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "09274293904"
+        }
+      ],
+      "coverage": "1380700015",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-industrial-valley",
+      "org": "Barangay IVC",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8523-5306"
+        }
+      ],
+      "coverage": "1380700014",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-jesus-de-la-pena",
+      "org": "Barangay J.Dela Peña",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8948-6963"
+        }
+      ],
+      "coverage": "1380700004",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-malanday",
+      "org": "Barangay Malanday",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8941-6106"
+        }
+      ],
+      "coverage": "1380700005",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-heights",
+      "org": "Barangay Marikina Heights",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8942-0527"
+        }
+      ],
+      "coverage": "1380700013",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-nangka",
+      "org": "Barangay Nangka",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "7934-8626"
+        }
+      ],
+      "coverage": "1380700006",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-parang",
+      "org": "Barangay Parang",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8570-1643"
+        },
+        {
+          "type": "phone",
+          "value": "0915-8577965"
+        },
+        {
+          "type": "phone",
+          "value": "0949-9515038"
+        }
+      ],
+      "coverage": "1380700007",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-san-roque",
+      "org": "Barangay San Roque",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8646-84-79"
+        }
+      ],
+      "coverage": "1380700008",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-santa-elena",
+      "org": "Barangay Sta. Elena",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8646-1877"
+        },
+        {
+          "type": "phone",
+          "value": "8647-8954"
+        }
+      ],
+      "coverage": "1380700009",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-santo-nino",
+      "org": "Barangay Sto. Niño",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8543-9703"
+        }
+      ],
+      "coverage": "1380700010",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "marikina-tanong",
+      "org": "Barangay Tañong",
+      "service": "Barangay hall",
+      "kind": "support",
+      "category": "barangay",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8525-3037"
+        }
+      ],
+      "coverage": "1380700011",
+      "source": "https://www.marikina.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

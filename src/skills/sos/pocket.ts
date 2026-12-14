@@ -1,4 +1,4 @@
-import { describe, placeOf, PH } from "./places/places";
+import { chain, describe, label, PH } from "./places/places";
 import { contactById, CONTACTS, coverageOf, day, localTo, order, updatedOn } from "./registry/registry";
 import type { Contact } from "./registry/types";
 
@@ -40,19 +40,49 @@ export function nationalLines(): CardLine[] {
   });
 }
 
-/** The place's own responders, if any were verified: the card's second side. */
+/** The local levels of a place: its barangay (if one) and its city or municipality, not its region. */
+function locals(place: string): string[] {
+  return chain(place)
+    .filter((p) => p.level === "barangay" || p.level === "city" || p.level === "municipality")
+    .map((p) => p.code);
+}
+
+/** A card has room for a few words: the org when it's a station or a barangay, the service otherwise. */
+function cardLabel(c: Contact): string {
+  const service = c.service.split(":")[0].replace(/^The city's /, "");
+  if (c.category === "barangay" || c.category === "tanod" || c.category === "police" || c.category === "fire" || c.category === "hospital") return c.org;
+  return service;
+}
+
+/**
+ * The place's own lines, if any were verified: the card's second side.
+ * Dispatch lines first (the barangay's before the city's), then the
+ * barangay's own lines, then the city's help lines and office numbers
+ * (marked as such); never more than the card holds.
+ */
 export function localLines(place: string | undefined): CardLine[] {
   if (!place || place === PH || coverageOf(place).kind !== "local") return [];
-  return localTo(place)
-    .filter((c) => c.coverage === place && (c.kind === "emergency" || c.kind === "support"))
+  const levels = locals(place);
+  // dispatch lines, then the visitor's own barangay's, then the city's help lines, then its offices
+  const own = levels.length > 1 ? levels[0] : undefined;
+  const rank = (c: Contact) => (c.line === "dispatch" ? 0 : c.coverage === own ? 1 : c.line === "hotline" ? 2 : 3);
+  const lines = localTo(place)
+    .filter((c) => levels.includes(c.coverage) && (c.kind === "emergency" || c.kind === "support"))
+    .sort((a, b) => rank(a) - rank(b))
     .flatMap((c) =>
       c.channels
         .filter((ch) => ch.type === "phone")
-        .slice(0, 2)
-        .map((ch) => ({ label: c.service.split(":")[0].replace(/^The city's /, ""), number: ch.value, note: ch.note })),
-    )
-    .slice(0, 6);
+        .slice(0, c.line === "dispatch" ? 2 : 1)
+        .map((ch) => ({ mine: c.coverage === own, line: { label: cardLabel(c), number: ch.value, note: [c.line === "office" ? "office" : "", ch.note ?? ""].filter(Boolean).join(", ") || undefined } })),
+    );
+  // a city's dispatch lines never crowd out the visitor's own barangay: it keeps two places
+  const mine = lines.filter((l) => l.mine).slice(0, 2);
+  const rest = lines.filter((l) => !l.mine).slice(0, CARD_ROOM - mine.length);
+  return lines.filter((l) => mine.includes(l) || rest.includes(l)).map((l) => l.line);
 }
+
+/** Lines a card's local side has room for. */
+const CARD_ROOM = 6;
 
 /** Whether a place has enough verified local numbers for a card of its own. */
 export function hasLocalCard(place: string | undefined): boolean {
@@ -71,7 +101,7 @@ export function pocketText(place: string | undefined): string {
   if (place && place !== PH) {
     lines.push("", describe(place));
     if (local.length) lines.push(...local.map(row));
-    else lines.push(`  No verified numbers for ${placeOf(place)?.short ?? "this place"} yet: use the ones above.`);
+    else lines.push(`  No verified numbers for ${label(place)} yet: use the ones above.`);
   }
   const more = order(CONTACTS.filter((c) => c.coverage === PH && (c.kind === "emergency" || c.kind === "crisis" || c.kind === "support")));
   lines.push("", "All nationwide lines");

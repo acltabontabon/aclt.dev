@@ -1,0 +1,429 @@
+{
+  "id": "1380500000",
+  "label": "Mandaluyong",
+  "coverage": "1380500000",
+  "updated": "2026-12-14",
+  "surveyed": [
+    "1380500000"
+  ],
+  "gaps": [
+    {
+      "place": "1380500000",
+      "note": "Mandaluyong homepage shows hospital 8539-5500, but its tel: link dials +63285320480. Not recorded (city hospital, out of scope), but the page has a mismatch."
+    },
+    {
+      "place": "1380500000",
+      "note": "National Center for Mental Health (ncmh.gov.ph): Cloudflare bot check. Only the trunk line as shown on ehotlines.e.gov.ph is recorded; its \"local 201\" label is unexplained there."
+    },
+    {
+      "place": "1380500000",
+      "note": "Rescue gap closed: the site-wide footer labels 8533-2225 'Disaster/Rescue', and the CDRRMO page gives 'Direct Line: 8533-2225 / 8533-1897'. Caveat: the footer's 'Hospital' entry shows 8539-5500 as text, but its tel: link dials +63285320480 (8532-0480). The recorded number follows the visible text, and the mismatch should be checked by a person."
+    },
+    {
+      "place": "1380500000",
+      "note": "City Health Office: the footer shows 8534-0163, but the services page shows (02) 8634-0163. They disagree, so neither was recorded; only the trunk local was. On the services page the CSWD block also lists '(02) 8532-4492 / 8531-0194', the same numbers given for the Office of the City Mayor, which looks like a copy error. Those two were left out of the CSWD entry."
+    },
+    {
+      "place": "1380500000",
+      "note": "Mandaluyong police station and barangay halls: the city lists only a 'Police' hotline (8532-2145). No official page lists Eastern Police District / Mandaluyong station numbers or the 27 barangay halls as text. The National Center for Mental Health is in Mandaluyong, but ncmh.gov.ph returned 403, so it was not recorded here (its crisis line is on ehotlines.e.gov.ph as a national entry)."
+    }
+  ],
+  "places": [],
+  "watch": [
+    {
+      "place": "1380500000",
+      "url": "https://mandaluyong.gov.ph/",
+      "what": "Mandaluyong homepage HOTLINES block: police, fire, hospital, disaster/rescue (number precedes its label)"
+    },
+    {
+      "place": "1380500000",
+      "url": "https://mandaluyong.gov.ph/services/",
+      "what": "Per-department contact blocks (CDRRMO, CSWD, health, MCMC, BFP, traffic, public order)"
+    },
+    {
+      "place": "1380500000",
+      "url": "https://mandaluyong.gov.ph/government/city-support-offices/local-disaster-coordinating-council/",
+      "what": "CDRRMO page: 'Direct Line: 8533-2225 / 8533-1897'"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "mandaluyong-national-center-for-mental-health",
+      "org": "National Center for Mental Health",
+      "service": "DOH hospital: trunk line (as listed on the national hotlines page)",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8531-9001",
+          "note": "page shows \"(02) 8531-9001 to 10 local 201\""
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://ehotlines.e.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-fire-bfp",
+      "org": "Mandaluyong fire (BFP)",
+      "service": "Fire hotline listed by the city",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8532-2189"
+        },
+        {
+          "type": "phone",
+          "value": "8532-2402"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-police-pnp",
+      "org": "Mandaluyong police (PNP)",
+      "service": "Police hotline listed by the city",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8532-2145"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-disaster-risk-reduction-management",
+      "org": "Mandaluyong City Disaster Risk Reduction and Management Office (CDRRMO)",
+      "service": "Disaster and rescue hotline",
+      "kind": "emergency",
+      "category": "rescue",
+      "line": "dispatch",
+      "for": [
+        "medical",
+        "fire",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8533-2225",
+          "note": "Disaster/Rescue"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-disaster-risk-reduction-management-2",
+      "org": "Mandaluyong City Disaster Risk Reduction and Management Office (CDRRMO)",
+      "service": "CDRRMO office (runs the Communications, Command and Control Center and the Rescue and Emergency Medical Service units)",
+      "kind": "support",
+      "category": "command",
+      "line": "office",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8533-1897"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8533-2200"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8532-5001",
+          "note": "local 635"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/services/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-police-hotline",
+      "org": "Mandaluyong City police (city hotline)",
+      "service": "Police hotline listed by the city",
+      "kind": "emergency",
+      "category": "police",
+      "line": "dispatch",
+      "for": [
+        "danger",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8532-2145",
+          "note": "Police"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-fire-hotline",
+      "org": "Mandaluyong City fire (city hotline)",
+      "service": "Fire hotline listed by the city",
+      "kind": "emergency",
+      "category": "fire",
+      "line": "dispatch",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8532-2189",
+          "note": "Fire"
+        },
+        {
+          "type": "phone",
+          "value": "8532-2402",
+          "note": "Fire"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-bureau-fire-protection",
+      "org": "Bureau of Fire Protection, Mandaluyong",
+      "service": "City fire station office (City Fire Director)",
+      "kind": "support",
+      "category": "fire",
+      "line": "office",
+      "for": [
+        "fire",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8533-7708"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/services/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-hospital-hotline",
+      "org": "Mandaluyong City hospital (city hotline)",
+      "service": "Hospital hotline listed by the city",
+      "kind": "support",
+      "category": "hospital",
+      "line": "hotline",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "8539-5500",
+          "note": "Hospital"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-medical-center-mcmc-hospital",
+      "org": "Mandaluyong City Medical Center (MCMC)",
+      "service": "City hospital (outpatient, emergency cases, admission)",
+      "kind": "support",
+      "category": "hospital",
+      "line": "office",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8532-2563"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8532-2781"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8654-4363"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/services/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-social-welfare-development",
+      "org": "Mandaluyong City Social Welfare and Development Department",
+      "service": "City social welfare; also handles VAWC and women in especially difficult circumstances cases",
+      "kind": "support",
+      "category": "welfare",
+      "line": "office",
+      "for": [
+        "violence",
+        "child",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8532-5001",
+          "note": "local 610"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8532-2224"
+        },
+        {
+          "type": "phone",
+          "value": "8532-2332"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/services/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-health-department",
+      "org": "Mandaluyong City Health Department",
+      "service": "City health office",
+      "kind": "support",
+      "category": "health",
+      "line": "office",
+      "for": [
+        "medical",
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8532-5001",
+          "note": "local 518/519"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/services/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-traffic-parking-management",
+      "org": "Mandaluyong City Traffic and Parking Management Department (TPMO)",
+      "service": "City traffic enforcement and parking",
+      "kind": "service",
+      "category": "travel",
+      "line": "office",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8532-5001",
+          "note": "local 619/620"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8533-8511"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8532-5347"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/services/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "mandaluyong-public-order-safety-dpos-government",
+      "org": "Mandaluyong City Public Order and Safety (DPOS)",
+      "service": "City peace and order unit",
+      "kind": "support",
+      "category": "government",
+      "line": "office",
+      "for": [
+        "local"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8532-5001",
+          "note": "local 586"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8534-0045"
+        }
+      ],
+      "coverage": "1380500000",
+      "source": "https://mandaluyong.gov.ph/services/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    }
+  ]
+}

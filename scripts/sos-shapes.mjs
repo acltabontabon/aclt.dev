@@ -125,3 +125,76 @@ const out = path.join(ROOT, "src/skills/sos/places/shapes.ts");
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, body);
 console.log(`wrote ${path.relative(ROOT, out)}: ${cities.length} cities (${points(cities)} pts), ${regions.length} regions (${points(regions)} pts), ${(body.length / 1024).toFixed(1)} KB`);
+
+/*
+ * The finer levels, one file per parent, loaded only once a position (or a
+ * choice) has narrowed things down to that parent: a region's provinces, a
+ * province's cities and municipalities, a Metro Manila city's barangays.
+ * Each file carries the PSGC names and codes of its places with their
+ * outlines, so naming a place never needs anyone else's server.
+ *
+ * src/skills/sos/places/areas/<parent PSGC>.json:
+ *   { of, level, scale, psgc, places: [{ code, name, level, rings }] }
+ */
+const AREAS = path.join(ROOT, "src/skills/sos/places/areas");
+fs.rmSync(AREAS, { recursive: true, force: true });
+fs.mkdirSync(AREAS, { recursive: true });
+const code10 = (n) => String(n).padStart(10, "0");
+const NCR = "1300000000";
+// "City of Cebu" is said "Cebu City"; NCR's own cities are named in places.ts
+const cityName = (name) => name.replace(/^City of (.+)$/, "$1 City");
+let areaFiles = 0;
+let areaBytes = 0;
+function writeArea(of, level, scale, places) {
+  places.sort((a, b) => a.code.localeCompare(b.code));
+  const text = JSON.stringify({ of, level, scale, psgc: manifest.psgc, places });
+  fs.writeFileSync(path.join(AREAS, `${of}.json`), `${text}\n`);
+  areaFiles++;
+  areaBytes += text.length;
+}
+
+// regions → provinces (NCR's "districts" aren't provinces, and its cities are in shapes.ts already)
+for (const file of fs.readdirSync(path.join(dir, "geojson/regions/lowres"))) {
+  const { features } = read(`geojson/regions/lowres/${file}`);
+  const region = code10(features[0].properties.adm1_psgc);
+  if (region === NCR) continue;
+  writeArea(
+    region,
+    "province",
+    1e3,
+    features.map((f) => ({ code: code10(f.properties.adm2_psgc), name: f.properties.adm2_en, level: "province", rings: encode(f.geometry, 1e3, 0.004, 0.0005) })),
+  );
+}
+
+// provinces → cities and municipalities
+for (const file of fs.readdirSync(path.join(dir, "geojson/provdists/lowres"))) {
+  const { features } = read(`geojson/provdists/lowres/${file}`);
+  if (features.length === 0 || code10(features[0].properties.adm1_psgc) === NCR) continue;
+  writeArea(
+    code10(features[0].properties.adm2_psgc),
+    "city",
+    1e4,
+    features.map((f) => ({
+      code: code10(f.properties.adm3_psgc),
+      name: f.properties.geo_level === "City" ? cityName(f.properties.adm3_en) : f.properties.adm3_en,
+      level: f.properties.geo_level === "City" ? "city" : "municipality",
+      rings: encode(f.geometry, 1e4, 0.0015, 0.000005),
+    })),
+  );
+}
+
+// Metro Manila's cities → barangays (Manila's sub-municipalities overlap its barangays, so only barangays)
+for (const city of cities) {
+  const file = fs.readdirSync(path.join(dir, "geojson/municities/medres")).find((f) => f.startsWith(`bgysubmuns-municity-${Number(city.code)}.`));
+  if (!file) throw new Error(`no barangays for ${city.code}`);
+  const { features } = read(`geojson/municities/medres/${file}`);
+  writeArea(
+    city.code,
+    "barangay",
+    1e5,
+    features
+      .filter((f) => f.properties.geo_level === "Bgy")
+      .map((f) => ({ code: code10(f.properties.adm4_psgc), name: f.properties.adm4_en, level: "barangay", rings: encode(f.geometry, 1e5, 0.00006) })),
+  );
+}
+console.log(`wrote ${areaFiles} area files to ${path.relative(ROOT, AREAS)}: ${(areaBytes / 1024).toFixed(0)} KB in all, loaded one at a time`);
