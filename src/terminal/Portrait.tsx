@@ -109,42 +109,6 @@ function withBrow(grid: Grid, which: number[]) {
   }
 }
 
-/**
- * Headphones, drawn as their own layer: a band hugging the outline of the
- * hair and a cup on each side of the face. Used by the focus timer.
- */
-function headphones(): string {
-  const out: string[][] = Array.from({ length: ROWS + TRAIL }, () => Array(COLS).fill(" "));
-  const put = (y: number, x: number, ch: string) => {
-    if (y >= 0 && y < ROWS && x >= 0 && x < COLS) out[y][x] = ch;
-  };
-  const crown = Math.round(ROWS * 0.36);
-  for (let y = 0; y <= crown; y++) {
-    const row = PORTRAIT[y];
-    const first = row.search(/\S/);
-    const last = row.length - 1 - [...row].reverse().join("").search(/\S/);
-    if (first < 0) continue;
-    if (y === 0) for (let x = first + 2; x <= last - 2; x++) put(0, x, "▄");
-    put(y, first, "█");
-    put(y, first + 1, y === 0 ? "▄" : "▐");
-    put(y, last, "█");
-    put(y, last - 1, y === 0 ? "▄" : "▌");
-  }
-  const top = crown + 1;
-  const bottom = Math.round(ROWS * 0.74);
-  for (const [left, right] of [
-    [0, 4],
-    [COLS - 5, COLS - 1],
-  ]) {
-    for (let x = left; x <= right; x++) {
-      put(top, x, "▄");
-      for (let y = top + 1; y < bottom; y++) put(y, x, "█");
-      put(bottom, x, "▀");
-    }
-  }
-  return out.map((row) => row.join("")).join("\n");
-}
-
 /** Per cell, when it settles during assembly (0–1): the eyes first, then outward. */
 const ARRIVAL: number[][] = PORTRAIT.map((row, y) =>
   [...row].map((_, x) => {
@@ -236,17 +200,12 @@ const ASSEMBLE_MS = 1500;
 
 export default function Portrait({
   expression = "neutral",
-  asleep = false,
-  gear,
   assemble = false,
   idle = false,
   className,
   label = "A portrait of Alvin in characters: dark hair, heavy brows and eyes, peeking over the edge of the terminal.",
 }: {
   expression?: Expression;
-  /** Eyes shut, no blinking: the focus timer's idle state. */
-  asleep?: boolean;
-  gear?: "headphones";
   /** Draw itself from scattered characters when the page opens. */
   assemble?: boolean;
   /** Get drowsy, then nod off, when nobody has touched anything for a while. */
@@ -262,7 +221,7 @@ export default function Portrait({
   const [live, setLive] = useState(false);
   const [dozing, setDozing] = useState<"awake" | "drowsy" | "asleep">("awake");
   const ref = useRef<HTMLDivElement>(null);
-  const sleeping = asleep || dozing === "asleep";
+  const sleeping = dozing === "asleep";
 
   // Assemble once, if the page came alive quickly enough that he isn't showing yet.
   useEffect(() => {
@@ -375,7 +334,6 @@ export default function Portrait({
     else if (blink === "half" || mood === "squint" || mood === "drowsy") withBlink(grid, "half");
     return { dark: render(grid, false, shimmer, progress), light: render(grid, true, shimmer, progress) };
   }, [blink, glance, mood, shimmer, sleeping, progress]);
-  const band = useMemo(() => (gear === "headphones" ? headphones() : ""), [gear]);
 
   return (
     <div
@@ -395,12 +353,7 @@ export default function Portrait({
       <pre className={`${s.portraitLayer} ${s.portraitSkin} ${s.onLight}`} aria-hidden="true">
         {layers.light.skin}
       </pre>
-      {band && (
-        <pre className={`${s.portraitLayer} ${s.portraitGear}`} aria-hidden="true">
-          {band}
-        </pre>
-      )}
-      {dozing === "asleep" && !asleep && (
+      {dozing === "asleep" && (
         <span className={s.portraitZ} aria-hidden="true">
           z z Z
         </span>

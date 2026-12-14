@@ -2,14 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * Everything this site keeps in the visitor's browser, in one list. /privacy
- * shows it and clears it. Only preferences and timer history belong here:
- * pasted payloads, tokens, notes and greeting messages are never stored.
+ * shows it and clears it. Only preferences and timer history belong here,
+ * plus the one line a visitor may write for their focus session: pasted
+ * payloads, tokens, other notes and greeting messages are never stored.
  */
 export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.prefs", label: "Runtime", what: "Theme, model, noodle effort and the secrets you have found." },
   { key: "act.escape", label: "Strategic Disappearance", what: "Leave budget, workweek, blocked dates and holiday overrides." },
   { key: "act.focus", label: "Focus timer", what: "The running timer, so a refresh doesn't lose it." },
-  { key: "act.focus.prefs", label: "Focus settings", what: "Durations, auto-advance, sound and notification choices." },
+  { key: "act.focus.prefs", label: "Focus settings", what: "Durations, auto-advance, the chime, notifications and how the countdown is shown." },
+  { key: "act.focus.intent", label: "Focus intention", what: "The line you wrote about what deserves your attention, until you clear it. Never kept in the history." },
   { key: "act.focus.history", label: "Focus history", what: "When each focus session started and ended. Nothing about what you worked on." },
   { key: "act.payday", label: "Financial Respawn", what: "Your pay schedule rule. No amounts, no employer." },
   { key: "act.tz", label: "Meeting Without Borders", what: "The places you compare and your working hours." },

@@ -1,14 +1,24 @@
 /**
- * Productivity, Allegedly: the timer as pure functions of wall-clock time.
+ * The focus timer as pure functions of wall-clock time.
  *
  * Nothing here counts down. A running phase stores the moment it ends; how
  * much is left is always `endsAt - now`. That is what keeps the timer right
  * through refreshes, background-tab throttling and a laptop lid closed over
  * lunch: whenever the page looks again, `settle` works out what has happened
  * since, including phases that finished while nobody was watching.
+ *
+ * The landscape drawn for a session is part of its state only as a seed: the
+ * picture follows the timer, never the other way round.
  */
 
 export type Phase = "focus" | "short" | "long";
+/** What plays when a phase ends. */
+export type Chime = "off" | "bell" | "bowl" | "wood";
+/** How precisely the time left is shown. */
+export type Countdown = "seconds" | "minutes" | "hidden";
+
+export const CHIMES: Chime[] = ["off", "bell", "bowl", "wood"];
+export const COUNTDOWNS: Countdown[] = ["seconds", "minutes", "hidden"];
 
 export interface FocusPrefs {
   /** Minutes. */
@@ -19,11 +29,12 @@ export interface FocusPrefs {
   longEvery: number;
   /** Start the next phase automatically. */
   auto: boolean;
-  sound: boolean;
+  sound: Chime;
   notify: boolean;
+  countdown: Countdown;
 }
 
-export const DEFAULT_PREFS: FocusPrefs = { focus: 25, short: 5, long: 15, longEvery: 4, auto: false, sound: false, notify: false };
+export const DEFAULT_PREFS: FocusPrefs = { focus: 25, short: 5, long: 15, longEvery: 4, auto: false, sound: "off", notify: false, countdown: "seconds" };
 
 export interface TimerState {
   /** Unique per phase run; history uses it to record each phase once. */
@@ -38,6 +49,8 @@ export interface TimerState {
   startedAt: number;
   /** Focus sessions finished in this run, for the long break. */
   streak: number;
+  /** The landscape this phase paints, or rests in: a break keeps the one its focus session painted. */
+  seed: number;
 }
 
 export interface HistoryEntry {
@@ -49,21 +62,34 @@ export interface HistoryEntry {
   /** Time actually spent in the phase, pauses excluded. */
   spentMs: number;
   outcome: "completed" | "abandoned" | "skipped";
+  seed?: number;
 }
 
 const MINUTE = 60_000;
+
+/** A landscape seed for a session that starts at `ms`: any stable scramble will do. */
+export function seedOf(ms: number): number {
+  let h = Math.imul(Math.floor(ms / 1000) | 0, 2654435761) ^ 0x5bd1e995;
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  return (h ^ (h >>> 13)) >>> 0;
+}
 
 export function durationOf(phase: Phase, prefs: FocusPrefs): number {
   return (phase === "focus" ? prefs.focus : phase === "short" ? prefs.short : prefs.long) * MINUTE;
 }
 
-export function start(phase: Phase, prefs: FocusPrefs, now: number, streak = 0, minutes?: number): TimerState {
+export function start(phase: Phase, prefs: FocusPrefs, now: number, streak = 0, minutes?: number, seed = seedOf(now)): TimerState {
   const durationMs = minutes !== undefined ? minutes * MINUTE : durationOf(phase, prefs);
-  return { id: `${phase}-${now}`, phase, durationMs, status: "running", endsAt: now + durationMs, remainingMs: durationMs, startedAt: now, streak };
+  return { id: `${phase}-${now}`, phase, durationMs, status: "running", endsAt: now + durationMs, remainingMs: durationMs, startedAt: now, streak, seed };
 }
 
 export function remaining(state: TimerState, now: number): number {
   return state.status === "paused" ? state.remainingMs : Math.max(0, state.endsAt - now);
+}
+
+/** How far through its phase a timer is, 0–1. */
+export function progress(state: TimerState, now: number): number {
+  return state.durationMs <= 0 ? 1 : Math.min(1, Math.max(0, 1 - remaining(state, now) / state.durationMs));
 }
 
 export function pause(state: TimerState, now: number): TimerState {
@@ -82,8 +108,15 @@ export function next(phase: Phase, streak: number, prefs: FocusPrefs): Phase {
   return streak > 0 && streak % Math.max(1, prefs.longEvery) === 0 ? "long" : "short";
 }
 
+/** The phase after this one, begun at `at`: a break rests in the landscape just painted. */
+function follow(state: TimerState, prefs: FocusPrefs, at: number): TimerState {
+  const streak = state.phase === "focus" ? state.streak + 1 : state.streak;
+  const phase = next(state.phase, streak, prefs);
+  return start(phase, prefs, at, streak, undefined, phase === "focus" ? seedOf(at) : state.seed);
+}
+
 function entry(state: TimerState, end: number, outcome: HistoryEntry["outcome"], spentMs: number): HistoryEntry {
-  return { id: state.id, phase: state.phase, start: state.startedAt, end, plannedMs: state.durationMs, spentMs: Math.max(0, spentMs), outcome };
+  return { id: state.id, phase: state.phase, start: state.startedAt, end, plannedMs: state.durationMs, spentMs: Math.max(0, spentMs), outcome, seed: state.seed };
 }
 
 export interface Settled {
@@ -106,8 +139,7 @@ export function settle(state: TimerState | null, prefs: FocusPrefs, now: number)
       current = null;
       break;
     }
-    const streak = current.phase === "focus" ? current.streak + 1 : current.streak;
-    current = start(next(current.phase, streak, prefs), prefs, current.endsAt, streak);
+    current = follow(current, prefs, current.endsAt);
   }
   return { state: current, finished };
 }
@@ -121,11 +153,7 @@ export function abandon(state: TimerState, now: number): HistoryEntry | null {
 /** Ends this phase now and starts the next one. */
 export function skip(state: TimerState, prefs: FocusPrefs, now: number): { state: TimerState; entry: HistoryEntry | null } {
   const spent = state.durationMs - remaining(state, now);
-  const streak = state.phase === "focus" ? state.streak + 1 : state.streak;
-  return {
-    state: start(next(state.phase, streak, prefs), prefs, now, streak),
-    entry: spent >= 10_000 ? entry(state, now, "skipped", spent) : null,
-  };
+  return { state: follow(state, prefs, now), entry: spent >= 10_000 ? entry(state, now, "skipped", spent) : null };
 }
 
 /** Adds entries once each, newest last, keeping a bounded history. */
@@ -136,47 +164,78 @@ export function record(history: readonly HistoryEntry[], entries: readonly Histo
   return merged.filter((h) => h.end >= cutoff).slice(-500);
 }
 
-export interface DayStats {
-  day: number;
-  focusMs: number;
-  sessions: number;
-}
-
-export interface Stats {
-  today: DayStats;
-  week: DayStats[];
-  /** Consecutive days, up to today, with at least one completed focus session. */
-  streakDays: number;
-  completed: number;
-  abandoned: number;
+/**
+ * The moment a phase came to its natural end, if that is what the visitor
+ * should still be looking at: the newest entry, completed, under half an
+ * hour ago, with nothing started since.
+ */
+export function ending(history: readonly HistoryEntry[], state: TimerState | null, now: number): HistoryEntry | null {
+  if (state) return null;
+  const last = history[history.length - 1];
+  if (!last || last.outcome !== "completed" || now - last.end > 30 * MINUTE || now < last.end) return null;
+  return last;
 }
 
 /**
- * Focus statistics by the visitor's calendar day. `localDay` maps an instant
- * to a day number in their time zone; injected so tests don't depend on it.
+ * Focus sessions completed in the current run, for counting towards the
+ * long break when the visitor starts each phase themselves: since the last
+ * long break, with no gap of more than an hour anywhere in between.
  */
-export function stats(history: readonly HistoryEntry[], today: number, localDay: (ms: number) => number): Stats {
-  const byDay = new Map<number, DayStats>();
-  let completed = 0;
-  let abandoned = 0;
+export function runOf(history: readonly HistoryEntry[], now: number): number {
+  let count = 0;
+  let after = now;
+  for (let i = history.length - 1; i >= 0; i--) {
+    const h = history[i];
+    if (after - h.end > 60 * MINUTE) break;
+    if (h.phase === "long" && h.outcome !== "abandoned") break;
+    if (h.phase === "focus" && h.outcome === "completed") count++;
+    after = h.start;
+  }
+  return count;
+}
+
+/** The landscape most recently painted, for a break started by hand to rest in. */
+export function lastSeed(history: readonly HistoryEntry[]): number | undefined {
+  for (let i = history.length - 1; i >= 0; i--) if (history[i].phase === "focus" && history[i].seed !== undefined) return history[i].seed;
+  return undefined;
+}
+
+/** One focus period on a day's line. */
+export interface Mark {
+  start: number;
+  end: number;
+  spentMs: number;
+  completed: boolean;
+}
+
+export interface Day {
+  day: number;
+  focusMs: number;
+  /** Completed focus sessions. */
+  sessions: number;
+  marks: Mark[];
+}
+
+/**
+ * Focus time by the visitor's calendar day, the last `count` days up to
+ * today. `localDay` maps an instant to a day number in their time zone;
+ * injected so tests don't depend on it. A session belongs to the day it
+ * started on. Breaks aren't counted: this is a record of attention, not of
+ * time at the desk.
+ */
+export function days(history: readonly HistoryEntry[], today: number, localDay: (ms: number) => number, count = 7): Day[] {
+  const result: Day[] = Array.from({ length: count }, (_, i) => ({ day: today - count + 1 + i, focusMs: 0, sessions: 0, marks: [] }));
+  const first = today - count + 1;
   for (const h of history) {
     if (h.phase !== "focus") continue;
     const day = localDay(h.start);
-    const stat = byDay.get(day) ?? { day, focusMs: 0, sessions: 0 };
-    stat.focusMs += h.spentMs;
-    if (h.outcome === "completed") {
-      stat.sessions++;
-      completed++;
-    } else if (h.outcome === "abandoned") {
-      abandoned++;
-    }
-    byDay.set(day, stat);
+    if (day < first || day > today) continue;
+    const d = result[day - first];
+    d.focusMs += h.spentMs;
+    if (h.outcome === "completed") d.sessions++;
+    d.marks.push({ start: h.start, end: h.end, spentMs: h.spentMs, completed: h.outcome === "completed" });
   }
-  const week = Array.from({ length: 7 }, (_, i) => byDay.get(today - 6 + i) ?? { day: today - 6 + i, focusMs: 0, sessions: 0 });
-  let streakDays = 0;
-  // today without a session yet doesn't break a streak that ran until yesterday
-  for (let day = (byDay.get(today)?.sessions ?? 0) > 0 ? today : today - 1; (byDay.get(day)?.sessions ?? 0) > 0; day--) streakDays++;
-  return { today: byDay.get(today) ?? { day: today, focusMs: 0, sessions: 0 }, week, streakDays, completed, abandoned };
+  return result;
 }
 
 /** "24:59", or "1:04:59" past the hour. */
@@ -187,4 +246,34 @@ export function clock(ms: number): string {
   const s = total % 60;
   const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
   return `${h > 0 ? `${h}:` : ""}${mm}:${String(s).padStart(2, "0")}`;
+}
+
+/**
+ * The time left as the face shows it: minutes large, seconds small beside
+ * them. Counting by the minute rounds up, so "1" means under a minute left.
+ */
+export function face(ms: number, countdown: Countdown): { big: string; small: string } {
+  if (countdown === "hidden") return { big: "", small: "" };
+  if (countdown === "minutes") {
+    const mins = Math.ceil(ms / MINUTE);
+    return { big: mins >= 60 ? `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")}` : String(mins), small: "" };
+  }
+  const total = Math.ceil(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  return { big: h > 0 ? `${h}:${String(m).padStart(2, "0")}` : String(m), small: String(total % 60).padStart(2, "0") };
+}
+
+/** The status line and tab title: "24:59", "25m", or nothing, as the visitor chose. */
+export function shortClock(ms: number, countdown: Countdown): string {
+  if (countdown === "hidden") return "";
+  if (countdown === "minutes") return `${Math.ceil(ms / MINUTE)}m`;
+  return clock(ms);
+}
+
+/** "1h 05m", "25m", "40s". */
+export function span(ms: number): string {
+  if (ms < MINUTE) return `${Math.round(ms / 1000)}s`;
+  const total = Math.round(ms / MINUTE);
+  return total >= 60 ? `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, "0")}m` : `${total}m`;
 }

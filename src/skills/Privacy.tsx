@@ -86,7 +86,7 @@ export default function PrivacyView() {
         <ul className={k.catalog}>
           <li>JSON you paste, tokens you decode, text you diff or hash, regex test strings.</li>
           <li>Greeting names and messages. A greeting lives only inside its link, after the #, which browsers never send to a server.</li>
-          <li>Rubber duck notes, decision matrices, anything typed into a skill.</li>
+          <li>Rubber duck notes, decision matrices, anything else typed into a skill. (The one exception is the focus intention, listed above, because a session outlives a refresh.)</li>
           <li>What you type into the prompt. The session history is in memory and gone when you close the tab.</li>
         </ul>
       </Section>

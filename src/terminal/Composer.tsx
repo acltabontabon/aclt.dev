@@ -17,7 +17,7 @@ import { EFFORTS, effortOf } from "./flavor/efforts";
 import { MODELS, modelOf } from "./flavor/models";
 import { IDLE_PLACEHOLDER, PLACEHOLDERS, THEMES } from "./flavor/runtime";
 import { findCommand } from "./registry";
-import { clock } from "@/skills/focus/engine";
+import { clock, shortClock } from "@/skills/focus/engine";
 import type { FocusClock } from "@/skills/focus/clock";
 import type { EffortId, Prefs } from "./types";
 import s from "./composer.module.css";
@@ -629,8 +629,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               onClick={() => onRun("/focus")}
               aria-label={`${focus.state.phase === "focus" ? "Focus" : "Break"} timer: ${clock(focus.left)} left${focus.state.status === "paused" ? ", paused" : ""}. Open the timer.`}
             >
-              <span className={s.meterLabel}>{focus.state.status === "paused" ? "paused" : focus.state.phase === "focus" ? "focus" : "break"} </span>
-              {clock(focus.left)}
+              <span className={s.focusMark} aria-hidden="true" />
+              <span className={s.meterLabel}>{focus.state.status === "paused" ? "paused" : focus.state.phase === "focus" ? "focus" : "break"}</span>
+              {shortClock(focus.left, focus.countdown) && <> {shortClock(focus.left, focus.countdown)}</>}
             </button>
           )}
           <button

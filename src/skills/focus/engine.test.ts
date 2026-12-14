@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { abandon, clock, DEFAULT_PREFS, next, pause, record, remaining, resume, settle, skip, start, stats, type HistoryEntry } from "./engine";
+import { abandon, clock, days, DEFAULT_PREFS, ending, face, lastSeed, next, pause, progress, record, remaining, resume, runOf, settle, shortClock, skip, start, type HistoryEntry } from "./engine";
 
 const MIN = 60_000;
 const T0 = Date.UTC(2027, 0, 4, 1, 0, 0); // a Monday, 09:00 in Manila
@@ -97,17 +97,84 @@ describe("history", () => {
     expect(record([old], [], T0)).toHaveLength(0);
   });
 
-  it("counts focus by local day, with a streak", () => {
+  it("counts focus by local day, the day a session started on", () => {
     const DAY = 24 * 60 * MIN;
     const localDay = (ms: number) => Math.floor((ms + 8 * 60 * MIN) / DAY); // Manila
     const today = localDay(T0);
-    const history = [done("a", T0 - 2 * DAY, 25), done("b", T0 - DAY, 25), done("c", T0, 25), done("d", T0 + 30 * MIN, 10, "abandoned")];
-    const result = stats(history, today, localDay);
-    expect(result.today.sessions).toBe(1);
-    expect(result.today.focusMs).toBe(35 * MIN);
-    expect(result.streakDays).toBe(3);
-    expect(result.abandoned).toBe(1);
-    expect(result.week).toHaveLength(7);
-    expect(result.week[6].day).toBe(today);
+    // 23:50 Manila the night before: it belongs to yesterday, though it ended today
+    const lateNight = Date.UTC(2027, 0, 3, 15, 50);
+    const history = [done("a", T0 - 2 * DAY, 25), done("late", lateNight, 25), done("c", T0, 25), done("d", T0 + 30 * MIN, 10, "abandoned")];
+    const week = days(history, today, localDay);
+    expect(week).toHaveLength(7);
+    expect(week[6]).toMatchObject({ day: today, sessions: 1, focusMs: 35 * MIN });
+    expect(week[6].marks.map((m) => m.completed)).toEqual([true, false]);
+    expect(week[5]).toMatchObject({ sessions: 1, focusMs: 25 * MIN });
+    expect(week[4].sessions).toBe(1);
+    expect(week[0].marks).toEqual([]);
+  });
+
+  it("ignores breaks in the record of attention", () => {
+    const rest: HistoryEntry = { ...done("r", T0, 5), phase: "short" };
+    const week = days([rest], 0, () => 0, 1);
+    expect(week[0].focusMs).toBe(0);
+  });
+
+  it("knows a session that just ended, until something else begins or half an hour passes", () => {
+    const a = done("a", T0, 25);
+    expect(ending([a], null, T0 + 26 * MIN)?.id).toBe("a");
+    expect(ending([a], null, T0 + 56 * MIN)).toBeNull();
+    expect(ending([a], start("focus", DEFAULT_PREFS, T0 + 30 * MIN), T0 + 31 * MIN)).toBeNull();
+    expect(ending([done("b", T0, 5, "abandoned")], null, T0 + 6 * MIN)).toBeNull();
+  });
+
+  it("counts the run towards a long break when each phase is begun by hand", () => {
+    const rest = (id: string, s: number, phase: "short" | "long" = "short"): HistoryEntry => ({ ...done(id, s, 5), phase });
+    const h = [done("1", T0, 25), rest("r1", T0 + 25 * MIN), done("2", T0 + 31 * MIN, 25), rest("r2", T0 + 56 * MIN), done("3", T0 + 62 * MIN, 25)];
+    expect(runOf(h, T0 + 90 * MIN)).toBe(3);
+    // a long break starts a new run
+    expect(runOf([...h, rest("L", T0 + 87 * MIN, "long"), done("4", T0 + 105 * MIN, 25)], T0 + 131 * MIN)).toBe(1);
+    // and so does an afternoon away
+    expect(runOf(h, T0 + 4 * 60 * MIN)).toBe(0);
+    expect(next("focus", runOf([...h, done("4", T0 + 88 * MIN, 25)], T0 + 114 * MIN), DEFAULT_PREFS)).toBe("long");
+  });
+});
+
+describe("the landscape's seed", () => {
+  it("is kept by the break that follows a session, and new for the next session", () => {
+    const prefs = { ...DEFAULT_PREFS, auto: true };
+    const s = start("focus", prefs, T0, 0, undefined, 1234);
+    const { state, finished } = settle(s, prefs, T0 + 26 * MIN);
+    expect(finished[0].seed).toBe(1234);
+    expect(state?.seed).toBe(1234);
+    const after = settle(state, prefs, T0 + 31 * MIN).state!;
+    expect(after.phase).toBe("focus");
+    expect(after.seed).not.toBe(1234);
+    expect(skip(s, prefs, T0 + MIN).state.seed).toBe(1234);
+    expect(lastSeed(finished)).toBe(1234);
+  });
+});
+
+describe("the face", () => {
+  it("shows minutes large and seconds beside them", () => {
+    expect(face(25 * MIN, "seconds")).toEqual({ big: "25", small: "00" });
+    expect(face(24 * MIN + 59_001, "seconds")).toEqual({ big: "25", small: "00" });
+    expect(face(24 * MIN + 58_500, "seconds")).toEqual({ big: "24", small: "59" });
+    expect(face(61 * MIN, "seconds")).toEqual({ big: "1:01", small: "00" });
+  });
+
+  it("rounds up by the minute, and can show nothing at all", () => {
+    expect(face(24 * MIN + 1, "minutes")).toEqual({ big: "25", small: "" });
+    expect(face(30_000, "minutes")).toEqual({ big: "1", small: "" });
+    expect(face(90 * MIN, "minutes")).toEqual({ big: "1:30", small: "" });
+    expect(face(5 * MIN, "hidden")).toEqual({ big: "", small: "" });
+    expect(shortClock(24 * MIN + 1, "minutes")).toBe("25m");
+    expect(shortClock(5 * MIN, "hidden")).toBe("");
+  });
+
+  it("measures progress from the end time, paused or not", () => {
+    const s = start("focus", DEFAULT_PREFS, T0);
+    expect(progress(s, T0 + 5 * MIN)).toBeCloseTo(0.2);
+    expect(progress(pause(s, T0 + 10 * MIN), T0 + 99 * MIN)).toBeCloseTo(0.4);
+    expect(progress(s, T0 + 99 * MIN)).toBe(1);
   });
 });

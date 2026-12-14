@@ -1,149 +1,612 @@
-.stage {
+/*
+ * A little pocket of silence. An ink landscape in braille stipple, with the
+ * session's words set in its sky: the intention, one small word for the
+ * state, the figures (drawn by the canvas, in its own dots), and a few quiet
+ * controls. Under it, the day's record and the settings as one sentence.
+ * Sage is fresh ink and focus, sand is rest and dusk, brass is the lamp;
+ * everything else is ivory, grey and space. No boxes.
+ */
+
+.focus {
+  --num: clamp(4.25rem, 10.5vh, 7.5rem);
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1.5rem 3rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  min-width: 0;
+  outline: none;
 }
 
-.face {
+.dim {
+  color: var(--fg-3);
+}
+
+.link {
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 0.28em;
+  transition: color 0.15s, text-decoration-color 0.15s;
+
+  &:hover {
+    color: var(--fg);
+    text-decoration-color: var(--fg-3);
+  }
+}
+
+/* ── the scene ─────────────────────────────────────────────────────────── */
+
+.scene {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  height: clamp(30rem, 74vh, 46rem);
+  min-width: 0;
+  overflow: hidden;
 }
 
-.portrait {
-  font-size: 0.3rem;
-  line-height: 1.2;
-  transition: opacity 0.6s var(--ease);
-}
-
-.stage[data-phase="idle"] .portrait {
-  opacity: 0.85;
-}
-
-.zzz {
+.canvas {
   position: absolute;
-  top: -0.25rem;
-  right: -1.5rem;
+  inset: 0 auto auto 0;
+  display: block;
+  touch-action: pan-y;
+  pointer-events: none;
+}
+
+.overlay {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0;
+  max-width: min(40rem, 100%);
+  padding-top: clamp(0.5rem, 3vh, 2rem);
+}
+
+/* the intention: the first thing, and the only thing to write */
+.intent {
+  display: block;
+  width: min(34rem, 100%);
+  margin-bottom: clamp(1.25rem, 4.5vh, 2.75rem);
+}
+
+.intentInput {
+  width: 100%;
+  padding: 0.15em 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.3rem);
+  letter-spacing: -0.01em;
+  outline: none;
+  transition: border-color 0.3s var(--ease), color 0.6s var(--ease);
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: var(--fg-3);
+    opacity: 1;
+  }
+
+  &:hover {
+    border-bottom-color: var(--line);
+  }
+
+  &:focus {
+    border-bottom-color: var(--hair);
+  }
+}
+
+.focus:is([data-mood="short"], [data-mood="long"]) .intentInput {
+  color: var(--fg-2);
+}
+
+/* the state, in one small word; when nothing runs, the choice of what to begin */
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.2ch;
+  min-height: 1.7em;
+  margin-bottom: 0.65rem;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  letter-spacing: 0.06em;
+}
+
+.state {
+  margin-right: 1.5ch;
+  color: var(--sage);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  &[data-phase="short"],
+  &[data-phase="long"] {
+    color: var(--sand);
+  }
+
+  &[data-phase="done"] {
+    color: var(--accent);
+  }
+
+  &[data-phase="rested"] {
+    color: var(--fg-2);
+  }
+
+  & .dim {
+    letter-spacing: 0.06em;
+    text-transform: none;
+  }
+}
+
+.focus[data-paused] .state {
+  color: var(--fg-2);
+}
+
+.phases {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 2.25ch;
+}
+
+.phase {
+  position: relative;
+  padding: 0.1em 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--fg-2);
+  }
+
+  &[data-on] {
+    color: var(--fg);
+  }
+
+  /* a single dot under the chosen one */
+  &[data-on]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.35em;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: var(--sage);
+  }
+}
+
+.focus[data-mood="done"] .phase[data-on]::after {
+  background: var(--accent);
+}
+
+/* ── the figures ───────────────────────────────────────────────────────── */
+
+.dial {
+  position: relative;
+  display: grid;
+  justify-items: start;
+}
+
+/* the canvas draws the figures here; this only holds their place */
+.numerals {
+  width: calc(var(--num) * 2.9);
+  max-width: 100%;
+  height: var(--num);
+  outline: none;
+  touch-action: none;
+  user-select: none;
+
+  &[data-hidden] {
+    height: calc(var(--num) * 0.35);
+  }
+}
+
+.dial[data-editable] .numerals {
+  cursor: ns-resize;
+  border-radius: 2px;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 1px var(--hair);
+  }
+}
+
+/* other lengths, offered only to someone reaching for the figures */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.6ch;
+  min-height: 1.6em;
+  margin-top: 0.35rem;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+.dial:is(:hover, :focus-within) .presets {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .presets {
+    opacity: 0.7;
+  }
+}
+
+.preset {
+  padding: 0.15em 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--fg);
+  }
+
+  &[data-on] {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.3em;
+  }
+}
+
+.hint {
+  margin-left: 1ch;
+  color: var(--hair);
+}
+
+/* ── controls: words, not buttons ──────────────────────────────────────── */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 2.4ch;
+  margin-top: clamp(0.9rem, 2.6vh, 1.6rem);
+  transition: opacity 1.2s var(--ease);
+}
+
+.focus[data-idle] .controls {
+  opacity: 0.28;
+}
+
+.focus[data-idle] .controls:focus-within,
+.focus[data-idle] .controls:hover {
+  opacity: 1;
+  transition-duration: 0.2s;
+}
+
+.primary,
+.control,
+.quiet {
+  padding: 0.2em 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.primary {
+  color: var(--fg);
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 0.42em;
+    height: 0.42em;
+    margin-right: 0.9ch;
+    border-radius: 50%;
+    background: var(--sage);
+    vertical-align: 0.1em;
+  }
+
+  &:hover {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.3em;
+  }
+}
+
+.focus:is([data-mood="short"], [data-mood="long"]) .primary::before {
+  background: var(--sand);
+}
+
+.focus[data-mood="done"] .primary::before {
+  background: var(--accent);
+}
+
+.focus[data-paused] .primary::before {
+  background: var(--fg-3);
+}
+
+.key {
+  margin-left: 0.8ch;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: var(--fs-xs);
+}
+
+.control,
+.quiet {
+  color: var(--fg-3);
+
+  &:hover {
+    color: var(--fg-2);
+  }
+}
+
+.control[aria-pressed="true"] {
+  color: var(--fg-2);
+}
+
+.remark {
+  margin-top: clamp(1rem, 3vh, 1.75rem);
   color: var(--fg-3);
   font-size: var(--fs-s);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .zzz {
-    animation: drift 3s ease-in-out infinite;
+  .remark {
+    animation: arrive 1.6s var(--ease) both;
   }
 }
 
-@keyframes drift {
-  50% {
-    transform: translate(3px, -4px);
-    opacity: 0.5;
+@keyframes arrive {
+  from {
+    opacity: 0;
   }
 }
 
-.slurp {
-  margin: -0.1rem 0 0;
-  color: var(--sand);
-  font: inherit;
-  font-size: var(--fs-s);
-  line-height: 1.15;
-  white-space: pre;
+/* ── the sanctuary: the picture takes the window ───────────────────────── */
+
+.focus[data-sanctuary] {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: block;
+  padding: clamp(1.25rem, 5vh, 3.5rem) clamp(1.25rem, 6vw, 5rem) 0;
+  background: var(--bg);
+
+  & .scene {
+    --num: clamp(5rem, 15vh, 11rem);
+    height: calc(100dvh - clamp(1.25rem, 5vh, 3.5rem));
+  }
+
+  & .overlay {
+    padding-top: clamp(1rem, 6vh, 4rem);
+  }
 }
 
-.panel {
+@media (prefers-reduced-motion: no-preference) {
+  .focus[data-sanctuary] {
+    animation: arrive 0.9s var(--ease) both;
+  }
+}
+
+/* ── below the picture: the record, the sentence, a note ───────────────── */
+
+.below {
   display: grid;
-  gap: 0.85rem;
-  min-width: 0;
+  gap: 1.75rem;
+
+  & .sentence,
+  & .note {
+    max-width: var(--measure);
+  }
 }
 
-.phase {
-  color: var(--tint);
-  font-size: var(--fs-s);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.record {
+  display: grid;
+  gap: 0.6rem;
 }
 
-.stage[data-phase="short"] .phase,
-.stage[data-phase="long"] .phase {
-  color: var(--sand);
-}
-
-.digits {
-  margin: 0;
-  color: var(--fg);
-  font: inherit;
-  font-size: clamp(1.4rem, 5.5vw, 2.6rem);
-  line-height: 1;
-  letter-spacing: 0;
-  white-space: pre;
-}
-
-.stage[data-phase="idle"] .digits {
+.recordHead,
+.recordFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2ch;
   color: var(--fg-3);
+  font-size: var(--fs-s);
 }
 
-.bowl {
-  margin: 0;
-  color: var(--fg-2);
-  font: inherit;
-  font-size: var(--fs-s);
-  line-height: 1.2;
-  white-space: pre;
+.strong {
+  color: var(--fg);
+}
+
+.today {
+  display: grid;
+  gap: 0.3rem;
 }
 
 .line {
-  color: var(--fg-2);
-  font-style: italic;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.details {
-  & summary {
-    color: var(--fg-3);
-    font-size: var(--fs-s);
-    cursor: pointer;
-    list-style: none;
+.ground {
+  fill: var(--hair);
+}
 
-    &::before {
-      content: "▸ ";
-    }
+.faint {
+  fill: var(--fg-3);
+  opacity: 0.7;
+}
 
-    &:hover {
-      color: var(--fg);
-    }
-  }
+.hill {
+  fill: var(--fg-2);
+}
 
-  &[open] summary::before {
-    content: "▾ ";
+.now {
+  fill: var(--sage);
+  opacity: 0.8;
+}
+
+.hit {
+  fill: transparent;
+
+  &:hover {
+    fill: var(--mark);
   }
 }
 
-.settings {
-  display: grid;
-  gap: 1rem;
-  margin-top: 0.75rem;
+.hours {
+  display: flex;
+  justify-content: space-between;
+  color: var(--hair);
+  font-size: var(--fs-xs);
+
+  /* each label centred on its hour */
+  & span {
+    width: 2ch;
+    text-align: center;
+  }
+
+  & span:first-child {
+    text-align: left;
+  }
+
+  & span:last-child {
+    text-align: right;
+  }
 }
 
 .week {
   display: grid;
-  gap: 0.1rem;
-  font-size: var(--fs-s);
+  gap: 0.55rem;
 }
 
 .weekRow {
-  display: flex;
+  display: grid;
+  grid-template-columns: 11ch minmax(0, 1fr) 7ch;
+  align-items: end;
   gap: 2ch;
-  white-space: pre;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
 }
 
-@media (max-width: 40rem) {
-  .stage {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
+.weekDay {
+  white-space: nowrap;
+}
+
+.weekTotal {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sentence {
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  line-height: 2;
+}
+
+.aside {
+  color: var(--fg-3);
+}
+
+.word {
+  position: relative;
+  display: inline;
+}
+
+.wordButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--fg-3);
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+  transition: color 0.15s;
+
+  &:hover,
+  .word[data-open] & {
+    color: var(--fg);
+    text-decoration-color: var(--fg-2);
+  }
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: -1ch;
+  z-index: 30;
+  display: grid;
+  min-width: max-content;
+  padding: 0.35rem 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-raise);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+  line-height: 1.7;
+}
+
+.option {
+  padding: 0.1rem 1.4ch 0.1rem 1ch;
+  color: var(--fg-2);
+  cursor: pointer;
+
+  &[data-active] {
+    background: var(--bg-hover);
+    color: var(--fg);
   }
 
-  .portrait {
-    font-size: 0.26rem;
+  &[aria-selected="true"]::before {
+    content: "·";
+    margin-left: -0.9ch;
+    margin-right: 0.1ch;
+    color: var(--sage);
+  }
+}
+
+.note {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+/* ── narrow screens ────────────────────────────────────────────────────── */
+
+/* when the words fill the width, the land needs its own room below them */
+@container (max-width: 56rem) {
+  .overlay {
+    padding-bottom: clamp(14rem, 34vh, 22rem);
+  }
+
+  .scene {
+    height: auto;
+    min-height: clamp(30rem, 74vh, 46rem);
+  }
+}
+
+@container (max-width: 40rem) {
+  .scene {
+    --num: clamp(3.6rem, 9vh, 5rem);
+  }
+
+  .intent {
+    margin-bottom: 1.25rem;
+  }
+
+  .weekRow {
+    grid-template-columns: 7ch minmax(0, 1fr) 6ch;
+    gap: 1ch;
   }
 }

@@ -1,14 +1,17 @@
 import { isRecord, read, write } from "../lib/storage";
-import { DEFAULT_PREFS, record, type FocusPrefs, type HistoryEntry, type Phase, type TimerState } from "./engine";
+import { CHIMES, COUNTDOWNS, DEFAULT_PREFS, record, seedOf, type Chime, type Countdown, type FocusPrefs, type HistoryEntry, type Phase, type TimerState } from "./engine";
 
 /**
- * Where the focus timer lives between renders, tabs and visits: three
+ * Where the focus timer lives between renders, tabs and visits: four
  * localStorage keys, and an event so every part of the page that shows the
  * timer hears about a change at once.
  */
 const STATE = "act.focus";
 const PREFS = "act.focus.prefs";
 const HISTORY = "act.focus.history";
+/** The one line the visitor may write about what they're doing. Kept until they clear it, never in the history. */
+const INTENT = "act.focus.intent";
+export const INTENT_MAX = 90;
 const EVENT = "act-focus";
 
 const PHASES: Phase[] = ["focus", "short", "long"];
@@ -17,10 +20,12 @@ const num = (value: unknown, min: number, max: number): value is number => typeo
 function cleanState(raw: unknown): TimerState | null | undefined {
   if (raw === null) return null;
   if (!isRecord(raw)) return undefined;
-  const { id, phase, durationMs, status, endsAt, remainingMs, startedAt, streak } = raw;
+  const { id, phase, durationMs, status, endsAt, remainingMs, startedAt, streak, seed } = raw;
   if (typeof id !== "string" || !PHASES.includes(phase as Phase) || (status !== "running" && status !== "paused")) return undefined;
   if (!num(durationMs, 0, 24 * 3_600_000) || !num(endsAt, 0, 9e15) || !num(remainingMs, 0, 24 * 3_600_000) || !num(startedAt, 0, 9e15) || !num(streak, 0, 1e6)) return undefined;
-  return { id: id.slice(0, 64), phase: phase as Phase, durationMs, status, endsAt, remainingMs, startedAt, streak };
+  // timers stored before landscapes had seeds get one from when they started
+  const landscape = num(seed, 0, 2 ** 32) ? Math.floor(seed) : seedOf(startedAt);
+  return { id: id.slice(0, 64), phase: phase as Phase, durationMs, status, endsAt, remainingMs, startedAt, streak, seed: landscape };
 }
 
 function cleanPrefs(raw: unknown): FocusPrefs | undefined {
@@ -31,8 +36,10 @@ function cleanPrefs(raw: unknown): FocusPrefs | undefined {
     long: num(raw.long, 1, 120) ? Math.round(raw.long) : DEFAULT_PREFS.long,
     longEvery: num(raw.longEvery, 1, 12) ? Math.round(raw.longEvery) : DEFAULT_PREFS.longEvery,
     auto: raw.auto === true,
-    sound: raw.sound === true,
+    // the chime used to be on or off: on was the bell
+    sound: CHIMES.includes(raw.sound as Chime) ? (raw.sound as Chime) : raw.sound === true ? "bell" : DEFAULT_PREFS.sound,
     notify: raw.notify === true,
+    countdown: COUNTDOWNS.includes(raw.countdown as Countdown) ? (raw.countdown as Countdown) : DEFAULT_PREFS.countdown,
   };
 }
 
@@ -47,13 +54,17 @@ function cleanHistory(raw: unknown): HistoryEntry[] | undefined {
       num(h.end, 0, 9e15) &&
       num(h.plannedMs, 0, 9e15) &&
       num(h.spentMs, 0, 9e15) &&
-      (h.outcome === "completed" || h.outcome === "abandoned" || h.outcome === "skipped"),
+      (h.outcome === "completed" || h.outcome === "abandoned" || h.outcome === "skipped") &&
+      (h.seed === undefined || num(h.seed, 0, 2 ** 32)),
   );
 }
+
+const cleanIntent = (raw: unknown): string | undefined => (typeof raw === "string" ? raw.replace(/\s+/g, " ").slice(0, INTENT_MAX) : undefined);
 
 export const loadState = () => read<TimerState | null>(STATE, null, cleanState);
 export const loadPrefs = () => read<FocusPrefs>(PREFS, DEFAULT_PREFS, cleanPrefs);
 export const loadHistory = () => read<HistoryEntry[]>(HISTORY, [], cleanHistory);
+export const loadIntent = () => read<string>(INTENT, "", cleanIntent);
 
 export function emit(): void {
   window.dispatchEvent(new Event(EVENT));
@@ -74,9 +85,17 @@ export function addHistory(entries: readonly HistoryEntry[], now: number): Histo
   if (entries.length === 0) return [];
   const before = loadHistory();
   const seen = new Set(before.map((h) => h.id));
-  write(HISTORY, record(before, entries, now));
+  const fresh = entries.filter((e) => !seen.has(e.id));
+  if (fresh.length === 0) return [];
+  write(HISTORY, record(before, fresh, now));
   emit();
-  return entries.filter((e) => !seen.has(e.id));
+  return fresh;
+}
+
+export function saveIntent(text: string): void {
+  const clean = cleanIntent(text) ?? "";
+  write(INTENT, clean.trim() ? clean : undefined);
+  emit();
 }
 
 export function clearHistory(): void {
