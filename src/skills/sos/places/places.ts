@@ -128,7 +128,8 @@ export function label(code: string | undefined): string {
 export function chain(code: string | undefined): Place[] {
   const out: Place[] = [];
   let place = placeOf(code);
-  while (place) {
+  // a place that names itself, or its own descendant, as its parent (a damaged saved choice) ends the chain instead of looping forever
+  while (place && !out.includes(place)) {
     out.push(place);
     place = placeOf(place.parent);
   }

@@ -1,5 +1,6 @@
 import { SITUATION_IDS, SITUATIONS, type SituationId } from "../situations";
 import { chain, isPlace, knownPlaces, learn, PH, placeOf } from "../places/places";
+import { isISODate } from "../../lib/days";
 import { telHref } from "../dial";
 import national from "./national.json";
 import ncr from "./ncr.json";
@@ -234,9 +235,9 @@ function understood(word: string, known: (w: string) => boolean): string | null 
   let best: string | null = null;
   let bestD = max + 1;
   for (const candidate of vocabulary()) {
-    if (!known(candidate)) continue;
+    // the cheap test first: `known` scans every contact, and most of the vocabulary is nowhere near the word
     const d = distance(word, candidate, max);
-    if (d < bestD) {
+    if (d < bestD && known(candidate)) {
       bestD = d;
       best = candidate;
     }
@@ -358,8 +359,6 @@ export function day(date: string): string {
 
 // --- validation -----------------------------------------------------------
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
 /**
  * Every rule an entry has to meet. Returns the problems, as sentences, so a
  * test (and the source check) can say exactly what's wrong.
@@ -369,7 +368,7 @@ export function validate(datasets: Dataset[] = DATASETS, today = Date.now()): st
   const ids = new Set<string>();
   for (const dataset of datasets) {
     const at = (what: string) => problems.push(`${dataset.id}: ${what}`);
-    if (!DATE.test(dataset.updated)) at(`updated "${dataset.updated}" is not a date`);
+    if (!isISODate(dataset.updated)) at(`updated "${dataset.updated}" is not a date`);
     if (dataset.coverage !== PH && !placeOf(dataset.coverage)) at(`coverage ${dataset.coverage} is not a known place`);
     for (const place of dataset.places ?? []) {
       if (!isPlace(place)) at(`place ${JSON.stringify(place)} is not a place (code, name, short, level, parent)`);
@@ -401,7 +400,7 @@ export function validate(datasets: Dataset[] = DATASETS, today = Date.now()): st
       if (dataset.coverage !== PH && !chain(c.coverage).some((p) => p.code === dataset.coverage)) is(`coverage ${c.coverage} is outside ${dataset.id}`);
       if (!/^https:\/\//.test(c.source)) is("source must be an https URL");
       for (const url of c.also ?? []) if (!/^https:\/\//.test(url)) is(`also ${url} must be an https URL`);
-      if (!DATE.test(c.checked) || Number.isNaN(Date.parse(c.checked))) is(`checked "${c.checked}" is not a date`);
+      if (!isISODate(c.checked)) is(`checked "${c.checked}" is not a date`);
       else if (Date.parse(c.checked) > today + 86_400_000) is("checked in the future");
       if (c.status === "conflict" && !c.note) is("a conflict must say what the sources disagree about");
       if (c.channels.length === 0) is("has no way to reach it");

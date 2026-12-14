@@ -4,7 +4,7 @@ import { digits, sameNumber, smsHref, telHref } from "./dial";
 import { accuracyWords, ageWords, compose, locationText, mapLink, saysWhere } from "./message";
 import { CITY_LIMIT, edgeDistance, inside, locate } from "./places/locate";
 import { minimap } from "./places/minimap";
-import { chain, describe as said, NCR, PH, PLACES, pickable, placeOf } from "./places/places";
+import { chain, describe as said, learn, NCR, PH, PLACES, pickable, placeOf } from "./places/places";
 import { CITY_SHAPES, REGION_SHAPES } from "./places/shapes";
 import { cardFooter, hasLocalCard, localLines, nationalLines, pocketText } from "./pocket";
 import {
@@ -87,6 +87,15 @@ describe("the registry", () => {
     for (const words of ["duplicate id", "organisation and a service", "unknown situation", "not a known place", "https", "future", "disagree", "needs a phone number", "checkedBy"]) {
       expect(problems).toContain(words);
     }
+  });
+
+  it("refuses a date that doesn't exist", () => {
+    // Date.parse("2026-02-31") rolls over into March instead of failing
+    const real = DATASETS[0].contacts[0];
+    const dataset: Dataset = { ...DATASETS[0], updated: "2026-02-30", contacts: [{ ...real, checked: "2026-02-31" }] };
+    const problems = validate([dataset], Date.parse("2026-12-14")).join("\n");
+    expect(problems).toContain('updated "2026-02-30" is not a date');
+    expect(problems).toContain('checked "2026-02-31" is not a date');
   });
 
   it("keeps each regional file to its own area", () => {
@@ -250,6 +259,17 @@ describe("places", () => {
     const codes = PLACES.map((p) => p.code);
     expect(new Set(codes).size).toBe(codes.length);
     for (const p of PLACES) if (p.parent) expect(placeOf(p.parent), p.code).toBeDefined();
+  });
+
+  it("ends a chain that loops back on itself", () => {
+    // a saved choice whose places name each other as parents must not hang the page
+    const mine = (code: string, parent: string) => ({ code, name: "Loop", short: "Loop", level: "barangay" as const, parent });
+    const prefs = cleanPrefs({ place: "9999900001", learned: [mine("9999900001", "9999900002"), mine("9999900002", "9999900001")] });
+    expect(prefs?.place).toBe("9999900001");
+    learn(prefs!.learned!);
+    expect(chain("9999900001").map((p) => p.code)).toEqual(["9999900001", "9999900002"]);
+    learn([mine("9999900003", "9999900003")]);
+    expect(chain("9999900003").map((p) => p.code)).toEqual(["9999900003"]);
   });
 
   it("remembers only a known place, never a position", () => {
