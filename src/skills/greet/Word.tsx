@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffectInBrowser } from "../hooks";
 import w from "./workshop.module.css";
 
 /**
@@ -66,7 +67,7 @@ export function Word<T extends string>({
   }, [open]);
 
   // keep the menu on screen
-  useLayoutEffect(() => {
+  useLayoutEffectInBrowser(() => {
     if (!open || !list.current) return;
     setShift(0);
     const r = list.current.getBoundingClientRect();

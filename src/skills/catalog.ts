@@ -306,18 +306,16 @@ export const SKILLS: Skill[] = [
     raw: true,
     argHint: "[json]",
     args: () => [
-      { value: "minify", hint: "remove every unnecessary byte" },
+      { value: "minify", hint: "and take out every byte it doesn't need" },
+      { value: "explore", hint: "open it in the structure lens" },
       { value: "compare", hint: "what changed between two documents" },
     ],
-    intents: [{ pattern: /\b(format|validate|pretty ?print|beautify|minify|fix) (my |this |some )?json\b|\bjson (formatter|validator)\b/ }],
-    cooking: [
-      "Investigating crimes against indentation.",
-      "Searching for a missing comma and the will to live.",
-      "Negotiating with emotionally unavailable brackets.",
-      "Establishing diplomatic relations between keys and values.",
-      "Rehabilitating questionable serialization decisions.",
-    ],
-    seo: { title: "JSON Formatter and Validator", description: "Format, validate, minify, explore and compare JSON in your browser. Big numbers stay exact; nothing is uploaded." },
+    intents: [{ pattern: /\b(format|validate|pretty ?print|beautify|minify|fix|repair|explore|inspect) (my |this |some |a )?json\b|\bjson (formatter|validator|viewer|diff)\b|\bcompare (two )?json\b/ }],
+    cooking: ["Investigating crimes against indentation."],
+    seo: {
+      title: "JSON Formatter, Validator and Diff",
+      description: "Format, validate, repair, explore and compare JSON in your browser, with every number kept exactly as written. Your payload never leaves the tab.",
+    },
     load: () => import("./json/View"),
   },
   {

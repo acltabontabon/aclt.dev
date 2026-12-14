@@ -1,25 +1,15 @@
 /// <reference lib="webworker" />
-import { format, parse, summarize } from "./core";
+import { analyze, buffers } from "./analyze";
 
 /**
- * Big documents are parsed here, off the main thread, so the page stays
- * responsive. Only the formatted text and a summary come back; the payload
- * never leaves the browser.
+ * Big payloads are read here, off the page, so typing and scrolling never
+ * wait for them. The text arrives by postMessage from the same tab and the
+ * analysis goes back the same way, its arrays handed over rather than
+ * copied. Nothing is fetched, stored or sent anywhere else.
  */
-self.onmessage = (event: MessageEvent<{ id: number; text: string; indent: string }>) => {
-  const { id, text, indent } = event.data;
-  const started = performance.now();
-  const result = parse(text);
-  if (!result.ok) {
-    self.postMessage({ id, ok: false, error: result.error, ms: performance.now() - started });
-    return;
-  }
-  self.postMessage({
-    id,
-    ok: true,
-    output: format(result.value, indent),
-    summary: summarize(result.value),
-    warnings: result.warnings.slice(0, 50),
-    ms: performance.now() - started,
-  });
+self.onmessage = (event: MessageEvent<{ id: number; text: string; plan: boolean }>) => {
+  const { id, text, plan } = event.data;
+  const analysis = analyze(text, plan);
+  const transfer = [...new Set(buffers(analysis))];
+  self.postMessage({ id, analysis }, transfer);
 };

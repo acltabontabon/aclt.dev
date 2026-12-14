@@ -12,6 +12,7 @@ import Escape from "./escape/View";
 import Codec from "./codec/View";
 import Decide from "./decide/View";
 import Focus from "./focus/View";
+import Json from "./json/View";
 import Skills from "./SkillsView";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -64,6 +65,11 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Cron, "cron", ['"0 0 * * *" --spring']],
   [Pay, "payday", []],
   [Pay, "payday", ["configure"]],
+  [Json, "json", []],
+  [Json, "json", ['{"id": 12345678901234567890, "tags": ["a", "b"]}']],
+  [Json, "json", ["minify", "[1, 2.50, {\"a\": null}]"]],
+  [Json, "json", ["{'broken': True,}"]],
+  [Json, "json", ["compare"]],
 ];
 
 it("skill views prerender and hydrate without errors or mismatches", async () => {

@@ -76,7 +76,7 @@ function crumb(pathname: string): string {
 const GiftPage = lazy(() => import("@/skills/greet/Stage"));
 
 /** Skills that are a workspace of their own: the prompt collapses while they're the latest block. */
-const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick"]);
+const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick", "json"]);
 
 const MOODS: Record<string, Expression> = {
   sudo: "brow",

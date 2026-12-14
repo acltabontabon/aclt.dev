@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /** False during prerendering and the first render; true once in the browser. */
 export function useMounted(): boolean {
@@ -89,3 +89,6 @@ export function useTween(value: number, ms = 420): number {
   }, [value, ms]);
   return shown;
 }
+
+/** useLayoutEffect in the browser, useEffect while prerendering (where layout effects can't run and React says so). */
+export const useLayoutEffectInBrowser = typeof window === "undefined" ? useEffect : useLayoutEffect;

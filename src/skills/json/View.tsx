@@ -1,504 +1,753 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { useBlock } from "@/terminal/context";
-import { Cmd, Next, P } from "@/terminal/present";
-import { pick } from "@/terminal/lib/seed";
-import type { SkillViewProps } from "../catalog";
-import { download } from "../hooks";
-import { Button, Choice, CopyButton, Note, Stats, TextField, Toolbar } from "../ui";
-import { bytes, compare, excerpt, format, parse, pathKey, preview, size, summarize, type Difference, type JsonError, type JsonNode, type Summary, type Warning } from "./core";
-import k from "../skills.module.css";
+import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useBlock, useTerminal } from "@/terminal/context";
+import { modeOf, type SkillViewProps } from "../catalog";
+import { copyText, download, useMounted } from "../hooks";
+import { useStored } from "../lib/storage";
+import { Word } from "../greet/Word";
+import { analyze, PLAN_LIMIT, type Analysis } from "./analyze";
+import { Compare } from "./Compare";
+import { Diagnosis } from "./Diagnosis";
+import { Editor, type EditorHandle, type Mark } from "./Editor";
+import { Inspector } from "./Inspector";
+import { count, size, utf8Length, type Note } from "./notes";
+import { INDENTS, detectIndent, print, type Indent } from "./print";
+import type { Plan } from "./repair";
+import { AFTER, BEFORE, BROKEN, RESPONSE } from "./samples";
+import { StrataView, type Marked } from "./Strata";
+import { Structure, type StructureHandle } from "./Structure";
+import { ARRAY, STRING, TYPE, decode, jsonPath, keyOf, nodeAt, pointer, resolvePointer, segments, type Fix, type Tape } from "./tape";
+import { remark, type Event } from "./words";
 import j from "./json.module.css";
 
-type Mode = "format" | "minify" | "validate" | "tree" | "compare";
-type Indent = "2" | "4" | "tab";
+/**
+ * JSON Rehabilitation Center: one payload, seen several ways. The source
+ * (what was pasted, editable, never rewritten without being asked), its
+ * structure (formatted, foldable, explorable), its anatomy (a cross-section
+ * drawn from the document itself) and, when there is a second payload,
+ * what changed. Paste and it is read at once; nothing has to be chosen
+ * first. Every number stays exactly as written, and the payload never
+ * leaves this tab: no network, no storage, nothing in the address bar.
+ */
 
-const INDENT: Record<Indent, string> = { "2": "  ", "4": "    ", tab: "\t" };
-/** Above this, parsing moves to a worker and live checking stops. */
-const LIVE_LIMIT = 256 * 1024;
-const HIGHLIGHT_LIMIT = 400 * 1024;
-const TREE_LIMIT = 2 * 1024 * 1024;
+type Lens = "source" | "structure" | "compare";
 
-const WORKING = [
-  "Fixing the mess someone called a payload…",
-  "Investigating crimes against indentation…",
-  "Attempting to restore structural integrity…",
-  "Searching for a missing comma and the will to live…",
-  "Negotiating with emotionally unavailable brackets…",
-];
+/** Above this the payload is read in a worker, so typing never waits. */
+const WORKER_LIMIT = 192 * 1024;
+/** Above this the source isn't coloured: plain text is what keeps it responsive. */
+const COLOR_LIMIT = 1.5 * 1024 * 1024;
+const FILE_LIMIT = 64 * 1024 * 1024;
 
-const SAMPLE = `{"id":12345678901234567890,"name":"Pancit Canton","status":"al dente","tags":["instant","emotional support"],"price":{"amount":25.50,"currency":"PHP"},"cooking":{"minutes":3,"water":"boiling","attentionRequired":false},"reviews":[{"by":"me","stars":5,"text":"Would cook again at 2 AM."}],"microservices":null}`;
+const WORDS = ["format", "pretty", "beautify", "validate", "minify", "compare", "diff", "explore", "tree", "structure", "source", "edit"];
 
-type Outcome =
-  | { state: "empty" }
-  | { state: "working" }
-  | { state: "invalid"; error: JsonError }
-  | { state: "valid"; output: string; summary: Summary; warnings: Warning[]; root?: JsonNode; ms: number };
-
-function run(text: string, indent: string, keepTree: boolean): Outcome {
-  if (!text.trim()) return { state: "empty" };
-  const started = performance.now();
-  const result = parse(text);
-  if (!result.ok) return { state: "invalid", error: result.error };
-  return {
-    state: "valid",
-    output: format(result.value, indent),
-    summary: summarize(result.value),
-    warnings: result.warnings,
-    root: keepTree ? result.value : undefined,
-    ms: performance.now() - started,
-  };
+function readArgs(args: readonly string[]): { lens: Lens | null; text: string; minify: boolean } {
+  const { mode, rest } = modeOf(args, WORDS);
+  const text = rest.trim();
+  if (mode === "compare" || mode === "diff") return { lens: "compare", text, minify: false };
+  if (mode === "validate" || mode === "source" || mode === "edit") return { lens: "source", text, minify: false };
+  if (mode === "minify") return { lens: "source", text, minify: true };
+  if (mode === "explore" || mode === "tree" || mode === "structure") return { lens: "structure", text, minify: false };
+  return { lens: null, text, minify: false };
 }
 
-/** Parses in a worker, one request at a time; the latest request wins. */
-function useWorker() {
+interface Read {
+  text: string;
+  analysis: Analysis;
+}
+
+/** Reads a payload: at once when it's small, in a worker when it's big, always the latest text. */
+function useAnalysis(text: string): { read: Read | null; busy: boolean; askPlan: () => void } {
+  const [read, setRead] = useState<Read | null>(null);
   const worker = useRef<Worker | null>(null);
   const counter = useRef(0);
-  useEffect(() => () => worker.current?.terminate(), []);
-  return useCallback((text: string, indent: string) => {
-    const id = ++counter.current;
-    if (!worker.current) worker.current = new Worker(new URL("./json.worker.ts", import.meta.url), { type: "module" });
-    const w = worker.current;
-    return new Promise<Outcome | null>((resolve) => {
-      const onMessage = (event: MessageEvent) => {
+  const previous = useRef(text.length);
+  const [planned, setPlanned] = useState<string | null>(null);
+
+  useEffect(() => {
+    const jump = Math.abs(text.length - previous.current);
+    previous.current = text.length;
+    if (!text.trim()) {
+      counter.current++;
+      setRead(null);
+      return;
+    }
+    const withPlan = text.length <= PLAN_LIMIT || planned === text;
+    const go = () => {
+      if (text.length <= WORKER_LIMIT) {
+        setRead({ text, analysis: analyze(text, withPlan) });
+        return;
+      }
+      const id = ++counter.current;
+      if (!worker.current) worker.current = new Worker(new URL("./json.worker.ts", import.meta.url), { type: "module" });
+      const w = worker.current;
+      const onMessage = (event: MessageEvent<{ id: number; analysis: Analysis }>) => {
         if (event.data.id !== id) return;
         w.removeEventListener("message", onMessage);
-        const data = event.data;
-        resolve(data.ok ? { state: "valid", output: data.output, summary: data.summary, warnings: data.warnings, ms: data.ms } : { state: "invalid", error: data.error });
+        if (id === counter.current) setRead({ text, analysis: event.data.analysis });
       };
       w.addEventListener("message", onMessage);
-      w.postMessage({ id, text, indent });
-    });
-  }, []);
-}
+      w.postMessage({ id, text, plan: withPlan });
+    };
+    // a paste is read immediately; typing, once it pauses
+    const timer = window.setTimeout(go, jump > 64 ? 0 : text.length > WORKER_LIMIT ? 320 : 110);
+    return () => window.clearTimeout(timer);
+  }, [text, planned]);
 
-/** Colours a formatted document, token by token. The text itself is untouched. */
-function Highlighted({ text, animate }: { text: string; animate: boolean }) {
-  const lines = useMemo(() => {
-    const re = /("(?:[^"\\]|\\.)*")(\s*:)?|(-?\d[\d.eE+-]*)|\b(true|false|null)\b|([{}[\],])/g;
-    return text.split("\n").map((line) => {
-      const parts: ReactNode[] = [];
-      let last = 0;
-      let m: RegExpExecArray | null;
-      re.lastIndex = 0;
-      while ((m = re.exec(line))) {
-        if (m.index > last) parts.push(line.slice(last, m.index));
-        if (m[1]) {
-          parts.push(
-            <span key={m.index} className={m[2] ? j.key : j.str}>
-              {m[1]}
-            </span>,
-          );
-          if (m[2]) parts.push(m[2]);
-        } else if (m[3]) parts.push(<span key={m.index} className={j.num}>{m[3]}</span>);
-        else if (m[4]) parts.push(<span key={m.index} className={j.lit}>{m[4]}</span>);
-        else parts.push(<span key={m.index} className={j.punct}>{m[5]}</span>);
-        last = m.index + m[0].length;
-      }
-      if (last < line.length) parts.push(line.slice(last));
-      return parts;
-    });
-  }, [text]);
-  return (
-    <code className={j.code} data-settle={animate || undefined}>
-      {lines.map((parts, i) => (
-        <span key={i} className={j.line} style={i < 60 ? ({ "--d": `${i * 14}ms`, "--x": `${((i * 37) % 9) - 4}ch` } as CSSProperties) : undefined}>
-          {parts}
-          {"\n"}
-        </span>
-      ))}
-    </code>
+  useEffect(
+    () => () => {
+      worker.current?.terminate();
+      worker.current = null;
+    },
+    [],
   );
+  const askPlan = useCallback(() => setPlanned(text), [text]);
+  return { read: text.trim() ? read : null, busy: !!text.trim() && read?.text !== text, askPlan };
 }
 
-function ErrorCard({ text, error, depth, seed }: { text: string; error: JsonError; depth: number; seed: number }) {
-  const { lines, caret } = excerpt(text, error);
-  const width = String(lines[lines.length - 1]?.number ?? 1).length;
-  return (
-    <section className={j.card} data-tone="error" aria-label="Validation error">
-      {depth >= 1 && (
-        <p className={k.muted}>
-          Your JSON has unresolved issues.{" "}
-          {depth >= 2 && pick(["Expected a comma. Received disappointment.", "Somewhere, a backend developer is responsible for this.", "The brackets are not speaking to each other."], seed)}
-        </p>
-      )}
-      <p className={j.errorMessage} role="alert">
-        Line {error.line}, column {error.column}: {error.message}
-      </p>
-      {error.hint && <p>{error.hint}</p>}
-      <pre className={j.excerpt}>
-        {lines.map((line) => `${String(line.number).padStart(width)} │ ${line.text}`).join("\n")}
-        {"\n"}
-        {" ".repeat(width)} │ {" ".repeat(Math.max(0, caret))}
-        <span className={j.caret}>^</span>
-      </pre>
-    </section>
-  );
-}
+const cleanPrefs = (raw: unknown): { indent: Indent } | undefined => {
+  const indent = (raw as { indent?: unknown })?.indent;
+  return indent === "2" || indent === "4" || indent === "tab" ? { indent } : undefined;
+};
 
-function TreeView({ root }: { root: JsonNode }) {
-  const [open, setOpen] = useState<Map<string, boolean>>(new Map());
-  const [limits, setLimits] = useState<Map<string, number>>(new Map());
-  const [selected, setSelected] = useState("$");
-  const [query, setQuery] = useState("");
-
-  const index = useMemo(() => {
-    const map = new Map<string, { node: JsonNode; parents: string[] }>();
-    const stack: [JsonNode, string, string[]][] = [[root, "$", []]];
-    while (stack.length > 0 && map.size < 200_000) {
-      const [node, path, parents] = stack.pop()!;
-      map.set(path, { node, parents });
-      if (node.kind === "object") for (const m of node.members) stack.push([m.value, pathKey(path, m.key), [...parents, path]]);
-      else if (node.kind === "array") node.items.forEach((item, i) => stack.push([item, `${path}[${i}]`, [...parents, path]]));
+function searchNodes(tape: Tape, text: string, query: string, limit = 2000): number[] {
+  const q = query.toLowerCase();
+  const out: number[] = [];
+  for (let k = 0; k < tape.count && out.length < limit; k++) {
+    const key = keyOf(tape, text, k);
+    if (key !== null && key.toLowerCase().includes(q)) {
+      out.push(k);
+      continue;
     }
-    return map;
-  }, [root]);
-
-  const hits = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (q.length < 1) return [];
-    const found: string[] = [];
-    for (const [path, { node }] of index) {
-      const leaf = node.kind !== "object" && node.kind !== "array" ? preview(node, 200).toLowerCase() : "";
-      const key = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
-      if (leaf.includes(q) || key.includes(q)) found.push(path);
-      if (found.length >= 200) break;
-    }
-    return found.sort();
-  }, [index, query]);
-
-  const isOpen = (path: string, depth: number) => open.get(path) ?? depth < 2;
-  const reveal = (path: string) => {
-    const entry = index.get(path);
-    if (!entry) return;
-    setOpen((current) => {
-      const next = new Map(current);
-      for (const parent of entry.parents) next.set(parent, true);
-      return next;
-    });
-    setSelected(path);
-  };
-
-  const render = (node: JsonNode, label: ReactNode, path: string, depth: number): ReactNode => {
-    const container = node.kind === "object" || node.kind === "array";
-    const expanded = container && isOpen(path, depth);
-    const children: [ReactNode, JsonNode, string][] =
-      node.kind === "object"
-        ? node.members.map((m) => [<span className={j.key}>{m.keyRaw}</span>, m.value, pathKey(path, m.key)])
-        : node.kind === "array"
-          ? node.items.map((item, i) => [<span className={k.muted}>{i}</span>, item, `${path}[${i}]`])
-          : [];
-    const limit = limits.get(path) ?? 200;
-    return (
-      <li key={path} role="treeitem" aria-expanded={container ? expanded : undefined} aria-selected={selected === path}>
-        <div className={j.node} data-selected={selected === path || undefined}>
-          {container ? (
-            <button type="button" className={j.twist} onClick={() => setOpen((m) => new Map(m).set(path, !expanded))} aria-label={expanded ? "Collapse" : "Expand"}>
-              {expanded ? "▾" : "▸"}
-            </button>
-          ) : (
-            <span className={j.twist} aria-hidden="true">
-              {" "}
-            </span>
-          )}
-          <button type="button" className={j.nodeLabel} onClick={() => setSelected(path)}>
-            {label}
-            <span className={k.muted}>: </span>
-            <span className={node.kind === "string" ? j.str : node.kind === "number" ? j.num : container ? k.muted : j.lit}>{preview(node)}</span>
-          </button>
-        </div>
-        {expanded && children.length > 0 && (
-          <ul role="group" className={j.children}>
-            {children.slice(0, limit).map(([childLabel, child, childPath]) => render(child, childLabel, childPath, depth + 1))}
-            {children.length > limit && (
-              <li>
-                <button type="button" className={j.more} onClick={() => setLimits((m) => new Map(m).set(path, limit + 500))}>
-                  … {children.length - limit} more
-                </button>
-              </li>
-            )}
-          </ul>
-        )}
-      </li>
-    );
-  };
-
-  const current = index.get(selected)?.node ?? root;
-  const accessor = selected.replace(/^\$/, "data");
-  return (
-    <div className={j.treeWrap}>
-      <TextField label="Search keys and values" value={query} onChange={setQuery} placeholder="currency" />
-      {query && (
-        <p className={k.muted}>
-          {hits.length === 0 ? "No matches." : `${hits.length}${hits.length >= 200 ? "+" : ""} match${hits.length === 1 ? "" : "es"}:`}{" "}
-          {hits.slice(0, 12).map((path) => (
-            <button key={path} type="button" className={j.hit} onClick={() => reveal(path)}>
-              {path}
-            </button>
-          ))}
-        </p>
-      )}
-      <div className={j.split}>
-        <ul role="tree" aria-label="Document tree" className={j.tree}>
-          {render(root, <span className={k.muted}>$</span>, "$", 0)}
-        </ul>
-        <aside className={j.inspector} aria-label="Selected node">
-          <p className={k.label}>path</p>
-          <p className={j.path}>{selected}</p>
-          <Stats rows={[["type", current.kind], ["accessor", accessor]]} />
-          <pre className={j.inspect}>{format(current, "  ").slice(0, 4000)}</pre>
-          <Toolbar>
-            <CopyButton text={selected} label="copy path" />
-            <CopyButton text={format(current, "  ")} label="copy value" />
-          </Toolbar>
-        </aside>
-      </div>
-    </div>
-  );
-}
-
-function DiffList({ diff }: { diff: Difference[] }) {
-  if (diff.length === 0) return <Note tone="ok">No differences. Structurally identical, if not emotionally.</Note>;
-  const sign = { added: "+", removed: "−", changed: "~", retyped: "≠", rewritten: "=" } as const;
-  return (
-    <ul className={j.diff}>
-      {diff.map((d, i) => (
-        <li key={i} data-op={d.op}>
-          <span className={j.sign} aria-hidden="true">
-            {sign[d.op]}
-          </span>
-          <span className="visually-hidden">{d.op} </span>
-          <span className={j.path}>{d.path}</span>{" "}
-          {d.op === "added" && <span className={j.after}>{d.after}</span>}
-          {d.op === "removed" && <span className={j.before}>{d.before}</span>}
-          {(d.op === "changed" || d.op === "retyped" || d.op === "rewritten") && (
-            <>
-              <span className={j.before}>{d.before}</span> <span className={k.muted}>→</span> <span className={j.after}>{d.after}</span>
-              {d.op === "rewritten" && <span className={k.muted}> (same value, written differently)</span>}
-              {d.op === "retyped" && <span className={k.muted}> (type changed)</span>}
-            </>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
+    const kind = tape.kind[k];
+    if (kind <= ARRAY) continue;
+    const value = kind === STRING ? decode(text, tape.start[k], tape.end[k]) : text.slice(tape.start[k], tape.end[k]);
+    if (value.toLowerCase().includes(q)) out.push(k);
+  }
+  return out;
 }
 
 export default function JsonView({ args }: SkillViewProps) {
-  const { block, depth } = useBlock();
-  const raw = (args[0] ?? "").trim();
-  const initial = useMemo(() => {
-    const word = /^(format|validate|minify|compare|tree)\b/i.exec(raw)?.[1]?.toLowerCase() as Mode | undefined;
-    let rest = word ? raw.slice(word.length).trim() : raw;
-    const indentFlag = /--indent[= ]?(2|4|tab)\b/.exec(rest);
-    if (indentFlag) rest = rest.replace(indentFlag[0], "").trim();
-    return { mode: word ?? "format", text: rest, indent: (indentFlag?.[1] ?? "2") as Indent };
-  }, [raw]);
-
-  const [mode, setMode] = useState<Mode>(initial.mode);
-  const [indent, setIndent] = useState<Indent>(initial.indent);
-  const [text, setText] = useState(initial.text);
+  const { depth } = useBlock();
+  const { run } = useTerminal();
+  const start = useMemo(() => readArgs(args), [args]);
+  const [prefs, setPrefs] = useStored<{ indent: Indent }>("act.json", { indent: "2" }, cleanPrefs);
+  const indent = prefs.indent;
+  const [text, setText] = useState(start.text);
   const [other, setOther] = useState("");
-  const [outcome, setOutcome] = useState<Outcome>({ state: "empty" });
-  const [fresh, setFresh] = useState(false);
-  const [diff, setDiff] = useState<{ diff: Difference[] } | { error: string } | null>(null);
-  const viaWorker = useWorker();
-  const big = text.length > LIVE_LIMIT;
+  const [lens, setLens] = useState<Lens>(start.lens ?? "source");
+  const [epoch, setEpoch] = useState(0);
+  const [selection, setSelection] = useState<string>("");
+  const [hovered, setHovered] = useState(-1);
+  const [query, setQuery] = useState("");
+  const [hitIndex, setHitIndex] = useState(-1);
+  const [view, setView] = useState<[number, number] | null>(null);
+  const [event, setEvent] = useState<{ kind: Event; text: string } | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const autoLens = useRef(start.lens === null && !!start.text);
+  const pendingMinify = useRef(start.minify);
 
-  const process = useCallback(
-    async (input: string) => {
-      const ind = mode === "minify" ? "" : INDENT[indent];
-      if (input.length > LIVE_LIMIT) {
-        setOutcome({ state: "working" });
-        const result = await viaWorker(input, ind);
-        if (result) setOutcome(result);
-      } else {
-        setOutcome(run(input, ind, mode === "tree" && input.length <= TREE_LIMIT));
-      }
-      setFresh(true);
+  const mounted = useMounted();
+  // the empty workspace shows a real anatomy: the specimen's, labelled as such
+  const specimen = useMemo(() => (mounted ? analyze(RESPONSE) : null), [mounted]);
+  const editor = useRef<EditorHandle>(null);
+  const structure = useRef<StructureHandle>(null);
+  const finder = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const pending = useRef<(() => void) | null>(null);
+
+  const A = useAnalysis(text);
+  const B = useAnalysis(lens === "compare" ? other : "");
+  const read = A.read;
+  const analysis = read?.analysis ?? null;
+  const tape = analysis?.tape ?? null;
+  const atext = read?.text ?? "";
+  const current = !!read && read.text === text;
+
+  // the selected value, kept by its JSON Pointer so it survives edits
+  const selected = useMemo(() => (tape && tape.count ? Math.max(0, resolvePointer(tape, atext, selection)) : -1), [tape, atext, selection]);
+  const select = useCallback(
+    (node: number) => {
+      if (!tape || node < 0) return;
+      setSelection(pointer(segments(tape, atext, node)));
     },
-    [mode, indent, viaWorker],
+    [tape, atext],
   );
 
-  // check as you type, for anything small enough to do instantly
+  // a document pasted into an empty workspace opens in the structure lens
   useEffect(() => {
-    if (big || mode === "compare") return;
-    const timer = window.setTimeout(() => void process(text), text === initial.text ? 0 : 250);
-    return () => window.clearTimeout(timer);
-  }, [text, big, mode, process, initial.text]);
+    if (!analysis || !current) return;
+    if (pendingMinify.current && analysis.ok) {
+      pendingMinify.current = false;
+      autoLens.current = false;
+      const minified = print(analysis.tape, atext, "");
+      if (minified !== atext) {
+        setText(minified);
+        setEvent({ kind: "minified", text: minified });
+      }
+      return;
+    }
+    if (autoLens.current) {
+      autoLens.current = false;
+      if (analysis.ok && lens === "source") setLens("structure");
+    }
+  }, [analysis, current, atext, lens]);
 
-  // a big tree needs the document on this thread
-  const treeRoot = useMemo(() => {
-    if (mode !== "tree" || outcome.state !== "valid") return undefined;
-    if (outcome.root) return outcome.root;
-    if (text.length > TREE_LIMIT) return undefined;
-    const result = parse(text);
-    return result.ok ? result.value : undefined;
-  }, [mode, outcome, text]);
-
+  // run what was waiting for the source editor to be on screen
   useEffect(() => {
-    if (!fresh) return;
-    const timer = window.setTimeout(() => setFresh(false), 1400);
-    return () => window.clearTimeout(timer);
-  }, [fresh]);
-
-  const runCompare = () => {
-    const a = parse(text);
-    const b = parse(other);
-    if (!a.ok) return setDiff({ error: `Left document, line ${a.error.line}, column ${a.error.column}: ${a.error.message}` });
-    if (!b.ok) return setDiff({ error: `Right document, line ${b.error.line}, column ${b.error.column}: ${b.error.message}` });
-    setDiff({ diff: compare(a.value, b.value) });
-  };
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      if (mode === "compare") runCompare();
-      else void process(text);
+    if (lens === "source" && pending.current && editor.current) {
+      const task = pending.current;
+      pending.current = null;
+      task();
+    }
+  });
+  const inSource = (task: () => void) => {
+    if (lens === "source" && editor.current) task();
+    else {
+      pending.current = task;
+      setLens("source");
     }
   };
 
-  const output = outcome.state === "valid" ? outcome.output : "";
-  const inBytes = useMemo(() => bytes(text), [text]);
-  const outBytes = useMemo(() => bytes(output), [output]);
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
+  /* ───────── operations ───────── */
+
+  const transform = (kind: "formatted" | "minified") => {
+    if (!analysis?.ok || !current) return;
+    const next = print(analysis.tape, atext, kind === "formatted" ? INDENTS[indent] : "");
+    if (next === text) {
+      setMessage(kind === "formatted" ? "Already formatted that way." : "Already minified.");
+      return;
+    }
+    inSource(() => {
+      editor.current?.replace(next);
+      setEvent({ kind, text: next });
+    });
+  };
+
+  const copy = async (minified: boolean) => {
+    if (!analysis?.ok || !current) return;
+    const out = print(analysis.tape, atext, minified ? "" : INDENTS[indent]);
+    if (await copyText(out)) setMessage(minified ? `Copied, minified: ${size(utf8Length(out))}.` : `Copied, formatted with ${indent === "tab" ? "tabs" : `${indent} spaces`}.`);
+    else setMessage("The clipboard said no. Select the text and copy it instead.");
+  };
+
+  const clear = () => {
+    setText("");
+    setOther("");
+    setSelection("");
+    setQuery("");
+    setHovered(-1);
+    setView(null);
+    setEpoch((e) => e + 1); // a fresh editor: the old one's undo history goes with it
+    setEvent({ kind: "cleared", text: "" });
+    if (lens === "structure") setLens("source");
+  };
+
+  const fix = (f: Fix) => inSource(() => {
+    editor.current?.edit(f.edits);
+    setEvent({ kind: "fixed", text: "" });
+  });
+  const treat = (p: Plan) => {
+    if (!p.text) return;
+    const repaired = p.text;
+    inSource(() => {
+      editor.current?.replace(repaired);
+      setEvent({ kind: p.steps.some((s) => s.guess) ? "repaired-guessing" : "repaired", text: repaired });
+    });
+  };
+  const undo = () => inSource(() => {
+    editor.current?.undo();
+    setEvent(null);
+  });
+  const showSource = (from: number, to: number) => inSource(() => editor.current?.select(from, to));
+  const showNode = (node: number) => {
+    if (!tape) return;
+    select(node);
+    if (lens === "structure") structure.current?.reveal(node);
+    else showSource(tape.key[node] >= 0 ? tape.key[node] : tape.start[node], tape.end[node]);
+  };
+  const showNote = (note: Note) => {
+    select(note.node);
+    if (lens === "structure") structure.current?.reveal(note.node);
+    else if (tape) showSource(tape.start[note.node], tape.end[note.node]);
+  };
+
+  const load = (payload: string, then?: Lens) => {
+    autoLens.current = then === undefined;
+    setText(payload);
+    setSelection("");
+    setEvent(null);
+    if (then) setLens(then);
+  };
+
+  /* ───────── search ───────── */
+
+  const [found, setFound] = useState<{ query: string; tape: Tape | null; nodes: number[] }>({ query: "", tape: null, nodes: [] });
+  const hits = found.nodes;
+  useEffect(() => {
+    if (!tape || !query.trim() || lens !== "structure") {
+      setFound({ query: "", tape: null, nodes: [] });
+      return;
+    }
+    const q = query.trim();
+    const timer = window.setTimeout(() => setFound({ query: q, tape, nodes: searchNodes(tape, atext, q) }), tape.count > 50_000 ? 200 : 60);
+    return () => window.clearTimeout(timer);
+  }, [tape, atext, query, lens]);
+  useEffect(() => setHitIndex(-1), [hits]);
+  const hitSet = useMemo(() => (hits.length ? new Set(hits) : null), [hits]);
+
+  const step = (forward: boolean) => {
+    const q = query.trim();
+    if (!q) return;
+    if (lens === "structure") {
+      if (!tape) return;
+      // Enter before the search has caught up: search now
+      const fresh = found.query === q && found.tape === tape;
+      const nodes = fresh ? hits : searchNodes(tape, atext, q);
+      if (!fresh) setFound({ query: q, tape, nodes });
+      if (!nodes.length) return;
+      const k = fresh ? (((hitIndex + (forward ? 1 : -1)) % nodes.length) + nodes.length) % nodes.length : forward ? 0 : nodes.length - 1;
+      window.setTimeout(() => setHitIndex(k));
+      select(nodes[k]);
+      structure.current?.reveal(nodes[k]);
+    } else if (lens === "source") {
+      const el = editor.current?.element();
+      if (!el) return;
+      const lower = text.toLowerCase();
+      const needle = q.toLowerCase();
+      const at = forward ? lower.indexOf(needle, el.selectionEnd) : lower.lastIndexOf(needle, Math.max(0, el.selectionStart - 1));
+      const found = at >= 0 ? at : forward ? lower.indexOf(needle) : lower.lastIndexOf(needle);
+      if (found >= 0) editor.current?.select(found, found + q.length, false);
+    }
+  };
+
+  /* ───────── keys ───────── */
+
+  const lensKeys: Record<string, Lens> = { Digit1: "source", Digit2: "structure", Digit3: "compare" };
+  const onKeyDown = (e: KeyboardEvent) => {
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key === "Enter") {
+      e.preventDefault();
+      transform(e.shiftKey ? "minified" : "formatted");
+    } else if (e.altKey && !mod && e.code === "KeyC") {
+      e.preventDefault();
+      void copy(e.shiftKey);
+    } else if (e.altKey && !mod && lensKeys[e.code]) {
+      e.preventDefault();
+      setLens(lensKeys[e.code]);
+    } else if (mod && !e.shiftKey && e.key.toLowerCase() === "f" && lens !== "compare") {
+      e.preventDefault();
+      finder.current?.focus();
+      finder.current?.select();
+    }
+  };
+  const onStructureKey = (e: KeyboardEvent) => {
+    if (e.key === "/" && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      finder.current?.focus();
+      return true;
+    }
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && selected >= 0 && tape && (e.key === "c" || e.key === "p")) {
+      e.preventDefault();
+      const segs = segments(tape, atext, selected);
+      const kind = tape.kind[selected];
+      const value = e.key === "p" ? pointer(segs) : kind === STRING ? decode(atext, tape.start[selected], tape.end[selected]) : kind <= ARRAY ? print(tape, atext, INDENTS[indent], selected) : atext.slice(tape.start[selected], tape.end[selected]);
+      void copyText(value).then((ok) => ok && setMessage(e.key === "p" ? `Copied ${pointer(segs) || "the root's pointer (empty)"}.` : "Copied the value."));
+      return true;
+    }
+    return false;
+  };
+
+  /* ───────── paste and drop ───────── */
+
+  const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    if (!e.currentTarget.value.trim() || e.currentTarget.selectionStart === 0 && e.currentTarget.selectionEnd === e.currentTarget.value.length) {
+      autoLens.current = true;
+      setSelection("");
+    }
+  };
+  const onDrop = async (e: DragEvent) => {
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    e.preventDefault();
+    if (file.size > FILE_LIMIT) {
+      setMessage(`That file is ${size(file.size)}. This tab takes up to ${size(FILE_LIMIT)}.`);
+      return;
+    }
+    const content = await file.text();
+    if (lens === "compare" && (e.target as HTMLElement).closest("[data-side='b']")) setOther(content);
+    else load(content, lens === "compare" ? "compare" : undefined);
+  };
+
+  /* ───────── what to draw ───────── */
+
+  const notes = useMemo(() => new Map((analysis?.notes ?? []).map((n) => [n.node, n])), [analysis]);
+  const marks = useMemo<Mark[]>(() => {
+    if (!analysis || !current) return [];
+    const out: Mark[] = [];
+    if (analysis.error && analysis.error.code !== "empty") {
+      const e = analysis.error;
+      out.push({ from: e.at, to: Math.max(e.to, e.at + 1), className: j.markError, message: e.message, tone: "error" });
+      if (e.related !== undefined && e.related < text.length) out.push({ from: e.related, to: e.related + 1, className: j.markRelated });
+      // what the treatment plan found further on, quieter: it assumes the earlier repairs
+      for (const s of analysis.plan?.steps.slice(1, 60) ?? []) out.push({ from: s.at, to: Math.max(s.to, s.at + 1), className: j.markLater, message: s.message, tone: "quiet" });
+      if (analysis.plan?.stuck && analysis.plan.steps.length) out.push({ from: analysis.plan.stuck.at, to: Math.max(analysis.plan.stuck.to, analysis.plan.stuck.at + 1), className: j.markLater, message: analysis.plan.stuck.message, tone: "quiet" });
+    }
+    for (const n of analysis.notes.slice(0, 400)) {
+      const k = n.node;
+      const from = n.code === "duplicate-key" ? analysis.tape.key[k] : analysis.tape.start[k];
+      const to = n.code === "duplicate-key" ? analysis.tape.keyEnd[k] : analysis.tape.end[k];
+      out.push({ from, to, className: j.markNote, message: n.code === "duplicate-key" ? "repeated key" : `JSON.parse → ${n.js}`, tone: "note" });
+    }
+    // the value at the caret: its brackets
+    if (selected >= 0 && analysis.tape.kind[selected] <= ARRAY) {
+      out.push({ from: analysis.tape.start[selected], to: analysis.tape.start[selected] + 1, className: j.markPair });
+      if (analysis.tape.end[selected] > analysis.tape.start[selected] + 1) out.push({ from: analysis.tape.end[selected] - 1, to: analysis.tape.end[selected], className: j.markPair });
+    }
+    return out;
+  }, [analysis, current, selected, text.length]);
+
+  const scope = analysis && current && selected > 0 ? { from: analysis.tape.key[selected] >= 0 ? analysis.tape.key[selected] : analysis.tape.start[selected], to: analysis.tape.end[selected] } : null;
+
+  const onCaret = useCallback(
+    (offset: number) => {
+      if (!tape || !current) return;
+      const node = nodeAt(tape, offset);
+      if (node >= 0) setSelection(pointer(segments(tape, atext, node)));
+    },
+    [tape, atext, current],
+  );
+
+  const onSourceView = useCallback(
+    (from: number, to: number) => {
+      if (!tape || !tape.count || !analysis) return;
+      const total = atext.length || 1;
+      if (from <= 0 && to >= atext.length) return setView(null);
+      const a = nodeAt(tape, from);
+      const b = nodeAt(tape, to);
+      const s = analysis.strata;
+      setView([a >= 0 ? s.kx[a] : (from / total) * s.extent, b >= 0 ? s.x1[b] : (to / total) * s.extent]);
+    },
+    [tape, atext, analysis],
+  );
+  const onStructureView = useCallback(
+    (first: number, last: number) => {
+      if (!analysis) return;
+      const s = analysis.strata;
+      setView(first <= 0 && last >= analysis.tape.count - 1 ? null : [s.kx[first], s.x1[last]]);
+    },
+    [analysis],
+  );
+  useEffect(() => setView(null), [lens, tape]);
+
+  const strataMarks = useMemo<Marked[]>(() => hits.slice(0, 2000).map((node) => ({ node, op: "hit" as const })), [hits]);
+  const remarkText = depth >= 1 ? remark(current ? analysis : null, event && (event.kind === "cleared" ? !text : event.text === text || event.kind === "fixed") ? event.kind : null) : null;
+
+  const hover = hovered >= 0 && tape && hovered < tape.count ? hovered : -1;
+  const f = analysis?.fingerprint;
+
+  const empty: ReactNode = (
+    <div className={j.emptyState}>
+      <p>Paste a payload, drop a .json file, or start typing.</p>
+      <p className={j.dim}>
+        Or admit a specimen:{" "}
+        <button type="button" className={j.act} onClick={() => load(RESPONSE)}>
+          an API response
+        </button>
+        <span aria-hidden="true"> · </span>
+        <button type="button" className={j.act} onClick={() => load(BROKEN, "source")}>
+          something broken
+        </button>
+        <span aria-hidden="true"> · </span>
+        <button
+          type="button"
+          className={j.act}
+          onClick={() => {
+            load(BEFORE, "compare");
+            setOther(AFTER);
+          }}
+        >
+          two versions of an order
+        </button>
+      </p>
+    </div>
+  );
+
+  const valid = !!analysis?.ok && current;
 
   return (
-    <>
-      <div>
-        <p className={k.banner}>JSON REHABILITATION CENTER</p>
-        <p className={k.muted}>
-          Format, validate, minify, explore and compare. Numbers stay exactly as written. Nothing you paste leaves this tab or is saved.
-        </p>
-      </div>
+    <div
+      ref={root}
+      className={j.workbench}
+      data-keys
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes("Files")) {
+          e.preventDefault();
+          setDragging(true);
+        }
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false);
+      }}
+      onDrop={onDrop}
+      data-dragging={dragging || undefined}
+    >
+      <header className={j.head}>
+        <p className={j.banner}>JSON Rehabilitation Center</p>
+        <p className={j.privacy}>Your payload never leaves this tab.</p>
+      </header>
 
-      <div className={j.controls}>
-        <Choice
-          label="treatment"
-          value={mode}
-          onChange={(m) => {
-            setMode(m);
-            setDiff(null);
-          }}
-          options={[
-            { value: "format", label: "format" },
-            { value: "validate", label: "validate" },
-            { value: "minify", label: "minify" },
-            { value: "tree", label: "explore" },
-            { value: "compare", label: "compare" },
-          ]}
-          compact
+      {lens !== "compare" && (
+        <Diagnosis
+          analysis={current ? analysis : null}
+          text={atext}
+          busy={A.busy}
+          bytes={text.length}
+          remark={remarkText}
+          canUndo={!!event && event.kind !== "cleared" && (event.text === text || event.kind === "fixed")}
+          onUndo={undo}
+          onFix={fix}
+          onPlan={treat}
+          onShow={showSource}
+          onNote={showNote}
+          onPlanAsked={A.askPlan}
         />
-        {(mode === "format" || mode === "tree") && (
-          <Choice
-            label="indent"
-            value={indent}
-            onChange={setIndent}
-            compact
-            options={[
-              { value: "2", label: "2 spaces" },
-              { value: "4", label: "4 spaces" },
-              { value: "tab", label: "tabs" },
-            ]}
-          />
-        )}
-      </div>
-
-      <div className={mode === "compare" ? k.split : undefined} onKeyDown={onKeyDown}>
-        <TextField label={mode === "compare" ? "before" : "payload"} value={text} onChange={setText} multiline rows={mode === "compare" ? 10 : 8} wrap={false} placeholder='{"paste": "here"}' hint={depth >= 1 ? `${size(inBytes)}${big ? " · large: checked on request, in the background" : ""} · ⌘/Ctrl+Enter to run` : undefined} />
-        {mode === "compare" && <TextField label="after" value={other} onChange={setOther} multiline rows={10} wrap={false} placeholder='{"paste": "the other one"}' />}
-      </div>
-
-      <Toolbar>
-        {mode === "compare" ? (
-          <Button primary onClick={runCompare} disabled={!text.trim() || !other.trim()}>
-            compare
-          </Button>
-        ) : (
-          <Button primary onClick={() => void process(text)} disabled={!text.trim()}>
-            rehabilitate
-          </Button>
-        )}
-        {!text && (
-          <Button onClick={() => setText(SAMPLE)}>
-            try a sample
-          </Button>
-        )}
-        {text && <Button onClick={() => (setText(""), setOther(""), setOutcome({ state: "empty" }), setDiff(null))}>clear</Button>}
-      </Toolbar>
-
-      {mode === "compare" ? (
-        diff && ("error" in diff ? <Note tone="error">{diff.error}</Note> : <DiffList diff={diff.diff} />)
-      ) : outcome.state === "working" ? (
-        <p className={k.flavor}>{pick(WORKING, block.seed)}</p>
-      ) : outcome.state === "invalid" ? (
-        <ErrorCard text={text} error={outcome.error} depth={depth} seed={block.seed} />
-      ) : outcome.state === "valid" ? (
-        <>
-          <section className={j.card} data-tone="ok" aria-label="Result">
-            {depth >= 1 ? (
-              <>
-                <p className={k.banner}>REHABILITATION SUCCESSFUL</p>
-                <Stats
-                  rows={[
-                    ["Structural integrity", "Restored"],
-                    ["Indentation", mode === "minify" ? "Removed, on request" : "Civilized"],
-                    depth >= 3 && ["Emotional damage", "Unknown"],
-                    ["Size", `${size(inBytes)} → ${size(outBytes)}`],
-                    depth >= 2 && ["Nodes", outcome.summary.nodes.toLocaleString("en")],
-                    depth >= 2 && ["Deepest nesting", outcome.summary.depth],
-                    depth >= 2 && ["Parsed in", `${outcome.ms.toFixed(1)} ms`],
-                  ]}
-                />
-                {depth >= 2 && <p className={k.muted}>Your payload has been reintegrated into functioning society.</p>}
-              </>
-            ) : (
-              <p className={j.okLine}>Valid JSON. {size(inBytes)} → {size(outBytes)}.</p>
-            )}
-          </section>
-          {outcome.warnings.length > 0 && (
-            <div>
-              {outcome.warnings.slice(0, depth >= 2 ? 20 : 5).map((w, i) => (
-                <Note key={i} tone="warn">
-                  <span className={j.path}>{w.path}</span> {w.message}
-                </Note>
-              ))}
-            </div>
-          )}
-          {mode === "tree" ? (
-            treeRoot ? (
-              <TreeView root={treeRoot} />
-            ) : (
-              <Note tone="warn">This document is too large to explore as a tree here. Format it instead.</Note>
-            )
-          ) : mode !== "validate" ? (
-            <div className={j.output}>
-              <Toolbar label="Output">
-                <CopyButton text={output} label="copy" />
-                <Button onClick={() => download("rehabilitated.json", output, "application/json")}>download</Button>
-                <span className={k.muted}>
-                  {output.split("\n").length.toLocaleString("en")} lines · {size(outBytes)}
-                </span>
-              </Toolbar>
-              <pre className={j.pre} tabIndex={0} aria-label="Formatted JSON">
-                {output.length <= HIGHLIGHT_LIMIT ? <Highlighted text={output} animate={fresh && depth >= 1} /> : output}
-              </pre>
-            </div>
-          ) : null}
-        </>
-      ) : (
-        depth >= 1 && <P dim>Paste something. The center accepts all payloads, regardless of their past.</P>
       )}
 
-      <Next>
-        <Cmd chip to="/codec jwt">
-          decode a JWT
-        </Cmd>
-        <Cmd chip to="/diff">
-          diff plain text
-        </Cmd>
-        <Cmd chip to="/codec base64">
-          base64
-        </Cmd>
-      </Next>
-    </>
+      {lens !== "compare" && (
+        <figure className={j.anatomy}>
+          {analysis && tape && tape.count > 0 ? (
+            <StrataView
+              tape={tape}
+              layout={analysis.strata}
+              height={Math.min(88, Math.max(30, (tape.maxDepth + 1) * 13))}
+              selected={selected}
+              view={view}
+              marks={strataMarks}
+              fracture={!analysis.ok}
+              onPick={showNode}
+              onHover={setHovered}
+              label={`The anatomy of the payload: ${count(tape.count, "value")} by depth, each as wide as its size${analysis.ok ? "" : `, up to where it stops being valid`}.`}
+            />
+          ) : specimen && !text ? (
+            <div className={j.specimen} onClick={() => load(RESPONSE)} title="Admit the specimen">
+              <StrataView tape={specimen.tape} layout={specimen.strata} height={Math.min(88, (specimen.tape.maxDepth + 1) * 13)} label="The anatomy of a specimen API response" />
+            </div>
+          ) : (
+            <div className={j.strataEmpty} aria-hidden="true">
+              <span />
+            </div>
+          )}
+          <figcaption className={j.caption}>
+            {hover >= 0 && tape ? (
+              <span className={j.reading}>
+                <span className={j.path}>{jsonPath(segments(tape, atext, hover))}</span>
+                <span className={j.dim}>
+                  {" "}
+                  {TYPE[tape.kind[hover]]}
+                  {tape.kind[hover] <= ARRAY ? ` · ${count(tape.size[hover], tape.kind[hover] === 0 ? "key" : "item")}` : ""}
+                </span>
+              </span>
+            ) : f && valid ? (
+              <span className={j.legend}>
+                <span data-type="string" data-zero={!f.strings || undefined}>{count(f.strings, "string")}</span>
+                <span data-type="number" data-zero={!f.numbers || undefined}>{count(f.numbers, "number")}</span>
+                <span data-type="boolean" data-zero={!f.booleans || undefined}>{count(f.booleans, "boolean")}</span>
+                <span data-type="null" data-zero={!f.nulls || undefined}>{count(f.nulls, "null", "nulls")}</span>
+                <span className={j.dim}>
+                  {count(f.objects, "object")} · {count(f.arrays, "array")} · {count(f.properties, "property", "properties")} · depth {f.depth}
+                </span>
+              </span>
+            ) : analysis && !analysis.ok && current ? (
+              <span className={j.dim}>Read up to the fracture; everything after it is unexamined.</span>
+            ) : (
+              <span className={j.dim}>
+                The anatomy of a specimen API response: every value by depth, as wide as its bytes. Yours appears here.
+              </span>
+            )}
+          </figcaption>
+        </figure>
+      )}
+
+      <div className={j.toolbar}>
+        <div className={j.lenses} role="tablist" aria-label="Lenses">
+          {(["source", "structure", "compare"] as const).map((l, k) => (
+            <button
+              key={l}
+              type="button"
+              role="tab"
+              aria-selected={lens === l}
+              className={j.lensTab}
+              disabled={l === "structure" && !valid && lens !== "structure"}
+              title={l === "structure" && !valid ? "Opens once the payload is valid" : undefined}
+              onClick={() => setLens(l)}
+              aria-keyshortcuts={`Alt+${k + 1}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        {lens !== "compare" && (
+          <div className={j.tools}>
+            <label className={j.find}>
+              <span className="visually-hidden">Find</span>
+              <input
+                ref={finder}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    step(!e.shiftKey);
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setQuery("");
+                    if (lens === "structure") structure.current?.focus();
+                    else editor.current?.focus();
+                  }
+                }}
+                placeholder={lens === "structure" ? "find a key or value" : "find"}
+                spellCheck={false}
+                aria-label={lens === "structure" ? "Find a key or value" : "Find in the source"}
+              />
+              {query && lens === "structure" && <span className={j.dim}>{hits.length ? `${hitIndex >= 0 ? `${hitIndex + 1}/` : ""}${hits.length}${hits.length >= 2000 ? "+" : ""}` : "none"}</span>}
+            </label>
+            <span className={j.ops} data-idle={!valid || undefined}>
+              <button type="button" className={j.act} disabled={!valid} onClick={() => transform("formatted")} title="Rewrite the source, formatted (⌘/Ctrl+Enter). Undoable.">
+                format
+              </button>
+              <span className={j.dim}>with</span>
+              <Word
+                value={indent}
+                shown={indent === "tab" ? "tabs" : `${indent} spaces`}
+                label="Indentation"
+                options={[
+                  { id: "2", label: "2 spaces" },
+                  { id: "4", label: "4 spaces" },
+                  { id: "tab", label: "tabs" },
+                ]}
+                onChoose={(id) => setPrefs({ indent: id })}
+              />
+              <button type="button" className={j.act} disabled={!valid} onClick={() => transform("minified")} title="Rewrite the source, minified (⌘/Ctrl+Shift+Enter). Undoable.">
+                minify
+              </button>
+              <span className={j.sep} aria-hidden="true" />
+              <span className={j.dim}>copy</span>
+              <button type="button" className={j.act} disabled={!valid} onClick={() => void copy(false)} title="Copy it formatted (Alt+C)">
+                formatted
+              </button>
+              <button type="button" className={j.act} disabled={!valid} onClick={() => void copy(true)} title="Copy it minified (Alt+Shift+C)">
+                minified
+              </button>
+              <button type="button" className={j.act} disabled={!valid} onClick={() => analysis && download("rehabilitated.json", print(analysis.tape, atext, INDENTS[indent]), "application/json")} title="Save it formatted, as a file">
+                save
+              </button>
+              <span className={j.sep} aria-hidden="true" />
+              <button type="button" className={j.act} disabled={!text && !other} onClick={clear} title="Clear the workspace, its history and every view of it">
+                clear
+              </button>
+            </span>
+          </div>
+        )}
+        {lens === "compare" && (
+          <div className={j.tools}>
+            <button type="button" className={j.act} disabled={!text && !other} onClick={clear}>
+              clear both
+            </button>
+          </div>
+        )}
+      </div>
+
+      {message && (
+        <p className={j.toast} role="status">
+          {message}
+        </p>
+      )}
+
+      <div className={j.stage}>
+        {lens === "source" && (
+          <Editor
+            key={epoch}
+            ref={editor}
+            value={text}
+            onChange={setText}
+            label="The payload"
+            marks={marks}
+            scope={scope}
+            find={query.trim()}
+            indentUnit={INDENTS[(tape && detectIndent(atext)) || indent]}
+            plain={text.length > COLOR_LIMIT}
+            onCaret={onCaret}
+            onView={onSourceView}
+            onPaste={onPaste}
+            onEscape={() => root.current?.focus()}
+            empty={empty}
+          />
+        )}
+        {lens === "structure" && !(tape && analysis?.ok && current) && (
+          <p className={j.waiting}>{A.busy ? "Reading…" : "The structure lens opens once the payload is valid."}</p>
+        )}
+        {lens === "structure" && tape && analysis?.ok && current && (
+          <Structure
+            ref={structure}
+            tape={tape}
+            text={atext}
+            indent={indent}
+            notes={notes}
+            selected={selected}
+            onSelect={select}
+            onEdit={(node) => {
+              select(node);
+              showSource(tape.key[node] >= 0 ? tape.key[node] : tape.start[node], tape.end[node]);
+            }}
+            hits={hitSet}
+            onView={onStructureView}
+            onKey={onStructureKey}
+          />
+        )}
+        {lens === "compare" && (
+          <div data-side="b">
+            <Compare
+              key={epoch}
+              a={{ text, analysis: A.read?.analysis ?? null, current: A.read?.text === text }}
+              b={{ text: other, analysis: B.read?.analysis ?? null, current: B.read?.text === other }}
+              indent={indent}
+              depth={depth}
+              editorA={editor}
+              onA={setText}
+              onB={setOther}
+              onSwap={() => {
+                setText(other);
+                setOther(text);
+              }}
+              emptyB={
+                <div className={j.emptyState}>
+                  <p>Paste the other version here.</p>
+                  <p className={j.dim}>Or drop a file on this side.</p>
+                </div>
+              }
+            />
+          </div>
+        )}
+      </div>
+
+      {lens !== "compare" && tape && selected >= 0 && current && analysis?.ok && (
+        <Inspector tape={tape} text={atext} node={selected} indent={indent} note={notes.get(selected)} onSelect={showNode} onSource={(node) => showSource(tape.key[node] >= 0 ? tape.key[node] : tape.start[node], tape.end[node])} run={run} />
+      )}
+
+      {depth >= 2 && (
+        <p className={j.keys}>
+          <kbd>⌘/Ctrl ⏎</kbd> format <kbd>⇧</kbd> minify · <kbd>Alt C</kbd> copy formatted · <kbd>Alt 1 2 3</kbd> lenses · <kbd>⌘/Ctrl F</kbd> find · in the structure: <kbd>↑↓←→</kbd> move and fold, <kbd>0–9</kbd> open to a depth, <kbd>c</kbd> copy value, <kbd>p</kbd> pointer, <kbd>e</kbd> edit
+        </p>
+      )}
+    </div>
   );
 }
