@@ -4,10 +4,20 @@ import type { Rules } from "./rules";
 
 /**
  * A calendar year of one job: the basic earned month by month, the 13th-month
- * pay it earns (PD 851: a twelfth of the basic salary earned in the year), the
- * benefits exemption, and the year's income tax as the employer's annual
- * adjustment would work it out. Pure; the view decides what to say about it.
+ * pay it earns (PD 851: a twelfth of the basic salary earned in the year),
+ * any 14th, 15th or later month an employer adds, other bonuses, the
+ * benefits exemption they all share, and the year's income tax as the
+ * employer's annual adjustment would work it out. Pure; the view decides
+ * what to say about it.
  */
+
+/** Months of pay a year this tool takes: none past the 12 (no 13th month: managers, by law, can go without) up to 16. */
+export const MIN_MONTHS = 12;
+export const MAX_MONTHS = 16;
+
+export function monthsOf(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(MAX_MONTHS, Math.max(MIN_MONTHS, Math.round(value))) : 13;
+}
 
 export interface EarlierBasic {
   /** The month (1–12) from which the current basic applies; before it, `basic`. */
@@ -27,6 +37,12 @@ export interface YearInputs {
   unpaidDays?: number;
   /** Other bonuses and benefits that share the 13th month's exemption (a Christmas or productivity bonus). */
   otherBenefits?: number;
+  /**
+   * Months of pay a year, the 13th included: 13 by default; 14, 15 or 16
+   * where an employer pays more (company policy, not law; each extra month
+   * is counted like the 13th, a twelfth of the basic earned); 12 for none.
+   */
+  months?: number;
   week: Workweek;
 }
 
@@ -55,8 +71,14 @@ export interface Year {
   unpaid: number;
   basicEarned: number;
   contributions: number;
+  /** Months of pay a year, as counted. */
+  pay: number;
   thirteenth: number;
+  /** The 14th month and any after it, together. */
+  extraMonths: number;
   otherBenefits: number;
+  /** The 13th month, the extra months and the other bonuses: everything that shares the exemption. */
+  benefits: number;
   cap: number;
   /** Of the 13th month: exempt and taxable (the exemption is applied to it first). */
   exempt13: number;
@@ -69,6 +91,9 @@ export interface Year {
   /** The share of the tax due that the 13th month's taxable part accounts for. */
   taxOn13: number;
   net13: number;
+  /** The tax the benefits add to the year, all of them, and what's left of them. */
+  taxOnBenefits: number;
+  netBenefits: number;
   /** Everything earned here in the year, before and after tax and contributions. */
   gross: number;
   kept: number;
@@ -112,31 +137,40 @@ export function computeYear(input: YearInputs, rules: Rules, tax: TaxInputs = {}
   const unpaid = r2(Math.min(earnedTotal, Math.max(0, input.unpaidDays ?? 0) * daily));
   const basicEarned = r2(earnedTotal - unpaid);
   const contributions = r2(months.reduce((sum, m) => sum + m.contributions, 0));
-  const thirteenth = r2(basicEarned / 12);
+  const pay = monthsOf(input.months ?? 13);
+  const twelfth = r2(basicEarned / 12);
+  const thirteenth = pay >= 13 ? twelfth : 0;
+  const extraMonths = r2(twelfth * Math.max(0, pay - 13));
   const otherBenefits = r2(Math.max(0, input.otherBenefits ?? 0));
+  const benefits = r2(thirteenth + extraMonths + otherBenefits);
   const cap = rules.tax.benefitsCap;
+  // the exemption is applied to the 13th month first, then to the rest
   const exempt13 = Math.min(thirteenth, cap);
   const taxable13 = r2(thirteenth - exempt13);
-  const taxableBenefits = r2(Math.max(0, thirteenth + otherBenefits - cap));
+  const taxableBenefits = r2(Math.max(0, benefits - cap));
 
   const extra = Math.max(0, tax.additional ?? 0) + Math.max(0, tax.previousTaxable ?? 0);
   const regular = Math.max(0, basicEarned - contributions);
   const taxable = r2(regular + taxableBenefits + extra);
   const taxDue = bracketTax(taxable, rules.tax.annual);
   const withoutBenefits = bracketTax(r2(regular + extra), rules.tax.annual);
-  const taxOn13 = taxableBenefits > 0 ? r2(((taxDue - withoutBenefits) * taxable13) / taxableBenefits) : 0;
+  const taxOnBenefits = r2(taxDue - withoutBenefits);
+  const taxOn13 = taxableBenefits > 0 ? r2((taxOnBenefits * taxable13) / taxableBenefits) : 0;
 
   // what this job alone pays and keeps (the year's tax without a previous employer's or extra pay)
   const ownTax = extra > 0 ? bracketTax(r2(regular + taxableBenefits), rules.tax.annual) : taxDue;
-  const gross = r2(basicEarned + thirteenth + otherBenefits);
+  const gross = r2(basicEarned + benefits);
   return {
     months,
     monthsWorked: worked.reduce((a, b) => a + b, 0),
     unpaid,
     basicEarned,
     contributions,
+    pay,
     thirteenth,
+    extraMonths,
     otherBenefits,
+    benefits,
     cap,
     exempt13,
     taxable13,
@@ -145,6 +179,8 @@ export function computeYear(input: YearInputs, rules: Rules, tax: TaxInputs = {}
     taxDue,
     taxOn13,
     net13: r2(thirteenth - taxOn13),
+    taxOnBenefits,
+    netBenefits: r2(benefits - taxOnBenefits),
     gross,
     kept: r2(gross - contributions - ownTax),
   };

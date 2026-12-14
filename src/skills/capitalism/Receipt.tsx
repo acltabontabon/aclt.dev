@@ -1,167 +1,187 @@
-import type { CSSProperties } from "react";
-import { Word, type WordOption } from "../greet/Word";
-import { useTween } from "../hooks";
-import { count, peso, percent } from "./money";
-import { ratesOf, workdaysPerYear, type Payslip, type Workweek } from "./pay";
-import { REGIONS } from "./wages";
-import { pickLine, RECEIPT, TAKE_HOME_ONLY } from "./words";
+import { count, peso, percent, share } from "./money";
+import { pagibig, philhealth, ratesOf, workdaysPerYear, type Payslip, type Workweek } from "./pay";
+import { DEDUCTIONS, LABELS, partsOf } from "./parts";
+import type { Rules } from "./rules";
 import type { Year } from "./year";
-import { Line } from "./fields";
+import { SUBTRACTION, TAKE_HOME_ONLY } from "./words";
 import c from "./capitalism.module.css";
 
 /**
- * What Survived: the month as a receipt. Take-home is the one number set
- * large; the deductions are lines above it, each with the colour it has in
- * the strip under it, so the strip needs no legend of its own.
+ * What Survived: the month itemised like a till receipt, each line with its
+ * share of the gross and the working time it takes to earn, then the year in
+ * two lines, and the lines nobody prints: what the employer pays on top.
  */
 
-const DAY_OPTIONS: WordOption<"5" | "6">[] = [
-  { id: "5", label: "five days" },
-  { id: "6", label: "six days" },
-];
-const HOUR_OPTIONS: WordOption<string>[] = ["4", "6", "7", "8", "9", "10", "12"].map((h) => ({ id: h, label: `${h} hours` }));
-const REGION_OPTIONS: WordOption<string>[] = REGIONS.map((r) => ({ id: r.id, label: r.name, motif: r.long === r.name ? undefined : r.long }));
+/** Hours of work, said as hours or days. */
+function work(hours: number, perDay: number): string {
+  if (hours < 1) return `${count(Math.max(1, hours * 60))} min`;
+  if (hours < perDay) return `${count(hours, 1)} h`;
+  return `${count(hours / perDay, 1)} d`;
+}
 
 export function Receipt({
   slip,
   takeHome,
   year,
   week,
-  setWeek,
-  region,
-  setRegion,
-  seed,
+  rules,
   stamp,
+  region,
   grossGuess,
+  open,
 }: {
   slip: Payslip | null;
   takeHome: number;
   year: Year | null;
   week: Workweek;
-  setWeek: (week: Workweek) => void;
-  region: string;
-  setRegion: (id: string) => void;
-  seed: number;
-  /** "December 2026": the month the rules are for. */
+  rules: Rules;
   stamp: string;
+  region: string;
   grossGuess: number | null;
+  open: (lens: "year" | "time") => void;
 }) {
-  const shown = useTween(Math.round(takeHome * 100)) / 100;
-  const gross = slip?.gross ?? 0;
-  const parts = slip
-    ? [
-        { part: "kept", value: Math.max(0, slip.takeHome) },
-        { part: "tax", value: slip.tax },
-        { part: "sss", value: slip.sss.employee },
-        { part: "philhealth", value: slip.philhealth },
-        { part: "pagibig", value: slip.pagibig },
-      ]
-    : [];
-  const total = parts.reduce((s, p) => s + p.value, 0);
-  const net = ratesOf(takeHome, week);
-  const grossRates = slip ? ratesOf(gross, week) : null;
-  const regionName = REGIONS.find((r) => r.id === region)?.name ?? "NCR";
+  if (!slip)
+    return (
+      <div className={c.lens}>
+        <div className={c.slip}>
+          <SlipHead stamp={stamp} region={region} />
+          <dl className={c.slipLines}>
+            <div className={c.slipLine} data-strong>
+              <dt>Take-home</dt>
+              <dd>{peso(takeHome)}</dd>
+            </div>
+          </dl>
+          <p className={c.slipNote}>{TAKE_HOME_ONLY}</p>
+          <p className={c.slipNote}>
+            Gross, tax and contributions can't be read back from take-home: loans, HMO, allowances and the rest hide in between.
+            {grossGuess !== null && <> If tax and the three contributions were the only deductions, the gross would be about {peso(Math.round(grossGuess / 10) * 10, { cents: false })}.</>}
+          </p>
+          <p className={c.slipThanks}>* thank you for existing *</p>
+        </div>
+      </div>
+    );
+
+  const hourly = ratesOf(slip.gross, week).hour;
+  const taken = slip.tax + slip.contributions;
+  const ph = philhealth(slip.gross, rules.philhealth);
+  const employer = slip.sss.employer + (ph.premium - ph.employee) + pagibig(slip.gross, rules.pagibig).employer;
+  const effective = slip.gross > 0 ? slip.tax / slip.gross : 0;
 
   return (
-    <section className={c.receipt} aria-label="What survived: this month's pay">
-      <header className={c.receiptHead}>
-        <span className={c.receiptTitle}>What survived</span>
-        <span className={c.receiptStamp}>{stamp}</span>
-      </header>
-
-      {slip && (
-        <dl className={c.lines}>
-            <Line label="Basic pay, gross" value={peso(slip.gross)} />
-            <Line label="Withholding tax" value={peso(-slip.tax)} tone="minus" swatch="tax" note={slip.tax === 0 ? "(under the threshold)" : undefined} />
-            <Line label="SSS" value={peso(-slip.sss.employee)} tone="minus" swatch="sss" note={slip.sss.mpf > 0 ? `(₱${count(slip.sss.mpf)} to MPF)` : undefined} />
-            <Line label="PhilHealth" value={peso(-slip.philhealth)} tone="minus" swatch="philhealth" />
-          <Line label="Pag-IBIG" value={peso(-slip.pagibig)} tone="minus" swatch="pagibig" />
-        </dl>
-      )}
-
-      <div className={c.total}>
-        <span className={c.totalLabel}>
-          <span className={c.swatch} data-part="kept" aria-hidden="true" />
-          Take-home
-        </span>
-        <span className={c.totalValue} aria-live="polite">
-          {peso(shown)}
-        </span>
-      </div>
-
-      {slip && total > 0 && (
-        <>
-          <div className={c.strip} role="img" aria-label={`${percent(Math.max(0, slip.takeHome) / gross)} of gross survives as take-home`}>
-            {parts.map((p) =>
-              p.value > 0 ? <span key={p.part} data-part={p.part} style={{ "--w": p.value / total } as CSSProperties} /> : null,
-            )}
-          </div>
-          <p className={c.survival}>
-            {slip.takeHome >= 0 ? (
-              <>
-                <strong>{percent(slip.takeHome / gross)}</strong> survived. <span className={c.dim}>{pickLine(RECEIPT, seed)}</span>
-              </>
-            ) : (
-              <>The contributions are worked out on floors (SSS counts at least ₱5,000, PhilHealth ₱10,000), so on this little they take more than the pay itself.</>
-            )}
+    <div className={c.lens}>
+      <div className={c.receiptGrid}>
+        <div className={c.slip}>
+          <SlipHead stamp={stamp} region={region} />
+          <dl className={c.slipLines}>
+            <div className={c.slipLine} data-head>
+              <dt>a month</dt>
+              <dd>pesos</dd>
+              <dd>share</dd>
+              <dd title="Working time it takes to earn, at your salary's hourly rate">work</dd>
+            </div>
+            <div className={c.slipLine}>
+              <dt>Basic pay, gross</dt>
+              <dd>{peso(slip.gross)}</dd>
+              <dd>100.0%</dd>
+              <dd>{work((workdaysPerYear(week) / 12) * week.hours, week.hours)}</dd>
+            </div>
+            {partsOf(slip)
+              .filter((p) => DEDUCTIONS.includes(p.id))
+              .map((p) => (
+                <div key={p.id} className={c.slipLine} data-part={p.id}>
+                  <dt>
+                    <span className={c.swatch} data-part={p.id} aria-hidden="true" />
+                    {LABELS[p.id]}
+                    {p.id === "tax" && slip.tax === 0 && <span className={c.slipAside}> under the threshold</span>}
+                    {p.id === "sss" && slip.sss.mpf > 0 && <span className={c.slipAside}> ₱{count(slip.sss.mpf)} to MPF</span>}
+                  </dt>
+                  <dd>{p.value > 0 ? `−${peso(p.value).slice(1)}` : "0.00"}</dd>
+                  <dd>{share(p.value / slip.gross)}</dd>
+                  <dd>{p.value > 0 ? work(p.value / hourly, week.hours) : ""}</dd>
+                </div>
+              ))}
+            <div className={c.slipRule} aria-hidden="true" />
+            <div className={c.slipLine} data-strong data-part="kept">
+              <dt>Take-home</dt>
+              <dd>{peso(slip.takeHome).slice(1)}</dd>
+              <dd>{share(Math.max(0, slip.takeHome) / slip.gross)}</dd>
+              <dd />
+            </div>
+          </dl>
+          <p className={c.slipNote}>
+            <span className={c.slipKicker}>{SUBTRACTION}:</span> {peso(taken, { cents: false })} a month, or{" "}
+            <button type="button" className={c.inlineLink} onClick={() => open("time")}>
+              {work(taken / hourly, week.hours).replace(" d", " working days").replace(" h", " working hours")}
+            </button>{" "}
+            before anything reaches you.
           </p>
-        </>
-      )}
-      {!slip && (
-        <p className={c.survival}>
-          <span className={c.dim}>{TAKE_HOME_ONLY}</span> Gross, tax and contributions can't be read back from take-home: loans, HMO, allowances and the rest hide in between.
-          {grossGuess !== null && (
-            <>
-              {" "}
-              If tax and the three contributions were the only deductions, gross would be about <span className={c.figure}>{peso(Math.round(grossGuess / 10) * 10, { cents: false })}</span>.
-            </>
+          <div className={c.slipTear} aria-hidden="true" />
+          {year && (
+            <dl className={c.slipLines} data-year>
+              <div className={c.slipLine} data-head>
+                <dt>{stamp.slice(-4)}, this job</dt>
+                <dd>pesos</dd>
+              </div>
+              <div className={c.slipLine}>
+                <dt>Basic, twelve months{year.monthsWorked < 11.99 ? ` (${count(year.monthsWorked, 1)} worked)` : ""}</dt>
+                <dd>{peso(year.basicEarned, { cents: false }).slice(1)}</dd>
+              </div>
+              <div className={c.slipLine}>
+                <dt>
+                  <button type="button" className={c.inlineLink} onClick={() => open("year")}>
+                    {year.pay === 12 ? "no 13th month" : year.pay === 13 ? "13th month" : `13th to ${year.pay}th month`}
+                  </button>
+                  {year.otherBenefits > 0 && " and bonuses"}
+                </dt>
+                <dd>{peso(year.benefits, { cents: false }).slice(1)}</dd>
+              </div>
+              <div className={c.slipLine}>
+                <dt>The year's tax and contributions</dt>
+                <dd>−{peso(year.gross - year.kept, { cents: false }).slice(1)}</dd>
+              </div>
+              <div className={c.slipRule} aria-hidden="true" />
+              <div className={c.slipLine} data-strong data-part="kept">
+                <dt>Kept in the year</dt>
+                <dd>{peso(year.kept, { cents: false }).slice(1)}</dd>
+              </div>
+            </dl>
           )}
-        </p>
-      )}
+          <p className={c.slipThanks}>* thank you for existing. please come again *</p>
+        </div>
 
-      <div className={c.tear} aria-hidden="true" />
+        <aside className={c.margins}>
+          <p className={c.margin}>
+            <span className={c.marginFigure}>{peso(employer, { cents: false })}</span>
+            <span className={c.marginText}>
+              more a month is what your employer pays SSS, PhilHealth and Pag-IBIG on your behalf (plus a few pesos of employees' compensation). It isn't on your
+              payslip: you cost about {peso(slip.gross + employer, { cents: false })} a month before anyone buys you a chair.
+            </span>
+          </p>
+          <p className={c.margin}>
+            <span className={c.marginFigure}>{percent(slip.marginal, 0)}</span>
+            <span className={c.marginText}>
+              {slip.marginal === 0
+                ? "income tax on your next peso: the first ₱20,833 of taxable pay a month is withheld at nothing."
+                : `on your next peso, but only ${percent(effective)} of the whole gross goes to tax. Each slice is taxed at its own rate, so a raise never leaves you with less.`}
+            </span>
+          </p>
+          <p className={c.margin}>
+            <span className={c.marginFigure}>{peso(slip.taxable, { cents: false })}</span>
+            <span className={c.marginText}>is what the withholding table sees: the gross, less the three contributions, which are taken before tax.</span>
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}
 
-      <table className={c.rates}>
-        <caption className="visually-hidden">What the pay comes to per period</caption>
-        <thead>
-          <tr>
-            <th scope="col" />
-            {slip && <th scope="col">gross</th>}
-            <th scope="col">kept</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">a year</th>
-            {slip && <td>{peso(year?.gross ?? gross * 12, { cents: false })}</td>}
-            <td>{peso(year?.kept ?? takeHome * 12, { cents: false })}</td>
-          </tr>
-          <tr>
-            <th scope="row">a working day</th>
-            {grossRates && <td>{peso(grossRates.day)}</td>}
-            <td>{peso(net.day)}</td>
-          </tr>
-          <tr>
-            <th scope="row">an hour</th>
-            {grossRates && <td>{peso(grossRates.hour)}</td>}
-            <td>{peso(net.hour)}</td>
-          </tr>
-          <tr>
-            <th scope="row">a minute</th>
-            {grossRates && <td>{peso(grossRates.minute)}</td>}
-            <td>{peso(net.minute)}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <p className={c.assume}>
-        {slip && year ? (year.thirteenth > 0 ? "A year includes the 13th month and the year's own tax. " : "") : "A year is twelve take-homes. "}
-        Working{" "}
-        <Word value={String(week.days) as "5" | "6"} shown={week.days === 6 ? "six days" : "five days"} options={DAY_OPTIONS} label="Working days a week" onChoose={(d) => setWeek({ ...week, days: d === "6" ? 6 : 5 })} /> a week
-        ({workdaysPerYear(week)} a year) of{" "}
-        <Word value={String(week.hours)} shown={`${week.hours} hours`} options={HOUR_OPTIONS} label="Working hours a day" onChoose={(h) => setWeek({ ...week, hours: Number(h) })} />, in{" "}
-        <Word value={region} shown={regionName} options={REGION_OPTIONS} label="Region, for its minimum wage" onChoose={setRegion} columns={2} />.
-      </p>
-    </section>
+function SlipHead({ stamp, region }: { stamp: string; region: string }) {
+  return (
+    <header className={c.slipHead}>
+      <span className={c.slipTitle}>Receipt for being alive</span>
+      <span className={c.slipMeta}>
+        {stamp} · {region}
+      </span>
+    </header>
   );
 }

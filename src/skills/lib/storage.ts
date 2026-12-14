@@ -19,7 +19,7 @@ export const STORED: { key: string; label: string; what: string }[] = [
   {
     key: "act.capitalism",
     label: "The Cost of Existing",
-    what: "Only if you ticked \u201cRemember on this device\u201d: the salary and other amounts you typed into it, and your working week. Forgotten from there or here.",
+    what: "Only if you ticked \u201cRemember on this device\u201d: the salary and other amounts you typed into it, your working week and when your working day starts. Forgotten from there or here.",
   },
   { key: "act.tz", label: "Meanwhile, Elsewhere", what: "The places you follow, and the working and waking hours they are judged by." },
   { key: "act.decide", label: "Delegated Accountability", what: "The last five groups of candidates you delegated, with their question, so a team can reuse its stand-up rota. Never the verdicts." },

@@ -73,6 +73,28 @@ export function lookback(amount: number, years: number, data: CpiData = CPI): Lo
   return { then, now, equivalent: (amount * a) / b, rise: b / a - 1, power: a / b };
 }
 
+/** Today's amount seen from any month the index has: the same as `lookback`, by month instead of by years. */
+export function since(amount: number, then: Period, data: CpiData = CPI): Lookback | null {
+  const now = data.latest;
+  const a = cpiAt(then, data);
+  const b = cpiAt(now, data);
+  if (a === undefined || b === undefined || a <= 0) return null;
+  return { then, now, equivalent: (amount * a) / b, rise: b / a - 1, power: a / b };
+}
+
+/** Five years before the latest month: a sensible place to start looking back. */
+export function defaultPeriod(data: CpiData = CPI): Period {
+  const [y, m] = data.latest.split("-");
+  return `${Number(y) - 5}-${m}`;
+}
+
+/** Every month the index has, oldest first. */
+export function series(data: CpiData = CPI): { period: Period; cpi: number }[] {
+  return Object.entries(data.monthly)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([period, cpi]) => ({ period, cpi }));
+}
+
 /** Annual averages, oldest first, with today's amount in each year's money. */
 export function history(amount: number, data: CpiData = CPI): { year: string; cpi: number; equivalent: number }[] {
   const latest = cpiAt(data.latest, data);

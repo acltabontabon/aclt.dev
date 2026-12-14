@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_WEEK } from "./pay";
 import { rulesOn } from "./rules";
-import { basicByMonth, computeYear, reconcile, workedByMonth } from "./year";
+import { basicByMonth, computeYear, monthsOf, reconcile, workedByMonth } from "./year";
 
 const R = rulesOn("2026-12-14");
 const base = { year: 2026, week: DEFAULT_WEEK };
@@ -78,6 +78,60 @@ describe("the 13th month", () => {
     expect(y.taxDue).toBe(43_120);
     expect(y.gross).toBe(585_000);
     expect(y.kept).toBe(504_980);
+  });
+});
+
+describe("months past the 13th, and bonuses", () => {
+  it("counts each extra month like the 13th, all sharing one exemption", () => {
+    const y = computeYear({ ...base, basic: 45_000, months: 15 }, R);
+    expect(y.pay).toBe(15);
+    expect(y.thirteenth).toBe(45_000);
+    expect(y.extraMonths).toBe(90_000);
+    expect(y.benefits).toBe(135_000);
+    expect(y.exempt13).toBe(45_000);
+    expect(y.taxableBenefits).toBe(45_000);
+    // 503,100 regular taxable + 45,000 over the cap = 548,100: 22,500 + 20% × 148,100
+    expect(y.taxable).toBe(548_100);
+    expect(y.taxDue).toBe(52_120);
+    expect(y.taxOnBenefits).toBe(9_000);
+    expect(y.taxOn13).toBe(0); // the 13th month took the exemption first
+    expect(y.netBenefits).toBe(126_000);
+    expect(y.gross).toBe(675_000);
+    expect(y.kept).toBe(675_000 - 36_900 - 52_120);
+  });
+
+  it("puts extra months and other bonuses under the same cap", () => {
+    const a = computeYear({ ...base, basic: 30_000, months: 14, otherBenefits: 20_000 }, R);
+    expect(a.benefits).toBe(80_000);
+    expect(a.taxableBenefits).toBe(0);
+    expect(a.taxOnBenefits).toBe(0);
+    const b = computeYear({ ...base, basic: 30_000, months: 14, otherBenefits: 40_000 }, R);
+    expect(b.taxableBenefits).toBe(10_000);
+    // same total as typing the 14th month in as a bonus
+    expect(b.taxDue).toBe(computeYear({ ...base, basic: 30_000, otherBenefits: 70_000 }, R).taxDue);
+  });
+
+  it("prorates the extra months the way it prorates the 13th", () => {
+    const y = computeYear({ ...base, basic: 30_000, start: "2026-07-01", months: 14 }, R);
+    expect(y.thirteenth).toBe(15_000);
+    expect(y.extraMonths).toBe(15_000);
+  });
+
+  it("can go without a 13th month, and keeps bonuses taxed right", () => {
+    const y = computeYear({ ...base, basic: 100_000, months: 12, otherBenefits: 100_000 }, R);
+    expect(y.thirteenth).toBe(0);
+    expect(y.net13).toBe(0);
+    expect(y.taxableBenefits).toBe(10_000);
+    expect(y.taxOn13).toBe(0);
+    expect(y.gross).toBe(1_300_000);
+  });
+
+  it("only takes months it knows", () => {
+    expect(monthsOf(15)).toBe(15);
+    expect(monthsOf(40)).toBe(16);
+    expect(monthsOf(3)).toBe(12);
+    expect(monthsOf("15")).toBe(13);
+    expect(computeYear({ ...base, basic: 45_000 }, R).pay).toBe(13);
   });
 });
 

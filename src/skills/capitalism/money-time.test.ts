@@ -222,6 +222,8 @@ describe("unsolicited realities", () => {
     expect(realities(ctx(45_000)).find((r) => r.id === "deadline")!.figure).toBe("10 days");
     expect(realities(ctx(45_000, { today: "2026-12-26" })).some((r) => r.id === "deadline")).toBe(false);
     expect(realities(ctx(45_000, { today: "2026-06-01" })).some((r) => r.id === "deadline")).toBe(false);
+    const none = computeYear({ year: 2026, basic: 45_000, week: DEFAULT_WEEK, months: 12 }, R);
+    expect(realities(ctx(45_000, { year: none })).some((r) => r.id === "deadline")).toBe(false);
   });
 
   it("turns extra money into things, preferring a refund", () => {
@@ -234,6 +236,10 @@ describe("unsolicited realities", () => {
     expect(refund.text).toMatch(/refund/);
     expect(refund.figure).toBe("₱10,000");
     expect(refund.rows).toContainEqual(["₱833", "a month, spread over a year"]);
+    const fifteen = computeYear({ year: 2026, basic: 45_000, week: DEFAULT_WEEK, months: 15 }, R);
+    const extras = realities(ctx(45_000, { year: fifteen })).find((r) => r.id === "extra")!;
+    expect(extras.figure).toBe("₱126,000");
+    expect(extras.text).toMatch(/the rest/);
   });
 
   it("prices rice from the PSA, and says so", () => {
@@ -251,5 +257,68 @@ describe("unsolicited realities", () => {
     expect(window([1, 2, 3], 2, 2)).toEqual([3, 1]);
     expect(window([1], 5, 2)).toEqual([1]);
     expect(window([], 0, 2)).toEqual([]);
+  });
+});
+
+describe("realities, read cold", () => {
+  const today = "2026-12-14";
+  const ctx = (gross: number, extra: Partial<Context> = {}): Context => {
+    const slip = payslip(gross, R);
+    const year = computeYear({ year: 2026, basic: gross, week: DEFAULT_WEEK }, R);
+    return { slip, takeHome: slip.takeHome, week: DEFAULT_WEEK, rules: R, today, region: region("ncr")!, year, outcome: null, raise: null, ...extra };
+  };
+  const all = [
+    ctx(12_000),
+    ctx(45_000),
+    ctx(250_000),
+    ctx(45_000, { price: { amount: 549, recurring: true }, raise: compare(45_000, 60_000, R), growth: { ...growth(36_000, "2021-11", 45_000)!, old: 36_000, now: 45_000 } }),
+    { slip: null, takeHome: 30_000, week: DEFAULT_WEEK, rules: R, today, region: region("ncr")!, year: null, outcome: null, raise: null },
+  ];
+
+  it("says each one in whole sentences, with a figure and what the figure is", () => {
+    for (const c of all)
+      for (const r of realities(c)) {
+        expect(r.figure, r.id).toBeTruthy();
+        expect(r.unit, r.id).toBeTruthy();
+        expect(r.text, r.id).toMatch(/^[A-Z₱0-9]/);
+        expect(r.text, r.id).toMatch(/[.:]$/);
+        if (r.quip) expect(r.quip, r.id).toMatch(/^[A-Z].*[.!?]$/);
+        expect(r.text, r.id).not.toMatch(/NaN|undefined|Infinity/);
+      }
+  });
+
+  it("tells a different joke on another visit, never a different number", () => {
+    const a = realities({ ...ctx(45_000), seed: 1 });
+    const b = realities({ ...ctx(45_000), seed: 2 });
+    expect(a.map((r) => [r.id, r.figure, r.text])).toEqual(b.map((r) => [r.id, r.figure, r.text]));
+    expect(a.map((r) => r.quip)).not.toEqual(b.map((r) => r.quip));
+  });
+
+  it("never jokes about being under the minimum wage", () => {
+    expect(realities(ctx(12_000)).find((r) => r.id === "below-minimum")!.quip).toBeUndefined();
+  });
+
+  it("works the week's deductions out on Monday morning", () => {
+    const monday = realities(ctx(45_000)).find((r) => r.id === "monday")!;
+    // 14.8% of a 40-hour week is 5.9 hours: Monday from 9:00
+    expect(monday.figure).toBe("14:56");
+    expect(monday.text).toMatch(/5\.9 working hours/);
+    const rich = realities(ctx(1_000_000)).find((r) => r.id === "monday")!;
+    expect(rich.figure).toMatch(/^Tue /);
+  });
+
+  it("says what the next round number in hand would take", () => {
+    const m = realities(ctx(45_000)).find((r) => r.id === "milestone")!;
+    expect(m.unit).toBe("gross, to take home ₱50,000");
+    const needed = Number(m.figure.replace(/[₱,]/g, ""));
+    expect(payslip(needed, R).takeHome).toBeGreaterThanOrEqual(50_000);
+    expect(payslip(needed - 100, R).takeHome).toBeLessThan(50_000);
+  });
+
+  it("knows Pag-IBIG stops at ₱10,000, and links each to where it's shown", () => {
+    expect(realities(ctx(45_000)).find((r) => r.id === "pagibig")!.figure).toBe("₱200");
+    expect(realities(ctx(8_000)).some((r) => r.id === "pagibig")).toBe(false);
+    const links = realities(ctx(45_000)).filter((r) => r.id !== "minimum").map((r) => r.see);
+    expect(links.every(Boolean)).toBe(true);
   });
 });

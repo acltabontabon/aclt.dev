@@ -67,6 +67,11 @@ export function percent(value: number, digits = 1): string {
   return `${new Intl.NumberFormat("en-PH", { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(p)}%`;
 }
 
+/** A share, always to one decimal, so a column of them lines up: 8.0%, 0.4%. */
+export function share(value: number): string {
+  return `${(Math.round(value * 1000) / 10).toFixed(1)}%`;
+}
+
 /** Writes a typed amount back with separators, keeping what's being typed (a trailing dot, centavos). */
 export function tidyTyping(text: string): string {
   const m = /^\s*(₱|php)?\s*([\d,' ]*)(\.\d{0,2})?\s*([km])?\s*$/i.exec(text);
