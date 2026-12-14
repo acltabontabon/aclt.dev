@@ -1,0 +1,31 @@
+name: /sos number to check
+description: A number on aclt.dev/sos that is wrong, missing or out of date.
+title: "/sos: "
+labels: ["sos"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Every change is checked against an official source before it appears, so the link below matters most.
+        Please don't include anyone's personal details or location.
+  - type: input
+    id: which
+    attributes:
+      label: Which service or number?
+      placeholder: "Quezon City Helpline 122"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong, or what's missing?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: The agency's own website or official page, or ehotlines.e.gov.ph, where the correct number is published.
+      placeholder: "https://…"
+    validations:
+      required: true

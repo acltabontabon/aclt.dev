@@ -389,7 +389,8 @@ export default function Terminal() {
   // answer it settles at the bottom of the screen for the rest of the visit.
   const stage = session.blocks.length === 1 && session.blocks[0].name === "home" ? "welcome" : "session";
   // a workshop skill (the greeting maker, the duck) has its own inputs: the prompt steps aside while it's the latest thing on screen
-  const workshop = WORKSHOPS.has(session.blocks[session.blocks.length - 1]?.name ?? "");
+  const latest = session.blocks[session.blocks.length - 1]?.name ?? "";
+  const workshop = WORKSHOPS.has(latest) || Boolean(COMMANDS[latest]?.plain);
   const waiting = navigation.state === "loading";
 
   if (gift) {
@@ -461,6 +462,7 @@ export default function Terminal() {
           stage={stage}
           below={stage === "welcome" ? <WelcomeMenu /> : undefined}
           collapsed={workshop}
+          settled={Boolean(COMMANDS[latest]?.plain)}
         />
         <div className="visually-hidden" role="status" aria-live="polite">
           {announcement}

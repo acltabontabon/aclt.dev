@@ -32,6 +32,7 @@ const HELP: { group: string; rows: [string, string][] }[] = [
       ["/json", "Format, validate and diff that JSON mess"],
       ["/decide", "Let chance decide, then blame it"],
       ["/greet", "Feelings, delivered as a link"],
+      ["/sos", "Emergency numbers, Philippines. No joke"],
     ],
   },
   {

@@ -60,6 +60,8 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
   const effort = effortOf(block.effort);
   const model = modelOf(block.model);
   const welcome = block.name === "home";
+  // /sos: the terminal's act stays out of the way
+  const plain = Boolean(def.plain);
 
   const ctx = useMemo<BlockCtx>(
     () => ({
@@ -126,7 +128,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
   // Noodles consumed: the words this response put on screen.
   useEffect(() => {
     const el = response.current;
-    if (!el || block.name === "home") return;
+    if (!el || block.name === "home" || plain) return;
     const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
     const count = () => {
       // character art is not reading material
@@ -140,7 +142,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
     // a skill's interface loads a moment later; count it once it has arrived
     const timer = window.setTimeout(count, 1500);
     return () => window.clearTimeout(timer);
-  }, [block.id, block.name, block.seed, block.model, block.effort, onNoodles]);
+  }, [block.id, block.name, block.seed, block.model, block.effort, onNoodles, plain]);
 
   // The response, built once per block and cooking. Keeping the element the
   // same across the block's other re-renders (noodle counts, "last") means a
@@ -148,14 +150,14 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
   const View = def.View;
   const content = useMemo(
     () => (
-      <Suspense fallback={<p className={s.dim}>Opening a drawer that is not usually opened…</p>}>
+      <Suspense fallback={<p className={s.dim}>{plain ? "Loading…" : "Opening a drawer that is not usually opened…"}</p>}>
         <View args={block.args} data={block.data} />
       </Suspense>
     ),
-    [View, block.args, block.data],
+    [View, block.args, block.data, plain],
   );
 
-  const stale = last && !welcome && (block.model !== prefs.model || block.effort !== prefs.effort);
+  const stale = last && !welcome && !plain && (block.model !== prefs.model || block.effort !== prefs.effort);
   const repeat = REPEATS[Math.min(block.repeat, REPEATS.length - 1)];
 
   return (
@@ -179,17 +181,18 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
           </p>
         )}
         <div className={welcome ? undefined : s.body}>
-        {!welcome && !NO_COOKING.has(block.name) && <Cooking block={block} />}
+        {!welcome && !plain && !NO_COOKING.has(block.name) && <Cooking block={block} />}
         <div
           ref={response}
           className={s.response}
-          data-fresh={block.fresh}
+          // the line-by-line reveal is decoration; a plain response is simply there
+          data-fresh={plain ? false : block.fresh}
           style={{ "--step": `${effort.step}ms` } as CSSProperties}
         >
           {content}
-          {repeat && !welcome && <p className={s.aside}>{repeat}</p>}
+          {repeat && !welcome && !plain && <p className={s.aside}>{repeat}</p>}
         </div>
-        {!welcome && (
+        {!welcome && !plain && (
           <footer className={s.cooked}>
             <span className={s.tint}>{effort.label.toLowerCase()}</span>
             <span> · {model.label}</span>

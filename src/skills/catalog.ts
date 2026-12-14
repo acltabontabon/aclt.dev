@@ -67,6 +67,8 @@ export interface Skill {
   page?: boolean;
   /** A workspace: the full width rather than the reading column. */
   wide?: boolean;
+  /** Sincere: no cooking line, byline, noodle count, reveal or remark around it, and the prompt tucks away. */
+  plain?: boolean;
   shortcuts?: Shortcut[];
   /** Plain questions it answers; the arguments it is opened with. */
   intents?: Intent[];
@@ -112,6 +114,29 @@ function placesIn(text: string): string[] {
     .map((word) => word.replace(/^[.,]+|[.,?!]+$/g, ""))
     .filter((word) => word && !NOT_PLACES.has(word));
 }
+
+/** /sos's situations (src/skills/sos/situations.ts ids), offered after the command; kept here so the catalogue stays light. */
+const SOS_ARGS: ArgOption[] = [
+  { value: "medical", hint: "someone needs medical help" },
+  { value: "fire", hint: "there's a fire" },
+  { value: "danger", hint: "police, immediate danger" },
+  { value: "disaster", hint: "flood, typhoon, earthquake" },
+  { value: "crisis", hint: "mental health and crisis support" },
+  { value: "where", hint: "share where I am" },
+];
+
+/** Plain questions that mean someone is looking for emergency numbers. Never "help": that's /help. */
+const SOS_WORDS =
+  /\b(emergency|emergencies|emergency (number|hotline)s?|hotlines?|911|ambulance|rescue|saklolo|tulungan|call (the )?(police|fire|ambulance)|pulis|bumbero|sunog|lindol|baha|suicide|suicidal|crisis (line|hotline)|red cross|coast guard)\b/;
+
+const SOS_SITUATION_WORDS: [RegExp, string][] = [
+  [/\b(ambulance|red cross|medical|injured|bleeding)\b/, "medical"],
+  [/\b(fire|sunog|bumbero)\b/, "fire"],
+  [/\b(police|pulis|crime|unsafe)\b/, "danger"],
+  [/\b(flood|baha|typhoon|bagyo|earthquake|lindol|landslide|disaster)\b/, "disaster"],
+  [/\b(suicide|suicidal|crisis|mental health)\b/, "crisis"],
+  [/\b(coast guard|stranded)\b/, "transport"],
+];
 
 export const SKILLS: Skill[] = [
   {
@@ -532,6 +557,35 @@ export const SKILLS: Skill[] = [
     load: () => import("./decide/View"),
   },
 
+  {
+    id: "no-joke",
+    name: "No Joke",
+    category: "human",
+    glyph: "!!",
+    line: "Some things aren't side quests",
+    command: "sos",
+    page: true,
+    wide: true,
+    plain: true,
+    args: () => SOS_ARGS,
+    intents: [
+      {
+        pattern: SOS_WORDS,
+        args: (text) => {
+          const id = SOS_SITUATION_WORDS.find(([pattern]) => pattern.test(text))?.[1];
+          return id ? [id] : [];
+        },
+      },
+    ],
+    cooking: [],
+    seo: {
+      title: "Emergency Hotlines, Philippines",
+      description:
+        "Who to call in an emergency in the Philippines: 911 first, then ambulance, fire, police, disaster, crisis and Metro Manila city numbers, each from an official source. Works offline once it has loaded.",
+    },
+    load: () => import("./sos/View"),
+  },
+
   // Not in the catalogue: linked from where it matters, or found by typing.
   {
     id: "privacy",
@@ -564,7 +618,7 @@ export const SKILLS: Skill[] = [
   {
     id: "friday-deployment",
     name: "Friday Deployment Simulator",
-    glyph: "!!",
+    glyph: "!?",
     line: "Survive a Friday deployment",
     command: "deploy",
     aliases: ["ship", "friday"],

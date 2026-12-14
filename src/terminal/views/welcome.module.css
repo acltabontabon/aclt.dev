@@ -225,6 +225,24 @@
   padding-inline: calc(1.75ch + 1px);
 }
 
+.sos {
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  text-align: left;
+
+  & a {
+    color: var(--fg-2);
+    text-decoration: underline;
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--fg);
+    }
+  }
+}
+
 .or {
   margin-bottom: 0.4rem;
   color: var(--fg-3);

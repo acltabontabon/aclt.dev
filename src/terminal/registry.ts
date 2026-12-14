@@ -114,6 +114,7 @@ const skillCommands: CommandDef[] = SKILLS.flatMap((skill): CommandDef[] => {
     raw: skill.raw,
     menu: MENU_SKILLS.has(skill.command),
     wide: skill.wide,
+    plain: skill.plain,
     skill: { id: skill.id, cooking: skill.cooking },
     ...(skill.page
       ? {

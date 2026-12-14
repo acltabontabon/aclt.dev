@@ -100,6 +100,10 @@ export function WelcomeMenu() {
           )}
         </ul>
       </nav>
+      {/* the one line on the welcome that isn't a bit */}
+      <p className={w.sos}>
+        Emergency in the Philippines? Call <a href="tel:911">911</a>. <Cmd to="/sos">More numbers, no joke: /sos</Cmd>
+      </p>
     </div>
   );
 }

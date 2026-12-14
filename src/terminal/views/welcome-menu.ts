@@ -18,8 +18,11 @@ export const MENU: { to: string; say: string }[] = [
   { to: "/greet", say: "make someone's day. disgusting, I know." },
 ];
 
+/** Never a joke, never "recommended": /sos has its own quiet line on the welcome instead. */
+const NOT_A_PICK = new Set(["sos"]);
+
 /** The unsolicited recommendation: one of the listed tools not already on the menu, a different one each day. */
-export const PICKS = SKILLS.filter((skill) => skill.category && !skill.hidden && !MENU.some((m) => m.to === `/${skill.command}`));
+export const PICKS = SKILLS.filter((skill) => skill.category && !skill.hidden && !NOT_A_PICK.has(skill.command) && !MENU.some((m) => m.to === `/${skill.command}`));
 
 /** What each recommendation is for, in the menu's voice. Checked against what each tool actually does. */
 export const PICK_SAYS: Record<string, string> = {

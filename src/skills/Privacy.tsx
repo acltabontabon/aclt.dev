@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useBlock } from "@/terminal/context";
 import { Cmd, Next, P, Section } from "@/terminal/present";
 import { STORED } from "./lib/storage";
+import { forgetOfflineCopy, hasOfflineCopy } from "./sos/offline";
 import { Button, Note, Toolbar } from "./ui";
 import k from "./skills.module.css";
 
@@ -82,11 +83,14 @@ export default function PrivacyView() {
         )}
       </Section>
 
+      <OfflineCopy />
+
       <Section label="never kept">
         <ul className={k.catalog}>
           <li>JSON you paste, tokens you decode, text you diff or hash, regex test strings.</li>
           <li>Greeting names and messages. A greeting lives only inside its link, after the #, which browsers never send to a server.</li>
           <li>Rubber duck notes, decision matrices, anything else typed into a coping mechanism. (The one exception is the focus intention, listed above, because a session outlives a refresh.)</li>
+          <li>Your location in /sos. It is worked out on your device, used for the message you choose to send, and dropped when you leave the page.</li>
           <li>What you type into the prompt. The session history is in memory and gone when you close the tab.</li>
         </ul>
       </Section>
@@ -97,7 +101,7 @@ export default function PrivacyView() {
             <span className={k.mono}>api.github.com</span>, for the public release facts of what's in /contraband: at most every six hours,
             only while you look at them, without cookies or a referrer. Nothing you type is part of these requests.
           </li>
-          <li>Nothing else. The coping mechanisms run here, in this tab.</li>
+          <li>Nothing else. The coping mechanisms run here, in this tab. A map link in a /sos message is only followed if you or the person you send it to opens it.</li>
         </ul>
       </Section>
 
@@ -117,5 +121,31 @@ export default function PrivacyView() {
         </Cmd>
       </Next>
     </>
+  );
+}
+
+/** The /sos offline copy: public files only, kept by its own service worker. */
+function OfflineCopy() {
+  const [kept, setKept] = useState<boolean | null>(null);
+  useEffect(() => {
+    hasOfflineCopy().then(setKept);
+  }, []);
+  if (!kept) return null;
+  return (
+    <Section label="kept for offline use">
+      <ul className={k.catalog}>
+        <li className={k.entry}>
+          <span className={k.mono}>/sos</span>
+          <span>
+            <span className={k.name}>No Joke, offline</span>
+            <br />
+            <span className={k.entryWhat}>A copy of the emergency numbers page and the files it needs, so it opens without a connection. Nothing about you.</span>{" "}
+            <button type="button" className={k.accent} onClick={() => forgetOfflineCopy().then(() => hasOfflineCopy().then(setKept))}>
+              forget
+            </button>
+          </span>
+        </li>
+      </ul>
+    </Section>
   );
 }

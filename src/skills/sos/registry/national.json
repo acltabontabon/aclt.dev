@@ -1,0 +1,514 @@
+{
+  "id": "national",
+  "label": "Nationwide",
+  "coverage": "PH",
+  "updated": "2026-12-14",
+  "surveyed": [],
+  "gaps": [],
+  "contacts": [
+    {
+      "id": "emergency-911",
+      "org": "Emergency 911",
+      "service": "National emergency hotline: police, fire, medical and rescue",
+      "kind": "emergency",
+      "for": [
+        "medical",
+        "fire",
+        "danger",
+        "disaster",
+        "violence",
+        "child",
+        "local",
+        "transport",
+        "utility"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "911"
+        }
+      ],
+      "coverage": "PH",
+      "restrictions": "Free to call",
+      "note": "The nationwide emergency answering point since 2018, in place of Patrol 117.",
+      "source": "https://e911.gov.ph/emergency-call/",
+      "also": [
+        "https://e911.gov.ph/executive-directors-message/",
+        "https://ehotlines.e.gov.ph/",
+        "https://pnp.gov.ph/contact-us-3/"
+      ],
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "prc-143",
+      "org": "Philippine Red Cross",
+      "service": "Emergency hotline: ambulance, rescue, disaster response",
+      "kind": "emergency",
+      "for": [
+        "medical",
+        "disaster"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "143"
+        },
+        {
+          "type": "phone",
+          "value": "(+63 2) 8790-2300",
+          "note": "Trunk line"
+        }
+      ],
+      "coverage": "PH",
+      "note": "A humanitarian organisation, not a government agency.",
+      "source": "https://redcross.org.ph/contact-us/",
+      "also": [
+        "https://ehotlines.e.gov.ph/"
+      ],
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "bfp",
+      "org": "Bureau of Fire Protection",
+      "service": "National headquarters lines",
+      "kind": "emergency",
+      "for": [
+        "fire"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8426-0219"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8426-0246"
+        }
+      ],
+      "coverage": "PH",
+      "note": "For a fire, call 911 first.",
+      "source": "https://ehotlines.e.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pcg",
+      "org": "Philippine Coast Guard",
+      "service": "Maritime search, rescue and safety",
+      "kind": "emergency",
+      "for": [
+        "transport",
+        "disaster"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8527-8481",
+          "note": "to 8527-8489"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8527-3877"
+        },
+        {
+          "type": "sms",
+          "value": "0917-724-3682",
+          "note": "Text hotline"
+        },
+        {
+          "type": "sms",
+          "value": "0918-967-4697",
+          "note": "Text hotline"
+        }
+      ],
+      "coverage": "PH",
+      "source": "https://ehotlines.e.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pnp-text",
+      "org": "Philippine National Police",
+      "service": "Text hotline and national headquarters",
+      "kind": "support",
+      "for": [
+        "danger"
+      ],
+      "channels": [
+        {
+          "type": "sms",
+          "value": "0917-847-5757",
+          "note": "Text hotline"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8722-0650"
+        }
+      ],
+      "coverage": "PH",
+      "note": "For emergencies, the PNP's own site says: dial 911.",
+      "source": "https://ehotlines.e.gov.ph/",
+      "also": [
+        "https://pnp.gov.ph/contact-us-3/"
+      ],
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pnp-wcpc",
+      "org": "PNP Women and Children Protection Center",
+      "service": "Aleng Pulis hotline: violence against women and children",
+      "kind": "support",
+      "for": [
+        "violence",
+        "child",
+        "danger"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(+63) 920 907 1717",
+          "note": "Smart"
+        },
+        {
+          "type": "phone",
+          "value": "(+63) 966 725 5961",
+          "note": "Globe"
+        }
+      ],
+      "coverage": "PH",
+      "source": "https://wcpc.pnp.gov.ph/contact-informations/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "ncmh",
+      "org": "National Center for Mental Health",
+      "service": "Crisis hotline",
+      "kind": "crisis",
+      "for": [
+        "crisis"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "1553"
+        },
+        {
+          "type": "phone",
+          "value": "0917-899-8727",
+          "source": "https://doh.gov.ph/doh-issues-guidelines-on-suicide-prevention-joins-who-australia-in-the-call-for-responsible-media-representation-of-mental-health-issues/"
+        }
+      ],
+      "coverage": "PH",
+      "note": "Published by the Department of Health.",
+      "source": "https://doh.gov.ph/doh-sin-tax-coalition-urge-alcohol-control-as-over-27000-related-deaths-were-recorded/",
+      "also": [
+        "https://ehotlines.e.gov.ph/"
+      ],
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "in-touch",
+      "org": "In Touch Community Services",
+      "service": "Crisis line",
+      "kind": "crisis",
+      "for": [
+        "crisis"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "+63 2 8893 7603"
+        },
+        {
+          "type": "phone",
+          "value": "+63 919 056 0709"
+        },
+        {
+          "type": "phone",
+          "value": "+63 917 800 1123"
+        },
+        {
+          "type": "phone",
+          "value": "+63 917 108 5412"
+        }
+      ],
+      "coverage": "PH",
+      "hours": "24/7",
+      "restrictions": "Free and anonymous",
+      "note": "A non-profit, not a government service.",
+      "source": "https://in-touch.org/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "doh-1555",
+      "org": "Department of Health",
+      "service": "Health hotline: questions, referrals, public health concerns",
+      "kind": "support",
+      "for": [
+        "medical"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "1555"
+        }
+      ],
+      "coverage": "PH",
+      "note": "Not an ambulance: for a medical emergency, call 911.",
+      "source": "https://doh.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "ndrrmc",
+      "org": "NDRRMC / Office of Civil Defense",
+      "service": "National disaster operations center",
+      "kind": "support",
+      "for": [
+        "disaster"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8911-5061",
+          "note": "to 8911-5065, local 100"
+        },
+        {
+          "type": "phone",
+          "value": "(02) 8911-1406"
+        }
+      ],
+      "coverage": "PH",
+      "note": "The national operations center. For a rescue, call 911 or your city.",
+      "source": "https://ehotlines.e.gov.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "dswd",
+      "org": "Department of Social Welfare and Development",
+      "service": "Social welfare assistance",
+      "kind": "support",
+      "for": [
+        "child",
+        "violence",
+        "disaster"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(632) 8-931-81-01",
+          "note": "to 07"
+        },
+        {
+          "type": "phone",
+          "value": "09171105686",
+          "note": "Globe"
+        },
+        {
+          "type": "phone",
+          "value": "09178272543",
+          "note": "Globe"
+        },
+        {
+          "type": "phone",
+          "value": "09199116200",
+          "note": "Smart"
+        }
+      ],
+      "coverage": "PH",
+      "source": "https://www.dswd.gov.ph/",
+      "also": [
+        "https://ehotlines.e.gov.ph/"
+      ],
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "bantay-bata",
+      "org": "Bantay Bata 163 (ABS-CBN Foundation)",
+      "service": "Child protection helpline",
+      "kind": "support",
+      "for": [
+        "child"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "163"
+        }
+      ],
+      "coverage": "PH",
+      "note": "A foundation's helpline, not a government service.",
+      "source": "https://abscbn-foundation.odoo.com/children",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "owwa-dmw",
+      "org": "OWWA and Department of Migrant Workers",
+      "service": "Help for overseas Filipino workers and their families",
+      "kind": "support",
+      "for": [
+        "overseas"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "1348",
+          "note": "From a Philippine phone"
+        },
+        {
+          "type": "phone",
+          "value": "+632 1348",
+          "note": "From abroad",
+          "source": "https://owwa.gov.ph/wp-content/uploads/2025/12/emergency_hotlines.png"
+        }
+      ],
+      "coverage": "PH",
+      "hours": "24/7",
+      "source": "https://owwa.gov.ph/",
+      "also": [
+        "https://dmw.gov.ph/contact-us"
+      ],
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "dfa-atn",
+      "org": "Department of Foreign Affairs",
+      "service": "Assistance to Nationals: Filipinos in trouble abroad",
+      "kind": "support",
+      "for": [
+        "overseas"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(632) 8 834-4000",
+          "note": "local 4031"
+        }
+      ],
+      "coverage": "PH",
+      "source": "https://dfa.gov.ph/contact-us/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "nlex",
+      "org": "NLEX",
+      "service": "Expressway hotline: breakdowns and incidents on NLEX",
+      "kind": "service",
+      "for": [
+        "transport"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "1-35000"
+        }
+      ],
+      "coverage": "PH",
+      "source": "https://www.nlex.com.ph/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "pagasa",
+      "org": "PAGASA",
+      "service": "Weather, typhoon and flood information",
+      "kind": "information",
+      "for": [
+        "disaster"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8284-0800",
+          "note": "Trunk line"
+        },
+        {
+          "type": "web",
+          "value": "https://www.pagasa.dost.gov.ph/",
+          "note": "Bulletins and warnings"
+        }
+      ],
+      "coverage": "PH",
+      "source": "https://www.pagasa.dost.gov.ph/contact-us",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "phivolcs",
+      "org": "PHIVOLCS",
+      "service": "Earthquake, tsunami and volcano information",
+      "kind": "information",
+      "for": [
+        "disaster"
+      ],
+      "channels": [
+        {
+          "type": "phone",
+          "value": "(02) 8426-1468",
+          "note": "Trunk line, to 8426-1479"
+        },
+        {
+          "type": "web",
+          "value": "https://www.phivolcs.dost.gov.ph/",
+          "note": "Bulletins and advisories"
+        }
+      ],
+      "coverage": "PH",
+      "source": "https://www.phivolcs.dost.gov.ph/",
+      "also": [
+        "https://ehotlines.e.gov.ph/"
+      ],
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "verified"
+    },
+    {
+      "id": "hopeline",
+      "org": "HOPELINE (Natasha Goulbourn Foundation)",
+      "service": "Crisis line",
+      "kind": "crisis",
+      "for": [
+        "crisis"
+      ],
+      "channels": [
+        {
+          "type": "web",
+          "value": "https://ngf-mindstrong.org/"
+        }
+      ],
+      "coverage": "PH",
+      "note": "Its own site redirects to social media, so its numbers couldn't be read from an official page. The DOH stopped funding it in 2019 and points to the NCMH line.",
+      "source": "https://doh.gov.ph/doh-statement-on-the-hopeline-2/",
+      "checked": "2026-12-14",
+      "checkedBy": "assistant",
+      "status": "unconfirmed"
+    }
+  ]
+}

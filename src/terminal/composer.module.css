@@ -70,6 +70,11 @@
   }
 }
 
+/* a block that must never be covered (/sos): the way back waits at the end of the page */
+.composer[data-settled] {
+  position: static;
+}
+
 @media (max-width: 60rem) {
   /* the workshop's own actions own the bottom of a phone screen */
   .composer[data-tucked] {

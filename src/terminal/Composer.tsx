@@ -47,6 +47,8 @@ interface ComposerProps {
   below?: ReactNode;
   /** A workshop is open: just a small way back, until asked for. */
   collapsed?: boolean;
+  /** Tucked at the end of the page rather than at the foot of the screen: nothing floats over the block (/sos). */
+  settled?: boolean;
 }
 
 const WELCOME_PLACEHOLDER = "What are we cooking today?";
@@ -281,7 +283,7 @@ function Typed({ value, head, known, caret, ghost }: { value: string; head: stri
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage, below, collapsed = false },
+  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage, below, collapsed = false, settled = false },
   ref,
 ) {
   // collapsed until the visitor asks for the prompt; a new workshop collapses it again
@@ -503,7 +505,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   let lastGroup = "";
 
   return (
-    <div ref={root} className={s.composer} data-effort={prefs.effort} data-stage={stage} data-tucked={tucked || undefined}>
+    <div ref={root} className={s.composer} data-effort={prefs.effort} data-stage={stage} data-tucked={tucked || undefined} data-settled={(tucked && settled) || undefined}>
       {tucked && (
         <button
           type="button"

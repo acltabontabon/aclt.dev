@@ -91,4 +91,6 @@ export interface CommandDef {
   menu?: boolean;
   /** A workspace rather than a reading column: tables, calendars, editors. */
   wide?: boolean;
+  /** Sincere (/sos): no cooking line, byline, noodle count, reveal or remarks around it; a workshop. */
+  plain?: boolean;
 }

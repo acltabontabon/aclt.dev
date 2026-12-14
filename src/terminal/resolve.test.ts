@@ -18,6 +18,17 @@ describe("resolve", () => {
     expect(resolve("Create a birthday greeting.")).toEqual({ name: "greet", args: ["birthday"] });
   });
 
+  it("sends anyone looking for emergency numbers to /sos, and nobody else", () => {
+    expect(resolve("emergency hotline").name).toBe("sos");
+    expect(resolve("what's the number for an ambulance?")).toEqual({ name: "sos", args: ["medical"] });
+    expect(resolve("may sunog!")).toEqual({ name: "sos", args: ["fire"] });
+    expect(resolve("baha sa amin").name).toBe("sos");
+    expect(resolve("/sos")).toEqual({ name: "sos", args: [] });
+    expect(fromPath("/sos")).toEqual({ name: "sos", args: [] });
+    expect(resolve("help").name).toBe("help");
+    expect(resolve("/help").name).toBe("help");
+  });
+
   it("opens the right tool, in the right mode, for plain requests", () => {
     expect(resolve("Help me plan my vacation.").name).toBe("escape");
     expect(resolve("When is the next holiday?")).toEqual({ name: "escape", args: ["holidays", "next"] });

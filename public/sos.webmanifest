@@ -1,0 +1,14 @@
+{
+  "name": "Emergency numbers, Philippines",
+  "short_name": "Emergency PH",
+  "description": "911 and the right number for every emergency in the Philippines. Works offline once saved.",
+  "start_url": "/sos/",
+  "scope": "/sos",
+  "display": "standalone",
+  "background_color": "#faf8f3",
+  "theme_color": "#c11f1f",
+  "icons": [
+    { "src": "/images/sos/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/images/sos/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

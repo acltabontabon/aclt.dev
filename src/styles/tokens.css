@@ -21,6 +21,9 @@
   --terra: #e3966c;
   --plum: #d1a2f0;
   --mark: rgb(216 184 120 / 22%);
+  /* emergency red: /sos only, and only where it matters */
+  --alarm: #ff6b5e;
+  --on-alarm: #000000;
 
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --fs: 0.875rem;
@@ -52,6 +55,8 @@
   --terra: #ecc08a;
   --plum: #b9f5e0;
   --mark: rgb(228 240 160 / 22%);
+  --alarm: #ff7b63;
+  --on-alarm: #050805;
 }
 
 :root[data-theme="midnight"] {
@@ -70,6 +75,8 @@
   --terra: #e39b78;
   --plum: #c3a8f5;
   --mark: rgb(211 190 147 / 22%);
+  --alarm: #ff7468;
+  --on-alarm: #0d1016;
 }
 
 :root[data-theme="paper"] {
@@ -89,6 +96,8 @@
   --terra: #a34f29;
   --plum: #7a3fa6;
   --mark: rgb(122 98 51 / 20%);
+  --alarm: #b3261e;
+  --on-alarm: #ffffff;
 }
 
 :root[data-theme="broth"] {
@@ -107,6 +116,8 @@
   --terra: #ff7043;
   --plum: #ff9ad0;
   --mark: rgb(255 133 82 / 24%);
+  --alarm: #ff5e5e;
+  --on-alarm: #120806;
 }
 
 /* a little more room to read on a big screen */
