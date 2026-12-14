@@ -612,10 +612,12 @@ export const SKILLS: Skill[] = [
     line: "Go outside, virtually",
     command: "touch-grass",
     aliases: ["outside", "grass"],
+    page: true,
+    wide: true,
     hidden: true,
     cooking: ["Locating the outdoors.", "Turning off notifications that do not exist."],
-    seo: { title: "Touch Grass", description: "A quiet ASCII scene." },
-    load: () => import("./games/Grass"),
+    seo: { title: "Touch Grass", description: "A meadow set in type, for touching. The grass bends where you pass. Nothing is expected of you here." },
+    load: () => import("./grass/View"),
   },
 ];
 

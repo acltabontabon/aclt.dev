@@ -36,18 +36,6 @@ export function reducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Cycles frames while active and visible, unless reduced motion is asked for. */
-export function useTicker(ms: number, active = true): number {
-  const [tick, setTick] = useState(0);
-  const visible = useVisible();
-  useEffect(() => {
-    if (!active || !visible || reducedMotion()) return;
-    const timer = window.setInterval(() => setTick((t) => t + 1), ms);
-    return () => window.clearInterval(timer);
-  }, [ms, active, visible]);
-  return tick;
-}
-
 export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
