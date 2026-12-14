@@ -18,9 +18,20 @@
     pointer-events: auto;
   }
 
-  /* under the welcome: the page's last line, centred with it */
+  /*
+   * under the welcome: in the page's flow, centred with it, the menu under it;
+   * on a short screen it scrolls with the rest instead of covering the welcome
+   */
   &[data-stage="welcome"] {
+    position: relative;
     margin-bottom: auto;
+    /* a little more air under the whole than over it: centred to the eye, not the ruler */
+    padding-bottom: calc(clamp(1rem, 9vh, 5.5rem) + env(safe-area-inset-bottom));
+  }
+
+  /* the session's jokes (attention, noodles) wait until there is a session */
+  &[data-stage="welcome"] .meter {
+    display: none;
   }
 }
 
@@ -214,7 +225,7 @@
   animation: idle 1.1s steps(1) 0.4s infinite;
 }
 
-/* the welcome's prompt types its question once the portrait has arrived */
+/* the welcome's prompt types its question once the steam is up */
 @media (prefers-reduced-motion: no-preference) {
   .composer[data-stage="welcome"] .placeholder:not([data-idle]) {
     animation: type 0.85s steps(28, end) 1.25s both;

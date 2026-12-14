@@ -4,8 +4,10 @@ export const site = {
   name: "Alvin Cris Tabontabon",
   shortName: "Alvin",
   tagline: "An Asian man who codes to eat noodles",
+  /** The site's creative identity: what the welcome is about. The person is on /about. */
+  identity: "after hours",
   description:
-    "aclt.dev: software made after hours, out of curiosity, by Alvin Cris Tabontabon. Projects, experiments, what shipped lately, and a few genuinely useful side quests.",
+    "after hours: useful things and questionable experiments, made out of curiosity and shared with anyone. Open-source side projects, small tools that run in your browser, and a bowl of noodles to play with.",
   url: "https://aclt.dev",
   // mail still lives on the old domain
   email: "me@acltabontabon.com",

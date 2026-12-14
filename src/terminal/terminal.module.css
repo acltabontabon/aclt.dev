@@ -70,9 +70,29 @@
   letter-spacing: 0.01em;
 }
 
+/* projects · skills · about: quiet until pointed at */
+.topnav {
+  display: flex;
+  gap: 2.25ch;
+  margin-left: auto;
+}
+
+.topbar .topnavLink {
+  color: var(--fg-3);
+  text-decoration: none;
+  transition: color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--fg);
+  }
+}
+
 .crumb {
   min-width: 0;
-  margin-left: auto;
+  margin-left: 2.5ch;
+  padding-left: 2.5ch;
+  border-left: 1px solid var(--line);
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--fg-3);
@@ -719,132 +739,39 @@
   display: block;
 }
 
-/* ───────── welcome ───────── */
+/* ───────── about: the portrait lives here now ───────── */
 
 /*
- *   portrait   │ ✓ CrisGPT ready.
- *   (dissolves │
- *    downward) │ aclt.dev
- *              │ Alvin Cris Tabontabon. An Asian man who codes to eat noodles.
+ *   portrait   │ Alvin Cris Tabontabon
+ *   (dissolves │ A self-portrait, in the margins.
+ *    downward) │ An Asian man who codes to eat noodles.
  *              │ Think it through. Then act.
- *              │
- *              │ ≋ Draft Canvas 1.2.0  fresh from the kitchen →
- *
- *   › four suggestions, in the prompt's own margin
- *   [ the prompt, as the last line ]
  */
-.welcome {
-  --art-w: clamp(13rem, 23vw, 19rem);
-  --gap-x: clamp(2.5rem, 6vw, 5.5rem);
+.aboutHead {
+  --art-w: clamp(11rem, 19vw, 16rem);
   display: grid;
   grid-template-columns: var(--art-w) minmax(0, 1fr);
-  grid-template-areas:
-    "art intro"
-    "start start";
   align-items: center;
-  gap: clamp(2rem, 6vh, 3.5rem) var(--gap-x);
+  gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+  margin-bottom: 1rem;
 }
 
-.welcomeArt {
-  grid-area: art;
+.aboutArt {
   margin: 0;
   container-type: inline-size;
 
-  /* 84 columns at 0.6em fill the column; a short screen shrinks him to fit */
+  /* 84 columns at 0.6em fill the column */
   & .portrait {
-    font-size: max(4.2px, min(calc(100cqi / 50.4), calc((100dvh - 24rem) / 52)));
+    font-size: max(4px, calc(100cqi / 50.4));
   }
 }
 
-.welcomeIntro {
-  grid-area: intro;
+.aboutIntro {
   min-width: 0;
 }
 
-/* One line of runtime: a few lines pass through it, then it settles. */
-.boot {
-  display: grid;
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.01em;
-
-  & > span {
-    grid-area: 1 / 1;
-    white-space: nowrap;
-
-    &::before {
-      display: inline-block;
-      width: 2.5ch;
-    }
-  }
-}
-
-.bootPass {
-  visibility: hidden;
-
-  &::before {
-    content: "·";
-  }
-}
-
-.bootReady::before {
-  content: "✓";
-  color: var(--sage);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* prerendered settled; it waits for the page to come alive, or appears anyway */
-  :global(:root[data-motion]) .boot:not([data-live]) .bootReady {
-    visibility: hidden;
-    animation: appear 0s 2.2s forwards;
-  }
-
-  .boot[data-live] .bootPass {
-    animation: bootPass 0.62s calc(0.2s + var(--i) * 0.55s) both;
-  }
-
-  .boot[data-live] .bootReady {
-    animation: print 0.4s steps(16, end) calc(0.2s + var(--i) * 0.55s) both;
-  }
-}
-
-@keyframes bootPass {
-  0% {
-    visibility: visible;
-    opacity: 1;
-    clip-path: inset(0 100% 0 0);
-    animation-timing-function: steps(18, end);
-  }
-  40% {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
-  78% {
-    opacity: 1;
-  }
-  100% {
-    visibility: hidden;
-    opacity: 0;
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-.welcomeName {
-  margin-top: clamp(1.5rem, 4.5vh, 2.5rem);
-  color: var(--fg);
-  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.15;
-  text-wrap: balance;
-
-  & span {
-    color: var(--accent);
-  }
-}
-
 .tagline {
-  margin-top: 0.55rem;
+  margin-top: 0.75rem;
   color: var(--fg-2);
 }
 
@@ -857,124 +784,6 @@
   & span {
     color: var(--accent);
   }
-}
-
-/* fresh from the kitchen: the newest stable release, one line, like a notification */
-.fresh {
-  display: flex;
-  align-items: center;
-  gap: 1.25ch;
-  margin-top: clamp(1.5rem, 4.5vh, 2.5rem);
-  font-size: var(--fs-s);
-}
-
-.freshBowl {
-  flex: none;
-  color: var(--tint);
-  font-size: 0.56rem;
-  line-height: 1.05;
-}
-
-.freshLink {
-  position: relative;
-  min-width: 0;
-  color: var(--fg-3);
-  text-decoration: none;
-
-  &:hover,
-  &:focus-visible {
-    & .freshName,
-    & .version {
-      color: var(--accent);
-    }
-
-    & .freshArrow {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-
-.freshName {
-  color: var(--fg);
-  transition: color 0.2s;
-}
-
-.freshLink .version {
-  color: var(--fg-2);
-  transition: color 0.2s;
-}
-
-/* hangs after the line without taking room in it, so it never wraps on its own */
-.freshArrow {
-  position: absolute;
-  margin-left: 1ch;
-  white-space: nowrap;
-  color: var(--accent);
-  opacity: 0;
-  transform: translateX(-0.5ch);
-  transition: opacity 0.2s, transform 0.2s var(--ease);
-}
-
-.txVersion {
-  text-decoration: none;
-}
-
-/*
- * The four ways in, right above the prompt: the first column starts at the
- * prompt's own mark, the second under the words beside the portrait.
- */
-.starts {
-  grid-area: start;
-  padding-inline: calc(1.75ch + 1px);
-
-  & ul {
-    display: grid;
-    grid-template-columns: calc(var(--art-w) + var(--gap-x) - 1.75ch - 1px) minmax(0, 1fr);
-  }
-}
-
-.start {
-  display: flex;
-  align-items: baseline;
-  gap: 1.5ch;
-  padding: 0.3rem 0;
-  color: var(--fg-2);
-  font-size: var(--fs-s);
-  text-align: left;
-  text-decoration: none;
-  transition: color 0.2s;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--fg);
-
-    & .startMark {
-      color: var(--accent);
-    }
-
-    & .startCmd {
-      opacity: 1;
-    }
-  }
-}
-
-.startText {
-  color: inherit;
-}
-
-.startMark {
-  display: inline-block;
-  width: 2ch;
-  color: var(--fg-3);
-  transition: color 0.2s;
-}
-
-.startCmd {
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-  opacity: 0;
-  transition: opacity 0.2s;
 }
 
 /* ───────── github facts ───────── */
@@ -993,13 +802,6 @@
   color: var(--fg-3);
   font-size: var(--fs-xs);
   letter-spacing: 0.06em;
-}
-
-/* a release that arrived during this visit resolves into place */
-@media (prefers-reduced-motion: no-preference) {
-  .txVersion .version {
-    animation: print 0.6s steps(10, end) both;
-  }
 }
 
 .provenance {
@@ -1634,13 +1436,6 @@ a.itemMeta {
 
 /* ───────── narrower screens ───────── */
 
-@media (max-width: 72rem) {
-  .starts ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 3ch;
-  }
-}
-
 @media (max-width: 60rem) {
   .feature {
     grid-template-columns: minmax(0, 1fr);
@@ -1653,38 +1448,18 @@ a.itemMeta {
 
 /* a phone: the portrait on top, then the words */
 @media (max-width: 44rem) {
-  .welcome {
+  .aboutHead {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "art"
-      "intro"
-      "start";
-    gap: 1.5rem;
   }
 
-  .welcomeArt {
-    width: min(100%, 15rem);
-
-    & .portrait {
-      font-size: calc(100cqi / 50.4);
-    }
-  }
-
-  .welcomeName {
-    margin-top: 1rem;
-  }
-
-  .fresh {
-    margin-top: 1.25rem;
-  }
-
-  .starts ul {
-    grid-template-columns: minmax(0, 1fr);
+  .aboutArt {
+    width: min(100%, 13rem);
   }
 }
 
 @media (max-width: 40rem) {
-  .runtime {
+  .runtime,
+  .crumb {
     display: none;
   }
 
@@ -1774,10 +1549,6 @@ a.itemMeta {
 @media (pointer: coarse) {
   .chip {
     padding: 0.45rem 0.85rem;
-  }
-
-  .start {
-    padding-block: 0.4rem;
   }
 
   .cmd,

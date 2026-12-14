@@ -20,7 +20,7 @@ const HELP: { group: string; rows: [string, string][] }[] = [
       ["/projects", "Things I've built"],
       ["/releases", "Recently shipped, from GitHub"],
       ["/now", "What I'm building lately"],
-      ["/about", "Who this is"],
+      ["/about", "Who made this"],
       ["/experience", "Where I've worked"],
       ["/contact", "Ways to reach me"],
     ],

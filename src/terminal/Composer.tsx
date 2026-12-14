@@ -8,6 +8,7 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { Art, Bowl } from "./art/Art";
 import { KITCHEN } from "./art/kitchen";
@@ -42,6 +43,8 @@ interface ComposerProps {
   focus?: FocusClock | null;
   /** "welcome": right under the welcome, as its last line. "session": docked at the bottom. */
   stage: "welcome" | "session";
+  /** Under the prompt and its settings: the welcome's menu, while the welcome is alone. */
+  below?: ReactNode;
   /** A workshop is open: just a small way back, until asked for. */
   collapsed?: boolean;
 }
@@ -278,7 +281,7 @@ function Typed({ value, head, known, caret, ghost }: { value: string; head: stri
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage, collapsed = false },
+  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage, below, collapsed = false },
   ref,
 ) {
   // collapsed until the visitor asks for the prompt; a new workshop collapses it again
@@ -693,6 +696,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
             <kbd>/</kbd> <span className={s.meterLabel}>commands</span>
           </button>
         </div>
+        {below}
       </div>
     </div>
   );

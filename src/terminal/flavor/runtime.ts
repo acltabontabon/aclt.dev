@@ -15,6 +15,28 @@ export const BOOT_LINES: string[][] = [
 /** Where the boot settles, every time. */
 export const READY_LINE = "CrisGPT ready.";
 
+/**
+ * Once the page is live the welcome's status line knows the visitor's own
+ * hour (never prerendered: the server doesn't know it). From the hour given,
+ * until the next one.
+ */
+export const HOURS: [from: number, line: string][] = [
+  [0, "Prime after hours. Bad ideas welcome."],
+  [4, "Nearly morning. Nobody's judging."],
+  [6, "Early. Or very, very late."],
+  [9, "Office hours. Call it research."],
+  [12, "Lunch break. Take the long one."],
+  [14, "Not after hours yet. Open anyway."],
+  [18, "Evening. Things get built now."],
+  [21, "After hours, right on time."],
+];
+
+export function hoursLine(hour: number): string {
+  let line = HOURS[0][1];
+  for (const [from, text] of HOURS) if (hour >= from) line = text;
+  return line;
+}
+
 /** Shown only while GitHub is actually being asked. Never as decoration. */
 export const SYNC_LINES = [
   "Consulting GitHub for evidence of productivity…",

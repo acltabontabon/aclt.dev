@@ -18,7 +18,7 @@ export default function Seo({
   type = "website",
   noindex = false,
 }: SeoProps) {
-  const fullTitle = title ? `${title} — ${site.brand}` : `${site.brand} — ${site.name}`;
+  const fullTitle = title ? `${title} — ${site.brand}` : `${site.brand} — ${site.identity}`;
   const canonical = new URL(path, `${site.url}/`);
   // Match the directory URLs served by GitHub Pages and listed in sitemap.xml.
   canonical.pathname = `${canonical.pathname.replace(/\/$/, "")}/`;

@@ -16,6 +16,8 @@ import { giftFragment, looksLikeGreeting } from "@/skills/greet/link";
 import { REPO_NAMES } from "./content";
 import type { Expression } from "./Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
+import { Cmd } from "./present";
+import { WelcomeMenu } from "./views/Welcome";
 import { COMMANDS, fromPath, SECRETS } from "./registry";
 import { canonical, hrefFor, resolve } from "./resolve";
 import { unlockSound } from "./noodles/unlock";
@@ -434,8 +436,20 @@ export default function Terminal() {
             aclt<span>.dev</span>
           </a>
           <span className={s.runtime} aria-hidden="true">
-            / after hours
+            / {site.identity}
           </span>
+          {/* the three ways in that every page needs, for anyone who'd rather not type */}
+          <nav className={s.topnav} aria-label="Site">
+            <Cmd to="/projects" className={s.topnavLink}>
+              projects
+            </Cmd>
+            <Cmd to="/skills" className={s.topnavLink}>
+              skills
+            </Cmd>
+            <Cmd to="/about" className={s.topnavLink}>
+              about
+            </Cmd>
+          </nav>
           <span className={s.crumb} aria-hidden="true">
             {crumb(location.pathname)}
           </span>
@@ -485,6 +499,7 @@ export default function Terminal() {
           onPreviewTheme={previewTheme}
           focus={focus}
           stage={stage}
+          below={stage === "welcome" ? <WelcomeMenu /> : undefined}
           collapsed={workshop}
         />
         <div className="visually-hidden" role="status" aria-live="polite">

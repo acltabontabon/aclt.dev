@@ -1,148 +1,35 @@
-import { useEffect, useState, type CSSProperties } from "react";
 import { latestShipped } from "@/github/facts";
 import { useGithub } from "@/github/state";
 import { site } from "@/site";
 import { inProgress, post, profile, projectOf, projects, REPO_NAMES, shortUrl } from "../content";
-import { useMounted } from "@/skills/hooks";
-import { BOOT_LINES, READY_LINE } from "../flavor/runtime";
 import Portrait from "../Portrait";
-import { Art } from "../art/Art";
-import { useFrames } from "../art/motion";
-import { effortOf } from "../flavor/efforts";
 import { Aside, Cmd, Depth, Ext, KV, Lead, Next, P, Quote, Section, Title } from "../present";
 import { useBlock, useTerminal } from "../context";
 import s from "../terminal.module.css";
 import { Provenance, Version } from "./github";
 import { day } from "./release-facts";
 
-/** The four ways in, offered on the welcome. Everything else is a / away. */
-const STARTS: [string, string][] = [
-  ["/projects", "show me the side quests"],
-  ["/skills", "lend me a questionable skill"],
-  ["/escape", "plan my strategic disappearance"],
-  ["/greet", "help me make someone smile"],
-];
-
-/** Steam that rises for a while when the page opens, and again whenever someone leans in. */
-function Steam({ steam, bowl }: { steam: readonly string[]; bowl: string }) {
-  const [warm, setWarm] = useState(true);
-  useEffect(() => {
-    if (!warm) return;
-    const timer = window.setTimeout(() => setWarm(false), 16_000);
-    return () => window.clearTimeout(timer);
-  }, [warm]);
-  const frame = useFrames(steam.length, 760, warm);
-  return (
-    <span className={s.freshBowl} onPointerEnter={() => setWarm(true)} aria-hidden="true">
-      <Art lines={[steam[frame] ?? steam[0], bowl]} />
-    </span>
-  );
-}
-
 /**
- * The most recent stable release across the Garage, from GitHub, served like a
- * dish: one line, like a notification. The date, the story and where the facts
- * came from are in the project's own answer, one click away.
+ * The person behind the place: the portrait, the name and the motto live
+ * here now, so the welcome can be about what there is to do.
  */
-function Fresh() {
-  const { facts } = useGithub();
-  const { prefs } = useTerminal();
-  const shipped = latestShipped(facts, REPO_NAMES);
-  const entry = shipped && projectOf(shipped.repo);
-  if (!shipped || !entry) return null;
-  const effort = effortOf(prefs.effort);
-  return (
-    <p className={s.fresh}>
-      <Steam steam={effort.steam} bowl={effort.bowl} />
-      <Cmd
-        to={`/projects ${entry.slug}`}
-        className={s.freshLink}
-        label={`${entry.meta.title} ${shipped.release.version}, fresh from the kitchen`}
-      >
-        <span className={s.freshName}>{entry.meta.title}</span>{" "}
-        <span className={s.txVersion} key={shipped.release.tag}>
-          <Version release={shipped.release} plain />
-        </span>
-        <span className={s.freshNote}> fresh from the kitchen</span>
-        <span className={s.freshArrow} aria-hidden="true">
-          →
-        </span>
-      </Cmd>
-    </p>
-  );
-}
-
-/**
- * A few lines pass through one line of the screen, then it settles on
- * "✓ CrisGPT ready." Prerendered settled; the passing lines are CSS, once the
- * page is live, so nothing waits and nothing moves.
- */
-function Boot() {
-  const mounted = useMounted();
-  const [lines, setLines] = useState(BOOT_LINES[0]);
-  useEffect(() => setLines(BOOT_LINES[Math.floor(Math.random() * BOOT_LINES.length)]), []);
-  return (
-    <p className={s.boot} data-live={mounted || undefined}>
-      {lines.map((line, i) => (
-        <span key={`${i}-${line}`} className={s.bootPass} style={{ "--i": i } as CSSProperties} aria-hidden="true">
-          {line}
-        </span>
-      ))}
-      <span className={s.bootReady} style={{ "--i": lines.length } as CSSProperties}>
-        {READY_LINE}
-      </span>
-    </p>
-  );
-}
-
-export function WelcomeView() {
+export function AboutView() {
   const { mood, prefs } = useTerminal();
-  const { first } = useBlock();
-  const Name = first ? "h1" : "h2";
   const expression = mood !== "neutral" ? mood : prefs.effort === "forbidden" ? "wide" : "neutral";
   return (
-    <section className={s.welcome} aria-labelledby="welcome-title">
-      <figure className={s.welcomeArt}>
-        <Portrait expression={expression} assemble idle />
-      </figure>
-
-      <div className={s.welcomeIntro}>
-        <Boot />
-        <Name id="welcome-title" className={s.welcomeName}>
-          aclt<span>.dev</span>
-        </Name>
-        <p className={s.tagline}>
-          {site.name}. {site.tagline}.
-        </p>
-        <p className={s.motto}>
-          Think it through. Then <span>act.</span>
-        </p>
-        <Fresh />
-      </div>
-
-      <nav className={s.starts} aria-label="Suggested commands">
-        <ul>
-          {STARTS.map(([command, text]) => (
-            <li key={command}>
-              {/* an invitation, in words you could type yourself; the command it runs is a quiet aside */}
-              <Cmd to={command} className={s.start} label={`${text} (${command})`}>
-                <span className={s.startText}>
-                  <span className={s.startMark} aria-hidden="true">›</span> {text}
-                </span>
-                <span className={s.startCmd} aria-hidden="true">{command}</span>
-              </Cmd>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </section>
-  );
-}
-
-export function AboutView() {
-  return (
     <>
-      <Title kicker={site.name}>A self-portrait, in the margins.</Title>
+      <div className={s.aboutHead}>
+        <figure className={s.aboutArt}>
+          <Portrait expression={expression} assemble idle />
+        </figure>
+        <div className={s.aboutIntro}>
+          <Title kicker={site.name}>A self-portrait, in the margins.</Title>
+          <p className={s.tagline}>{site.tagline}.</p>
+          <p className={s.motto}>
+            Think it through. Then <span>act.</span>
+          </p>
+        </div>
+      </div>
       <div className={s.statements}>
         <section className={s.statement}>
           <h3>
@@ -184,7 +71,6 @@ export function AboutView() {
         <KV
           rows={[
             { k: "role", v: "Backend engineer, maker of useful software" },
-            { k: "tagline", v: `${site.tagline}.` },
             { k: "system prompt", v: "Think it through. Then act." },
           ]}
         />

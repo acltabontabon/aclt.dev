@@ -10,7 +10,8 @@ import { EFFORTS } from "./flavor/efforts";
 import { MODELS } from "./flavor/models";
 import { THEMES } from "./flavor/runtime";
 import type { CommandDef, ViewProps } from "./types";
-import { AboutView, ContactView, ExperienceView, HireView, NowView, WelcomeView, WhoamiView } from "./views/Person";
+import { AboutView, ContactView, ExperienceView, HireView, NowView, WhoamiView } from "./views/Person";
+import { WelcomeView } from "./views/Welcome";
 import { GARAGE_INTRO, HowView, ProjectsView, ProjectView, StackView } from "./views/Projects";
 import { RELEASES_INTRO, ReleasesView } from "./views/Releases";
 import {
@@ -211,7 +212,7 @@ const list: CommandDef[] = [
   {
     name: "about",
     aliases: ["bio", "me"],
-    summary: "Who this is",
+    summary: "Who made this",
     group: "explore",
     menu: true,
     topic: "personal",
