@@ -10,7 +10,7 @@ import Meanwhile from "./meanwhile/View";
 import Pay from "./payday/View";
 import Escape from "./escape/View";
 import Codec from "./codec/View";
-import Decide from "./decisions/View";
+import Decide from "./decide/View";
 import Focus from "./focus/View";
 import Skills from "./SkillsView";
 
@@ -50,9 +50,12 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Codec, "codec", ["encode kumusta"]],
   [Codec, "codec", ["hash", "noodles"]],
   [Decide, "decide", []],
-  [Decide, "decide", ["Postgres vs DynamoDB vs a spreadsheet"]],
+  [Decide, "decide", ["ramen, adobo, sinigang"]],
+  [Decide, "decide", ["lunch: ramen or adobo"]],
+  [Decide, "decide", ["should I buy the keyboard?"]],
+  [Decide, "decide", ["teams 3 Ana, Ben, Carla, Dee, Eve"]],
   [Decide, "decide", ["dice", "2d6"]],
-  [Decide, "decide", ["pick adobo, sinigang, ramen"]],
+  [Decide, "decide", ["pick", "adobo, sinigang, ramen"]],
   [Decide, "decide", ["coin"]],
   [Focus, "focus", []],
   [Focus, "focus", ["stats"]],

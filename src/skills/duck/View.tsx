@@ -280,7 +280,7 @@ export default function DuckView({ args }: SkillViewProps) {
                   )}
                   {prompt.path === "decide" && depth >= 1 && (
                     <p className={s.aside}>
-                      Weighing more than one option? <Cmd to="/decide" className={s.link}>/decide</Cmd> keeps score.
+                      Still torn between options? <Cmd to="/decide" className={s.link}>/decide</Cmd> will pick, and take the blame.
                     </p>
                   )}
                 </div>

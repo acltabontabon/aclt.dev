@@ -3,8 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /**
  * Everything this site keeps in the visitor's browser, in one list. /privacy
  * shows it and clears it. Only preferences and timer history belong here,
- * plus the one line a visitor may write for their focus session: pasted
- * payloads, tokens, other notes and greeting messages are never stored.
+ * plus the one line a visitor may write for their focus session and the last
+ * few groups of candidates given to /decide: pasted payloads, tokens, other
+ * notes and greeting messages are never stored.
  */
 export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.prefs", label: "Runtime", what: "Theme, model, noodle effort and the secrets you have found." },
@@ -15,6 +16,7 @@ export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.focus.history", label: "Focus history", what: "When each focus session started and ended. Nothing about what you worked on." },
   { key: "act.payday", label: "Financial Respawn", what: "Your pay schedule rule. No amounts, no employer." },
   { key: "act.tz", label: "Meanwhile, Elsewhere", what: "The places you follow, and the working and waking hours they are judged by." },
+  { key: "act.decide", label: "Delegated Accountability", what: "The last five groups of candidates you delegated, with their question, so a team can reuse its stand-up rota. Never the verdicts." },
   { key: "act.greet", label: "Human Connection Protocol", what: "Preferred language and tone. Never the names or the message." },
   { key: "act.noodles", label: "Just Noodles", what: "How many bowls you have had; whether you turned the sound off, and its volume; which noodles you had last; and which remarks have had their turn (as short codes, not words)." },
   { key: "act.github", label: "Project releases", what: "Public release facts from GitHub, so the site asks GitHub at most every six hours." },

@@ -1,0 +1,706 @@
+/*
+ * Delegated Accountability. An instrument plate for decisions that did not
+ * need one: the question set large, the candidates as a line of type, the
+ * machine in braille stipple between engraved strips, and one brass control.
+ * Amber is the verdict, sand the machine's attention, sage, sand, terracotta
+ * and plum the teams; everything else is ivory, grey and space.
+ */
+
+.decide {
+  /* what the sentence's word picker (greet/Word) is drawn with */
+  --a: var(--accent);
+  --s-fg: var(--fg);
+  --s-fg-3: var(--fg-3);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.6rem;
+  min-width: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.label {
+  margin-right: 1.4ch;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.dim {
+  color: var(--fg-3);
+}
+
+/* ───────── the docket ───────── */
+
+.docket {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.question {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  caret-color: var(--accent);
+  font: inherit;
+  font-size: clamp(1.4rem, 3.6cqi, 2.4rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  outline: none;
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: var(--fg-3);
+    opacity: 0.75;
+  }
+}
+
+.candidates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 0.4rem;
+  min-width: 0;
+  cursor: text;
+}
+
+.names {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: inline-flex;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  & li:not(.draftHold)::after {
+    content: "·";
+    margin: 0 1.1ch;
+    color: var(--fg-3);
+  }
+}
+
+.entry {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 1rem;
+  text-decoration: line-through transparent;
+  text-decoration-thickness: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+
+  li[data-lit] > & {
+    color: var(--accent);
+  }
+
+  &:hover {
+    color: var(--terra);
+    text-decoration-color: var(--terra);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+}
+
+.draftHold {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.draft {
+  min-width: 6ch;
+  max-width: 100%;
+  padding: 0 0 0.1rem;
+  border: 0;
+  border-bottom: 1px dashed var(--hair);
+  background: none;
+  color: var(--fg);
+  caret-color: var(--accent);
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-bottom-color: var(--accent);
+  }
+
+  &::placeholder {
+    color: var(--fg-3);
+  }
+}
+
+.hint {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+.starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0;
+  margin: 0.15rem 0 0;
+  font-size: var(--fs-s);
+
+  & button {
+    padding: 0;
+    color: var(--fg-2);
+    text-decoration: underline dotted var(--hair);
+    text-underline-offset: 0.3em;
+    transition: color 0.2s;
+
+    &:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: 3px;
+    }
+  }
+
+  & button:not(:last-child)::after {
+    content: "·";
+    display: inline-block;
+    margin: 0 1ch;
+    color: var(--fg-3);
+    text-decoration: none;
+  }
+}
+
+.count {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+.starts .forget {
+  color: var(--fg-3);
+}
+
+/* ───────── the machine ───────── */
+
+.machine {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  min-height: 1.2em;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+
+  & > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.strip [data-liability] {
+  transition: color 0.4s;
+}
+
+.strip [data-liability="in transit"] {
+  color: var(--sand);
+}
+
+.strip [data-liability="transferred"],
+.strip [data-liability="CrisGPT"] {
+  color: var(--accent);
+}
+
+.status {
+  flex: 1 1 auto;
+  text-align: center;
+  color: var(--fg-2);
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+.step {
+  display: inline-block;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.35s var(--ease) both;
+  }
+}
+
+.plate {
+  position: relative;
+  height: clamp(21rem, 44cqi, 31rem);
+  overflow: hidden;
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
+}
+
+.plate[data-ready] .canvas {
+  opacity: 1;
+}
+
+/* the words of a single verdict, around the name the canvas sets in dots */
+.verdict {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.nameBox {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: var(--name-h);
+  translate: 0 -50%;
+  text-align: center;
+}
+
+/* words cut into the plate: the stipple stops where they are */
+.cut {
+  padding: 0.15em 1.1ch;
+  background: var(--bg);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+
+  .nameBox > & {
+    position: absolute;
+    bottom: calc(100% + clamp(0.6rem, 2.5cqi, 1.4rem));
+    left: 0;
+    right: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.6s var(--ease) both;
+  }
+}
+
+.name {
+  margin: 0;
+  color: transparent;
+  font-weight: 800;
+  line-height: 1.04;
+  white-space: nowrap;
+  pointer-events: auto;
+
+  & span {
+    display: block;
+  }
+
+  &[data-plain] {
+    color: var(--accent);
+  }
+
+  &::selection,
+  & span::selection {
+    background: var(--mark);
+  }
+}
+
+.line {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: clamp(0.875rem, 1.8cqi, 1rem);
+  text-wrap: balance;
+
+  .nameBox > & {
+    position: absolute;
+    top: calc(100% + clamp(0.7rem, 2.6cqi, 1.5rem));
+    left: 6%;
+    right: 6%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.7s 0.35s var(--ease) both;
+  }
+}
+
+.footnote {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
+}
+
+/* ───────── a verdict of several ───────── */
+
+.ruling {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.council {
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(1.5rem, 4.6cqi, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.6s 0.1s var(--ease) both;
+  }
+}
+
+.order {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), auto);
+  gap: 0.35rem 3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font-size: clamp(1rem, 2.2cqi, 1.35rem);
+
+  & li {
+    color: var(--fg);
+    white-space: nowrap;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: arrive 0.5s var(--ease) both;
+    }
+  }
+
+  & li[data-first] {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  & li:nth-child(n) {
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+}
+
+.rank {
+  display: inline-block;
+  width: 3ch;
+  color: var(--fg-3);
+  font-size: 0.75em;
+  font-variant-numeric: tabular-nums;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1.4rem 2.5rem;
+  width: 100%;
+  max-width: 60rem;
+  text-align: left;
+}
+
+.team {
+  --team: var(--sage);
+  padding-top: 0.6rem;
+  border-top: 2px solid var(--team);
+
+  &[data-team="1"] {
+    --team: var(--sand);
+  }
+
+  &[data-team="2"] {
+    --team: var(--terra);
+  }
+
+  &[data-team="3"] {
+    --team: var(--plum);
+  }
+
+  &[data-team="4"] {
+    --team: var(--accent);
+  }
+
+  &[data-team="5"],
+  &[data-team="6"],
+  &[data-team="7"] {
+    --team: var(--fg-2);
+  }
+
+  & ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(1rem, 2cqi, 1.2rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.6s var(--ease) both;
+  }
+}
+
+.teamName {
+  margin: 0 0 0.4rem;
+  color: var(--team);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ruling .line {
+  max-width: 52ch;
+}
+
+/* ───────── the controls ───────── */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  min-height: 3rem;
+}
+
+.sentence {
+  margin: 0;
+  color: var(--fg);
+  font-size: 1rem;
+}
+
+.size {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2ch;
+  margin-left: 0.6ch;
+  color: var(--accent);
+
+  & button {
+    padding: 0 0.4ch;
+    color: var(--fg-3);
+    transition: color 0.2s;
+
+    &:hover:not(:disabled) {
+      color: var(--accent);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+
+  & > span {
+    min-width: 2ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* the one control that matters */
+.delegate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6ch;
+  padding: 0.85rem 1.25rem 0.85rem 1.4rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition:
+    background 0.25s,
+    color 0.25s;
+
+  & kbd {
+    padding: 0.05rem 0.45rem;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--bg) 16%, transparent);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+  }
+
+  &:hover {
+    background: var(--fg);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  &[aria-disabled] {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--hair);
+    color: var(--fg-3);
+
+    & kbd {
+      background: none;
+    }
+  }
+
+  /* while it deliberates, a hairline of brass runs along its foot */
+  &[data-running] {
+    background: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+    color: var(--accent);
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 35%;
+      height: 2px;
+      background: var(--accent);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: travel 0.9s var(--ease) infinite;
+      }
+    }
+  }
+}
+
+@keyframes travel {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 300% 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.8rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 0.5s 0.4s var(--ease) both;
+  }
+}
+
+.primary,
+.action {
+  padding: 0;
+  font-size: 0.9375rem;
+  text-underline-offset: 0.35em;
+  transition: color 0.2s;
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 4px;
+  }
+}
+
+.primary {
+  color: var(--accent);
+  text-decoration: underline solid color-mix(in srgb, var(--accent) 50%, transparent);
+
+  &:hover {
+    color: var(--fg);
+  }
+}
+
+.action {
+  color: var(--fg-2);
+  text-decoration: underline dotted var(--hair);
+
+  &:hover {
+    color: var(--fg);
+  }
+}
+
+.fine {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+/* ───────── narrow ───────── */
+
+@container (max-width: 40rem) {
+  .wide {
+    display: none;
+  }
+
+  .plate {
+    height: 25rem;
+  }
+
+  .strip {
+    gap: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+
+  .controls {
+    align-items: stretch;
+  }
+
+  .delegate {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
