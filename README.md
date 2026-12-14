@@ -17,7 +17,7 @@ Node 26 or later.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run check      # typecheck, lint, tests
+npm run check      # content, typecheck, lint, tests
 npm run build      # prerendered site in dist/
 npm run preview    # serve dist/
 ```
