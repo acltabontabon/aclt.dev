@@ -91,7 +91,12 @@ export function cleanText(value: string, max: number, multiline: boolean): strin
   return [...text].slice(0, max).join("");
 }
 
-const isISODate = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`));
+/** A real calendar day: V8 rolls "2027-02-31" over to March, other engines refuse it, so check it comes back unchanged. */
+const isISODate = (text: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const time = Date.parse(`${text}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text;
+};
 
 const KEYS = ["v", "o", "c", "to", "from", "h", "b", "m", "l", "p", "a", "d", "s"];
 
@@ -185,6 +190,11 @@ async function inflate(bytes: Uint8Array, limit: number): Promise<Uint8Array | "
 
 // ───────── version 2: sentences by number ─────────
 
+/** Most lines a body can have: one character per line, a break between each, within the body's limit. */
+const MAX_LINES = LIMITS.b + 50;
+/** A line of up to ~950 characters can alternate sentences and single characters. */
+const MAX_TOKENS = 500;
+
 type Token = number | string;
 /** A line of wording: one sentence by number, plain text, or a mix. */
 type Line = number | string | Token[];
@@ -262,12 +272,13 @@ function unpack(raw: unknown): Greeting | null {
   const art = index(a, ARTS);
   if (!occasion || !lang || !tone || !art) return null;
   if (![to, from, c, d, m].every((x) => typeof x === "string")) return null;
-  if (!Array.isArray(b) || b.length > 60) return null;
+  // the lines of a body at its longest are one character each: bounded by the body's own limit, not by a guess at how many a person writes
+  if (!Array.isArray(b) || b.length > MAX_LINES) return null;
   const fill = fillFor(to as string, c as string);
   let budget = 4000;
   const expand = (line: unknown): string | null => {
     const tokens = Array.isArray(line) ? line : [line];
-    if (tokens.length > 40) return null;
+    if (tokens.length > MAX_TOKENS) return null;
     let text = "";
     for (const token of tokens) {
       if (typeof token === "string") text += token;

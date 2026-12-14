@@ -785,6 +785,14 @@ const rays: SystemSpec = {
 
 // ───────── encouragement: broken, mended with gold ─────────
 
+/** Whether `ang` is within `tol` radians of any of `angles` (going the short way round). */
+export function nearAngle(ang: number, angles: readonly number[], tol: number): boolean {
+  return angles.some((a) => {
+    const d = Math.abs(ang - a) % (Math.PI * 2);
+    return Math.min(d, Math.PI * 2 - d) < tol;
+  });
+}
+
 const kintsugi: SystemSpec = {
   glyphs: ["·", "∙", "•"],
   create(w, x) {
@@ -860,7 +868,7 @@ const kintsugi: SystemSpec = {
           const ang = (n / steps) * Math.PI * 2;
           let seg = cracks.findIndex((c) => c > ang);
           if (seg < 0) seg = 0;
-          const nearCrack = cracks.some((c) => Math.abs(((ang - c + Math.PI * 3) % (Math.PI * 2)) - Math.PI) > Math.PI - 0.035);
+          const nearCrack = nearAngle(ang, cracks, 0.035);
           const shift = (1 - k) * segShift[seg];
           for (let t = 0; t < 3; t++) {
             const R = rimR + shift + t * (w.ch / 4);

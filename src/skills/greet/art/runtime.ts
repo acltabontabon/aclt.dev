@@ -49,7 +49,12 @@ interface Running {
   key: string;
 }
 
-const keyOf = (c: ArtConfig) => `${c.occasion}|${c.variant}|${c.tone}|${c.seed}|${c.year}`;
+/**
+ * What makes one artwork different from another. The year only matters to New
+ * Year's: elsewhere it would restart (and morph) an identical artwork when the
+ * workshop's first, server-safe year gives way to the real one after mounting.
+ */
+export const keyOf = (c: ArtConfig) => `${c.occasion}|${c.variant}|${c.tone}|${c.seed}|${c.occasion === "new-year" ? c.year : 0}`;
 
 function cellSize(width: number, dpr: number) {
   const W = Math.max(4, Math.round((width < 640 ? 6.5 : 8) * dpr));

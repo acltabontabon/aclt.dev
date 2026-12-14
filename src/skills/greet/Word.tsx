@@ -47,6 +47,8 @@ export function Word<T extends string>({
 
   const close = (restore: boolean) => {
     setOpen(false);
+    // the next opening is measured where the menu naturally falls, not where it was last pushed to
+    setShift(0);
     onPreview?.(null);
     if (restore) button.current?.focus();
   };
@@ -99,7 +101,7 @@ export function Word<T extends string>({
     } else if (e.key === "Escape" || e.key === "Tab") {
       if (e.key === "Escape") e.preventDefault();
       close(e.key === "Escape");
-    } else if (/^\w$/.test(e.key)) {
+    } else if (/^\w$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const from = (active + 1) % n;
       const order = [...options.slice(from), ...options.slice(0, from)];
       const hit = order.find((o) => o.label.toLowerCase().replace(/^(a|an|my)\s/, "").startsWith(e.key.toLowerCase()));

@@ -61,6 +61,9 @@ describe("greeting links", () => {
     expect(validate({ ...sample, s: -1 })).toBeNull();
     expect(validate({ ...sample, s: 1.5 })).toBeNull();
     expect(validate({ ...sample, d: "tomorrow" })).toBeNull();
+    expect(validate({ ...sample, d: "2027-02-31" })).toBeNull();
+    expect(validate({ ...sample, d: "2027-02-29" })).toBeNull();
+    expect(validate({ ...sample, d: "2028-02-29" })?.d).toBe("2028-02-29");
     expect(validate({ ...sample, to: "" })).toBeNull();
     expect(validate({ ...sample, to: 42 })).toBeNull();
     expect(validate({ ...sample, b: "x".repeat(2000) })).toBeNull();
@@ -113,6 +116,16 @@ describe("short links (version 2)", () => {
     const greeting = composed("christmas", "unhinged", 3);
     const v1 = `1z.${deflateRawSync(Buffer.from(JSON.stringify(greeting))).toString("base64url")}`;
     expect(await decode(v1)).toEqual({ ok: true, greeting });
+  });
+
+  it("opens whatever it seals: many short lines, or a line made of many sentences", async () => {
+    const base = composed("birthday", "witty", 5);
+    const bodies = ["x\n".repeat(80).trim(), "HAPPY BIRTHDAY ".repeat(40).trim(), Array.from({ length: 440 }, (_, i) => String(i % 10)).join("\n")];
+    for (const b of bodies) {
+      const greeting = validate({ ...base, b });
+      expect(greeting).not.toBeNull();
+      expect(await decode(await encode(greeting!))).toEqual({ ok: true, greeting });
+    }
   });
 
   it("refuses sentence numbers that don't exist, and wrong shapes", async () => {
