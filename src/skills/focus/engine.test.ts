@@ -72,6 +72,8 @@ describe("the timer", () => {
     expect(clock(25 * MIN)).toBe("25:00");
     expect(clock(59_001)).toBe("1:00");
     expect(clock(61 * MIN)).toBe("1:01:00");
+    expect(clock(-1200)).toBe("0:00");
+    expect(shortClock(-2 * MIN, "minutes")).toBe("0m");
     expect(clock(0)).toBe("0:00");
   });
 });

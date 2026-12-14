@@ -122,7 +122,20 @@ export function Amount({
         aria-describedby={describedBy}
         placeholder={placeholder}
         value={value}
-        maxLength={18}
+        onPaste={(event) => {
+          const raw = event.clipboardData.getData("text").trim();
+          const el = event.currentTarget;
+          if (!raw) return;
+          const start = el.selectionStart ?? 0;
+          const end = el.selectionEnd ?? value.length;
+          // Let a partial paste of digits behave as typing, including automatic regrouping.
+          if ((start || end !== value.length) && /^\d+$/.test(raw) && raw.length + value.length - (end - start) <= 64) return;
+          event.preventDefault();
+          const next = value.slice(0, start) + raw + value.slice(end);
+          const pasted = parseAmount(next);
+          onChange(pasted.kind === "ok" ? whole.format(pasted.value) : next.length > 64 ? next.slice(0, 63) + "…" : next);
+        }}
+        maxLength={64}
         autoFocus={autoFocus}
         onChange={(e) => write(e.target.value, e.target.selectionStart)}
         onKeyDown={onKeyDown}

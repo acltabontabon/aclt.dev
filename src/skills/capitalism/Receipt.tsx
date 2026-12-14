@@ -123,7 +123,7 @@ export function Receipt({
                 <dd>pesos</dd>
               </div>
               <div className={c.slipLine}>
-                <dt>Basic, twelve months{year.monthsWorked < 11.99 ? ` (${count(year.monthsWorked, 1)} worked)` : ""}</dt>
+                <dt>Basic earned{year.monthsWorked < 11.99 ? ` (${count(year.monthsWorked, 1)} worked)` : ""}</dt>
                 <dd>{peso(year.basicEarned, { cents: false }).slice(1)}</dd>
               </div>
               <div className={c.slipLine}>
@@ -135,8 +135,11 @@ export function Receipt({
                 </dt>
                 <dd>{peso(year.benefits, { cents: false }).slice(1)}</dd>
               </div>
+              {year.additional > 0 && <div className={c.slipLine}>
+                <dt>Other taxable pay</dt><dd>{peso(year.additional, { cents: false }).slice(1)}</dd>
+              </div>}
               <div className={c.slipLine}>
-                <dt>The year's tax and contributions</dt>
+                <dt>Tax attributable here and contributions</dt>
                 <dd>−{peso(year.gross - year.kept, { cents: false }).slice(1)}</dd>
               </div>
               <div className={c.slipRule} aria-hidden="true" />
@@ -162,7 +165,7 @@ export function Receipt({
             <span className={c.marginText}>
               {slip.marginal === 0
                 ? "income tax on your next peso: the first ₱20,833 of taxable pay a month is withheld at nothing."
-                : `on your next peso, but only ${percent(effective)} of the whole gross goes to tax. Each slice is taxed at its own rate, so a raise never leaves you with less.`}
+                : `on your next peso, but only ${percent(effective)} of the whole gross goes to tax. Only the top slice pays that rate. A contribution step can still reduce take-home.`}
             </span>
           </p>
           <p className={c.margin}>

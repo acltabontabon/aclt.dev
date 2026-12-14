@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { window as shownOf, type Reality, type See } from "./insights";
+import { type Reality, type See } from "./insights";
 import { LENSES } from "./words";
 import c from "./capitalism.module.css";
 
@@ -15,7 +15,6 @@ import c from "./capitalism.module.css";
 const BASIS: Record<Reality["basis"], string> = {
   calculated: "from your numbers",
   official: "official data",
-  illustrative: "illustrative price",
 };
 
 export function Realities({ list, n, see }: { list: Reality[]; n: number; see: (lens: See) => void }) {
@@ -24,22 +23,24 @@ export function Realities({ list, n, see }: { list: Reality[]; n: number; see: (
   // a different set of realities (not merely different numbers) starts from the strongest again
   useEffect(() => setOffset(0), [ids]);
   if (list.length === 0) return null;
-  const shown = shownOf(list, offset, n);
-  const step = (by: number) => setOffset((o) => (((o + by) % list.length) + list.length) % list.length);
+  const pages = Math.ceil(list.length / n);
+  const start = (offset % pages) * n;
+  const shown = list.slice(start, start + n);
+  const step = (by: number) => setOffset((o) => (o + by + pages) % pages);
   return (
     <section className={c.realities} aria-label="Unsolicited financial realities">
       <header className={c.realitiesHead}>
         <span className={c.kicker}>Unsolicited financial realities</span>
         <span className={c.realitiesCount}>
-          {offset + 1}
-          {n > 1 && list.length > 1 ? `–${((offset + n - 1) % list.length) + 1}` : ""} of {list.length}
+          {start + 1}
+          {shown.length > 1 ? `–${start + shown.length}` : ""} of {list.length}
         </span>
         {list.length > n && (
           <span className={c.realitiesNav}>
-            <button type="button" className={c.inlineLink} onClick={() => step(-n)} aria-label="Previous reality">
+            <button type="button" className={c.inlineLink} onClick={() => step(-1)} aria-label="Previous reality">
               ← previous
             </button>
-            <button type="button" className={c.inlineLink} onClick={() => step(n)}>
+            <button type="button" className={c.inlineLink} onClick={() => step(1)}>
               another reality →
             </button>
           </span>

@@ -1,8 +1,9 @@
-import { equivalents } from "./afford";
+import { hash, rng } from "@/terminal/lib/seed";
+import { isLeapYear } from "../lib/days";
 import { lastYear, periodLabel, shortPeriod, type Growth } from "./inflation";
 import { count, percent, peso, pesoSay, share } from "./money";
 import { grossFor, hoursPerYear, payslip, ratesOf, workdaysPerYear, type Payslip, type Workweek } from "./pay";
-import { COFFEE, DAY, LUNCH, RICE } from "./prices";
+import { RICE } from "./prices";
 import type { Raise } from "./raise";
 import type { Rules } from "./rules";
 import { monthlyEquivalent, rateOn, type Region } from "./wages";
@@ -15,13 +16,10 @@ import type { Outcome, Year } from "./year";
  * so it can be read cold: a figure, a few plain words saying what the figure
  * is, one complete sentence saying what it means, and then, apart from the
  * facts, a line that is allowed to be unhinged. Each says what it stands on
- * (official data, the visitor's own numbers, or an illustrative price this
- * tool assumes) and how it was worked out, and points at the lens that
+ * (official data or the visitor's own numbers) and how it was worked out, and points at the lens that
  * shows it. A reality that doesn't apply isn't offered.
  *
- * The list is a pure function of the inputs, in a fixed order of how much it
- * says, so nothing reshuffles while someone types; the seed only picks which
- * of a reality's jokes is told, so a new visit hears a different one.
+ * A visit seed varies the phrasing and order without changing the math.
  */
 
 export interface Context {
@@ -45,7 +43,7 @@ export interface Context {
   seed?: number;
 }
 
-type Basis = "calculated" | "official" | "illustrative";
+type Basis = "calculated" | "official";
 
 /** The lens that shows a reality in full. */
 export type See = "receipt" | "time" | "year" | "inflation" | "price" | "raise";
@@ -69,7 +67,7 @@ export interface Reality {
   weight: number;
 }
 
-const WAKING = 16 * 365;
+const calendarDays = (c: Context) => isLeapYear(Number(c.today.slice(0, 4))) ? 366 : 365;
 
 /** Counts working days from Jan 1 to the day the `days`-th working day ends. */
 export function nthWorkday(year: number, days: number, week: Workweek): string {
@@ -93,7 +91,7 @@ export function dayLabel(iso: string): string {
 }
 
 /** A stretch of working time in the words people use for it: "about a working afternoon". */
-export function relatable(hours: number, perDay: number): string {
+export function relatable(hours: number, perDay: number, daysPerWeek: Workweek["days"] = 5): string {
   if (hours < 0.75) return `${count(Math.max(1, Math.round(hours * 60)))} working minutes`;
   if (hours < 2.5) return `${count(hours, 1)} working hours`;
   if (hours <= perDay * 0.6) return "about a working afternoon";
@@ -101,8 +99,8 @@ export function relatable(hours: number, perDay: number): string {
   const days = hours / perDay;
   if (days < 4.5) return `about ${count(days, 1)} working days`;
   if (days < 7.5) return "about a working week";
-  if (days < 60) return `about ${count(days / 5, 1)} working weeks`;
-  return `about ${count(days / 21.75, 1)} working months`;
+  if (days < 60) return `about ${count(days / daysPerWeek, 1)} working weeks`;
+  return `about ${count(days * 12 / workdaysPerYear({ days: daysPerWeek, hours: perDay }), 1)} working months`;
 }
 
 /** "₱18.4 million", "₱945,000": a big amount, said the way people say it. */
@@ -121,7 +119,7 @@ const MAKERS: Make[] = [
   // what was just typed comes first: an old salary against prices
   (c, joke) => {
     const g = c.growth;
-    if (!g) return null;
+    if (!g || Math.abs(g.real) <= 0.0005) return null;
     const up = g.real > 0.0005;
     return {
       id: "kept-up",
@@ -130,8 +128,8 @@ const MAKERS: Make[] = [
       unit: `today matches your ${shortPeriod(g.from)} pay`,
       text: `${pesoSay(g.old)} in ${periodLabel(g.from)} bought what ${pesoSay(g.oldInToday)} buys now. You're on ${pesoSay(g.now)}, so your pay buys ${percent(Math.abs(g.real))} ${up ? "more" : "less"} than it did then.`,
       quip: up
-        ? joke(["The number went up, and so did your life. Slightly.", "An actual raise. Rare. Possibly endangered.", "You outran inflation. Don't tell it; it gets competitive."])
-        : joke(["The number went up. Your life didn't get the memo.", "Congratulations on your nominal promotion.", "You got a raise and a pay cut at the same time. Impressive, honestly."]),
+        ? joke(["A little more room in the same basket.", "An actual raise. Rare. Possibly endangered.", "You outran inflation. Don't tell it; it gets competitive."])
+        : joke(["Inflation does not care about your performance review.", "The price tags have been busy."]),
       basis: "official",
       note: `PSA consumer price index, ${shortPeriod(g.from)} against ${shortPeriod(g.to)}; both salaries are yours`,
       see: "inflation",
@@ -141,7 +139,7 @@ const MAKERS: Make[] = [
 
   (c, joke) => {
     const r = c.raise;
-    if (!r || !(r.takeHome > 0)) return null;
+    if (!r || !(r.takeHome > 0) || r.gross <= 0 || r.kept > 1) return null;
     const perDay = (r.takeHome * 12) / workdaysPerYear(c.week);
     return {
       id: "raise-day",
@@ -168,7 +166,7 @@ const MAKERS: Make[] = [
         kind: "figure",
         figure: count(hours, hours < 10 ? 1 : 0),
         unit: "working hours a year, for one subscription",
-        text: `${pesoSay(p.amount)} a month is ${pesoSay(p.amount * 12)} a year. At your take-home that's ${count(hours, 1)} working hours, ${relatable(hours, c.week.hours)}, every year.`,
+        text: `${pesoSay(p.amount)} a month is ${pesoSay(p.amount * 12)} a year. At your take-home that's ${count(hours, 1)} working hours, ${relatable(hours, c.week.hours, c.week.days)}, every year.`,
         quip: joke(["It has been quietly consuming a working afternoon. Possibly several.", "Small monthly amounts are how big yearly amounts stay out of sight.", "You don't pay for it. Future you does, one renewal at a time."]),
         basis: "calculated",
         note: "the price × 12, over your take-home per working hour",
@@ -182,7 +180,7 @@ const MAKERS: Make[] = [
       kind: "figure",
       figure: count(hours, hours < 10 ? 1 : 0),
       unit: "working hours, for one purchase",
-      text: `${pesoSay(p.amount)} takes ${count(hours, 1)} working hours to earn at your take-home: ${relatable(hours, c.week.hours)}.`,
+      text: `${pesoSay(p.amount)} takes ${count(hours, 1)} working hours to earn at your take-home: ${relatable(hours, c.week.hours, c.week.days)}.`,
       quip:
         hours < c.week.hours
           ? joke(["Less than a day of your life. Go on.", "A rounding error in your week. Capitalism appreciates your enthusiasm."])
@@ -204,17 +202,17 @@ const MAKERS: Make[] = [
       id: "below-minimum",
       kind: "figure",
       figure: peso(monthly, { cents: false }),
-      unit: `${c.region.name}'s minimum wage, a month`,
-      text: `${pesoSay(c.slip.gross)} is below ${c.region.name}'s minimum wage for full-time work: ₱${rate.daily} a day under ${rate.order}, about ${pesoSay(monthly)} a month. Part-time work, apprentices and some small businesses can differ; if none of that is you, it's worth asking DOLE.`,
+      unit: `${c.region.name}'s non-agricultural benchmark, monthly`,
+      text: `${pesoSay(c.slip.gross)} is below this comparison for ${c.region.name}: ₱${rate.daily} a day under ${rate.order}, about ${pesoSay(monthly)} a month. Part-time work, apprentices and some small businesses can differ; if none of that is you, it's worth asking DOLE.`,
       basis: "official",
-      note: `NWPC regional rates; the daily rate × ${workdaysPerYear(c.week)} working days ÷ 12`,
+      note: `highest non-agricultural rate in this NWPC snapshot, not an eligibility check · the daily rate × ${workdaysPerYear(c.week)} working days ÷ 12`,
       weight: 100,
     };
   },
 
   // the day the year's income tax is paid off, counting working days from January 1
   (c, joke) => {
-    if (!c.slip || !c.year || !(c.year.taxDue > 0)) return null;
+    if (!c.slip || !c.year || c.year.monthsWorked < 12 || c.year.unpaid || c.year.ownTax !== c.year.taxDue || !(c.year.taxDue > 0)) return null;
     const daily = c.year.gross / workdaysPerYear(c.week);
     const days = c.year.taxDue / daily;
     const year = Number(c.today.slice(0, 4));
@@ -279,13 +277,14 @@ const MAKERS: Make[] = [
 
   (c, joke) => {
     const hours = hoursPerYear(c.week);
+    if (c.slip && (!c.year || c.year.monthsWorked < 12 || c.year.unpaid)) return null;
     const annual = c.slip ? (c.year?.gross ?? c.slip.gross * 12) : c.takeHome * 12;
     return {
       id: "existence",
       kind: "figure",
       figure: count(hours),
       unit: "hours a year at work",
-      text: `You work about ${count(hours)} hours a year for ${pesoSay(annual)}${c.slip ? " gross, extra months included" : " of take-home"}: ${pesoSay(annual / hours)} an hour. That's ${percent(hours / WAKING, 0)} of your waking hours, at sixteen a day.`,
+      text: `You work about ${count(hours)} hours a year for ${pesoSay(annual)}${c.slip ? " gross, extra months included" : " of take-home"}: ${pesoSay(annual / hours)} an hour. That's ${percent(hours / (16 * calendarDays(c)), 0)} of your waking hours, at sixteen a day.`,
       quip: joke(["Your consciousness has been successfully monetized.", "Commuting not included, which is generous of us.", "The rest of your waking hours are unpaid, but at least they're yours."]),
       basis: "calculated",
       note: `${workdaysPerYear(c.week)} working days of ${c.week.hours} hours`,
@@ -312,20 +311,19 @@ const MAKERS: Make[] = [
   },
 
   (c, joke) => {
-    const minute = ratesOf(c.takeHome, c.week).minute;
-    const minutes = COFFEE.amount / minute;
-    const year = COFFEE.amount * workdaysPerYear(c.week);
+    if (!c.raise || c.raise.takeHome <= 0 || !c.price?.recurring || c.price.amount <= 0) return null;
+    const left = c.raise.takeHome - c.price.amount;
     return {
-      id: "coffee",
+      id: "renewal",
       kind: "figure",
-      figure: minutes < 1 ? "< 1" : count(minutes, minutes < 10 ? 1 : 0),
-      unit: `working minutes, for ${COFFEE.thing}`,
-      text: `${COFFEE.thing[0].toUpperCase()}${COFFEE.thing.slice(1)} takes ${count(minutes)} working minutes of take-home. One every working day is ${pesoSay(year)} a year, or ${count(year / ratesOf(c.takeHome, c.week).day, 1)} working days.`,
-      quip: joke(["Spent on being awake. Arguably a business expense.", "Caffeine: the productivity tool you buy for your employer.", "Not judging. Just counting."]),
-      basis: "illustrative",
-      note: "a round illustrative price, not a measured one",
+      figure: peso(Math.abs(left)),
+      unit: left >= 0 ? "of the monthly raise left after renewal" : "beyond the monthly raise",
+      text: `The offer adds ${peso(c.raise.takeHome)} in monthly take-home. The recurring price you entered is ${peso(c.price.amount)}.`,
+      quip: joke(["The subscription would like a seat at your performance review.", "Twelve renewals. One performance review."]),
+      basis: "calculated",
+      note: "change in monthly take-home compared with one payment",
       see: "price",
-      weight: 70,
+      weight: 97,
     };
   },
 
@@ -335,16 +333,18 @@ const MAKERS: Make[] = [
       c.outcome?.kind === "refund"
         ? { amount: c.outcome.difference, what: "Your estimated refund", quip: ["Congratulations. You've won your own money.", "A refund: the government returning what it borrowed, interest-free."] }
         : c.raise && c.raise.annual > 0
-          ? { amount: c.raise.annual, what: "A year of the raise, after tax,", quip: ["Not life-changing. Lunch-changing, though."] }
+          ? { amount: c.raise.annual, what: "Twelve regular take-home increases,", quip: ["Not life-changing. Lunch-changing, though."] }
           : c.year && c.year.netBenefits > 0
             ? {
                 amount: c.year.netBenefits,
                 what: c.year.pay > 13 || c.year.otherBenefits > 0 ? "Your 13th month and the rest of the extras, after tax," : "Your 13th month, after tax,",
-                quip: ["The annual ritual of receiving money you already earned.", "Not a bonus. A twelfth of what you earned, paid late on purpose."],
+                quip: ["The annual ritual of receiving money you already earned.", "Annual bonus to your ability to pay annual bills."],
               }
             : null;
     if (!extra) return null;
-    const rows: [string, string][] = equivalents(extra.amount, [LUNCH, DAY]).map((e) => [count(e.count), e.price.things]);
+    const rows: [string, string][] = [];
+    if (c.price && c.price.amount > 0 && c.price.amount <= extra.amount)
+      rows.push([count(Math.floor(extra.amount / c.price.amount)), c.price.recurring ? "monthly payments at your price" : "purchases at your price"]);
     const hours = extra.amount / ratesOf(c.takeHome, c.week).hour;
     rows.push([count(hours, hours < 10 ? 1 : 0), "working hours of take-home"]);
     rows.push([pesoSay(extra.amount / 12), "a month, spread over a year"]);
@@ -356,8 +356,8 @@ const MAKERS: Make[] = [
       text: `${extra.what} comes to ${pesoSay(extra.amount)}. That's the same as:`,
       quip: joke(extra.quip),
       rows,
-      basis: "illustrative",
-      note: "lunches and days at round illustrative prices; equivalents, not a budget",
+      basis: "calculated",
+      note: "at your current take-home rate",
       see: c.outcome?.kind === "refund" || !c.raise ? "year" : "raise",
       weight: 68,
     };
@@ -383,6 +383,7 @@ const MAKERS: Make[] = [
   },
 
   (c, joke) => {
+    if (c.slip && (!c.year || c.year.monthsWorked < 12 || c.year.unpaid)) return null;
     const yearly = c.slip ? (c.year?.gross ?? c.slip.gross * 12) : c.takeHome * 12;
     if (!(yearly > 0)) return null;
     const months = 1_000_000 / (yearly / 12);
@@ -408,7 +409,7 @@ const MAKERS: Make[] = [
       figure: peso(minute),
       unit: "kept, per working minute",
       text: `Every working minute earns you ${peso(minute)} of take-home. A fifteen-minute stand-up is ${pesoSay(minute * 15)}; reading this sentence took about ${pesoSay(minute / 6)}.`,
-      quip: joke(["Time is money. Here's the exchange rate.", "Reading slowly is now a financial decision.", "You've earned about a peso since you started reading these."]),
+      quip: joke(["Time is money. Here's the exchange rate.", "Reading slowly is now a financial decision.", "Timekeeping has become expensive."]),
       basis: "calculated",
       note: "monthly take-home × 12, over the working minutes in a year",
       see: "time",
@@ -424,8 +425,8 @@ const MAKERS: Make[] = [
         id: "marginal",
         kind: "figure",
         figure: "0%",
-        unit: "income tax on your pay",
-        text: "Your taxable pay stays under ₱250,000 a year, the part every salary is taxed nothing on. The contributions still find you.",
+        unit: "regular monthly withholding",
+        text: "This regular month falls in the zero withholding bracket. Extra income can change the annual result.",
         quip: joke(["The BIR has looked at your payslip and decided to let you go. For now.", "Tax-free. Not contribution-free. Never contribution-free."]),
         basis: "official",
         note: "NIRC Sec. 24(A)(2) as amended by RA 10963",
@@ -437,7 +438,7 @@ const MAKERS: Make[] = [
       kind: "figure",
       figure: percent(rate, 0),
       unit: "tax on your next peso",
-      text: `Your next peso is taxed at ${percent(rate, 0)}, but tax takes only ${share(c.slip.tax / c.slip.gross)} of your whole gross. Each slice of pay is taxed at its own rate, so a raise can never leave you with less.`,
+      text: `Your next peso is taxed at ${percent(rate, 0)}, but tax takes only ${share(c.slip.tax / c.slip.gross)} of your whole gross. Only the last slice pays the top rate. Contribution steps work differently.`,
       quip: joke(["Anyone who says a raise put them in a worse bracket is wrong at parties.", "The bracket isn't a trap door. It's a staircase with a toll."]),
       basis: "official",
       note: "the BIR monthly withholding table; NIRC Sec. 24(A)(2) as amended by RA 10963",
@@ -469,7 +470,7 @@ const MAKERS: Make[] = [
   },
 
   (c, joke) => {
-    if (!c.slip || (c.year && c.year.pay < 13)) return null;
+    if (!c.slip || !c.year?.thirteenth) return null;
     const [y, m, d] = c.today.split("-").map(Number);
     if (m !== 12 || d > 24) return null;
     const left = daysBetween(c.today, `${y}-12-24`);
@@ -483,7 +484,7 @@ const MAKERS: Make[] = [
       basis: "official",
       note: "PD 851 and its implementing rules",
       see: "year",
-      weight: left <= 10 ? 85 : 48,
+      weight: left <= 2 ? 92 : 48,
     };
   },
 
@@ -524,12 +525,12 @@ const MAKERS: Make[] = [
   (c, joke) => ({
     id: "daily",
     kind: "figure",
-    figure: peso((c.takeHome * 12) / 365, { cents: false }),
+    figure: peso((c.takeHome * 12) / calendarDays(c), { cents: false }),
     unit: "a calendar day, weekends included",
-    text: `Spread over all 365 days of the year, weekends and holidays included, your take-home is ${peso((c.takeHome * 12) / 365, { cents: false })} a day.`,
+    text: `Spread over all ${calendarDays(c)} days of the year, weekends and holidays included, your take-home is ${peso((c.takeHome * 12) / calendarDays(c), { cents: false })} a day.`,
     quip: joke(["Rent, mostly.", "Weekends aren't paid. They're pre-funded.", "Every day costs something. Some days just send the invoice later."]),
     basis: "calculated",
-    note: "monthly take-home × 12 ÷ 365",
+    note: `monthly take-home × 12 ÷ ${calendarDays(c)}`,
     see: "time",
     weight: 40,
   }),
@@ -544,8 +545,8 @@ const MAKERS: Make[] = [
       id: "minimum",
       kind: "figure",
       figure: `${count(ratio, 1)}×`,
-      unit: `${c.region.name}'s minimum wage`,
-      text: `${c.region.name}'s minimum wage is ₱${rate.daily} a day under ${rate.order}, about ${pesoSay(monthly)} a month. Your gross is ${count(ratio, 1)} times that.`,
+      unit: `${c.region.name}'s wage benchmark`,
+      text: `${c.region.name}'s highest listed non-agricultural rate is ₱${rate.daily} a day under ${rate.order}, about ${pesoSay(monthly)} a month. Your gross is ${count(ratio, 1)} times that.`,
       quip:
         ratio < 1.5
           ? joke(["Close enough to hear it breathing."])
@@ -559,7 +560,7 @@ const MAKERS: Make[] = [
   },
 
   (c, joke) => {
-    if (!c.year || !(c.year.net13 > 0) || !RICE.source) return null; // the 13th month alone: the law's, not a bonus
+    if (!c.year || !(c.year.net13 > 0)) return null; // the 13th month alone: the law's, not a bonus
     const kilos = c.year.net13 / RICE.amount;
     return {
       id: "rice",
@@ -577,6 +578,7 @@ const MAKERS: Make[] = [
 
   // a working life at today's pay
   (c, joke) => {
+    if (c.slip && (!c.year || c.year.monthsWorked < 12 || c.year.unpaid)) return null;
     const yearly = c.year?.kept ?? c.takeHome * 12;
     if (!(yearly > 0)) return null;
     return {
@@ -593,21 +595,6 @@ const MAKERS: Make[] = [
     };
   },
 
-  (c, joke) => {
-    const minutes = LUNCH.amount / ratesOf(c.takeHome, c.week).minute;
-    return {
-      id: "lunch",
-      kind: "figure",
-      figure: count(minutes),
-      unit: `working minutes, for ${LUNCH.thing}`,
-      text: `${LUNCH.thing[0].toUpperCase()}${LUNCH.thing.slice(1)} costs ${count(minutes)} working minutes of take-home${minutes > 60 ? ": more than the lunch hour it's eaten in" : ""}.`,
-      quip: joke(["You are, in effect, working through lunch to pay for lunch.", "The circle of life, but it's a food court.", "Bring baon. Or don't. The math will wait."]),
-      basis: "illustrative",
-      note: "a round illustrative price, not a measured one",
-      see: "price",
-      weight: 30,
-    };
-  },
 ];
 
 /** Every reality that applies, strongest first. */
@@ -622,13 +609,10 @@ export function realities(c: Context): Reality[] {
     seen.add(r.id);
     out.push(r);
   });
+  // Keep warnings, deadlines and explicit comparisons ahead of general observations.
+  for (const item of out) {
+    if (item.weight <= 90 && c.seed !== undefined)
+      item.weight = item.weight * 0.3 + 64 * rng(hash(item.id) ^ c.seed)();
+  }
   return out.sort((a, b) => b.weight - a.weight);
-}
-
-/** The ones on show: `n` from position `offset`, wrapping. */
-export function window<T>(list: readonly T[], offset: number, n: number): T[] {
-  if (list.length === 0) return [];
-  const shown: T[] = [];
-  for (let i = 0; i < Math.min(n, list.length); i++) shown.push(list[(offset + i) % list.length]);
-  return shown;
 }

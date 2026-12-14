@@ -11,6 +11,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { Art, Bowl } from "./art/Art";
 import { KITCHEN } from "./art/kitchen";
 import { prefersReducedMotion, useFrames } from "./art/motion";
@@ -47,7 +48,7 @@ interface ComposerProps {
   /** Under the prompt and its settings: the welcome's menu, while the welcome is alone. */
   below?: ReactNode;
   /** A workshop is open: just a small way back, until asked for. */
-  collapsed?: boolean;
+  workshopId?: string;
   /** Tucked at the end of the page rather than at the foot of the screen: nothing floats over the block (/sos). */
   settled?: boolean;
 }
@@ -284,13 +285,13 @@ function Typed({ value, head, known, caret, ghost }: { value: string; head: stri
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage, below, collapsed = false, settled = false },
+  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage, below, workshopId, settled = false },
   ref,
 ) {
   // collapsed until the visitor asks for the prompt; a new workshop collapses it again
-  const [expanded, setExpanded] = useState(false);
-  useEffect(() => setExpanded(false), [collapsed]);
-  const tucked = collapsed && !expanded;
+  const [expandedFor, setExpandedFor] = useState<string>();
+  const launcher = useRef<HTMLButtonElement>(null);
+  const tucked = Boolean(workshopId && expandedFor !== workshopId);
   const root = useRef<HTMLDivElement>(null);
   const lastTop = useRef<number | null>(null);
   const [value, setValue] = useState("");
@@ -302,6 +303,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   const [caret, setCaret] = useState<number | null>(null);
   const [placeholder, setPlaceholder] = useState(PLACEHOLDERS[0]);
   const draft = useRef("");
+  const beforeMenu = useRef("");
   const input = useRef<HTMLInputElement>(null);
   const mirror = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLUListElement>(null);
@@ -316,8 +318,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
 
   // One placeholder per visit, chosen after the page is live; a long silence gets its own.
   useEffect(() => {
-    setPlaceholder(PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)]);
     const chosen = PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)];
+    setPlaceholder(chosen);
     let timer = 0;
     const restart = () => {
       window.clearTimeout(timer);
@@ -344,16 +346,26 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     trackCaret();
   }, [value]);
 
+  // Reveal the field during the gesture so the first keystroke and touch keyboard both work.
+  const showPrompt = () => {
+    if (tucked) flushSync(() => setExpandedFor(workshopId));
+    input.current?.focus({ preventScroll: true });
+  };
+  const hidePrompt = () => {
+    setPanel(null);
+    setDismissed(true);
+    flushSync(() => setExpandedFor(undefined));
+    launcher.current?.focus({ preventScroll: true });
+  };
+
   useImperativeHandle(ref, () => ({
-    focus: () => {
-      setExpanded(true);
-      // after it has been drawn again
-      window.setTimeout(() => input.current?.focus({ preventScroll: true }), 0);
-    },
+    focus: showPrompt,
     open: (which) => {
+      if (tucked) setExpandedFor(workshopId);
       if (which === "commands") {
         setPanel(null);
         setDismissed(false);
+        if (value !== "/") beforeMenu.current = value;
         setValue("/");
         // the menu is a list of buttons: no need to summon a keyboard on touch
         if (finePointer()) input.current?.focus({ preventScroll: true });
@@ -402,6 +414,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   }, [stage]);
 
   const change = (next: string) => {
+    beforeMenu.current = "";
     setValue(next);
     setDismissed(false);
     setCursor(null);
@@ -409,6 +422,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
 
   const submit = (text: string) => {
     const trimmed = text.trim();
+    beforeMenu.current = "";
     setValue("");
     setCursor(null);
     setDismissed(false);
@@ -418,10 +432,11 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     onRun(trimmed);
   };
 
-  const accept = (suggestion: Suggestion) => {
+  const chosen = menuOpen && active >= 0 ? completion.items[active] : undefined;
+  const completedText = (suggestion: Suggestion) => {
     const def = findCommand(suggestion.insert.slice(1).split(" ")[0]);
     const wantsArg = completion.mode === "command" && Boolean(def?.args);
-    change(wantsArg ? `${suggestion.insert} ` : suggestion.insert);
+    return wantsArg ? `${suggestion.insert} ` : suggestion.insert;
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -439,22 +454,21 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
 
     if (key === "Enter") {
       event.preventDefault();
-      const chosen = menuOpen && active >= 0 ? completion.items[active] : undefined;
       submit(chosen ? chosen.insert : value);
       return;
     }
 
     if (key === "Tab" && !event.shiftKey) {
-      const target = menuOpen ? completion.items[Math.max(0, active)] : ghost ? completion.items[0] : undefined;
-      if (!target) return; // nothing to complete: let Tab move focus as usual
+      const target = menuOpen ? chosen : ghost ? completion.items[0] : undefined;
+      if (!target || completedText(target) === value) return; // nothing to complete: let Tab move focus as usual
       event.preventDefault();
-      accept(target);
+      change(completedText(target));
       return;
     }
 
     if (key === "ArrowRight" && ghost && input.current?.selectionStart === value.length) {
       event.preventDefault();
-      accept(completion.items[Math.max(0, completion.initial)]);
+      change(completedText(completion.items[Math.max(0, completion.initial)]));
       return;
     }
 
@@ -488,7 +502,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     }
 
     if (key === "Escape") {
-      if (menuOpen) setDismissed(true);
+      if (menuOpen && value === "/" && beforeMenu.current) change(beforeMenu.current);
+      else if (menuOpen) setDismissed(true);
+      else if (workshopId) hidePrompt();
       else if (value) change("");
       else input.current?.blur();
       event.preventDefault();
@@ -497,7 +513,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    submit(value);
+    submit(chosen?.insert ?? value);
   };
 
   // What the input says, coloured: the command, its arguments, the ghost.
@@ -513,16 +529,22 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
       {tucked && (
         <button
           type="button"
+          ref={launcher}
           className={s.tuck}
-          onClick={() => {
-            setExpanded(true);
-            window.setTimeout(() => input.current?.focus({ preventScroll: true }), 0);
-          }}
+          aria-controls="terminal-prompt"
+          aria-expanded={false}
+          onClick={showPrompt}
         >
-          <span aria-hidden="true">›</span> back to the terminal
+          <svg aria-hidden="true" className={s.promptBowl} viewBox="0 0 32 28" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path className={s.steam} d="M9 9c2-2-2-3 0-5m5 5c2-3-2-4 0-7" />
+            <path d="M18 12 28 2m-6 10 9-6M2 12h26c-1 7-6 12-13 12S3 19 2 12Zm8 14h10" />
+            <path className={s.promptGlyph} d="m10 15.5 2.5 2.5-2.5 2.5m5 0h4" />
+          </svg>
+          <span>{value ? "resume terminal" : "open terminal"}</span>
+          <kbd aria-hidden="true">/</kbd>
         </button>
       )}
-      <div className={s.inner} hidden={tucked}>
+      <div className={s.inner} id="terminal-prompt" hidden={tucked}>
         <div className={s.dock}>
         {panel && (
           <Selector
@@ -588,7 +610,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               <Typed value={value} head={head} known={known} caret={value ? caret : null} ghost={ghost} />
               {!value && (
                 <span className={s.placeholder} data-idle={placeholder === IDLE_PLACEHOLDER || undefined}>
-                  {stage === "welcome" && placeholder !== IDLE_PLACEHOLDER ? WELCOME_PLACEHOLDER : placeholder}
+                  {workshopId ? "Type a command" : stage === "welcome" && placeholder !== IDLE_PLACEHOLDER ? WELCOME_PLACEHOLDER : placeholder}
                 </span>
               )}
             </div>
@@ -611,7 +633,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               }}
               role="combobox"
               aria-expanded={menuOpen}
-              aria-controls="command-menu"
+              aria-controls={menuOpen ? "command-menu" : undefined}
               aria-autocomplete="list"
               aria-activedescendant={menuOpen && active >= 0 ? `sug-${active}` : undefined}
               autoComplete="off"
@@ -624,11 +646,18 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           <button type="submit" className={s.send} aria-label="Run" data-ready={value.trim() ? true : undefined}>
             <span className={s.sendLabel}>run</span> ↵
           </button>
+          {workshopId && (
+            <button type="button" className={s.hidePrompt} onClick={hidePrompt} aria-label="Hide terminal" title="Hide terminal (Esc)" aria-controls="terminal-prompt" aria-expanded>
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          )}
         </form>
         </div>
         </div>
 
-        <div className={s.status}>
+        <div className={s.status} role="region" aria-label="Terminal settings">
           {focus?.state && (
             <button
               type="button"
@@ -672,7 +701,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
             </span>{" "}
             {effort.label}
           </button>
-          <span className={s.meters} aria-label={`Fictional metrics: attention span ${attention}%, ${noodles} noodles consumed`}>
+          <span className={s.meters} role="group" aria-label={`Fictional metrics: attention span ${attention}%, ${noodles} noodles consumed`}>
             {/* a focus session has the stage: the jokes step aside */}
             {!focus?.state && (
               <>
@@ -688,12 +717,14 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           <button
             type="button"
             className={`${s.pill} ${s.pillMenu}`}
-            aria-label="Open the command menu"
+            aria-label="/ commands" aria-expanded={menuOpen} aria-controls={menuOpen ? "command-menu" : undefined}
             onClick={() => {
               setPanel(null);
-              if (menuOpen) change("");
+              if (menuOpen && value === "/") change(beforeMenu.current);
+              else if (menuOpen) setDismissed(true);
               else {
                 setDismissed(false);
+                if (value !== "/") beforeMenu.current = value;
                 setValue("/");
                 if (finePointer()) input.current?.focus({ preventScroll: true });
               }

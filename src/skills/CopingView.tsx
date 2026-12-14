@@ -28,7 +28,7 @@ export default function CopingView() {
             <ul className={k.skillList}>
               {skills.map((skill) => (
                 <li key={skill.id}>
-                  <Cmd to={`/${skill.command}`} className={k.skill} label={`/${skill.command}: ${skill.name}. ${skill.line}`}>
+                  <Cmd to={`/${skill.command}`} className={k.skill}>
                     <span className={k.glyph} aria-hidden="true">
                       {skill.glyph}
                     </span>
@@ -47,7 +47,7 @@ export default function CopingView() {
       })}
 
       <p className={k.privacy}>
-        Everything here runs in your browser; what you type into one isn&rsquo;t sent anywhere. <Cmd to="/privacy">What&rsquo;s kept</Cmd>
+        These tools run in your browser. You choose what to share. <Cmd to="/privacy">What&rsquo;s kept</Cmd>
       </p>
     </>
   );

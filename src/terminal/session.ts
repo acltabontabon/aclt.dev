@@ -46,6 +46,7 @@ export function reducer(state: Session, action: Action): Session {
       };
     }
     case "reset":
+      if (!action.blocks.length) return EMPTY;
       return { ...state, blocks: action.blocks, noodles: {}, entity: undefined };
     case "settle":
       if (!state.blocks.some((b) => b.fresh && (!action.id || b.id === action.id))) return state;

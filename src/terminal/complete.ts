@@ -29,7 +29,6 @@ const PROMPTS = [
   "when is the next holiday?",
   "help me plan my vacation",
   "convert 9am manila to london",
-  "decode this jwt",
   "i need to focus for 25 minutes",
   "create a birthday greeting",
   "format my json",
@@ -76,7 +75,7 @@ export function complete(input: string, prefs: Prefs): Completion {
         group: def.group,
         arg: def.argHint,
       }));
-      // A familiar name (`/holidays`, `/jwt`) still works: offer it once it's clearly what's being typed,
+      // A familiar name (`/holidays`, `/meeting`) still works: offer it once it's clearly what's being typed,
       // after the tools, and say which tool it opens.
       const shown = new Set([...starts, ...aliased, ...loose].map((def) => def.name));
       const shortcuts = typed.length >= 3 ? SHORTCUT_DEFS.filter((def) => def.name.startsWith(typed) && !shown.has(def.name)) : [];

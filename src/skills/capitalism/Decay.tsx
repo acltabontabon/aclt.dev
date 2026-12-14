@@ -47,7 +47,7 @@ function Landscape({ at, onPick }: { at: number; onPick: (index: number) => void
   const before: string[] = [];
   const after: string[] = [];
   MONTHS.forEach((m, i) => (i < at ? before : after).push(`M${x(i).toFixed(2)} ${H - 8} V${y(m.cpi).toFixed(2)}`));
-  const years = MONTHS.map((m, i) => ({ m, i })).filter(({ m }) => m.period.endsWith("-01") && Number(m.period.slice(0, 4)) % 2 === 0);
+  const years = MONTHS.map((m, i) => ({ m, i })).filter(({ m }) => m.period.endsWith("-01") && Number(m.period.slice(0, 4)) % (width < 420 ? 4 : 2) === 0);
 
   return (
     <div
@@ -55,7 +55,7 @@ function Landscape({ at, onPick }: { at: number; onPick: (index: number) => void
       className={c.landscape}
       role="slider"
       tabIndex={0}
-      aria-label="Back in"
+      aria-label="Month to compare with current prices"
       aria-valuemin={0}
       aria-valuemax={MONTHS.length - 1}
       aria-valuenow={at}
@@ -76,7 +76,7 @@ function Landscape({ at, onPick }: { at: number; onPick: (index: number) => void
         <path className={c.landscapeNow} d={`M${x(at).toFixed(2)} 4 V${H - 8}`} />
         <circle className={c.landscapeDot} cx={x(at)} cy={y(MONTHS[at].cpi)} r={3} />
         {years.map(({ m, i }) => (
-          <text key={m.period} className={c.monthName} x={x(i)} y={H + 8} textAnchor="middle">
+          <text key={m.period} className={c.monthName} x={Math.max(15, Math.min(width - 15, x(i)))} y={H + 8} textAnchor="middle">
             {m.period.slice(0, 4)}
           </text>
         ))}
@@ -137,7 +137,7 @@ export function Decay({ amount, mode, inputs, set, seed }: { amount: number; mod
   return (
     <div className={c.lens}>
       <p className={c.lead}>
-        {peso(amount, { cents: false })} today buys what <strong className={c.leadFigure}>{peso(look.equivalent, { cents: false })}</strong> did in {periodLabel(period)}.
+        {peso(amount, { cents: false })} at {periodLabel(CPI.latest)} prices buys what <strong className={c.leadFigure}>{peso(look.equivalent, { cents: false })}</strong> did in {periodLabel(period)}.
       </p>
       <p className={c.remark}>{pickLine(INFLATION, seed)}</p>
 
@@ -147,12 +147,12 @@ export function Decay({ amount, mode, inputs, set, seed }: { amount: number; mod
           <div data-part="eroded">
             <dt>prices since {shortPeriod(period)}</dt>
             <dd>{signed(look.rise)}</dd>
-            <dd className={c.measureNote}>the cumulative rise in the consumer price index</dd>
+            <dd className={c.measureNote}>change in the consumer price index</dd>
           </div>
           <div data-part="eroded">
-            <dt>what a peso lost</dt>
-            <dd>−{percent(lost)}</dd>
-            <dd className={c.measureNote}>₱1 from then buys ₱{look.power.toFixed(2)} of it now. Not the same number as the rise: that's how percentages work.</dd>
+            <dt>purchasing power</dt>
+            <dd>{signed(-lost)}</dd>
+            <dd className={c.measureNote}>₱1 at {periodLabel(CPI.latest)} prices buys what ₱{look.power.toFixed(2)} bought then.</dd>
           </div>
         </dl>
       </div>
@@ -190,7 +190,7 @@ export function Decay({ amount, mode, inputs, set, seed }: { amount: number; mod
             <span className={c.raceValue}>{signed(g.real)}</span>
             <span className={c.raceSay}>
               {peso(old, { cents: false })} then is {peso(g.oldInToday, { cents: false })} in today's money.{" "}
-              {g.nominal > 0 && <>You got a {percent(g.nominal)} raise; prices rose {percent(g.needed)}. </>}
+              {g.nominal > 0 && g.needed > 0 && <>You got a {percent(g.nominal)} raise; prices rose {percent(g.needed)}. </>}
               <span className={c.dim}>{Math.abs(g.real) <= 0.0005 ? EXACTLY : g.real > 0 ? KEPT_UP : FELL_BEHIND}</span>
             </span>
           </div>

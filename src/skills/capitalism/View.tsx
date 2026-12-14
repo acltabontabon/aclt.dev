@@ -3,7 +3,7 @@ import { useBlock } from "@/terminal/context";
 import { Cmd } from "@/terminal/present";
 import { modeOf, type SkillViewProps } from "../catalog";
 import { Word, type WordOption } from "../greet/Word";
-import { reducedMotion, useMounted } from "../hooks";
+import { reducedMotion, useNow } from "../hooks";
 import { read, write } from "../lib/storage";
 import { Amount, AmountError } from "./Amount";
 import { Anatomy, type AnatomyPart } from "./Anatomy";
@@ -20,7 +20,7 @@ import { compare } from "./raise";
 import { Realities } from "./Realities";
 import { Receipt } from "./Receipt";
 import { REVIEWED, rulesOn } from "./rules";
-import { amountOf, cleanInputs, daysOf, EMPTY_INPUTS, STORE_KEY, type Inputs } from "./state";
+import { amountOf, annualError, cleanInputs, payrollDate, EMPTY_INPUTS, STORE_KEY, type Inputs } from "./state";
 import { Time } from "./Time";
 import { REGIONS, region as regionOf } from "./wages";
 import { computeYear, reconcile, type TaxInputs, type YearInputs } from "./year";
@@ -45,21 +45,6 @@ const ORDER: Lens[] = ["receipt", "time", "year", "inflation", "price", "raise",
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-function isoToday(now: number): string {
-  const d = new Date(now);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-/** A value that follows another after it has stopped changing for a moment: what the realities are worked out from. */
-function useSettled<T>(value: T, ms = 450): T {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setSettled(value), ms);
-    return () => window.clearTimeout(timer);
-  }, [value, ms]);
-  return settled;
-}
-
 const WEEK: WordOption<string>[] = [5, 6].flatMap((d) => [6, 7, 8, 9, 10, 12].map((h) => ({ id: `${d}x${h}`, label: `${d} days × ${h} h` })));
 const REGION_OPTIONS: WordOption<string>[] = REGIONS.map((r) => ({ id: r.id, label: r.name, motif: r.long === r.name ? undefined : r.long }));
 
@@ -72,26 +57,50 @@ function split(value: number): [string, string] {
 
 export default function CapitalismView({ args }: SkillViewProps) {
   const { block, depth } = useBlock();
-  const mounted = useMounted();
+  const now = useNow(60_000);
+  const mounted = now !== null;
   const asked = modeOf(args, ORDER).mode;
+  const [visit, setVisit] = useState(block.seed);
   const [inputs, setInputs] = useState<Inputs>(EMPTY_INPUTS);
   const [remember, setRemember] = useState(false);
+  const [storageError, setStorageError] = useState(false);
   const [forgotten, setForgotten] = useState(false);
   const [lens, setLens] = useState<Lens>(asked ?? "receipt");
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
 
+  const today = mounted ? payrollDate(now) : REVIEWED;
+  const calendarYear = Number(today.slice(0, 4));
+  const [loadedYear, setLoadedYear] = useState<number | null>(null);
+
   // a remembered salary comes back only if it was asked to be remembered
   useEffect(() => {
-    const stored = read<Inputs | null>(STORE_KEY, null, (raw) => cleanInputs(raw) ?? null);
+    if (!mounted || loadedYear === calendarYear) return;
+    setLoadedYear(calendarYear);
+    if (loadedYear !== null) {
+      setInputs((current) => cleanInputs({ ...current, taxYear: loadedYear }, calendarYear)!);
+      return;
+    }
+    setVisit(Math.floor(Math.random() * 0x1_0000_0000));
+    const stored = read<Inputs | null>(STORE_KEY, null, (raw) => cleanInputs(raw, calendarYear) ?? null);
     if (stored) {
       setInputs(stored);
       setRemember(true);
     }
-  }, []);
+  }, [mounted, calendarYear, loadedYear]);
+
   useEffect(() => {
-    if (remember) write(STORE_KEY, inputs);
-  }, [remember, inputs]);
+    if (!remember) return;
+    const removed = (event: StorageEvent) => {
+      if ((event.key === STORE_KEY || event.key === null) && event.newValue === null) setRemember(false);
+    };
+    window.addEventListener("storage", removed);
+    return () => window.removeEventListener("storage", removed);
+  }, [remember]);
+
+  useEffect(() => {
+    if (remember && loadedYear === calendarYear) setStorageError(!write(STORE_KEY, { ...inputs, taxYear: calendarYear }));
+  }, [remember, inputs, calendarYear, loadedYear]);
 
   const set = useCallback((patch: Partial<Inputs>) => {
     setForgotten(false);
@@ -99,14 +108,12 @@ export default function CapitalismView({ args }: SkillViewProps) {
   }, []);
 
   const forget = () => {
-    write(STORE_KEY, undefined);
+    setStorageError(!write(STORE_KEY, undefined));
     setRemember(false);
     setInputs(EMPTY_INPUTS);
     setForgotten(true);
   };
 
-  const today = mounted ? isoToday(Date.now()) : REVIEWED;
-  const calendarYear = Number(today.slice(0, 4));
   const rules = useMemo(() => rulesOn(today), [today]);
   const stale = today.slice(0, 4) > REVIEWED.slice(0, 4);
   const parsed = parseAmount(inputs.amount);
@@ -118,14 +125,16 @@ export default function CapitalismView({ args }: SkillViewProps) {
   const takeHome = slip ? slip.takeHome : amount;
   const grossGuess = useMemo(() => (inputs.mode === "net" && amount !== null ? grossFor(amount, rules) : null), [inputs.mode, amount, rules]);
 
+  const error = annualError(inputs, calendarYear, rules.tax.benefitsCap);
   const taxInputs: TaxInputs = useMemo(
     () => ({
       withheld: amountOf(inputs.withheld),
       additional: amountOf(inputs.additional) ?? 0,
+      previousExempt: amountOf(inputs.previousExempt) ?? 0,
       previousTaxable: amountOf(inputs.previousTaxable) ?? 0,
       previousWithheld: amountOf(inputs.previousWithheld) ?? 0,
     }),
-    [inputs.withheld, inputs.additional, inputs.previousTaxable, inputs.previousWithheld],
+    [inputs.withheld, inputs.additional, inputs.previousExempt, inputs.previousTaxable, inputs.previousWithheld],
   );
   const yearInputs: YearInputs | null = useMemo(
     () =>
@@ -139,21 +148,21 @@ export default function CapitalismView({ args }: SkillViewProps) {
               const v = amountOf(e.amount);
               return v === null ? [] : [{ until: e.until, basic: v }];
             }),
-            unpaidDays: daysOf(inputs.unpaidDays),
+            unpaidDays: error ? 0 : Number(inputs.unpaidDays),
             otherBenefits: amountOf(inputs.otherBenefits) ?? 0,
             months: inputs.months,
             week,
           },
-    [gross, calendarYear, inputs.start, inputs.earlier, inputs.unpaidDays, inputs.otherBenefits, inputs.months, week],
+    [gross, calendarYear, error, inputs.start, inputs.earlier, inputs.unpaidDays, inputs.otherBenefits, inputs.months, week],
   );
-  // the 13th month and the receipt's year are this job's own; the reconciliation adds the rest
-  const year = useMemo(() => (yearInputs ? computeYear(yearInputs, rules) : null), [yearInputs, rules]);
-  const taxYear = useMemo(() => (yearInputs ? computeYear(yearInputs, rules, taxInputs) : null), [yearInputs, rules, taxInputs]);
-  const outcome = useMemo(() => (taxYear ? reconcile(taxYear, taxInputs) : null), [taxYear, taxInputs]);
+  const projection = useMemo(() => (yearInputs ? computeYear(yearInputs, rules, taxInputs) : null), [yearInputs, rules, taxInputs]);
+  const invalidYear = error ?? (projection && projection.unpaid > 0 && projection.basicEarned <= 0 ? "Unpaid days use up the entire basic. Check your start date and leave." : null);
+  const year = invalidYear ? null : projection;
+  const outcome = useMemo(() => (year ? reconcile(year, taxInputs) : null), [year, taxInputs]);
   const proposed = amountOf(inputs.proposed);
   const raise = useMemo(() => (gross !== null && proposed !== null && proposed > 0 ? compare(gross, proposed, rules) : null), [gross, proposed, rules]);
   // the new salary's year: the same year, as if it were the basic all along
-  const nextYear = useMemo(() => (yearInputs && proposed !== null && proposed > 0 ? computeYear({ ...yearInputs, basic: proposed, earlier: [] }, rules) : null), [yearInputs, proposed, rules]);
+  const nextYear = useMemo(() => (yearInputs && proposed !== null && proposed > 0 ? computeYear({ ...yearInputs, basic: proposed, earlier: [] }, rules, taxInputs) : null), [yearInputs, proposed, rules, taxInputs]);
   const price = amountOf(inputs.price);
   const oldAmount = amountOf(inputs.oldAmount);
   const period = inputs.oldPeriod || defaultPeriod();
@@ -163,7 +172,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
     return g ? { ...g, old: oldAmount, now: amount } : null;
   }, [amount, oldAmount, period]);
 
-  // the realities follow the numbers once they've stopped moving
+  // Keep the figures in sync with the receipt during edits.
   const context: Context | null = useMemo(
     () =>
       takeHome === null || takeHome <= 0
@@ -180,12 +189,11 @@ export default function CapitalismView({ args }: SkillViewProps) {
             raise,
             price: price !== null && price > 0 ? { amount: price, recurring: inputs.recurring } : null,
             growth: grew,
-            seed: block.seed,
+            seed: visit,
           },
-    [slip, takeHome, week, rules, today, inputs.region, year, outcome, raise, price, inputs.recurring, grew, block.seed],
+    [slip, takeHome, week, rules, today, inputs.region, year, outcome, raise, price, inputs.recurring, grew, visit],
   );
-  const settled = useSettled(context);
-  const list = useMemo(() => (settled ? realities(settled) : []), [settled]);
+  const list = useMemo(() => (context ? realities(context) : []), [context]);
 
   const stamp = `${MONTHS[Number(today.slice(5, 7)) - 1]} ${calendarYear}`;
   const regionName = REGIONS.find((r) => r.id === inputs.region)?.name ?? "NCR";
@@ -196,9 +204,9 @@ export default function CapitalismView({ args }: SkillViewProps) {
   const summary: Record<Lens, ReactNode> = {
     receipt: ready ? `${peso(takeHome, { cents: false })} kept` : "",
     time: ready ? `${peso(ratesOf(takeHome, week).hour, { cents: false })}/h kept` : "",
-    year: year ? (year.benefits > 0 ? `${year.pay > 13 || year.otherBenefits > 0 ? "extras" : "13th"}: ${peso(year.netBenefits, { cents: false })}` : `tax: ${peso(year.taxDue, { cents: false })}`) : "needs the gross",
-    inflation: look ? `−${percent(1 - look.power, 0)} since ${shortPeriod(period).slice(-4)}` : "",
-    price: price !== null && ready ? relatable(((inputs.recurring ? price * 12 : price) / ratesOf(takeHome, week).hour), week.hours).replace(/^about /, "") : "type a price",
+    year: year ? (year.benefits > 0 ? `${year.pay > 13 || year.otherBenefits > 0 ? "extras" : "13th"}: ${peso(year.netBenefits, { cents: false })}` : `tax: ${peso(year.taxDue, { cents: false })}`) : gross === null ? "needs the gross" : "check inputs",
+    inflation: look ? `${look.power > 1 ? "+" : look.power < 1 ? "−" : ""}${percent(Math.abs(1 - look.power))} since ${shortPeriod(period).slice(-4)}` : "",
+    price: price !== null && price > 0 && ready ? relatable(((inputs.recurring ? price * 12 : price) / ratesOf(takeHome, week).hour), week.hours, week.days).replace(/^about /, "") : "type a price",
     raise: raise ? `${peso(raise.takeHome, { cents: false, sign: true })} a month` : gross === null ? "needs the gross" : "type an offer",
     sources: `read ${REVIEWED.slice(0, 4)}`,
   };
@@ -239,15 +247,15 @@ export default function CapitalismView({ args }: SkillViewProps) {
   let body: ReactNode = null;
   if (ready) {
     if (lens === "receipt") body = <Receipt slip={slip} takeHome={takeHome!} year={year} week={week} rules={rules} stamp={stamp} region={regionName} grossGuess={grossGuess} open={setLens} />;
-    else if (lens === "time") body = <Time slip={slip} takeHome={takeHome!} year={year} week={week} dayStart={inputs.dayStart} setDayStart={(m) => set({ dayStart: m })} seed={block.seed} />;
+    else if (lens === "time") body = <Time slip={slip} takeHome={takeHome!} year={year} week={week} dayStart={inputs.dayStart} setDayStart={(m) => set({ dayStart: m })} seed={visit} />;
     else if (lens === "year")
       body =
-        year && taxYear && outcome ? (
-          <Annual year={year} taxYear={taxYear} outcome={outcome} takeHome={takeHome!} week={week} inputs={inputs} set={set} calendarYear={calendarYear} seed={block.seed} />
+        projection ? (
+          <Annual year={projection} error={invalidYear} outcome={outcome} takeHome={takeHome!} week={week} inputs={inputs} set={set} calendarYear={calendarYear} seed={visit} />
         ) : (
           needsGross("The 13th month (and any 14th or 15th) is a twelfth of the basic salary earned, and the year's tax is worked out from gross pay; take-home has already lost the evidence.")
         );
-    else if (lens === "inflation") body = <Decay amount={amount!} mode={inputs.mode} inputs={inputs} set={set} seed={block.seed} />;
+    else if (lens === "inflation") body = <Decay amount={amount!} mode={inputs.mode} inputs={inputs} set={set} seed={visit} />;
     else if (lens === "price") body = <Meetings takeHome={takeHome!} week={week} inputs={inputs} set={set} />;
     else if (lens === "raise")
       body =
@@ -266,7 +274,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
         <span className={c.tagline}>{TAGLINE}</span>
       </header>
 
-      <section className={c.hero} aria-label="Your salary">
+      <section className={c.hero} data-long={inputs.amount.length > 8 || undefined} aria-label="Your salary">
         <div className={c.earn}>
           <span className={c.kicker} id={`${id}-earn`}>
             {inputs.mode === "gross" ? "you earn" : "you take home"}
@@ -337,12 +345,12 @@ export default function CapitalismView({ args }: SkillViewProps) {
               <span className={c.survivedSays}>{peso(ratesOf(takeHome!, week).day, { cents: false })} a working day</span>
             </>
           ) : (
-            <span className={c.waiting}>{parsed.kind === "ok" ? ZERO : pickLine(EMPTY, block.seed)}</span>
+            <span className={c.waiting}>{slip ? "No take-home after contributions" : parsed.kind === "ok" ? ZERO : pickLine(EMPTY, block.seed)}</span>
           )}
         </div>
       </section>
 
-      <Anatomy
+      {(!slip || ready) && <Anatomy
         parts={parts}
         total={slip ? <>{peso(slip.gross)} gross</> : ready ? <>{grossGuess !== null ? <>about {peso(Math.round(grossGuess / 10) * 10, { cents: false })} gross, if that</> : "take-home"}</> : "a salary"}
         focus={ready ? { id: "kept", label: <>take-home {slip ? percent(Math.max(0, slip.takeHome) / slip.gross) : ""}</> } : undefined}
@@ -354,15 +362,16 @@ export default function CapitalismView({ args }: SkillViewProps) {
               ? `Take-home ${peso(takeHome!)}; the deductions aren't known.`
               : "Waiting for a salary."
         }
-      />
+      />}
 
-      {slip && slip.takeHome < 0 && (
-        <p className={c.say}>Contributions are worked out on floors (SSS counts at least ₱5,000, PhilHealth ₱10,000), so on this little they take more than the pay itself.</p>
+      {slip && slip.takeHome <= 0 && (
+        <p className={c.say}>Contributions are worked out on floors (SSS counts at least ₱5,000, PhilHealth ₱10,000), so on this little they can use up the whole amount.</p>
       )}
-      {ready && <p className={c.remark}>{pickLine(RECEIPT, block.seed)}</p>}
+      {stale && <p className={c.amountError}>Rates last reviewed {REVIEWED}. Check the sources for changes before relying on these estimates.</p>}
+      {ready && <p className={c.remark}>{pickLine(RECEIPT, visit)}</p>}
       {!ready && (
         <p className={c.intro}>
-          Type a monthly salary. Tax, SSS, PhilHealth, Pag-IBIG, the 13th month, your hourly worth and what inflation did to it all follow from that one number, with {calendarYear}'s rules.
+          Enter your monthly basic for a Philippine private-sector estimate. Already know your take-home? Switch modes to see what your time is worth.
         </p>
       )}
 
@@ -423,7 +432,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
             role="checkbox"
             aria-checked={remember}
             onClick={() => {
-              if (remember) write(STORE_KEY, undefined);
+              if (remember) setStorageError(!write(STORE_KEY, undefined));
               setRemember(!remember);
               setForgotten(false);
             }}
@@ -442,7 +451,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
           )}
           <Cmd to="/privacy">what this site keeps</Cmd>
           <span className={c.dim} role="status">
-            {forgotten ? "Forgotten. Nothing about your pay is kept here." : remember ? "Kept in this browser until you forget it." : ""}
+            {storageError ? "Storage unavailable. Check your browser’s site data for any earlier copy." : forgotten ? "Forgotten. Nothing about your pay is kept here." : remember ? "Kept in this browser until you forget it." : ""}
           </span>
         </p>
         <p className={c.fine}>

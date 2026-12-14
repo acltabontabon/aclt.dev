@@ -11,8 +11,6 @@ import { areaFor, cleanPrefs, SOS_KEY } from "./usePlace";
  * anything about the visitor. /privacy can drop it.
  */
 
-;
-
 export type Offline =
   /** Prerendering, or the first render: nothing is known. */
   | { kind: "unknown" }

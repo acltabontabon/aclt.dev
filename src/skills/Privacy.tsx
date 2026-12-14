@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useBlock } from "@/terminal/context";
 import { Cmd, Next, P, Section } from "@/terminal/present";
-import { STORED } from "./lib/storage";
+import { removeStored, STORED } from "./lib/storage";
 import { forgetOfflineCopy, hasOfflineCopy } from "./sos/offline-copy";
 import { Button, Note, Toolbar } from "./ui";
 import k from "./skills.module.css";
@@ -20,7 +20,7 @@ function scan(): Entry[] {
     const key = localStorage.key(i);
     if (!key || !key.startsWith("act.")) continue;
     const info = known.get(key);
-    found.push({ key, label: info?.label ?? "Unknown", what: info?.what ?? "Something an older version of this site left behind.", bytes: (localStorage.getItem(key) ?? "").length });
+    found.push({ key, label: info?.label ?? "Unknown", what: info?.what ?? "Something an older version of this site left behind.", bytes: new TextEncoder().encode(localStorage.getItem(key) ?? "").length });
   }
   return found.sort((a, b) => a.key.localeCompare(b.key));
 }
@@ -29,12 +29,15 @@ function scan(): Entry[] {
 export default function PrivacyView() {
   const { depth } = useBlock();
   const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [cleared, setCleared] = useState(false);
 
   useEffect(() => {
     try {
+      setBlocked(false);
       setEntries(scan());
     } catch {
+      setBlocked(true);
       setEntries([]);
     }
   }, []);
@@ -42,9 +45,11 @@ export default function PrivacyView() {
   const clear = (key?: string) => {
     // what is there now, not what was there when this block was drawn: a tool used since has kept things too
     try {
-      for (const entry of scan()) if (!key || entry.key === key) localStorage.removeItem(entry.key);
+      for (const entry of scan()) if (!key || entry.key === key) removeStored(entry.key);
+      setBlocked(false);
       setEntries(scan());
     } catch {
+      setBlocked(true);
       setEntries([]);
     }
     if (!key) setCleared(true);
@@ -58,7 +63,9 @@ export default function PrivacyView() {
       </div>
 
       <Section label="kept in this browser" meta={entries ? `${entries.length} item${entries.length === 1 ? "" : "s"}` : undefined}>
-        {entries === null ? (
+        {blocked ? (
+          <P>Browser storage is unavailable. Check this site’s permissions to view or clear saved data.</P>
+        ) : entries === null ? (
           <P dim>Looking…</P>
         ) : entries.length === 0 ? (
           <P dim>{cleared ? "Cleared. This browser now remembers nothing about this site." : "Nothing. This browser remembers nothing about this site."}</P>
@@ -92,10 +99,10 @@ export default function PrivacyView() {
 
       <Section label="never kept">
         <ul className={k.catalog}>
-          <li>JSON you paste, tokens you decode, text you diff or hash, regex test strings.</li>
+          <li>JSON you paste or compare, regex patterns and test strings.</li>
           <li>Greeting names and messages. A greeting lives only inside its link, after the #, which browsers never send to a server.</li>
-          <li>Rubber duck notes, decision matrices, anything else typed into a coping mechanism. (The exceptions are the focus intention, because a session outlives a refresh, and /capitalism's amounts, only when you tick "Remember on this device".)</li>
-          <li>Your location in /sos. It is worked out on your device, used for the message you choose to send, and dropped when you leave the page.</li>
+          <li>Rubber duck notes and decision results. /decide remembers up to five custom groups and their questions so you can reuse them.</li>
+          <li>Exact coordinates from /sos stay in memory until cleared or the page closes. A place you choose manually can be saved for next time.</li>
           <li>What you type into the prompt. The session history is in memory and gone when you close the tab.</li>
         </ul>
       </Section>

@@ -18,8 +18,7 @@ const HELP: { group: string; rows: [string, string][] }[] = [
     group: "explore",
     rows: [
       ["/contraband", "Free software, no questions asked"],
-      ["/coping", "Every tool, for problems you didn't sign up for"],
-      ["/releases", "Every release, with what changed"],
+      ["/coping", "Every tool, for problems you inherited"],
       ["/about", "The human responsible for all this"],
     ],
   },
@@ -83,17 +82,16 @@ export function HelpView() {
               { k: "/", v: "Open the command menu" },
               { k: "Tab", v: "Complete a command or a name" },
               { k: "↑ ↓", v: "Walk through history or suggestions" },
-              { k: "Esc", v: "Dismiss a menu" },
+              { k: "Esc", v: "Dismiss a menu or tuck the terminal away in a tool" },
             ]}
           />
         </Section>
       </Depth>
       <Section label="how this works">
         <P dim>
-          CrisGPT is not a language model. Nothing is generated: what you type is matched against this site's content by
-          hand-written rules, and if the answer isn't here, it says so. Release facts are read from GitHub's public API. The
-          coping mechanisms run in your browser and keep nothing you type. The model and noodle effort below the prompt change how
-          much is shown and in what voice, never the facts. There are a few commands this list does not mention.
+          CrisGPT matches your words to this site’s content using hand-written rules. GitHub supplies the project versions.
+          The tools run in your browser. See <Cmd to="/privacy">/privacy</Cmd> for what stays on this device.
+          Model and noodle effort change the voice and detail. A few commands prefer to stay off the menu.
         </P>
       </Section>
       <Next>
@@ -358,17 +356,14 @@ export function LsView() {
       <pre className={s.output}>
         {`drwxr-xr-x  contraband/     ${String(projects.length).padStart(2)} items
 drwxr-xr-x  coping/
--rw-r--r--  releases.log
 -rw-r--r--  about.txt
 -rw-r--r--  stack.yml
--rw-r--r--  now.status
 -rw-r--r--  contact.vcf
 -rwx------  .secrets      permission denied`}
       </pre>
       <Next label="open">
         <Cmd chip to="/contraband" />
         <Cmd chip to="/coping" />
-        <Cmd chip to="/releases" />
         <Cmd chip to="/about" />
       </Next>
     </>

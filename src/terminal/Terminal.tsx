@@ -1,8 +1,7 @@
 import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { useLocation, useNavigate, type Location } from "react-router-dom";
-import { Head } from "vite-react-ssg";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import Seo from "./Seo";
+import { usePageHistory, type PageLocation } from "./navigation";
 import Block from "./Block";
 import { Art } from "./art/Art";
 import Composer, { type ComposerHandle } from "./Composer";
@@ -22,27 +21,18 @@ import { attention, cook, EMPTY, reducer, totalNoodles, type Session } from "./s
 import type { Block as BlockData, EffortId, ModelId, Prefs, ThemeId } from "./types";
 import s from "./terminal.module.css";
 
-interface NavState {
-  /** What the visitor typed, shown as the prompt instead of the canonical command. */
-  input?: string;
-  /** /home: start the transcript over. */
-  reset?: boolean;
-  /** /clear: an empty transcript, nothing run. */
-  bare?: boolean;
-}
-
 // The block the page was rendered with. The server and the browser must give
 // it the same id, and the browser's history key isn't known on the server.
 const INITIAL = "initial";
 
-function routeBlock(location: Location, prefs: Prefs, session: Session, id: string, fresh: boolean): BlockData {
+function routeBlock(location: PageLocation, prefs: Prefs, session: Session, id: string, fresh: boolean): BlockData {
   const route = fromPath(location.pathname);
   // 404.html is prerendered once and served for every unknown URL, so the
   // block the page loads with can't name the path. It is filled in after
   // hydration (see the effect in Terminal).
   const generic = !fresh && route.name === "notfound";
   const { name, args } = generic ? { name: "notfound", args: ["", ""] } : route;
-  const state = location.state as NavState | null;
+  const state = location.state;
   // the first block is seeded by its URL alone, so the prerendered joke and the hydrated one agree
   // (GitHub Pages serves /contraband/ where the build rendered /contraband, hence the trim)
   const here = generic ? "/404" : location.pathname.replace(/\/+$/, "") || "/";
@@ -92,9 +82,8 @@ const EFFORT_MOODS: Partial<Record<EffortId, Expression>> = {
   forbidden: "wide",
 };
 
-export default function Terminal() {
-  const location = useLocation();
-  const navigate = useNavigate();
+export default function Terminal({ initialPath }: { initialPath: string }) {
+  const [location, navigate] = usePageHistory(initialPath);
 
   const [prefs, setPrefs] = usePrefs();
   // the focus timer keeps running while other commands do
@@ -200,12 +189,12 @@ export default function Terminal() {
 
       if (name === "clear") {
         dispatch({ type: "reset", blocks: [] });
-        navigate("/", { state: { bare: true } satisfies NavState, replace: here.pathname === "/" });
+        navigate("/", { state: { bare: true }, replace: here.pathname === "/" });
         setAnnouncement("Session cleared");
         return;
       }
       if (name === "home") {
-        navigate("/", { state: { reset: true } satisfies NavState });
+        navigate("/", { state: { reset: true } });
         return;
       }
 
@@ -242,7 +231,7 @@ export default function Terminal() {
 
       const path = COMMANDS[name]?.path?.(args);
       if (path) {
-        navigate(path, { state: { input } satisfies NavState });
+        navigate(path, { state: { input } });
         return;
       }
       addLocal(input, name, args);
@@ -252,9 +241,10 @@ export default function Terminal() {
 
   // A new history entry is a new block; an old one is a place to scroll back to.
   useEffect(() => {
-    const state = location.state as NavState | null;
+    const state = location.state;
     const { session: current, prefs: now } = live.current;
     if (state?.bare) {
+      if (current.blocks.length) dispatch({ type: "reset", blocks: [] });
       window.scrollTo({ top: 0 });
       return;
     }
@@ -384,7 +374,8 @@ export default function Terminal() {
   // answer it settles at the bottom of the screen for the rest of the visit.
   const stage = session.blocks.length === 1 && session.blocks[0].name === "home" ? "welcome" : "session";
   // a workshop skill (the greeting maker, the duck) has its own inputs: the prompt steps aside while it's the latest thing on screen
-  const latest = session.blocks[session.blocks.length - 1]?.name ?? "";
+  const currentBlock = session.blocks.at(-1);
+  const latest = currentBlock?.name ?? "";
   const workshop = WORKSHOPS.has(latest) || Boolean(COMMANDS[latest]?.plain);
 
   if (gift) {
@@ -403,9 +394,7 @@ export default function Terminal() {
     <TerminalContext.Provider value={api}>
       <Seo {...seo} />
       {/* The art is drawn in this font's metrics; fetch it before the first paint needs it. */}
-      <Head>
-        <link rel="preload" as="font" type="font/woff2" href={geistMono} crossOrigin="anonymous" />
-      </Head>
+      <link rel="preload" as="font" type="font/woff2" href={geistMono} crossOrigin="anonymous" />
       <div className={s.terminal} data-stage={stage}>
         <a className={s.skip} href="#main-content">
           Skip to content
@@ -449,7 +438,7 @@ export default function Terminal() {
           focus={focus}
           stage={stage}
           below={stage === "welcome" ? <WelcomeMenu /> : undefined}
-          collapsed={workshop}
+          workshopId={workshop ? currentBlock?.id : undefined}
           settled={Boolean(COMMANDS[latest]?.plain) || SETTLED.has(latest)}
         />
         <div className="visually-hidden" role="status" aria-live="polite">

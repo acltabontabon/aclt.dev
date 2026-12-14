@@ -80,24 +80,29 @@ export function Offer({
         <div className={c.stack} role="status">
           <p className={c.lead}>
             <span className={c.leadPair}>
-              <strong>{signed(raise.gross, false)}</strong> gross.
+              <strong>{signed(raise.gross)}</strong> gross.
             </span>{" "}
             <span className={c.leadPair}>
-              <strong className={c.leadFigure}>{signed(raise.takeHome, false)}</strong> in your actual life.
+              <strong className={c.leadFigure}>{signed(raise.takeHome)}</strong> take-home.
             </span>
           </p>
-          <p className={c.remark}>{raiseLine(raise.kept, raise.gross)}</p>
+          {raise.kept < 0 || raise.kept > 1 ? (
+            <p className={c.say}>A contribution step changes the direction of this comparison. See the monthly amounts below.</p>
+          ) : (
+            <>
+              <p className={c.remark}>{raiseLine(raise.kept, raise.gross)}</p>
+              <Anatomy
+                parts={parts}
+                total={<>{cut ? "the cut" : "the raise"}, {peso(Math.abs(raise.gross))} a month</>}
+                focus={{ id: "kept", label: <>{cut ? "less" : "more"} take-home, {peso(Math.abs(raise.takeHome))}</> }}
+                callout={DEDUCTIONS.filter((d) => parts.find((p) => p.id === d)!.value > 0)}
+                height={44}
+                label={`Of the ${peso(Math.abs(raise.gross))} difference, ${peso(Math.abs(raise.takeHome))} reaches the take-home, ${peso(Math.abs(raise.tax))} goes to tax and ${peso(Math.abs(raise.contributions))} to contributions.`}
+              />
+            </>
+          )}
 
-          <Anatomy
-            parts={parts}
-            total={<>{cut ? "the cut" : "the raise"}, {peso(Math.abs(raise.gross))} a month</>}
-            focus={{ id: "kept", label: <>{cut ? "less" : "more"} take-home, {peso(Math.abs(raise.takeHome))}</> }}
-            callout={DEDUCTIONS.filter((d) => parts.find((p) => p.id === d)!.value > 0)}
-            height={44}
-            label={`Of the ${peso(Math.abs(raise.gross))} difference, ${peso(Math.abs(raise.takeHome))} reaches the take-home, ${peso(Math.abs(raise.tax))} goes to tax and ${peso(Math.abs(raise.contributions))} to contributions.`}
-          />
-
-          {!cut && (
+          {!cut && raise.kept >= 0 && raise.kept <= 1 && (
             <p className={c.say}>
               Of every extra ₱100 on paper, <strong>₱{count(raise.kept * 100)}</strong> reaches you.{" "}
               {raise.next.marginal > 0 ? (
@@ -112,6 +117,7 @@ export function Offer({
             </p>
           )}
 
+          <div className={c.tableScroll} role="region" aria-label="Monthly pay comparison" tabIndex={0}>
           <table className={c.compare}>
             <caption className="visually-hidden">The current and the new salary, a month</caption>
             <thead>
@@ -136,11 +142,12 @@ export function Offer({
               ))}
             </tbody>
           </table>
+          </div>
 
           {year && nextYear && (
             <p className={c.say}>
               Over a year, with {year.pay === 13 ? "the 13th month" : `${year.pay} months of pay`}{year.otherBenefits > 0 ? " and the same bonuses" : ""}: {peso(year.gross, { cents: false })} becomes {peso(nextYear.gross, { cents: false })} on paper, and{" "}
-              <strong>{peso(nextYear.kept - year.kept, { cents: false })}</strong> {nextYear.kept >= year.kept ? "more" : "less"} is kept after the year's tax and contributions.
+              <strong>{peso(Math.abs(nextYear.kept - year.kept), { cents: false })}</strong> {nextYear.kept >= year.kept ? "more" : "less"} is kept after the year's tax and contributions.
             </p>
           )}
           {raise.prices && (

@@ -184,27 +184,6 @@ export function latestPreview(releases: Release[]): Release | undefined {
   return !stable || Date.parse(preview.publishedAt) > Date.parse(stable.publishedAt) ? preview : undefined;
 }
 
-export interface Shipped {
-  repo: string;
-  release: Release;
-}
-
-/** Every release across the given repositories, newest first. Archived ones are left out. */
-export function recentReleases(facts: Facts, repos: string[], { stableOnly = false, limit = 10 } = {}): Shipped[] {
-  const all: Shipped[] = [];
-  for (const repo of repos) {
-    const entry = facts.repos[repoKey(repo)];
-    if (!entry || entry.repo?.archived) continue;
-    for (const release of entry.releases) if (!stableOnly || !release.prerelease) all.push({ repo, release });
-  }
-  return all.sort((a, b) => Date.parse(b.release.publishedAt) - Date.parse(a.release.publishedAt)).slice(0, limit);
-}
-
-/** The most recently published stable release across the given repositories. */
-export function latestShipped(facts: Facts, repos: string[]): Shipped | undefined {
-  return recentReleases(facts, repos, { stableOnly: true, limit: 1 })[0];
-}
-
 /**
  * Combines what was known with what was just read: a repository that could
  * not be read keeps its older facts, and nothing older replaces anything newer.

@@ -77,7 +77,7 @@ export function Meetings({ takeHome, week, inputs, set }: { takeHome: number; we
         <div className={c.stack} role="status">
           <p className={c.lead}>
             {inputs.recurring ? `${peso(price, { cents: false })} a month is ${peso(yearly!, { cents: false })} a year, ` : "That's "}
-            <strong className={c.leadFigure}>{relatable(result.hours, week.hours).replace(/^about /, "")}</strong> of your take-home{inputs.recurring ? " every year" : ""}.
+            <strong className={c.leadFigure}>{relatable(result.hours, week.hours, week.days).replace(/^about /, "")}</strong> of your take-home{inputs.recurring ? " every year" : ""}.
           </p>
           <div className={c.wallBlock}>
             <Days w={w} />
@@ -105,11 +105,11 @@ export function Meetings({ takeHome, week, inputs, set }: { takeHome: number; we
               <dd>{count(result.days, 1)}</dd>
             </div>
             <div>
-              <dt>of a month's take-home</dt>
-              <dd>{percent(result.ofMonth)}</dd>
+              <dt>{inputs.recurring ? "of monthly pay per payment" : "of a month's take-home"}</dt>
+              <dd>{percent(inputs.recurring ? result.ofYear : result.ofMonth)}</dd>
             </div>
             <div>
-              <dt>of a year's</dt>
+              <dt>of annual take-home</dt>
               <dd>{percent(result.ofYear)}</dd>
             </div>
           </dl>

@@ -3,8 +3,8 @@ import { Word, type WordOption } from "../greet/Word";
 import { Amount, AmountError } from "./Amount";
 import { count, peso } from "./money";
 import { ratesOf, type Workweek } from "./pay";
-import { amountOf, type Inputs } from "./state";
-import { MATERIAL, MAX_MONTHS, MIN_MONTHS, type Outcome, type Year as YearOf } from "./year";
+import type { Inputs } from "./state";
+import { MAX_MONTHS, MIN_MONTHS, type Outcome, type Year as YearOf } from "./year";
 import { DEFICIENCY, EVEN, pickLine, REFUND, SUBTRACTION, THIRTEENTH } from "./words";
 import c from "./capitalism.module.css";
 
@@ -20,8 +20,8 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 
 /** Twelve real months, then the ones that don't exist: the 13th and any after it, and the bonuses, each as tall as it pays. */
 function Months({ year }: { year: YearOf }) {
-  const twelfth = year.pay >= 13 ? year.thirteenth : 0;
-  const extra = Array.from({ length: Math.max(0, year.pay - 12) }, (_, i) => ({ label: String(13 + i), value: twelfth, part: "kept" }));
+  const twelfth = year.pay > 13 ? year.extraMonths / (year.pay - 13) : year.thirteenth;
+  const extra = Array.from({ length: Math.max(0, year.pay - 12) }, (_, i) => ({ label: String(13 + i), value: i === 0 ? year.thirteenth : twelfth, part: "kept" }));
   if (year.otherBenefits > 0) extra.push({ label: "+", value: year.otherBenefits, part: "bonus" });
   const top = Math.max(...year.months.map((m) => m.earned), ...extra.map((e) => e.value), 1);
   const W = 26;
@@ -75,7 +75,7 @@ const UNTIL: WordOption<string>[] = MONTHS.slice(1).map((m, i) => ({ id: String(
 
 export function Annual({
   year,
-  taxYear,
+  error,
   outcome,
   takeHome,
   week,
@@ -85,8 +85,8 @@ export function Annual({
   seed,
 }: {
   year: YearOf;
-  taxYear: YearOf;
-  outcome: Outcome;
+  error: string | null;
+  outcome: Outcome | null;
   takeHome: number;
   week: Workweek;
   inputs: Inputs;
@@ -95,7 +95,7 @@ export function Annual({
   seed: number;
 }) {
   const id = useId();
-  const detailed = Boolean(inputs.start || inputs.earlier.length || inputs.unpaidDays || inputs.additional || inputs.previousTaxable || inputs.previousWithheld);
+  const detailed = Boolean(inputs.start || inputs.earlier.length || inputs.unpaidDays || inputs.additional || inputs.previousExempt || inputs.previousTaxable || inputs.previousWithheld);
   const [more, setMore] = useState(detailed);
   const daily = ratesOf(takeHome, week).day;
   const days = daily > 0 ? year.netBenefits / daily : 0;
@@ -114,89 +114,99 @@ export function Annual({
             bonuses.
             <AmountError value={inputs.otherBenefits} id={`${id}-bonus`} />
           </p>
-          <p className={c.partFigure} data-part="kept">
-            {peso(year.netBenefits, { cents: false })}
-            <span className={c.partUnit}>
-              {year.benefits === 0 ? "nothing past the twelve" : year.taxOnBenefits === 0 ? "tax-free" : "after tax"}
-              {year.benefits > 0 && <>, or {count(days, 1)} working days of take-home</>}
-            </span>
-          </p>
-          <Months year={year} />
-          <p className={c.say}>
-            {year.pay >= 13 ? (
-              <>
-                The 13th month is a twelfth of the {peso(year.basicEarned, { cents: false })} of basic pay earned in {calendarYear}
-                {year.monthsWorked < 11.99 && <> ({count(year.monthsWorked, 1)} months of it)</>}.
-                {year.pay > 13 && <> {extraName(year.pay)[0].toUpperCase() + extraName(year.pay).slice(1)} are counted the same way; they're company policy, not law, so your employer's rule decides.</>}{" "}
-                <span className={c.dim}>{pickLine(THIRTEENTH, seed)}</span>
-              </>
-            ) : (
-              <>No 13th month. The law owes one to rank-and-file employees who worked at least a month of the year (PD 851); managers can go without, and often don't.</>
-            )}
-          </p>
-          {year.benefits > 0 && (
-            <dl className={c.ledger}>
-              {year.thirteenth > 0 && (
-                <div>
-                  <dt>13th month</dt>
-                  <dd>{peso(year.thirteenth)}</dd>
-                </div>
+          {!error && (
+            <>
+              <p className={c.partFigure} data-part="kept">
+                {peso(year.netBenefits, { cents: false })}
+                <span className={c.partUnit}>
+                  {year.benefits === 0 ? "nothing past the twelve" : year.taxOnBenefits === 0 ? "tax-free" : "after tax"}
+                  {year.benefits > 0 && <>, or {count(days, 1)} working days of take-home</>}
+                </span>
+              </p>
+              <Months year={year} />
+              <p className={c.say}>
+                {year.pay >= 13 && year.monthsWorked < 1 ? (
+                  <>Less than a month in this job by year-end. No statutory 13th month is assumed.</>
+                ) : year.pay >= 13 ? (
+                  <>
+                    The 13th month is a twelfth of the {peso(year.basicEarned, { cents: false })} of basic pay earned in {calendarYear}
+                    {year.monthsWorked < 11.99 && <> ({count(year.monthsWorked, 1)} months of it)</>}.
+                    {year.pay > 13 && <> {extraName(year.pay)[0].toUpperCase() + extraName(year.pay).slice(1)} are counted the same way; they're company policy, not law, so your employer's rule decides.</>}{" "}
+                    <span className={c.dim}>{pickLine(THIRTEENTH, seed)}</span>
+                  </>
+                ) : (
+                  <>No 13th month. The law owes one to rank-and-file employees who worked at least a month of the year (PD 851); managers can go without, and often don't.</>
+                )}
+              </p>
+              {year.benefits > 0 && (
+                <dl className={c.ledger}>
+                  {year.thirteenth > 0 && (
+                    <div>
+                      <dt>13th month</dt>
+                      <dd>{peso(year.thirteenth)}</dd>
+                    </div>
+                  )}
+                  {year.extraMonths > 0 && (
+                    <div>
+                      <dt>{extraName(year.pay).replace(/^the /, "")}</dt>
+                      <dd>{peso(year.extraMonths)}</dd>
+                    </div>
+                  )}
+                  {year.otherBenefits > 0 && (
+                    <div>
+                      <dt>other bonuses</dt>
+                      <dd>{peso(year.otherBenefits)}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>exempt here, up to ₱{count(year.cap, 2)} remaining</dt>
+                    <dd>{peso(Math.min(year.benefits, year.cap))}</dd>
+                  </div>
+                  {year.taxOnBenefits > 0 && (
+                    <div>
+                      <dt>tax on the {peso(year.taxableBenefits, { cents: false })} above it, estimated</dt>
+                      <dd>−{peso(year.taxOnBenefits).slice(1)}</dd>
+                    </div>
+                  )}
+                  <div data-strong>
+                    <dt>after tax</dt>
+                    <dd>{peso(year.netBenefits)}</dd>
+                  </div>
+                </dl>
               )}
-              {year.extraMonths > 0 && (
-                <div>
-                  <dt>{extraName(year.pay).replace(/^the /, "")}</dt>
-                  <dd>{peso(year.extraMonths)}</dd>
-                </div>
-              )}
-              {year.otherBenefits > 0 && (
-                <div>
-                  <dt>other bonuses</dt>
-                  <dd>{peso(year.otherBenefits)}</dd>
-                </div>
-              )}
-              <div>
-                <dt>of which tax-exempt, up to ₱{count(year.cap)} in all</dt>
-                <dd>{peso(Math.min(year.benefits, year.cap))}</dd>
-              </div>
-              {year.taxOnBenefits > 0 && (
-                <div>
-                  <dt>tax on the {peso(year.taxableBenefits, { cents: false })} above it, estimated</dt>
-                  <dd>−{peso(year.taxOnBenefits).slice(1)}</dd>
-                </div>
-              )}
-              <div data-strong>
-                <dt>after tax</dt>
-                <dd>{peso(year.netBenefits)}</dd>
-              </div>
-            </dl>
+              <p className={c.small}>
+                Eligible rank-and-file employees are due a 13th month by December 24. Qualifying benefits share one annual exemption across employers. The estimate applies the remaining exemption to the 13th month first.
+              </p>
+            </>
           )}
-          <p className={c.small}>
-            {year.pay >= 13 ? <>The 13th month is due by December 24; it and every other bonus share </> : <>Bonuses share </>}one ₱{count(year.cap)} exemption a year; the rest is taxed with your pay, at the year's rates. Contributions here are worked out on the basic alone.
-          </p>
         </section>
 
         <section className={c.yearPart} aria-labelledby={`${id}-tax`}>
           <h3 id={`${id}-tax`} className={c.partTitle}>
             {SUBTRACTION}
           </h3>
-          <p className={c.partFigure} data-part="tax">
-            {peso(taxYear.taxDue, { cents: false })}
-            <span className={c.partUnit}>income tax for {calendarYear}, projected</span>
-          </p>
-          <p className={c.say}>
-            The year's tax on {peso(taxYear.taxable, { cents: false })} of taxable pay, the way your employer's year-end adjustment works it out. That's what you owe for the year, not what you still have
-            to pay: most of it has already been withheld, month by month.
-          </p>
+          {!error && (
+            <>
+              <p className={c.partFigure} data-part="tax">
+                {peso(year.taxDue, { cents: false })}
+                <span className={c.partUnit}>income tax for {calendarYear}, projected</span>
+              </p>
+              <p className={c.say}>
+                Estimated on {peso(year.taxable)} of taxable pay across employers, before crediting withholding.
+              </p>
+            </>
+          )}
           <p className={c.sentence}>
-            This year this employer has withheld{" "}
+            Full-year withholding from this employer{" "}
             <Amount value={inputs.withheld} onChange={(v) => set({ withheld: v })} label="Tax withheld this year" placeholder="?" describedBy={`${id}-withheld`} />{" "}
-            <span className={c.dim}>(BIR Form 2316, or every payslip's withholding line added up)</span>
+            <span className={c.dim}>(Form 2316 or all payslips for the year, not just year to date)</span>
             <AmountError value={inputs.withheld} id={`${id}-withheld`} />
           </p>
-          <Verdict outcome={outcome} />
+          {outcome && <Verdict outcome={outcome} />}
         </section>
       </div>
 
+      {error && <p role="status" className={c.amountError}>{error}</p>}
       <div className={c.more}>
         <button type="button" className={c.moreButton} aria-expanded={more} onClick={() => setMore((m) => !m)}>
           <span aria-hidden="true">{more ? "−" : "+"}</span> {more ? "fewer details" : "make it more accurate"}
@@ -268,14 +278,10 @@ export function Annual({
             <p className={c.sentence}>
               A previous employer this year paid <Amount value={inputs.previousTaxable} onChange={(v) => set({ previousTaxable: v })} label="Previous employer: taxable pay" placeholder="0" /> of
               taxable pay and withheld <Amount value={inputs.previousWithheld} onChange={(v) => set({ previousWithheld: v })} label="Previous employer: tax withheld" placeholder="0" />{" "}
-              <span className={c.dim}>(their 2316)</span>.
+              and reported <Amount value={inputs.previousExempt} onChange={(v) => set({ previousExempt: v })} label="Previous employer: exempt 13th month and other benefits" placeholder="?" /> in exempt 13th-month pay and other benefits (Form 2316).
             </p>
-            {[inputs.additional, inputs.previousTaxable, inputs.previousWithheld, ...inputs.earlier.map((e) => e.amount)].some((v) => v && amountOf(v) === null) && (
-              <p className={c.amountError}>One of those amounts doesn't read as pesos.</p>
-            )}
             <p className={c.small}>
-              The 13th month counts only basic pay; these change it where they should. With two employers in one year, or tax that wasn't withheld right, you file your own return (BIR
-              Form 1700) instead of relying on the 2316.
+              The first month uses calendar days. Unpaid leave uses the current daily equivalent. Contributions use basic pay before that leave deduction and exclude extra pay. Actual payroll may differ.
             </p>
           </div>
         )}
@@ -294,23 +300,23 @@ function Verdict({ outcome }: { outcome: Outcome }) {
   if (outcome.kind === "even")
     return (
       <p className={c.verdict} data-kind="even" role="status">
-        <span className={c.verdictWord}>No material difference.</span> Withheld {peso(outcome.withheld)}, owed {peso(outcome.taxDue)}: within ₱{MATERIAL}. {EVEN}
+        <span className={c.verdictWord}>Balanced.</span> Withholding and estimated tax both come to {peso(outcome.taxDue)}. {EVEN}
       </p>
     );
   if (outcome.kind === "refund")
     return (
       <p className={c.verdict} data-kind="refund" role="status">
-        <span className={c.verdictWord}>Estimated refund {peso(outcome.difference, { cents: false })}.</span> {REFUND}{" "}
+        <span className={c.verdictWord}>Estimated refund {peso(outcome.difference)}.</span> {REFUND}{" "}
         <span className={c.dim}>
-          Withheld {peso(outcome.withheld, { cents: false })} against {peso(outcome.taxDue, { cents: false })} owed; refunded by January 25.
+          Withheld {peso(outcome.withheld)} against {peso(outcome.taxDue)} estimated tax.
         </span>
       </p>
     );
   return (
     <p className={c.verdict} data-kind="deficiency" role="status">
-      <span className={c.verdictWord}>Estimated shortfall {peso(-outcome.difference, { cents: false })}.</span> {DEFICIENCY}{" "}
+      <span className={c.verdictWord}>Estimated shortfall {peso(-outcome.difference)}.</span> {DEFICIENCY}{" "}
       <span className={c.dim}>
-        Withheld {peso(outcome.withheld, { cents: false })} against {peso(outcome.taxDue, { cents: false })} owed; usually taken from the year's last pay.
+        Withheld {peso(outcome.withheld)} against {peso(outcome.taxDue)} estimated tax.
       </span>
     </p>
   );

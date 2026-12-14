@@ -471,10 +471,6 @@
   gap: 0.3rem 1.3ch;
 }
 
-.ops[data-idle] > .dim {
-  opacity: 0.5;
-}
-
 .sep {
   width: 1px;
   height: 0.9em;

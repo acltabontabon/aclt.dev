@@ -21,7 +21,7 @@ export type Parsed = { kind: "empty" } | { kind: "ok"; value: number } | { kind:
  * guesses: anything else is invalid, with the reason in plain words.
  */
 export function parseAmount(text: string): Parsed {
-  let s = text.trim().toLowerCase();
+  let s = text.trim().toLowerCase().replace(/[\u00a0\u202f]/g, " ");
   if (!s) return { kind: "empty" };
   s = s.replace(/^(₱|php|p)\s*/, "").replace(/\s*(php|pesos?)$/, "");
   if (s.startsWith("-")) return { kind: "invalid", reason: "A negative salary is called a loan." };
@@ -31,7 +31,9 @@ export function parseAmount(text: string): Parsed {
     scale = suffix[1] === "k" ? 1_000 : 1_000_000;
     s = s.slice(0, -1).trim();
   }
-  // separators (commas, spaces, apostrophes) anywhere between digits: "45,0" is on its way to "45,000"
+  // Validate grouping before stripping it so a decimal comma cannot inflate a pasted salary.
+  if (/[,' ]/.test(s) && !/^\d{1,3}([,' ])\d{3}(?:\1\d{3})*(?:\.\d*)?$/.test(s))
+    return { kind: "invalid", reason: "Group thousands in threes and use a decimal point for centavos." };
   if (!/^\d+([,' ]\d+)*,?(\.\d*)?$|^\.\d+$/.test(s)) return { kind: "invalid", reason: "That isn't an amount I can read. Digits, please: 45000, 45,000 or 45k." };
   const value = Number(s.replace(/[,' ]/g, "")) * scale;
   if (!Number.isFinite(value)) return { kind: "invalid", reason: "That isn't an amount I can read." };

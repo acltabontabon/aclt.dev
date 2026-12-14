@@ -94,11 +94,12 @@ export function parseMonth(text: string): number | undefined {
 
 /** "mon-fri", "mon,tue,sat", "mon-sat" → working weekdays (0 = Sunday). */
 export function parseWeekdays(text: string): number[] | undefined {
-  const names = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-  const index = (word: string) => names.findIndex((n) => word.toLowerCase().startsWith(n));
+  const names = ["sun|sunday", "mon|monday", "tue|tues|tuesday", "wed|wednesday", "thu|thur|thurs|thursday", "fri|friday", "sat|saturday"];
+  const index = (word: string) => names.findIndex((n) => n.split("|").includes(word.toLowerCase()));
   const days = new Set<number>();
   for (const part of text.split(",").map((p) => p.trim()).filter(Boolean)) {
-    const [a, b] = part.split("-").map((p) => p.trim());
+    const [a, b, extra] = part.split(/[-–]/).map((p) => p.trim());
+    if (extra !== undefined) return undefined;
     const from = index(a);
     if (from < 0) return undefined;
     if (b === undefined) {
@@ -119,8 +120,13 @@ export function parseWeekdays(text: string): number[] | undefined {
 export function parseDateList(text: string): { days: number[]; invalid: string[] } {
   const days = new Set<number>();
   const invalid: string[] = [];
-  for (const part of text.split(/[\s,;]+/).filter(Boolean)) {
-    const [a, b] = part.split("..");
+  const ranges = text.replace(/\s*(?:\.\.|–)\s*/g, "..");
+  for (const part of ranges.split(/[\s,;]+/).filter(Boolean)) {
+    const [a, b, extra] = part.split("..");
+    if (extra !== undefined) {
+      invalid.push(part);
+      continue;
+    }
     if (b === undefined) {
       if (isISODate(a)) days.add(toDay(a));
       else invalid.push(part);

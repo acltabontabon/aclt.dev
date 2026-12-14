@@ -9,7 +9,6 @@ import Cron from "./cron/View";
 import Meanwhile from "./meanwhile/View";
 import Pay from "./payday/View";
 import Escape from "./escape/View";
-import Codec from "./codec/View";
 import Decide from "./decide/View";
 import Focus from "./focus/View";
 import Json from "./json/View";
@@ -46,11 +45,6 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Escape, "escape", ["--budget", "0", "--workweek", "mon-sat"]],
   [Escape, "escape", ["frequent", "--month", "december"]],
   [Escape, "escape", ["2030"]],
-  [Codec, "codec", []],
-  [Codec, "codec", ["jwt", "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIiwiZXhwIjoxfQ."]],
-  [Codec, "codec", ["eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIiwiZXhwIjoxfQ."]],
-  [Codec, "codec", ["encode kumusta"]],
-  [Codec, "codec", ["hash", "noodles"]],
   [Decide, "decide", []],
   [Decide, "decide", ["ramen, adobo, sinigang"]],
   [Decide, "decide", ["lunch: ramen or adobo"]],

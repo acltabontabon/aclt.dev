@@ -170,7 +170,8 @@ async function main() {
         unreachable.set(url, "an image or document; check it by eye");
         continue;
       }
-      const numbers = numbersOn(page.html);
+      // Many contacts share one directory. Parse each source just once.
+      const numbers = (page.numbers ??= numbersOn(page.html));
       if (![...numbers].some((n) => n.length >= 3)) {
         unreachable.set(url, "no numbers in the page's HTML (probably drawn by a script); check it by eye");
         continue;

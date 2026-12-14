@@ -26,8 +26,6 @@ interface Props {
   run: (input: string) => void;
 }
 
-const JWT = /^(?:bearer\s+)?(eyJ[\w-]*\.[\w-]+\.[\w-]*)$/i;
-const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 const REGEXISH = /^\^|[^\\]\$$|\\[dwsbDWSB]|\(\?[:=!<]|\[\^?[^\]]+\][*+?{]/;
 
 interface Handoff {
@@ -41,11 +39,6 @@ function handoffs(tape: Tape, text: string, node: number, run: (input: string) =
   const kind = tape.kind[node];
   if (kind === STRING) {
     const value = decode(text, tape.start[node], tape.end[node]);
-    const jwt = JWT.exec(value.trim());
-    if (jwt) out.push({ label: "decode in /codec", title: "Open this token in Trust Issues, below. Decoding isn't verifying.", act: () => run(`/codec jwt ${jwt[1]}`) });
-    else if (value.length >= 20 && value.length <= 20_000 && BASE64.test(value) && /\d/.test(value) && /[a-z]/.test(value) && /[A-Z]/.test(value)) {
-      out.push({ label: "decode Base64 in /codec", title: "Open this value in Trust Issues, below.", act: () => run(`/codec decode ${value}`) });
-    }
     if (/^\d{10}(\d{3})?$/.test(value)) out.push({ label: "read as a time", title: "Open this timestamp in Meanwhile, Elsewhere.", act: () => run(`/epoch ${value}`) });
     if (value.length <= 400 && !value.includes("/") && !value.includes("\n") && REGEXISH.test(value)) out.push({ label: "try in /regex", title: "Open this pattern in /regex, below.", act: () => run(`/regex /${value}/`) });
     const trimmed = value.trim();

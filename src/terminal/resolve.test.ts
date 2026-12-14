@@ -12,7 +12,7 @@ describe("resolve", () => {
     expect(resolve("What's the latest version of Habi?")).toEqual({ name: "contraband", args: ["habi"] });
     expect(resolve("show me the tools").name).toBe("coping");
     expect(resolve("i need coping mechanisms").name).toBe("coping");
-    expect(resolve("what did you ship lately?").name).toBe("releases");
+    expect(resolve("what did you ship lately?").name).toBe("contraband");
     expect(resolve("When is the next long weekend?")).toEqual({ name: "escape", args: ["weekends"] });
     expect(resolve("I need to focus for 25 minutes.")).toEqual({ name: "focus", args: ["25"] });
     expect(resolve("Create a birthday greeting.")).toEqual({ name: "greet", args: ["birthday"] });
@@ -58,7 +58,6 @@ describe("resolve", () => {
     expect(resolve("Convert Manila time to London.")).toEqual({ name: "meanwhile", args: ["manila", "london"] });
     expect(resolve("convert 9am manila to london")).toEqual({ name: "meanwhile", args: ["9am", "manila", "london"] });
     expect(resolve("find a meeting time for manila and london")).toEqual({ name: "meanwhile", args: ["meeting", "manila", "london"] });
-    expect(resolve("Decode this JWT.")).toEqual({ name: "codec", args: ["jwt"] });
     expect(resolve("I need a break")).toEqual({ name: "focus", args: ["break"] });
     // money questions: what the salary survives is /capitalism, when it arrives is still /payday
     expect(resolve("how much is my take home pay?")).toEqual({ name: "capitalism", args: [] });
@@ -74,13 +73,11 @@ describe("resolve", () => {
 
   it("keeps the familiar commands as shortcuts into one tool", () => {
     expect(resolve("/holidays 2027")).toEqual({ name: "holidays", args: ["2027"] });
-    expect(resolve("/jwt eyJ.a.b")).toEqual({ name: "jwt", args: ["eyJ.a.b"] });
     expect(resolve("/meeting Manila London")).toEqual({ name: "meeting", args: ["Manila London"] });
     for (const [shortcut, skill] of [
       ["holidays", "escape"], ["longweekends", "escape"], ["leaves", "escape"],
       ["pomodoro", "focus"], ["break", "focus"],
       ["time", "meanwhile"], ["timezone", "meanwhile"], ["meeting", "meanwhile"], ["epoch", "meanwhile"],
-      ["base64", "codec"], ["jwt", "codec"], ["hash", "codec"],
       ["dice", "decide"], ["coin", "decide"], ["pick", "decide"],
     ]) {
       expect(COMMANDS[shortcut]?.group, shortcut).toBe("shortcut");
@@ -88,7 +85,6 @@ describe("resolve", () => {
     }
     // the canonical form of a mode with a page is that page
     expect(COMMANDS.escape.path?.(["holidays"])).toBe("/holidays");
-    expect(COMMANDS.codec.path?.(["jwt"])).toBe("/jwt");
     expect(COMMANDS.meanwhile.path?.(["timestamp"])).toBe("/epoch");
     expect(COMMANDS.meanwhile.path?.(["meeting"])).toBeNull();
     expect(COMMANDS.meanwhile.path?.([])).toBe("/meanwhile");
@@ -128,13 +124,11 @@ describe("resolve", () => {
   });
 
   it("keeps the old URLs working", () => {
-    expect(fromPath("/releases")).toEqual({ name: "releases", args: [] });
-    for (const page of ["holidays", "longweekends", "timezone", "epoch", "base64", "jwt", "hash", "dice", "http", "deploy"]) {
+    for (const page of ["holidays", "longweekends", "timezone", "epoch", "dice", "http", "deploy"]) {
       expect(fromPath(`/${page}/`)).toEqual({ name: page, args: [] });
     }
     expect(fromPath("/time/")).toEqual({ name: "time", args: [] });
     expect(fromPath("/meanwhile/")).toEqual({ name: "meanwhile", args: [] });
-    expect(fromPath("/codec/")).toEqual({ name: "codec", args: [] });
   });
 
   it("suggests instead of guessing when nothing matches", () => {
@@ -152,7 +146,7 @@ describe("resolve", () => {
 describe("the command menu", () => {
   it("starts short and curated", () => {
     const items = complete("/", DEFAULT_PREFS).items.map((item) => item.label);
-    expect(items.slice(0, 4)).toEqual(["/contraband", "/releases", "/about", "/coping"]);
+    expect(items.slice(0, 4)).toEqual(["/contraband", "/about", "/coping", "/escape"]);
     expect(items).not.toContain("/noodles");
     expect(items).not.toContain("/writing");
     expect(items).not.toContain("/cron");

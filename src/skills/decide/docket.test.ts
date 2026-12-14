@@ -48,6 +48,8 @@ describe("readDice", () => {
     expect(readDice("")).toEqual({ sides: 6, many: false });
     expect(readDice("20")).toEqual({ sides: 20, many: false });
     expect(readDice("d12")).toEqual({ sides: 12, many: false });
+    expect(readDice("0d6")).toBeUndefined();
+    expect(readArgs(["dice", "nonsense"]).run).toBe(false);
     expect(readDice("2d6")).toEqual({ sides: 6, many: true });
     expect(readDice("d%")).toEqual({ sides: 100, many: false });
     expect(readDice("d1")).toBeUndefined();

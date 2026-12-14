@@ -6,10 +6,6 @@
 # paraphrased from the pages in `sources`, never new claims.
 # Schema: scripts/schema.mjs (profileFile). Rebuilt by `npm run content`.
 
-# An optional hand-written line for /now. Leave empty to show only what the
-# releases say.
-now: ""
-
 topics:
   - id: noodles
     title: Why noodles

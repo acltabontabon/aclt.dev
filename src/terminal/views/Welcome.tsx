@@ -63,16 +63,16 @@ export function WelcomeView() {
   );
 }
 
-function Row({ to, say, children, label }: { to: string; say: string; children?: ReactNode; label?: string }) {
+function Row({ to, say, children }: { to: string; say: string; children?: ReactNode }) {
   return (
     <li>
-      <Cmd to={to} className={w.item} label={`${label ?? say} (${to})`}>
+      <Cmd to={to} className={w.item}>
         <span className={w.say}>
           {children}
           {say}
         </span>
         <span className={w.leader} aria-hidden="true" />
-        <span className={w.cmd} aria-hidden="true">
+        {" "}<span className={w.cmd}>
           {to}
         </span>
       </Cmd>
@@ -94,16 +94,16 @@ export function WelcomeMenu() {
           ))}
           {pick && (
             // keyed by command: a new day's pick arrives with a short fade
-            <Row key={pick.command} to={`/${pick.command}`} say={pickSays(pick)} label={`unsolicited recommendation: ${pickSays(pick)}`}>
+            <Row key={pick.command} to={`/${pick.command}`} say={pickSays(pick)}>
               <span className={w.unsolicited}>unsolicited </span>
             </Row>
           )}
         </ul>
       </nav>
       {/* the one line on the welcome that isn't a bit */}
-      <p className={w.sos}>
+      <footer className={w.sos}>
         Emergency in the Philippines? Call <a href="tel:911">911</a>. <Cmd to="/sos">More numbers, no joke: /sos</Cmd>
-      </p>
+      </footer>
     </div>
   );
 }

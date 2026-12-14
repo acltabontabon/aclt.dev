@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { cost, equivalents, tierOf } from "./afford";
+import { cost, tierOf } from "./afford";
 import { CPI, cpiAt, growth, history, lastYear, lookback, restate, type CpiData } from "./inflation";
-import { dayLabel, nthWorkday, realities, window, type Context } from "./insights";
+import { dayLabel, nthWorkday, realities, type Context } from "./insights";
 import { DEFAULT_WEEK, payslip } from "./pay";
-import { DAY, LUNCH, RICE } from "./prices";
 import { compare } from "./raise";
 import { rulesOn } from "./rules";
 import { monthlyEquivalent, nextRate, rateOn, region, REGIONS } from "./wages";
@@ -116,13 +115,6 @@ describe("affordability", () => {
     expect(tierOf(cost(5_000_000, 30_000, week)!)).toBe("years");
   });
 
-  it("counts whole equivalents only", () => {
-    expect(equivalents(10_000, [LUNCH, DAY])).toEqual([
-      { price: LUNCH, count: 50 },
-      { price: DAY, count: 10 },
-    ]);
-    expect(equivalents(150, [LUNCH])).toEqual([]);
-  });
 });
 
 describe("a new salary", () => {
@@ -206,7 +198,7 @@ describe("unsolicited realities", () => {
     const takeHomeOnly: Context = { slip: null, takeHome: 30_000, week: DEFAULT_WEEK, rules: R, today, region: region("ncr")!, year: null, outcome: null, raise: null };
     const ids = realities(takeHomeOnly).map((r) => r.id);
     for (const needsGross of ["tax-freedom", "below-minimum", "minimum", "marginal", "ceilings", "rice", "deadline"]) expect(ids).not.toContain(needsGross);
-    expect(ids).toContain("coffee");
+    expect(ids).toContain("meeting");
     expect(ids).toContain("existence");
   });
 
@@ -230,7 +222,8 @@ describe("unsolicited realities", () => {
     const base = ctx(45_000);
     const extra = realities(base).find((r) => r.id === "extra")!;
     expect(extra.figure).toBe("₱45,000");
-    expect(extra.rows![0]).toEqual(["225", LUNCH.things]);
+    const renewal = realities({ ...base, price: { amount: 500, recurring: true } }).find((r) => r.id === "extra")!;
+    expect(renewal.rows![0]).toEqual(["90", "monthly payments at your price"]);
     const outcome = reconcile(base.year!, { withheld: 53_120 });
     const refund = realities({ ...base, outcome }).find((r) => r.id === "extra")!;
     expect(refund.text).toMatch(/refund/);
@@ -245,7 +238,7 @@ describe("unsolicited realities", () => {
   it("prices rice from the PSA, and says so", () => {
     const rice = realities(ctx(45_000)).find((r) => r.id === "rice")!;
     expect(rice.basis).toBe("official");
-    expect(rice.figure).toBe(String(Math.round(45_000 / RICE.amount)));
+    expect(rice.figure).toBe("809");
   });
 
   it("explains brackets instead of repeating the receipt", () => {
@@ -253,11 +246,7 @@ describe("unsolicited realities", () => {
     expect(realities(ctx(45_000)).find((r) => r.id === "marginal")!.figure).toBe("20%");
   });
 
-  it("shows a window that wraps", () => {
-    expect(window([1, 2, 3], 2, 2)).toEqual([3, 1]);
-    expect(window([1], 5, 2)).toEqual([1]);
-    expect(window([], 0, 2)).toEqual([]);
-  });
+
 });
 
 describe("realities, read cold", () => {
@@ -290,7 +279,10 @@ describe("realities, read cold", () => {
   it("tells a different joke on another visit, never a different number", () => {
     const a = realities({ ...ctx(45_000), seed: 1 });
     const b = realities({ ...ctx(45_000), seed: 2 });
-    expect(a.map((r) => [r.id, r.figure, r.text])).toEqual(b.map((r) => [r.id, r.figure, r.text]));
+    const facts = (items: typeof a) => items.map((r) => [r.id, r.figure, r.text]).sort();
+    expect(facts(a)).toEqual(facts(b));
+    expect(a.map((r) => r.id)).not.toEqual(b.map((r) => r.id));
+    expect(a).toEqual(realities({ ...ctx(45_000), seed: 1 }));
     expect(a.map((r) => r.quip)).not.toEqual(b.map((r) => r.quip));
   });
 

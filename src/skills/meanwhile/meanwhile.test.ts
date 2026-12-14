@@ -11,6 +11,11 @@ const at = (iso: string) => Date.parse(iso);
 const place = (name: string) => findPlace(name)!;
 const minutesBetween = (a: number, b: number) => Math.abs(a - b) / 60_000;
 
+it("uses Monday's New York offset after a US-only daylight saving change", () => {
+  const zones = ["America/New_York", "Europe/London"];
+  expect(nextWindow(new Clockwork(DEFAULTS), zones, at("2026-03-06T21:30:00Z"))).toBe(at("2026-03-09T13:00:00Z"));
+});
+
 describe("the sun", () => {
   it("is overhead at the tropics on the solstices and at the equator on the equinox", () => {
     expect(subsolar(at("2026-06-21T08:24:00Z")).lat).toBeCloseTo(23.44, 1);

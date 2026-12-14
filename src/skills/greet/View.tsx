@@ -121,6 +121,7 @@ export default function GreetView({ args }: SkillViewProps) {
   const [custom, setCustom] = useState("");
   const [from, setFrom] = useState("");
   const [message, setMessage] = useState("");
+  const [failedLang, setFailedLang] = useState<Lang | null>(null);
   const [langChoice, setLang] = useState<Lang | null>(null);
   const [relation, setRelation] = useState<Relation>("friend");
   const [artChoice, setArt] = useState<ArtId | null>(null);
@@ -166,12 +167,17 @@ export default function GreetView({ args }: SkillViewProps) {
   useEffect(() => {
     if (corpora[lang]) return;
     let live = true;
-    void CORPORA[lang]().then((loaded) => live && setCorpora((all) => ({ ...all, [lang]: loaded })));
+    setFailedLang(null);
+    void CORPORA[lang]().then(
+      (loaded) => { if (live) setCorpora((all) => ({ ...all, [lang]: loaded })); },
+      () => { if (live) setFailedLang(lang); },
+    );
     return () => {
       live = false;
     };
   }, [lang, corpora]);
-  const corpus = corpora[lang] ?? corpora[chosenLang] ?? EN;
+  const displayLang = corpora[lang] ? lang : "en";
+  const corpus = corpora[displayLang] ?? EN;
 
   const generated = useMemo(
     () => generate(corpus, { occasion: shownOccasion, custom, to, tone, relation: shownRelation, seed: wordSeed, avoid }),
@@ -197,7 +203,7 @@ export default function GreetView({ args }: SkillViewProps) {
     h: headline,
     b: body,
     m: message,
-    l: lang,
+    l: displayLang,
     p: tone,
     a: art,
     d: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
@@ -437,15 +443,15 @@ export default function GreetView({ args }: SkillViewProps) {
       </p>
       <details className={w.details}>
         <summary>how this link works</summary>
-        The whole greeting is written into the link, after the #, which browsers don't send to any server. Nothing is stored anywhere, so it can't be
-        taken back, and it isn't encrypted: whoever has the link can read it, forward it, or change it. The sender's name is whatever was typed; nobody
-        checks it.
+        The greeting lives after the # in the link. Browsers leave that part out of requests to this site, but the link can stay in browser history.
+        Anyone with the link can read, forward or change it. There’s no way to revoke it or verify the sender.
       </details>
     </div>
   );
 
   return (
     <div ref={workshop} className={w.workshop}>
+      {failedLang === lang && <Note tone="error">Couldn’t load {LANG_LABEL[lang]}. Showing English. Switch languages and back to retry.</Note>}
       {broken && <Note tone="error">{BROKEN[broken]}</Note>}
       <Composition
         greeting={shown}

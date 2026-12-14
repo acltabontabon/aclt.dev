@@ -223,18 +223,8 @@
  */
 @media (prefers-reduced-motion: no-preference) {
   .response[data-fresh="true"] > * {
-    animation: print 0.42s steps(18, end) both;
-    animation-delay: calc(120ms + var(--n, 0) * var(--step, 26ms) * 2.4);
+    animation: print 0.2s steps(18, end) both;
   }
-  .response[data-fresh="true"] > :nth-child(2) { --n: 1; }
-  .response[data-fresh="true"] > :nth-child(3) { --n: 2; }
-  .response[data-fresh="true"] > :nth-child(4) { --n: 3; }
-  .response[data-fresh="true"] > :nth-child(5) { --n: 4; }
-  .response[data-fresh="true"] > :nth-child(6) { --n: 5; }
-  .response[data-fresh="true"] > :nth-child(7) { --n: 6; }
-  .response[data-fresh="true"] > :nth-child(8) { --n: 7; }
-  .response[data-fresh="true"] > :nth-child(9) { --n: 8; }
-  .response[data-fresh="true"] > :nth-child(n + 10) { --n: 9; }
 
   .cooking[data-fresh="true"] .cookingTail {
     animation: print 0.36s steps(14, end) both;
@@ -440,6 +430,7 @@
 .chip {
   display: inline-flex;
   align-items: center;
+  min-height: 2rem;
   padding: 0.15rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: 2px;
@@ -584,22 +575,6 @@
 
 /* ───────── github facts ───────── */
 
-.version {
-  color: var(--fg);
-  font-variant-numeric: tabular-nums;
-  transition: color 0.15s;
-
-  &[data-preview] {
-    color: var(--sand);
-  }
-}
-
-.versionKind {
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
-}
-
 .provenance {
   display: flex;
   flex-wrap: wrap;
@@ -639,74 +614,6 @@
 .arrived {
   color: var(--sage);
   font-style: italic;
-}
-
-.headline {
-  margin-top: 1.5rem !important;
-  padding: 1rem 0 0.25rem 2ch;
-  border-left: 2px solid var(--accent);
-
-  & > * + * {
-    margin-top: 0.4rem;
-  }
-
-  & .chips {
-    margin-top: 0.9rem;
-  }
-}
-
-.headlineKicker {
-  composes: label;
-}
-
-.headlineTitle {
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-}
-
-.releaseList {
-  display: grid;
-  max-width: 96ch;
-}
-
-.release {
-  display: grid;
-  grid-template-columns: 13ch 2ch minmax(12ch, 22ch) minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0 1.5ch;
-  padding: 0.35rem 0;
-
-  & + & {
-    border-top: 1px solid var(--line);
-  }
-
-  &[data-preview] {
-    color: var(--fg-3);
-  }
-}
-
-.releaseDate {
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.releaseDot {
-  color: var(--sage);
-
-  .release[data-preview] & {
-    color: var(--fg-3);
-  }
-}
-
-.releaseVersion {
-  text-decoration: none;
-  justify-self: start;
-
-  &:hover .version {
-    color: var(--accent);
-  }
 }
 
 /* release notes as GitHub has them, as text */
@@ -793,7 +700,7 @@ ol.notesList {
   font-size: var(--fs-s);
 }
 
-/* ───────── projects, as /stack and /releases list them ───────── */
+/* ───────── projects listed on /stack ───────── */
 
 .itemName {
   color: var(--fg);
@@ -808,27 +715,13 @@ ol.notesList {
   }
 }
 
-.itemMeta {
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  white-space: nowrap;
-}
-
-a.itemMeta {
-  text-decoration: none;
-
-  &:hover {
-    color: var(--accent);
-  }
-}
-
 .drawers {
   max-width: 100ch;
 }
 
 .drawer {
   display: grid;
-  grid-template-columns: 4ch 22ch minmax(0, 1fr) auto;
+  grid-template-columns: 4ch 22ch minmax(0, 1fr);
   align-items: baseline;
   gap: 0 2ch;
   padding: 0.5rem 0;
@@ -978,25 +871,10 @@ a.itemMeta {
   }
 
   .drawer {
-    grid-template-columns: 4ch minmax(0, 1fr) auto;
+    grid-template-columns: 4ch minmax(0, 1fr);
 
-    & .drawerHook,
-    & .drawerTech {
+    & .drawerHook {
       grid-column: 2 / -1;
-    }
-
-    & .itemMeta {
-      grid-column: 3;
-      grid-row: 1;
-    }
-  }
-
-  .release {
-    grid-template-columns: 2ch minmax(0, 1fr) auto;
-
-    & .releaseDate {
-      grid-column: 2 / -1;
-      grid-row: 2;
     }
   }
 
@@ -1028,8 +906,9 @@ a.itemMeta {
 }
 
 /* fingers need more room than pointers */
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 40rem) {
   .chip {
+    min-height: 2.5rem;
     padding: 0.45rem 0.85rem;
   }
 

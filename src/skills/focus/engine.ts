@@ -240,7 +240,7 @@ export function days(history: readonly HistoryEntry[], today: number, localDay: 
 
 /** "24:59", or "1:04:59" past the hour. */
 export function clock(ms: number): string {
-  const total = Math.ceil(ms / 1000);
+  const total = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
@@ -255,10 +255,10 @@ export function clock(ms: number): string {
 export function face(ms: number, countdown: Countdown): { big: string; small: string } {
   if (countdown === "hidden") return { big: "", small: "" };
   if (countdown === "minutes") {
-    const mins = Math.ceil(ms / MINUTE);
+    const mins = Math.max(0, Math.ceil(ms / MINUTE));
     return { big: mins >= 60 ? `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")}` : String(mins), small: "" };
   }
-  const total = Math.ceil(ms / 1000);
+  const total = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   return { big: h > 0 ? `${h}:${String(m).padStart(2, "0")}` : String(m), small: String(total % 60).padStart(2, "0") };
@@ -267,7 +267,7 @@ export function face(ms: number, countdown: Countdown): { big: string; small: st
 /** The status line and tab title: "24:59", "25m", or nothing, as the visitor chose. */
 export function shortClock(ms: number, countdown: Countdown): string {
   if (countdown === "hidden") return "";
-  if (countdown === "minutes") return `${Math.ceil(ms / MINUTE)}m`;
+  if (countdown === "minutes") return `${Math.max(0, Math.ceil(ms / MINUTE))}m`;
   return clock(ms);
 }
 
@@ -275,7 +275,7 @@ export function shortClock(ms: number, countdown: Countdown): string {
 export function spokenLeft(ms: number, countdown: Countdown): string {
   if (countdown === "hidden") return "";
   if (countdown === "minutes") {
-    const m = Math.ceil(ms / MINUTE);
+    const m = Math.max(0, Math.ceil(ms / MINUTE));
     return `${m} ${m === 1 ? "minute" : "minutes"}`;
   }
   return clock(ms);

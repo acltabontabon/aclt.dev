@@ -621,7 +621,7 @@ export default function JsonView({ args }: SkillViewProps) {
               />
               {query && lens === "structure" && <span className={j.dim}>{hits.length ? `${hitIndex >= 0 ? `${hitIndex + 1}/` : ""}${hits.length}${hits.length >= 2000 ? "+" : ""}` : "none"}</span>}
             </label>
-            <span className={j.ops} data-idle={!valid || undefined}>
+            <span className={j.ops}>
               <button type="button" className={j.act} disabled={!valid} onClick={() => transform("formatted")} title="Rewrite the source, formatted (⌘/Ctrl+Enter). Undoable.">
                 format
               </button>

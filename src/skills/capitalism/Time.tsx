@@ -108,7 +108,7 @@ export function Time({
   const once = (hourly * minutes) / 60;
   const n = Number(people);
   const perYear = workdaysPerYear(week);
-  const withBonus = year && slip ? year.kept / (perYear * week.hours) : null;
+  const withBonus = year && slip && year.monthsWorked === 12 && !year.unpaid ? year.kept / (perYear * week.hours) : null;
 
   return (
     <div className={c.lens}>
@@ -154,37 +154,39 @@ export function Time({
             <p className={c.say}>With only the take-home, the day can't be split between you and the deductions. Every hour below is what you keep.</p>
           )}
 
-          <table className={c.ladder}>
-            <caption className="visually-hidden">What a stretch of working time is worth</caption>
-            <thead>
-              <tr>
-                <th scope="col" />
-                <th scope="col">kept</th>
-                {gross && <th scope="col">salary</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {(
-                [
-                  ["a minute", kept.minute, gross?.minute, true],
-                  ["an hour", kept.hour, gross?.hour, true],
-                  ["a working day", kept.day, gross?.day, false],
-                  [`a week (${week.days} days)`, kept.day * week.days, gross ? gross.day * week.days : undefined, false],
-                  ["a month", takeHome, slip?.gross, false],
-                  ["twelve months", takeHome * 12, slip ? slip.gross * 12 : undefined, false],
-                ] as const
-              ).map(([what, k, g, cents]) => (
-                <tr key={what}>
-                  <th scope="row">{what}</th>
-                  <td>{peso(k, { cents })}</td>
-                  {gross && <td>{g === undefined ? "" : peso(g, { cents })}</td>}
+          <div className={c.tableScroll}>
+            <table className={c.ladder}>
+              <caption className="visually-hidden">What a stretch of working time is worth</caption>
+              <thead>
+                <tr>
+                  <th scope="col" />
+                  <th scope="col">kept</th>
+                  {gross && <th scope="col">salary</th>}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {(
+                  [
+                    ["a minute", kept.minute, gross?.minute, true],
+                    ["an hour", kept.hour, gross?.hour, true],
+                    ["a working day", kept.day, gross?.day, false],
+                    [`a week (${week.days} days)`, kept.day * week.days, gross ? gross.day * week.days : undefined, false],
+                    ["a month", takeHome, slip?.gross, false],
+                    ["twelve months", takeHome * 12, slip ? slip.gross * 12 : undefined, false],
+                  ] as const
+                ).map(([what, k, g, cents]) => (
+                  <tr key={what}>
+                    <th scope="row">{what}</th>
+                    <td>{peso(k, { cents })}</td>
+                    {gross && <td>{g === undefined ? "" : peso(g, { cents })}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className={c.small}>
             Regular pay only: {perYear} working days a year (DOLE's factor for a {week.days}-day week).
-            {withBonus !== null && <> Counting {year && year.pay > 13 ? `all ${year.pay} months` : "the 13th month"}
+            {withBonus !== null && <> Counting {year && year.pay !== 13 ? `all ${year.pay} months` : "the 13th month"}
                 {year && year.otherBenefits > 0 ? ", the bonuses" : ""} and the year's own tax, an hour is worth {peso(withBonus)} kept.</>}
           </p>
         </div>

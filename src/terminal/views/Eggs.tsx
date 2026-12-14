@@ -220,7 +220,7 @@ const LINES: Record<string, string[][]> = {
 
 const NEXT: Record<string, string[]> = {
   sudo: ["/whoami", "/hire"],
-  coffee: ["/noodles", "/now"],
+  coffee: ["/noodles"],
   therapy: ["/duck", "/touch-grass"],
   rust: ["/stack rust", "/microservices"],
   kafka: ["/microservices", "/stack"],
@@ -228,8 +228,8 @@ const NEXT: Record<string, string[]> = {
   "2am": ["/model 2am", "/contraband"],
   vim: ["/exit"],
   rm: ["/sudo"],
-  git: ["/releases"],
-  ping: ["/now"],
+  git: ["/contraband"],
+  ping: ["/about"],
   pwd: ["ls"],
   konami: ["/game", "/forbidden"],
 };

@@ -9,12 +9,11 @@ import { MODELS } from "./flavor/models";
 import { THEMES } from "./flavor/runtime";
 import type { CommandDef, ViewProps } from "./types";
 import { AboutView } from "./about/About";
-import { ContactView, HireView, NowView, WhoamiView } from "./views/Person";
+import { ContactView, HireView, WhoamiView } from "./views/Person";
 import { WelcomeView } from "./views/Welcome";
 import { ContrabandView } from "./contraband/Catalogue";
 import { INTRO as CONTRABAND_INTRO } from "./contraband/words";
 import { HowView, StackView } from "./views/Stack";
-import { RELEASES_INTRO, ReleasesView } from "./views/Releases";
 import {
   FallbackView,
   GreetingView,
@@ -245,20 +244,6 @@ const list: CommandDef[] = [
     View: StackView,
   },
   {
-    name: "now",
-    aliases: ["status"],
-    summary: "What I'm building lately",
-    group: "explore",
-    topic: "projects",
-    path: () => "/now",
-    seo: () => ({
-      title: "Now",
-      path: "/now",
-      description: `What ${site.shortName} has shipped lately and where the repositories have been busy, from GitHub.`,
-    }),
-    View: NowView,
-  },
-  {
     name: "contact",
     aliases: ["email", "reach"],
     summary: "Ways to reach me",
@@ -267,18 +252,6 @@ const list: CommandDef[] = [
     path: () => "/contact",
     seo: () => ({ title: "Contact", path: "/contact", description: `How to reach ${site.name}.` }),
     View: ContactView,
-  },
-  {
-    name: "releases",
-    aliases: ["release", "shipped", "changelog", "github", "gh", "repos", "versions"],
-    summary: "Every release, with what changed",
-    group: "explore",
-    menu: true,
-    wide: true,
-    topic: "projects",
-    path: () => "/releases",
-    seo: () => ({ title: "Releases", path: "/releases", description: RELEASES_INTRO }),
-    View: ReleasesView,
   },
   {
     name: "model",
@@ -427,7 +400,6 @@ export const FINDABLE_DEFS = list.filter((def) => def.name in FINDABLE);
 /** The short list offered before anything is typed, in this order. */
 const MENU_ORDER = [
   "contraband",
-  "releases",
   "about",
   "coping",
   "escape",
@@ -466,7 +438,7 @@ export function fromPath(pathname: string): { name: string; args: string[] } {
       return arg === undefined || project(arg)
         ? { name: "contraband", args: arg ? [arg] : [] }
         : unknown(path);
-    if (arg === undefined && ["about", "stack", "now", "contact", "releases"].includes(head))
+    if (arg === undefined && ["about", "stack", "contact"].includes(head))
       return { name: head, args: [] };
     if (arg === undefined && SKILL_PAGES.includes(head)) return { name: head, args: [] };
   }

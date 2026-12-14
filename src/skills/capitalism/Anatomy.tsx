@@ -62,19 +62,22 @@ export function Anatomy({
   // the callout labels: a name, an amount and a share in fixed columns, narrower on a narrow screen
   const narrow = width < 560;
   const nameCh = Math.max(8, ...shown.map((s) => (byId.get(s.id)?.name.length ?? 0) + 1));
-  const labelCh = nameCh + 13 + (narrow ? 0 : 7);
+  const valueCh = Math.max(12, ...shown.map((s) => peso(byId.get(s.id)!.value).length));
+  const labelCh = nameCh + valueCh + 1 + (narrow ? 0 : 7);
   const col = labelColumn(list, callout, width, labelCh * ch + 12);
 
+  // Fall back to an in-flow legend when a leader would cross a label.
+  const legend = valueCh > 12 || shown.some((s) => s.anchor + 12 > col);
   const bottom = BAND_TOP + height;
   const focusSpan = focus ? list.find((s) => s.id === focus.id) : undefined;
   const rowsTop = bottom + (focusSpan ? 40 : 18);
-  const tall = rowsTop + shown.length * ROW + 4;
+  const tall = rowsTop + (legend ? 0 : shown.length * ROW) + 4;
 
   const at = (x: number) => list.find((s) => x >= s.x0 && x <= s.x1)?.id ?? null;
 
   return (
-    <figure className={c.anatomy} data-lit={lit ?? undefined} aria-label={label} role="img">
-      <div ref={ref} className={c.anatomyField} style={{ height: tall } as CSSProperties}>
+    <figure className={c.anatomy} data-lit={lit ?? undefined}>
+      <div ref={ref} role="img" aria-label={label} className={c.anatomyField} style={legend ? { paddingTop: tall } : { height: tall }}>
         <svg
           className={c.anatomySvg}
           width={width}
@@ -121,7 +124,7 @@ export function Anatomy({
             </g>
           )}
 
-          {shown.map((s) => {
+          {!legend && shown.map((s) => {
             const y = rowsTop + s.row * ROW + ROW / 2;
             return (
               <g key={s.id} className={c.leader} data-part={s.id}>
@@ -136,7 +139,7 @@ export function Anatomy({
           {total}
         </span>
         {focusSpan && focus && (
-          <span className={c.dimensionLabel} data-part={focusSpan.id} style={{ left: Math.min(width - 4, Math.max(4, (focusSpan.x0 + focusSpan.x1) / 2)), top: bottom + 15 }}>
+          <span className={c.dimensionLabel} data-part={focusSpan.id} style={{ left: narrow ? width / 2 : Math.min(width - 16 * ch, Math.max(16 * ch, (focusSpan.x0 + focusSpan.x1) / 2)), top: bottom + 15 }}>
             {focus.label}
           </span>
         )}
@@ -148,6 +151,7 @@ export function Anatomy({
               key={s.id}
               className={c.callout}
               data-part={s.id}
+              data-list={legend || undefined}
               data-narrow={narrow || undefined}
               style={{ left: col, top: rowsTop + s.row * ROW, "--name": `${nameCh}ch` } as CSSProperties}
               onPointerEnter={() => setLit(s.id)}
@@ -155,7 +159,7 @@ export function Anatomy({
             >
               <span className={c.calloutName}>{p.name}</span>
               <span className={c.calloutValue}>{p.value2 ?? peso(p.value)}</span>
-              {!narrow && <span className={c.calloutShare}>{share(list.find((x) => x.id === s.id)!.share)}</span>}
+              {!legend && !narrow && <span className={c.calloutShare}>{share(list.find((x) => x.id === s.id)!.share)}</span>}
             </span>
           );
         })}

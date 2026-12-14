@@ -61,10 +61,6 @@ export function Method({ rules, stale }: { rules: Rules; stale: boolean }) {
           <dt>estimate</dt>
           <dd>the rules applied to a simplified you: one employer, a fixed basic, no other deductions</dd>
         </div>
-        <div data-basis="illustrative">
-          <dt>illustrative</dt>
-          <dd>a round price this tool assumes, and says it assumes</dd>
-        </div>
       </dl>
 
       <div className={c.ruleTable}>
@@ -137,28 +133,28 @@ export function Method({ rules, stale }: { rules: Rules; stale: boolean }) {
                   <a href="https://lawphil.net/statutes/presdecs/pd1975/pd_851_1975.html" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                     Presidential Decree No. 851
                   </a>
-                  ; <Links list={t.sources.slice(2)} />
+                  {" · "}<a href="https://dole.gov.ph/php_assets/uploads/2026/11/LA-21-26-Guidelines-on-the-Payment-of-Thirteenth-Month-Pay-2.pdf" target="_blank" rel="noopener noreferrer">DOLE Labor Advisory 21-26</a>
+                  {" · "}<Links list={t.sources.slice(2)} />
                 </>
               }
             />
             <Row what="Prices" rule={<>{CPI.series}; a month against the latest month, never projected</>} since={`to ${periodLabel(CPI.latest)}`} source={<Links list={CPI.sources} />} />
-            <Row what="Minimum wages" rule={<>daily rates by region, compared at daily × working days a year ÷ 12</>} since="per wage order" source={<Links list={WAGES.sources} />} />
+            <Row what="Minimum wages" rule={<>highest non-agricultural rate per region, compared at daily × working days a year ÷ 12</>} since="per wage order" source={<Links list={WAGES.sources} />} />
             <Row what="Working time" rule={<>261 working days a year on a five-day week, 313 on six (DOLE's factors)</>} since="—" source="DOLE Handbook on Workers' Statutory Monetary Benefits" />
             <Row
               what="Rice"
               rule={<>₱{RICE.amount} a kilo, well-milled, national average</>}
-              since={RICE.source?.period ?? "—"}
-              source={RICE.source ? <Links list={[{ label: RICE.source.label, url: RICE.source.url, read: RICE.source.read }]} /> : "—"}
+              since={RICE.source.period}
+              source={<Links list={[RICE.source]} />}
             />
-            <Row what="Illustrative" rule="a ₱200 lunch, a ₱180 coffee, a ₱1,000 day: round numbers, nobody's budget" since="—" source="assumed" />
           </tbody>
         </table>
       </div>
 
       <p className={c.small}>
-        For a private-sector employee in the Philippines paid a fixed monthly basic salary by one employer. Not for the self-employed, freelancers, mixed income, government employees (GSIS),
-        kasambahay, non-residents or anyone on the 8% rate; a minimum wage earner's tax-exempt overtime and holiday pay isn't applied to extras typed in here. Contributions are taken on the basic
-        alone; centavos are rounded half up, the way payroll does. Every source above was read on {READ(REVIEWED)}. Estimates for understanding, not payroll, tax or financial advice: your payslip
+        For a Philippine private-sector employee with a fixed monthly basic salary. Annual estimates can include a prior job from Form 2316. The figures exclude self-employment, freelance work, mixed income, government employees (GSIS),
+        kasambahay, non-residents and anyone on the 8% rate. The estimator treats extra pay as taxable even when special minimum-wage exemptions could apply. Contributions are taken on the basic
+        alone. Centavos are rounded half up. The annual receipt assigns this job the increase in tax over prior taxable pay. Rules reviewed on {READ(REVIEWED)}. Estimates for understanding, not payroll, tax or financial advice: your payslip
         and your HR have the final word.
       </p>
     </div>

@@ -1,5 +1,4 @@
 import { ratesOf, type Workweek } from "./pay";
-import type { Price } from "./prices";
 
 /**
  * A price, in the currency people actually pay with: their working time.
@@ -55,17 +54,4 @@ export function tierOf(c: Cost): Tier {
   if (c.months < 12) return "months";
   if (c.months < 36) return "year";
   return "years";
-}
-
-export interface Equivalent {
-  price: Price;
-  count: number;
-}
-
-/**
- * What an extra amount comes to in things, as illustrations: whole things
- * only, and only where there's at least one of them and not absurdly many.
- */
-export function equivalents(amount: number, prices: readonly Price[]): Equivalent[] {
-  return prices.map((price) => ({ price, count: Math.floor(amount / price.amount) })).filter((e) => e.count >= 1 && e.count < 1_000_000);
 }

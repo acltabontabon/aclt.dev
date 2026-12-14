@@ -5,10 +5,12 @@
 The whole site is a terminal. A fictional agent, CrisGPT, answers commands and plain-language questions from the site's own content. There is no model and no backend: answers are looked up by hand-written rules, every page is prerendered to HTML at build time, and everything that runs, runs in your browser.
 
 - [`/contraband`](https://aclt.dev/contraband/): free, open-source software, with its releases and changelogs read from GitHub.
-- [`/coping`](https://aclt.dev/coping/): coping mechanisms. Utilities that run in the browser: leave planning, a focus timer, a JSON workbench, cron and regex, base64/JWT/hash, time zones, a payday countdown, a Philippine salary check, a rubber duck, greetings, a decision machine, and emergency numbers for the Philippines.
+- [`/coping`](https://aclt.dev/coping/): coping mechanisms. Utilities that run in the browser: leave planning, a focus timer, a JSON workbench, cron and regex, time zones, a payday countdown, a Philippine salary check, a rubber duck, greetings, a decision machine, and emergency numbers for the Philippines.
 - [`/about`](https://aclt.dev/about/): the human responsible.
 
 Type `/help` once you're there. Some things are only found by typing.
+
+React 19 renders each public URL to static HTML. Vite bundles each tool separately, and the browser History API lets Back and Forward revisit the transcript without storing prompts in the URL or browser history.
 
 ## Development
 
@@ -44,6 +46,6 @@ Nothing typed into a utility is sent anywhere. The only outside request is to Gi
 
 ## Deployment
 
-Pushes to `master` run the checks, build, and deploy to GitHub Pages (`.github/workflows/deploy.yml`), and a weekly run keeps the release snapshot fresh. DNS for aclt.dev is on Cloudflare, pointing at GitHub Pages; the old domain redirects there.
+Pushes to `master` run the checks, build, and deploy to GitHub Pages (`.github/workflows/deploy.yml`), and a daily run keeps the release snapshot fresh. DNS for aclt.dev is on Cloudflare, pointing at GitHub Pages; the old domain redirects there.
 
 Two weekly jobs open an issue when the holiday proclamations or the sources behind `/sos` may have changed. They never change the data themselves.

@@ -1,7 +1,7 @@
 /**
  * The two things the terminal needs to know about a greeting link before
  * anything greeting-related has loaded. Kept apart from payload.ts so the
- * homepage doesn't carry the codec or its phrase table.
+ * homepage doesn't carry the greeting encoder or its phrase table.
  */
 
 /** The longest fragment accepted. */

@@ -172,17 +172,17 @@ export const Coast = memo(function Coast({ paydays, today, typical, breaks, holi
                 className={c.mark}
                 style={pos(p.day + 0.5)}
                 aria-pressed={focus?.kind === "payday" && focus.i === i}
-                aria-label={`${shortDate(p.day, true)}${moved ? `, moved ${shiftLabel(p)}` : ""}`}
                 {...hover({ kind: "payday", i })}
               >
                 <span className={c.tick} aria-hidden="true" />
-                <span className={c.markDate} aria-hidden="true">
+                <span className={c.markDate}>
                   {dateOf(p.day)}
                   {unsure(p.day) && <sup className={c.unsure}>?</sup>}
                 </span>
-                <span className={c.markDay} aria-hidden="true">
+                {" "}<span className={c.markDay}>
                   {WEEKDAYS[weekday(p.day)]}
                 </span>
+                <span className="visually-hidden">{`, ${MONTHS[monthOf(p.day) - 1]} ${yearOf(p.day)}${moved ? `, moved ${shiftLabel(p)}` : ""}`}</span>
               </button>
             </span>
           );

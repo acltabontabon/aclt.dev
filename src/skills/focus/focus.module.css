@@ -468,7 +468,7 @@
 .hours {
   display: flex;
   justify-content: space-between;
-  color: var(--hair);
+  color: var(--fg-3);
   font-size: var(--fs-xs);
 
   /* each label centred on its hour */

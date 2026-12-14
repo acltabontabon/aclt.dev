@@ -54,6 +54,19 @@ describe("the 13th month", () => {
     expect(mid.thirteenth).toBe(13_790.32);
   });
 
+  it("checks one month of service before projecting a statutory payment", () => {
+    expect(computeYear({ ...base, basic: 50_000, start: "2026-12-01" }, R).thirteenth).toBe(4_166.67);
+    expect(computeYear({ ...base, basic: 50_000, start: "2026-12-02" }, R).thirteenth).toBe(0);
+  });
+
+  it("combines two employers once and shares one benefits cap", () => {
+    const tax = { previousTaxable: 300_000, previousExempt: 80_000, previousWithheld: 7_500, additional: 20_000, withheld: 40_000 };
+    const y = computeYear({ ...base, basic: 50_000, start: "2026-07-01" }, R, tax);
+    // Six months less 6 × 3,200, plus 15,000 excess benefits, 20,000 extra pay and 300,000 prior taxable.
+    expect(y).toMatchObject({ taxable: 615_800, thirteenth: 25_000, exempt13: 10_000, taxDue: 65_660, ownTax: 58_160, kept: 267_640 });
+    expect(reconcile(y, tax)).toMatchObject({ kind: "deficiency", difference: -18_160 });
+  });
+
   it("follows raises during the year", () => {
     expect(basicByMonth(50_000, [{ until: 7, basic: 40_000 }])).toEqual([40, 40, 40, 40, 40, 40, 50, 50, 50, 50, 50, 50].map((k) => k * 1000));
     expect(basicByMonth(50_000, [{ until: 4, basic: 30_000 }, { until: 9, basic: 40_000 }])).toEqual([30, 30, 30, 40, 40, 40, 40, 40, 50, 50, 50, 50].map((k) => k * 1000));
@@ -144,9 +157,11 @@ describe("reconciliation", () => {
     expect(reconcile(year, { withheld: Number.NaN })).toMatchObject({ kind: "unknown" });
   });
 
-  it("calls a few pesos either way even", () => {
-    expect(reconcile(year, { withheld: 43_120.8 })).toMatchObject({ kind: "even", difference: 0.8 });
-    expect(reconcile(year, { withheld: 43_020 })).toMatchObject({ kind: "even" });
+  it("distinguishes even a centavo from an exact match", () => {
+    expect(reconcile(year, { withheld: 43_120 })).toMatchObject({ kind: "even", difference: 0 });
+    expect(reconcile(year, { withheld: 43_120.01 })).toMatchObject({ kind: "refund", difference: 0.01 });
+    expect(reconcile(year, { withheld: 40_000, previousTaxable: 1 })).toMatchObject({ kind: "unknown" });
+    expect(reconcile(year, { withheld: 43_020 })).toMatchObject({ kind: "deficiency", difference: -100 });
   });
 
   it("says refund or deficiency, by how much", () => {
@@ -162,7 +177,8 @@ describe("reconciliation", () => {
     expect(y.taxDue).toBe(50_350);
     expect(reconcile(y, tax)).toMatchObject({ kind: "refund", withheld: 55_000, difference: 4_650 });
     // what this job alone keeps doesn't include the other employer's tax
-    expect(y.kept).toBe(y.gross - y.contributions - 26_350);
+    expect(y.gross).toBe(507_500);
+    expect(y.kept).toBe(426_400);
   });
 });
 
@@ -183,7 +199,7 @@ describe("across salaries", () => {
     for (const basic of [5_000, 45_000, 250_000]) {
       const y = computeYear({ ...base, basic }, R);
       for (const withheld of [undefined, null, -1, Number.NaN]) expect(reconcile(y, { withheld }).kind).toBe("unknown");
-      expect(reconcile(y, { withheld: 0 }).kind).toBe(y.taxDue > 100 ? "deficiency" : "even");
+      expect(reconcile(y, { withheld: 0 }).kind).toBe(y.taxDue > 0 ? "deficiency" : "even");
     }
   });
 });

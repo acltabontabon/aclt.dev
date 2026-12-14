@@ -245,9 +245,6 @@ export function ContrabandView({ args }: ViewProps) {
 
       <footer className={s.foot}>
         <Provenance repos={REPO_NAMES} seed={block.seed} />
-        <Go to="/releases" className={s.footLink}>
-          Every release
-        </Go>
         <Go to="/about" className={s.footLink}>
           Who made these
         </Go>

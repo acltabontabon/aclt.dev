@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { Head } from "vite-react-ssg";
 import type { SkillViewProps } from "../catalog";
 import { download, useNow } from "../hooks";
 import Card from "./Card";
@@ -86,12 +85,10 @@ export default function SosView({ args }: SkillViewProps) {
 
   return (
     <div className={x.sos}>
-      <Head>
-        <link rel="manifest" href="/sos.webmanifest" />
-        <link rel="apple-touch-icon" href="/images/sos/icon-180.png" />
-        {/* which directory this page holds: the offline copy compares it to offer a newer one */}
-        <meta name="sos-directory" content={directoryVersion()} />
-      </Head>
+      <link rel="manifest" href="/sos.webmanifest" />
+      <link rel="apple-touch-icon" href="/images/sos/icon-180.png" />
+      {/* which directory this page holds: the offline copy compares it to offer a newer one */}
+      <meta name="sos-directory" content={directoryVersion()} />
       <Title className="visually-hidden">Emergency numbers, Philippines</Title>
 
       <Strip />

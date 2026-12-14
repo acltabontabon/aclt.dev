@@ -156,7 +156,7 @@ export function Year({
         onPointerLeave={() => setHover(null)}
       >
         <div className={s.row} role="row" data-head>
-          <span className={s.rowLabel} role="columnheader" />
+          <span className={s.rowLabel} role="columnheader"><span className="visually-hidden">Month</span></span>
           {HEADER.map((letter, i) => (
             <span key={i} className={s.head} data-rest={!workdays.includes(weekdayOfColumn(i)) || undefined} role="columnheader" aria-hidden="true">
               {letter}

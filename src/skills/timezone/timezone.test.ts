@@ -81,6 +81,8 @@ describe("reading places and times", () => {
   });
 
   it("parses times", () => {
+    expect(parseTime("9 a.m.")).toEqual({ hour: 9, minute: 0 });
+    expect(parseTime("1.2")).toBeUndefined();
     expect(parseTime("9am")).toEqual({ hour: 9, minute: 0 });
     expect(parseTime("9:30pm")).toEqual({ hour: 21, minute: 30 });
     expect(parseTime("12am")).toEqual({ hour: 0, minute: 0 });

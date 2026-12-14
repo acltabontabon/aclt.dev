@@ -124,7 +124,7 @@ const SSS: SssRules[] = [
     mscMax: 35_000,
     regularMax: 20_000,
     sources: [
-      { label: "SSS Circular No. 2024-006, schedule of contributions effective January 2025", url: "https://www.sss.gov.ph/sss-contribution-table/", read: "2026-12-14" },
+      { label: "SSS Circular No. 2024-006, schedule of contributions effective January 2025", url: "https://www.sss.gov.ph/wp-content/uploads/2024/12/2025-SSS-Contribution-Table-rev.pdf", read: "2026-12-14" },
       { label: "Republic Act No. 11199 (Social Security Act of 2018), Sec. 4", url: "https://lawphil.net/statutes/repacts/ra2019/ra_11199_2019.html", read: "2026-12-14" },
     ],
   },
@@ -157,8 +157,8 @@ const PAGIBIG: PagIbigRules[] = [
     maxCompensation: 10_000,
     sources: [
       {
-        label: "HDMF Circular No. 460 (read from a published copy; pagibigfund.gov.ph wasn't reachable)",
-        url: "https://www.grantthornton.com.ph/contentassets/3696729c37164538add37945681d7d6f/circular-no.-460---guidelines-on-the-pag-ibig-funds-implementation-of-increase-in-the-mfs-effective-february-2024-1.pdf",
+        label: "HDMF Circular No. 460, attached to DMW Advisory 37-2025",
+        url: "https://dmw.gov.ph/archives/v1/resources/dsms/DMW/ISN-EXT/2025/DMW-ADVISORY-37-2025.pdf#page=2",
         read: "2026-12-14",
       },
     ],

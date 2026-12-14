@@ -72,7 +72,6 @@ export const contrabandEntry = z.strictObject({
 const sourceLink = z.strictObject({ label: z.string(), command: z.string().startsWith("/") });
 
 export const profileFile = z.strictObject({
-  now: z.string().default(""),
   topics: z
     .array(
       z.strictObject({

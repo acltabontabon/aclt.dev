@@ -105,7 +105,7 @@ export function readDice(text: string): { sides: number; many: boolean } | undef
   const m = /^(?:(\d+)?d)?(\d+|%)$/.exec(compact);
   if (!m) return undefined;
   const sides = m[2] === "%" ? 100 : Number(m[2]);
-  if (sides < 2 || sides > LIMITS.dice) return undefined;
+  if (Number(m[1] ?? 1) < 1 || sides < 2 || sides > LIMITS.dice) return undefined;
   return { sides, many: Number(m[1] ?? 1) > 1 };
 }
 
@@ -135,8 +135,8 @@ export function readArgs(args: readonly string[]): Start {
       mode: "one",
       question: `Roll a d${sides}.`,
       names: Array.from({ length: sides }, (_, i) => String(i + 1)),
-      run: true,
-      note: !dice ? "Dice look like d6, d20 or 12. Rolled a d6 instead." : dice.many ? "The machine rolls one die at a time. It has standards." : undefined,
+      run: Boolean(dice),
+      note: !dice ? "Use d6, d20 or a number from 2 to 100. No roll yet." : dice.many ? "The machine rolls one die at a time. It has standards." : undefined,
     };
   }
   if (word === "coin") return { mode: "one", question: "Heads or tails?", names: ["Heads", "Tails"], run: true };

@@ -31,8 +31,8 @@ export const STORED: { key: string; label: string; what: string }[] = [
 ];
 
 export function read<T>(key: string, fallback: T, clean: (raw: unknown) => T | undefined): T {
-  if (typeof localStorage === "undefined") return fallback;
   try {
+    if (typeof localStorage === "undefined") return fallback;
     const raw = localStorage.getItem(key);
     if (raw === null) return fallback;
     return clean(JSON.parse(raw)) ?? fallback;
@@ -41,12 +41,20 @@ export function read<T>(key: string, fallback: T, clean: (raw: unknown) => T | u
   }
 }
 
-export function write(key: string, value: unknown): void {
+/** Native storage events reach other tabs only. Also notify open tools in this terminal. */
+export function removeStored(key: string): void {
+  if (localStorage.getItem(key) === null) return;
+  localStorage.removeItem(key);
+  if (typeof window !== "undefined") window.dispatchEvent(new StorageEvent("storage", { key, newValue: null }));
+}
+
+export function write(key: string, value: unknown): boolean {
   try {
-    if (value === undefined) localStorage.removeItem(key);
+    if (value === undefined) removeStored(key);
     else localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    // private mode or a full disk: the tool still works, it just forgets
+    return false;
   }
 }
 
@@ -65,7 +73,7 @@ export function useStored<T>(key: string, fallback: T, clean: (raw: unknown) => 
     setValue(read(key, fallbackRef.current, cleanRef.current));
     setLoaded(true);
     const onStorage = (event: StorageEvent) => {
-      if (event.key === key) setValue(read(key, fallbackRef.current, cleanRef.current));
+      if (event.key === key || event.key === null) setValue(read(key, fallbackRef.current, cleanRef.current));
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);

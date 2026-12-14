@@ -182,9 +182,8 @@ describe("reading amounts", () => {
     expect(parseAmount("1.2m")).toEqual({ kind: "ok", value: 1_200_000 });
     expect(parseAmount("45 000")).toEqual({ kind: "ok", value: 45_000 });
     expect(parseAmount("0")).toEqual({ kind: "ok", value: 0 });
-    // half-typed amounts read as what they say so far
-    expect(parseAmount("45,")).toEqual({ kind: "ok", value: 45 });
-    expect(parseAmount("45,0")).toEqual({ kind: "ok", value: 450 });
+    for (const bad of ["45,", "45,0", "50,00", "1,23,400"]) expect(parseAmount(bad).kind).toBe("invalid");
+    for (const good of ["₱50,000", "50,000", "50000", "PHP 50 000"]) expect(parseAmount(good)).toEqual({ kind: "ok", value: 50_000 });
     expect(parseAmount("45000.")).toEqual({ kind: "ok", value: 45_000 });
     expect(parseAmount("")).toEqual({ kind: "empty" });
     expect(parseAmount("   ")).toEqual({ kind: "empty" });

@@ -16,7 +16,6 @@ interface TopicEntry {
 }
 
 export interface Profile {
-  now: string;
   topics: TopicEntry[];
 }
 
@@ -25,7 +24,7 @@ export const profile = profileJson as Profile;
 export const projects: Contraband[] = contraband;
 
 /** What /contraband offers that lives on GitHub, with the repository names. */
-export const REPOS = projects
+const REPOS = projects
   .map((entry) => ({ entry, repo: repoOf(entry.meta.github) }))
   .filter((p): p is { entry: Contraband; repo: string } => Boolean(p.repo));
 
@@ -74,12 +73,6 @@ export function matchTech(text: string): TechUse | undefined {
   if (!key) return undefined;
   const all = stack();
   return all.find((t) => squash(t.name) === key) ?? all.find((t) => key.length >= 2 && squash(t.name).startsWith(key));
-}
-
-/** Labelled as unfinished in its own curated status. Release facts come from GitHub. */
-export function inProgress(entry: Contraband): boolean {
-  const { status } = entry.meta;
-  return status === "wip" || status === "alpha" || status === "beta";
 }
 
 /** "github.com/acltabontabon/habi" from a full URL. */

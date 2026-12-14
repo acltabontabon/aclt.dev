@@ -8,7 +8,7 @@ import type { ArgOption } from "@/terminal/types";
  *
  * One purpose, one skill, one command. A skill's other views are modes, picked
  * by the first argument (`/meanwhile meeting`) or inside the view itself. Commands
- * people already know (`/holidays`, `/jwt`, `/dice`) are shortcuts: they open
+ * people already know (`/holidays`, `/meeting`, `/dice`) are shortcuts: they open
  * the skill in a mode, keep their old URL if they had one, and are never
  * listed. Adding a skill: an entry here and a `View.tsx` in its folder.
  */
@@ -77,7 +77,19 @@ export interface Skill {
   seo: { title: string; description: string; image?: string };
   /** Found by typing, never offered. */
   hidden?: boolean;
+  entry: string;
   load: () => Promise<{ default: ComponentType<SkillViewProps> }>;
+}
+
+// Keep lazy imports and the static build’s CSS entry points in one catalogue.
+const views = import.meta.glob<{ default: ComponentType<SkillViewProps> }>([
+  "./*/View.tsx", "./Privacy.tsx", "./engineering/{Regex,Http}.tsx", "./games/Deploy.tsx",
+]);
+
+function view(path: string) {
+  const load = views["./" + path + ".tsx"];
+  if (!load) throw new Error("Missing skill view " + path);
+  return { entry: "src/skills/" + path + ".tsx", load };
 }
 
 /** Splits a skill's arguments into a mode word and the rest, as typed. */
@@ -204,7 +216,7 @@ export const SKILLS: Skill[] = [
       description:
         "Plan vacation leave around Philippine holidays: the exact dates to file leave, long weekends that cost nothing, and the holiday calendar. Runs in your browser.",
     },
-    load: () => import("./escape/View"),
+    ...view("escape/View"),
   },
   {
     id: "focus",
@@ -239,7 +251,7 @@ export const SKILLS: Skill[] = [
       title: "Focus Timer",
       description: "A quiet focus timer: each session paints an ink landscape, ridge by ridge, while you work. Survives refreshes and sleeping laptops; the record stays in your browser.",
     },
-    load: () => import("./focus/View"),
+    ...view("focus/View"),
   },
   {
     id: "financial-respawn",
@@ -257,7 +269,7 @@ export const SKILLS: Skill[] = [
       title: "Payday Countdown",
       description: "A countdown to your next payday as a living seascape: twice-a-month, monthly, biweekly or weekly, moved around weekends and Philippine holidays.",
     },
-    load: () => import("./payday/View"),
+    ...view("payday/View"),
   },
   {
     id: "cost-of-existing",
@@ -286,7 +298,7 @@ export const SKILLS: Skill[] = [
       description:
         "A Philippine salary reality check: take-home pay after tax, SSS, PhilHealth and Pag-IBIG, your 13th month, the year's tax refund, and what inflation did to it. Runs in your browser; nothing is sent.",
     },
-    load: () => import("./capitalism/View"),
+    ...view("capitalism/View"),
   },
   {
     id: "meanwhile",
@@ -345,7 +357,7 @@ export const SKILLS: Skill[] = [
       title: "Meanwhile, Elsewhere",
       description: "The same moment in every place you care about, on a braille map of the Earth lit by the real sun. Drag the daylight to move through time; find the hours everyone shares.",
     },
-    load: () => import("./meanwhile/View"),
+    ...view("meanwhile/View"),
   },
   {
     id: "json-rehabilitation",
@@ -370,7 +382,7 @@ export const SKILLS: Skill[] = [
       title: "JSON Formatter, Validator and Diff",
       description: "Format, validate, repair, explore and compare JSON in your browser, with every number kept exactly as written. Your payload never leaves the tab.",
     },
-    load: () => import("./json/View"),
+    ...view("json/View"),
   },
   {
     id: "chronological-witchcraft",
@@ -392,7 +404,7 @@ export const SKILLS: Skill[] = [
       "Scheduling future disappointment with mathematical precision.",
     ],
     seo: { title: "Cron Expression Explainer", description: "Explain Unix and Spring cron expressions in plain English and preview the next runs in any time zone." },
-    load: () => import("./cron/View"),
+    ...view("cron/View"),
   },
   {
     id: "regex-demon",
@@ -409,57 +421,7 @@ export const SKILLS: Skill[] = [
     intents: [{ pattern: /\b(test (a |my |this )?regex|regex tester|regular expression)\b/ }],
     cooking: ["Summoning an ancient language nobody admits to understanding.", "Consulting the forbidden symbols."],
     seo: { title: "Regex Tester", description: "Test JavaScript regular expressions with highlighted matches and capture groups, safely sandboxed in a worker." },
-    load: () => import("./engineering/Regex"),
-  },
-  {
-    id: "trust-issues",
-    name: "Trust Issues",
-    category: "engineering",
-    glyph: "==",
-    line: "Base64, JWTs, hashes. Trust nothing",
-    command: "codec",
-    page: true,
-    wide: true,
-    raw: true,
-    argHint: "[text|token]",
-    args: () => [
-      { value: "base64", hint: "encode or decode" },
-      { value: "jwt", hint: "read a token's claims" },
-      { value: "hash", hint: "SHA digests of text or a file" },
-    ],
-    shortcuts: [
-      {
-        name: "base64",
-        aliases: ["b64"],
-        mode: "base64",
-        seo: { title: "Base64 Encoder and Decoder", description: "Encode and decode Base64 and Base64URL with proper Unicode handling, in your browser." },
-        cooking: ["Making data look mysterious without making it secure."],
-      },
-      {
-        name: "jwt",
-        mode: "jwt",
-        seo: { title: "JWT Decoder", description: "Decode JSON Web Token headers and claims locally, with expiry in plain dates. Never uploaded, never stored." },
-        cooking: ["Inspecting claims. Trust has not been established.", "Investigating someone else's interpretation of identity."],
-      },
-      {
-        name: "hash",
-        aliases: ["sha", "sha256", "digest"],
-        mode: "hash",
-        seo: { title: "SHA Hash Generator", description: "Compute SHA-256, SHA-384, SHA-512 and SHA-1 hashes of text or files in your browser." },
-        cooking: ["Making irreversible decisions with mathematical confidence."],
-      },
-    ],
-    intents: [
-      { pattern: /\b(decode|inspect|read|parse) (a |my |this |the )?(jwt|token|json web token)\b|\bjwt\b/, args: () => ["jwt"] },
-      { pattern: /\bbase ?64\b/, args: () => ["base64"] },
-      { pattern: /\b(sha ?(1|256|384|512)|hash (this|a|my|some)|checksum)\b/, args: () => ["hash"] },
-    ],
-    cooking: ["Inspecting claims. Trust has not been established.", "Making data look mysterious without making it secure.", "Making irreversible decisions with mathematical confidence."],
-    seo: {
-      title: "Trust Issues",
-      description: "Encode and decode Base64, read a JWT's claims and compute SHA hashes, all in your browser. Nothing is uploaded or stored.",
-    },
-    load: () => import("./codec/View"),
+    ...view("engineering/Regex"),
   },
   {
     id: "rubber-duck-therapy",
@@ -480,7 +442,7 @@ export const SKILLS: Skill[] = [
       title: "Rubber Duck Debugging",
       description: "A quiet pond to think out loud beside: explain the problem to a duck, ask for a question when one would help, leave with your own notes. Nothing you write is stored.",
     },
-    load: () => import("./duck/View"),
+    ...view("duck/View"),
   },
   {
     id: "human-connection-protocol",
@@ -536,7 +498,7 @@ export const SKILLS: Skill[] = [
       // generic on purpose: the personal part lives in the URL fragment, which no preview can see
       image: "/images/social-greet.png",
     },
-    load: () => import("./greet/View"),
+    ...view("greet/View"),
   },
   {
     id: "delegated-accountability",
@@ -583,7 +545,7 @@ export const SKILLS: Skill[] = [
       title: "Delegated Accountability",
       description: "Someone has to decide. Preferably not you. Give the Accountability Delegation Engine the options and it picks one, fairly, so you have something else to blame.",
     },
-    load: () => import("./decide/View"),
+    ...view("decide/View"),
   },
 
   {
@@ -612,7 +574,7 @@ export const SKILLS: Skill[] = [
       description:
         "Who to call in an emergency in the Philippines: 911 first, then ambulance, fire, police, disaster and crisis lines, and Metro Manila's city and barangay numbers, each from an official source. Works offline once it has loaded.",
     },
-    load: () => import("./sos/View"),
+    ...view("sos/View"),
   },
 
   // Not in the catalogue: linked from where it matters, or found by typing.
@@ -627,7 +589,7 @@ export const SKILLS: Skill[] = [
     intents: [{ pattern: /\b(privacy|cookies|what do you (store|track|keep)|tracking|telemetry)\b/ }],
     cooking: ["Inventorying local storage.", "Confirming the absence of telemetry."],
     seo: { title: "Privacy", description: "Everything this site keeps in your browser, and how to clear it. There are no accounts and no tracking." },
-    load: () => import("./Privacy"),
+    ...view("Privacy"),
   },
   {
     id: "emotional-status-codes",
@@ -642,7 +604,7 @@ export const SKILLS: Skill[] = [
     intents: [{ pattern: /\b(http|status) (status )?code\b|\b(what is|what does) (http )?[1-5]\d\d\b/, args: (text) => [/\b([1-5]\d\d)\b/.exec(text)?.[1] ?? ""].filter(Boolean) }],
     cooking: ["Looking up what the server meant.", "Translating status codes into feelings."],
     seo: { title: "HTTP Status Codes", description: "Every common HTTP status code with what it means and when to use it." },
-    load: () => import("./engineering/Http"),
+    ...view("engineering/Http"),
   },
   {
     id: "friday-deployment",
@@ -655,7 +617,7 @@ export const SKILLS: Skill[] = [
     hidden: true,
     cooking: ["Monitoring is technically present.", "Rereading the release notes. They are optimistic.", "Locating the rollback plan."],
     seo: { title: "Friday Deployment Simulator", description: "A short branching game: ship a release on a Friday and make the calls that decide how the weekend goes." },
-    load: () => import("./games/Deploy"),
+    ...view("games/Deploy"),
   },
   {
     id: "outdoor-environment",
@@ -669,7 +631,7 @@ export const SKILLS: Skill[] = [
     hidden: true,
     cooking: ["Locating the outdoors.", "Turning off notifications that do not exist."],
     seo: { title: "Touch Grass", description: "A meadow set in type, for touching. The grass bends where you pass. Nothing is expected of you here." },
-    load: () => import("./grass/View"),
+    ...view("grass/View"),
   },
 ];
 

@@ -114,7 +114,11 @@ export function usePlace() {
 
   const choose = useCallback(
     (code: string | undefined) => {
+      // Manual choices supersede pending permission prompts and boundary lookups.
       touched.current = true;
+      attempt.current++;
+      setFix(null);
+      setAsking({ kind: "idle" });
       const place = code && code !== PH ? code : undefined;
       setState({ code: place, source: place ? "chosen" : "default", others: [], between: [] });
       const learned = place ? learnedChain(place) : [];
@@ -129,40 +133,47 @@ export function usePlace() {
       setAsking({ kind: "unsupported" });
       return;
     }
+    setFix(null);
+    setState(NOWHERE);
     const mine = ++attempt.current;
     setAsking({ kind: "asking", slow: false });
     const slow = window.setTimeout(() => {
       if (attempt.current === mine) setAsking((a) => (a.kind === "asking" ? { kind: "asking", slow: true } : a));
     }, SLOW_AFTER);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        window.clearTimeout(slow);
-        if (attempt.current !== mine) return;
-        const next: TimedFix = { lat: position.coords.latitude, lon: position.coords.longitude, accuracy: position.coords.accuracy, at: position.timestamp || Date.now() };
-        setFix(next);
-        try {
-          const { CITY_SHAPES, REGION_SHAPES } = await import("./places/shapes");
-          // cleared (or asked again) while the outlines loaded: the position is already dropped
+    try {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          window.clearTimeout(slow);
           if (attempt.current !== mine) return;
-          const located = locate(next, CITY_SHAPES, REGION_SHAPES);
-          const rough = next.accuracy > CITY_LIMIT && located.kind !== "abroad";
-          setAsking(rough ? { kind: "rough", located } : { kind: "located", located });
-          // the city (or region) at once; the barangay, province or town once its outlines are here
-          setState(fromLocated(located));
-          if (rough) return;
-          const resolved = await refine(next, located, loadArea);
-          if (attempt.current === mine && resolved.code) setState(fromResolution(resolved));
-        } catch {
-          if (attempt.current === mine) setAsking((a) => (a.kind === "asking" ? { kind: "unplaced" } : a));
-        }
-      },
-      (error) => {
-        window.clearTimeout(slow);
-        if (attempt.current !== mine) return;
-        setAsking({ kind: error.code === error.PERMISSION_DENIED ? "denied" : error.code === error.TIMEOUT ? "timeout" : "unavailable" });
-      },
-      { enableHighAccuracy: true, timeout: 30_000, maximumAge: 30_000 },
-    );
+          const next: TimedFix = { lat: position.coords.latitude, lon: position.coords.longitude, accuracy: position.coords.accuracy, at: position.timestamp || Date.now() };
+          setFix(next);
+          try {
+            const { CITY_SHAPES, REGION_SHAPES } = await import("./places/shapes");
+            // cleared (or asked again) while the outlines loaded: the position is already dropped
+            if (attempt.current !== mine) return;
+            const located = locate(next, CITY_SHAPES, REGION_SHAPES);
+            const rough = next.accuracy > CITY_LIMIT && located.kind !== "abroad";
+            setAsking(rough ? { kind: "rough", located } : { kind: "located", located });
+            // the city (or region) at once; the barangay, province or town once its outlines are here
+            setState(fromLocated(located));
+            if (rough) return;
+            const resolved = await refine(next, located, loadArea);
+            if (attempt.current === mine && resolved.code) setState(fromResolution(resolved));
+          } catch {
+            if (attempt.current === mine) setAsking((a) => (a.kind === "asking" ? { kind: "unplaced" } : a));
+          }
+        },
+        (error) => {
+          window.clearTimeout(slow);
+          if (attempt.current !== mine) return;
+          setAsking({ kind: error.code === error.PERMISSION_DENIED ? "denied" : error.code === error.TIMEOUT ? "timeout" : "unavailable" });
+        },
+        { enableHighAccuracy: true, timeout: 30_000, maximumAge: 30_000 },
+      );
+    } catch {
+      window.clearTimeout(slow);
+      setAsking({ kind: "unavailable" });
+    }
   }, []);
 
   /** Drops the position (and a place worked out from it), keeping a chosen one. */

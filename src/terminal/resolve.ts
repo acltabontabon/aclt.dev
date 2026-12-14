@@ -34,16 +34,12 @@ const INTENTS: Record<string, string[]> = {
   contraband: [
     "free", "contraband", "free stuff", "freebies", "freeware", "download", "downloads", "software", "apps", "app",
     "project", "projects", "built", "build", "building", "made", "make", "making", "side project", "side projects",
+    "did you ship", "you shipped", "latest version", "latest release", "changelog", "repositories", "source code",
     "portfolio", "products", "open source", "open-source", "opensource",
   ],
   coping: ["coping", "cope", "coping mechanism", "coping mechanisms", "tools", "tool", "utilities", "utility", "toolbox", "something useful", "useful", "in my browser", "browser tools"],
   about: ["about you", "about yourself", "who are you", "yourself", "bio", "introduce", "introduction", "alvin", "cris", "who is"],
   stack: ["stack", "tech", "technology", "technologies", "language", "languages", "framework", "frameworks", "skills", "what do you use", "tech stack"],
-  now: ["now", "currently", "lately", "these days", "working on", "up to", "recently", "right now", "at the moment", "busy with"],
-  releases: [
-    "release", "releases", "released", "shipped", "ship", "did you ship", "you shipped", "latest version", "latest release", "new version", "changelog",
-    "whats new", "what is new", "version", "versions", "github", "repo", "repos", "repository", "repositories", "source code",
-  ],
   contact: ["contact", "reach", "email", "e-mail", "mail", "message", "linkedin", "get in touch", "touch", "connect", "talk to you"],
   help: ["help", "commands", "command", "options", "menu", "what can you do", "what can i ask", "how do i use"],
   hire: ["hire", "hiring", "recruit", "recruiter", "job offer", "available for work", "freelance"],
@@ -110,7 +106,7 @@ function nearest(word: string): string {
 function withArgs(name: string, rest: string): Resolved {
   const text = rest.trim();
   if (!text) return { name, args: [] };
-  // pasted JSON, a regex, a token: passed through exactly as typed
+  // pasted JSON, or a regex: passed through exactly as typed
   if (COMMANDS[name]?.raw) return { name, args: [text] };
   switch (name) {
     case "contraband": {

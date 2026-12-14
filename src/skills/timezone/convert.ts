@@ -24,7 +24,7 @@ const FILLER = new Set(["to", "in", "and", "from", "vs", "versus", "at", "for", 
 
 /** "9am", "9:30pm", "21:00", "noon", "midnight", "9" → a clock time. */
 export function parseTime(text: string): ClockTime | { error: string } | undefined {
-  const t = text.trim().toLowerCase().replace(/\s+/g, "").replace(/\./g, "");
+  const t = text.trim().toLowerCase().replace(/\s+/g, "").replace(/([ap])\.?m\.?$/, "$1m");
   if (t === "noon" || t === "midday") return { hour: 12, minute: 0 };
   if (t === "midnight") return { hour: 0, minute: 0 };
   const m = /^(\d{1,2})(?:[:h](\d{2}))?(am|pm|a|p)?$/.exec(t);
@@ -69,7 +69,7 @@ export function parseQuery(args: readonly string[]): Query {
     }
     if (!time && lower !== "now") {
       // "9 am" written with a space
-      const next = words[i + 1]?.toLowerCase().replace(/\./g, "");
+      const next = words[i + 1]?.toLowerCase().replace(/^([ap])\.?m\.?$/, "$1m");
       const joined = next && /^(am|pm)$/.test(next) && /^\d{1,2}(:\d{2})?$/.test(word) ? `${word}${next}` : word;
       const parsed = parseTime(joined);
       if (parsed && "error" in parsed) {

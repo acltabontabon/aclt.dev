@@ -22,7 +22,7 @@ export function bracketTax(amount: number, brackets: readonly Bracket[]): number
 /** The rate on the next peso. */
 export function marginalRate(amount: number, brackets: readonly Bracket[]): number {
   let rate = 0;
-  for (const b of brackets) if (amount > b.over) rate = b.rate;
+  for (const b of brackets) if (amount >= b.over) rate = b.rate;
   return rate;
 }
 
@@ -95,7 +95,7 @@ export function payslip(gross: number, rules: Rules): Payslip {
  * centavo; callers say it as "about".
  */
 export function grossFor(takeHome: number, rules: Rules): number | null {
-  if (!(takeHome > 0)) return null;
+  if (!Number.isFinite(takeHome) || !(takeHome > 0)) return null;
   const top = takeHome * 2 + 10_000;
   if (payslip(top, rules).takeHome < takeHome) return null;
   // between the cliffs take-home only rises, so the first stretch that gets there holds the answer

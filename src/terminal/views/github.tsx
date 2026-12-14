@@ -7,16 +7,6 @@ import { useNow } from "@/skills/hooks";
 import { ARRIVED_LINES, SYNC_LINES } from "../flavor/runtime";
 import s from "../terminal.module.css";
 
-/** "2.0.0" with what kind of release it is. A preview always says so. */
-export function Version({ release, plain = false }: { release: Release; plain?: boolean }) {
-  return (
-    <span className={s.version} data-preview={release.prerelease || undefined}>
-      {release.version}
-      {!plain && <span className={s.versionKind}>{release.prerelease ? " preview" : " stable"}</span>}
-    </span>
-  );
-}
-
 /**
  * Where the facts on screen came from, and how old they are. Only says that
  * GitHub is being asked while a request is actually in flight.

@@ -1,4 +1,4 @@
-import { memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
+import { Component, type ReactNode, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import { Bowl } from "./art/Art";
 import { prefersReducedMotion } from "./art/motion";
 import { effortOf } from "./flavor/efforts";
@@ -15,7 +15,7 @@ const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLay
 /** Small talk is answered straight away: no cooking line, no status. */
 const SMALL_TALK = new Set(["greeting", "thanks"]);
 /** Workshops open straight away too: the cooking line would only push them down. */
-const NO_COOKING = new Set([...SMALL_TALK, "greet", "duck", "focus", "pomodoro", "break", "touch-grass", "json"]);
+const NO_COOKING = new Set([...SMALL_TALK, "greet", "duck", "focus", "pomodoro", "break", "touch-grass", "json", "capitalism", "decide", "coin", "dice", "pick"]);
 
 interface BlockProps {
   block: BlockData;
@@ -51,6 +51,24 @@ function Cooking({ block }: { block: BlockData }) {
       </div>
     </div>
   );
+}
+
+/** A failed lazy chunk or render must leave the prompt and other tools usable. */
+class ResponseBoundary extends Component<{ children: ReactNode; emergency: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  override render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <p role="alert">
+        {this.props.emergency && <>For emergencies in the Philippines, call <a href="tel:911">911</a>. </>}
+        This response couldn’t load. Check your connection and{" "}
+        <button type="button" onClick={() => window.location.reload()}>reload the page</button> or try another command.
+      </p>
+    );
+  }
 }
 
 function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoodles, onRecook }: BlockProps) {
@@ -150,11 +168,13 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
   const View = def.View;
   const content = useMemo(
     () => (
-      <Suspense fallback={<p className={s.dim}>{plain ? "Loading…" : "Opening a drawer that is not usually opened…"}</p>}>
-        <View args={block.args} />
-      </Suspense>
+      <ResponseBoundary emergency={block.name === "sos"}>
+        <Suspense fallback={<p role="status" className={s.dim}>Loading…</p>}>
+          <View args={block.args} />
+        </Suspense>
+      </ResponseBoundary>
     ),
-    [View, block.args, plain],
+    [View, block.args, block.name],
   );
 
   const stale = last && !welcome && !plain && (block.model !== prefs.model || block.effort !== prefs.effort);
@@ -185,9 +205,8 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
         <div
           ref={response}
           className={s.response}
-          // the line-by-line reveal is decoration; a plain response is simply there
-          data-fresh={plain ? false : block.fresh}
-          style={{ "--step": `${effort.step}ms` } as CSSProperties}
+          // Keep tools immediately visible and interactive.
+          data-fresh={!plain && !def.skill && block.fresh}
         >
           {content}
           {repeat && !welcome && !plain && <p className={s.aside}>{repeat}</p>}

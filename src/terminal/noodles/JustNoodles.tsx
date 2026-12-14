@@ -452,7 +452,7 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
 
   // remember the settings, the variety, and which remarks have had their turn
   useEffect(() => {
-    const save = () => write(KEY, { visits: kept.visits + 1, muted, volume, variety: kind, heard: remarks.heard() } satisfies Kept);
+    const save = () => { write(KEY, { visits: kept.visits + 1, muted, volume, variety: kind, heard: remarks.heard() } satisfies Kept); };
     save();
     return save;
   }, [kept, muted, volume, kind, remarks, remark]);

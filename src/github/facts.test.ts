@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   latestPreview,
-  latestShipped,
   latestStable,
   merge,
   parseFacts,
   parseReleases,
   parseRepo,
-  recentReleases,
   repoOf,
   type Facts,
 } from "./facts";
@@ -120,24 +118,6 @@ describe("across repositories", () => {
       },
     },
   };
-
-  it("finds the most recently published stable release, skipping previews and archived repositories", () => {
-    const shipped = latestShipped(facts, ["me/a", "me/b", "me/old"]);
-    expect(shipped?.repo).toBe("me/b");
-    expect(shipped?.release.version).toBe("2.0.0");
-  });
-
-  it("moves on when another project publishes later", () => {
-    const later = merge(facts, {
-      fetchedAt: null,
-      repos: { "me/a": { checkedAt: "2026-12-14T00:00:00Z", releases: parseReleases([release("v1.1.0", "2026-12-14T00:00:00Z")]) } },
-    });
-    expect(latestShipped(later, ["me/a", "me/b"])?.release.version).toBe("1.1.0");
-  });
-
-  it("lists previews only when asked to include them", () => {
-    expect(recentReleases(facts, ["me/a", "me/b"]).map((s) => s.release.version)).toEqual(["3.0.0-rc.1", "2.0.0", "1.0.0"]);
-  });
 
   it("never lets older facts replace newer ones", () => {
     const older = { fetchedAt: null, repos: { "me/a": { ...facts.repos["me/a"], checkedAt: "2026-01-01T00:00:00Z", releases: [] } } };

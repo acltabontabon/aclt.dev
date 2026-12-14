@@ -2,6 +2,8 @@
 import { act, createElement, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Composer from "@/terminal/Composer";
+import { DEFAULT_PREFS } from "@/terminal/prefs";
 import { BlockContext, TerminalContext } from "@/terminal/context";
 import { Editable } from "./greet/Editable";
 import { Note } from "./duck/Writing";
@@ -44,6 +46,34 @@ function block(children: ReactNode, depth = 0) {
   const ctx = { block: { id: "b", input: "", name: "x", args: [], model: "m", effort: "e", seed: 7, fresh: false }, depth, model: {}, effort: { id: "x" }, first: true };
   return createElement(TerminalContext.Provider, { value: api as never }, createElement(BlockContext.Provider, { value: ctx as never }, children));
 }
+
+describe("the workshop terminal", () => {
+  it("restores focus and a draft, then gets out of the way of a new workshop", async () => {
+    const render = (workshopId: string) => mount(
+      <Composer workshopId={workshopId} stage="session" prefs={DEFAULT_PREFS} history={[]} attention={0} noodles={0}
+        onRun={vi.fn()} onUnlock={vi.fn()} onPreviewTheme={vi.fn()} />,
+    );
+    const launcher = () => host.querySelector<HTMLButtonElement>('button[aria-controls="terminal-prompt"]')!;
+    await render("workshop-1");
+    expect(launcher().textContent).toContain("open terminal");
+    act(() => launcher().click());
+    const field = host.querySelector<HTMLInputElement>("#prompt")!;
+    expect(document.activeElement).toBe(field);
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "draft");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    press(field, { key: "Escape" });
+    expect(document.activeElement).toBe(launcher());
+    expect(launcher().textContent).toContain("resume terminal");
+    act(() => launcher().click());
+    expect(field.value).toBe("draft");
+    expect(document.activeElement).toBe(field);
+    await render("workshop-2");
+    expect(launcher().getAttribute("aria-expanded")).toBe("false");
+    expect(field.closest("[hidden]")).not.toBeNull();
+  });
+});
 
 describe("keys that belong to the browser", () => {
   it("Choice and Modes leave Alt/Cmd/Ctrl+Arrow alone (history and tab switching) and still move on a bare arrow", async () => {

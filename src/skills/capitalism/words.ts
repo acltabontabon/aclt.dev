@@ -40,8 +40,8 @@ export const TIME = ["Every minute is billable. To you, mostly.", "Time is money
 
 export const INFLATION = ["Inflation: the subscription you never agreed to.", "Unfortunately, inflation doesn't require your consent.", "Your purchasing power has left the group chat."];
 
-export const KEPT_UP = "It kept up. A raise that was a raise. Frame it.";
-export const FELL_BEHIND = "Congratulations on your nominal promotion.";
+export const KEPT_UP = "Your pay buys more than it did then.";
+export const FELL_BEHIND = "Purchasing power fell behind.";
 export const EXACTLY = "Exactly level with prices: you ran very hard to stay in the same place.";
 
 export const AFFORD: Record<Tier, string> = {

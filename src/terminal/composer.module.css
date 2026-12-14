@@ -51,22 +51,80 @@
   }
 }
 
+/* A miniature prompt. The bowl carries its own >_ and the keycap is an actual shortcut. */
 .tuck {
-  padding: 0.45rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25ch;
+  min-height: 46px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--hair);
+  border-radius: 4px;
   background: var(--bg-raise);
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  transition: color 0.15s, border-color 0.15s;
+  color: var(--fg-2);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s;
 
-  & span {
-    color: var(--accent);
+  & kbd {
+    display: none;
+    margin-left: 1ch;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--hair);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    color: var(--fg-3);
+    font: inherit;
+    line-height: 1;
   }
 
-  &:hover {
+  &:is(:hover, :focus-visible) {
     color: var(--fg);
-    border-color: var(--hair);
+    border-color: var(--accent);
+    background: var(--bg-hover);
+
+    & kbd { color: var(--accent); }
+  }
+}
+
+.promptBowl {
+  width: 2rem;
+  height: 1.75rem;
+  color: var(--accent);
+}
+
+.promptGlyph {
+  color: var(--fg);
+}
+
+@media (min-width: 40rem) and (hover: hover) and (pointer: fine) {
+  .tuck kbd { display: inline-block; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tuck:is(:hover, :focus-visible) .steam {
+    animation: simmer 0.85s var(--ease);
+  }
+}
+
+@keyframes simmer {
+  45% { transform: translateY(-2px); opacity: 0; }
+  46% { transform: translateY(2px); opacity: 0; }
+}
+
+.hidePrompt {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--fg-3);
+  border-radius: 3px;
+
+  &:is(:hover, :focus-visible) {
+    color: var(--fg);
+    background: var(--bg-hover);
   }
 }
 
@@ -233,7 +291,7 @@
 /* the welcome's prompt types its question once the steam is up */
 @media (prefers-reduced-motion: no-preference) {
   .composer[data-stage="welcome"] .placeholder:not([data-idle]) {
-    animation: type 0.85s steps(28, end) 1.25s both;
+    animation: type 0.52s steps(28, end) 0.18s both;
   }
 }
 

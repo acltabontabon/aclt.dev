@@ -51,7 +51,9 @@ export interface TaxInputs {
   withheld?: number | null;
   /** Taxable pay outside the basic: overtime, holiday and night pay, taxable allowances, commissions. */
   additional?: number;
-  /** From a previous employer this year (their 2316): taxable compensation, and tax withheld. */
+  /** Exempt 13th-month and other benefits already used at a previous job. */
+  previousExempt?: number;
+  /** Taxable compensation and tax withheld from the previous employer’s Form 2316. */
   previousTaxable?: number;
   previousWithheld?: number;
 }
@@ -70,6 +72,7 @@ export interface Year {
   monthsWorked: number;
   unpaid: number;
   basicEarned: number;
+  additional: number;
   contributions: number;
   /** Months of pay a year, as counted. */
   pay: number;
@@ -88,6 +91,8 @@ export interface Year {
   /** Basic less contributions and unpaid days, plus taxable benefits, extra pay and a previous employer's. */
   taxable: number;
   taxDue: number;
+  /** Incremental annual income tax attributable to the current job. */
+  ownTax: number;
   /** The share of the tax due that the 13th month's taxable part accounts for. */
   taxOn13: number;
   net13: number;
@@ -139,17 +144,20 @@ export function computeYear(input: YearInputs, rules: Rules, tax: TaxInputs = {}
   const contributions = r2(months.reduce((sum, m) => sum + m.contributions, 0));
   const pay = monthsOf(input.months ?? 13);
   const twelfth = r2(basicEarned / 12);
-  const thirteenth = pay >= 13 ? twelfth : 0;
+  // A December starter after the first has less than one month by year-end.
+  const thirteenth = pay >= 13 && worked.some((fraction) => fraction === 1) ? twelfth : 0;
   const extraMonths = r2(twelfth * Math.max(0, pay - 13));
   const otherBenefits = r2(Math.max(0, input.otherBenefits ?? 0));
   const benefits = r2(thirteenth + extraMonths + otherBenefits);
-  const cap = rules.tax.benefitsCap;
+  const cap = r2(Math.max(0, rules.tax.benefitsCap - Math.max(0, tax.previousExempt ?? 0)));
   // the exemption is applied to the 13th month first, then to the rest
   const exempt13 = Math.min(thirteenth, cap);
   const taxable13 = r2(thirteenth - exempt13);
   const taxableBenefits = r2(Math.max(0, benefits - cap));
 
-  const extra = Math.max(0, tax.additional ?? 0) + Math.max(0, tax.previousTaxable ?? 0);
+  const additional = Math.max(0, tax.additional ?? 0);
+  const previous = Math.max(0, tax.previousTaxable ?? 0);
+  const extra = additional + previous;
   const regular = Math.max(0, basicEarned - contributions);
   const taxable = r2(regular + taxableBenefits + extra);
   const taxDue = bracketTax(taxable, rules.tax.annual);
@@ -157,14 +165,15 @@ export function computeYear(input: YearInputs, rules: Rules, tax: TaxInputs = {}
   const taxOnBenefits = r2(taxDue - withoutBenefits);
   const taxOn13 = taxableBenefits > 0 ? r2((taxOnBenefits * taxable13) / taxableBenefits) : 0;
 
-  // what this job alone pays and keeps (the year's tax without a previous employer's or extra pay)
-  const ownTax = extra > 0 ? bracketTax(r2(regular + taxableBenefits), rules.tax.annual) : taxDue;
-  const gross = r2(basicEarned + benefits);
+  // Attribute only the incremental tax to this job. Prior taxable pay is not gross here.
+  const ownTax = r2(taxDue - bracketTax(previous, rules.tax.annual));
+  const gross = r2(basicEarned + benefits + additional);
   return {
     months,
     monthsWorked: worked.reduce((a, b) => a + b, 0),
     unpaid,
     basicEarned,
+    additional,
     contributions,
     pay,
     thirteenth,
@@ -177,6 +186,7 @@ export function computeYear(input: YearInputs, rules: Rules, tax: TaxInputs = {}
     taxableBenefits,
     taxable,
     taxDue,
+    ownTax,
     taxOn13,
     net13: r2(thirteenth - taxOn13),
     taxOnBenefits,
@@ -190,14 +200,13 @@ export type Outcome =
   | { kind: "unknown"; taxDue: number; missing: "withheld" }
   | { kind: "refund" | "deficiency" | "even"; taxDue: number; withheld: number; difference: number };
 
-/** Within this many pesos, withholding and tax due are the same thing. */
-export const MATERIAL = 100;
-
 /** Whether the year's withholding covered the year's tax. Without the amount actually withheld there's no answer, only the tax due. */
 export function reconcile(year: Year, tax: TaxInputs): Outcome {
-  if (tax.withheld === undefined || tax.withheld === null || !(tax.withheld >= 0)) return { kind: "unknown", taxDue: year.taxDue, missing: "withheld" };
+  if (tax.withheld === undefined || tax.withheld === null || !Number.isFinite(tax.withheld) || tax.withheld < 0 ||
+    (tax.previousTaxable !== undefined && tax.previousWithheld === undefined) ||
+    (tax.previousWithheld !== undefined && (tax.previousTaxable === undefined || !Number.isFinite(tax.previousWithheld) || tax.previousWithheld < 0))) return { kind: "unknown", taxDue: year.taxDue, missing: "withheld" };
   const withheld = r2(tax.withheld + Math.max(0, tax.previousWithheld ?? 0));
   const difference = r2(withheld - year.taxDue);
-  const kind = Math.abs(difference) <= MATERIAL ? "even" : difference > 0 ? "refund" : "deficiency";
+  const kind = difference === 0 ? "even" : difference > 0 ? "refund" : "deficiency";
   return { kind, taxDue: year.taxDue, withheld, difference };
 }

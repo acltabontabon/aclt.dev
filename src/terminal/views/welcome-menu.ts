@@ -11,11 +11,11 @@ import { SKILLS } from "@/skills/catalog";
  * away. /noodles isn't here on purpose: it's for whoever goes looking.
  */
 export const MENU: { to: string; say: string }[] = [
-  { to: "/contraband", say: "acquire contraband without a criminal record" },
-  { to: "/coping", say: "tools for problems you didn't sign up for" },
+  { to: "/contraband", say: "acquire perfectly legal contraband" },
+  { to: "/coping", say: "tools for problems you inherited" },
   { to: "/escape", say: "work fewer days, legally" },
   { to: "/decide", say: "delegate accountability to chance" },
-  { to: "/greet", say: "make someone's day. disgusting, I know." },
+  { to: "/greet", say: "make someone’s day. disgusting." },
 ];
 
 /** Never a joke, never "recommended": /sos has its own quiet line on the welcome instead. */
@@ -28,12 +28,11 @@ export const PICKS = SKILLS.filter((skill) => skill.category && !skill.hidden &&
 export const PICK_SAYS: Record<string, string> = {
   focus: "pretend to have your life together",
   payday: "calculate when life becomes affordable again",
-  capitalism: "find out what your salary actually survives",
+  capitalism: "see what survived payday",
   meanwhile: "find a meeting time nobody resents",
   json: "make sense of curly fucking brackets",
   cron: "find out when that cron job actually runs",
   regex: "test a regex before it tests you",
-  codec: "decode that suspicious token",
   duck: "explain the bug to a duck",
 };
 

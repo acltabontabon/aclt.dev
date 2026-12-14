@@ -153,6 +153,12 @@
   padding-top: 0.5rem;
 }
 
+.earn,
+.survived {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .earn {
   display: grid;
   gap: 0.2rem;
@@ -221,7 +227,8 @@
 }
 
 .switchWord {
-  padding: 0 0.15em;
+  min-height: 28px;
+  padding: 0 0.25em;
   border-bottom: 1px solid transparent;
   color: var(--fg-3);
   font: inherit;
@@ -325,7 +332,7 @@
   font-variant-numeric: tabular-nums;
 
   &::placeholder {
-    color: color-mix(in srgb, var(--fg-3) 55%, transparent);
+    color: var(--fg-3);
     opacity: 1;
   }
 }
@@ -632,10 +639,6 @@
     content: "●";
   }
 
-  &[data-basis="illustrative"]::before {
-    content: "○";
-  }
-
   & .inlineLink {
     color: var(--fg-2);
   }
@@ -773,6 +776,7 @@
 
 .lens {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   min-width: 0;
   animation: arrive 0.3s var(--ease) both;
@@ -812,7 +816,6 @@
 
 .sentence {
   margin: 0;
-  max-width: var(--measure);
   color: var(--fg-2);
   line-height: 2;
 }
@@ -1105,6 +1108,7 @@
 
 .timeSide {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.2rem;
   min-width: 0;
 }
@@ -1140,6 +1144,7 @@
 
 .ladder {
   width: 100%;
+  font-size: clamp(0.8125rem, 3.4cqi, 1rem);
   max-width: 44ch;
   border-collapse: collapse;
 
@@ -1442,6 +1447,7 @@
 }
 
 .landscape {
+  min-width: 0;
   position: relative;
   border-radius: 2px;
   cursor: ew-resize;
@@ -1611,6 +1617,11 @@
 
 /* --- a raise -------------------------------------------------------------- */
 
+.tableScroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+
 .compare {
   width: 100%;
   max-width: 72ch;
@@ -1661,12 +1672,12 @@
 }
 
 @container (max-width: 34rem) {
-  .compare td:nth-child(2) {
-    display: none;
+  .compare {
+    font-size: var(--fs-s);
   }
 
-  .compare thead th:nth-child(2) {
-    display: none;
+  .compare :is(th, td) {
+    padding-left: 0.65ch;
   }
 }
 
@@ -1699,10 +1710,6 @@
 
   & [data-basis="estimate"] dt::before {
     content: "◐";
-  }
-
-  & [data-basis="illustrative"] dt::before {
-    content: "○";
   }
 
   & dd {
@@ -1804,6 +1811,33 @@
   &[aria-checked="true"] {
     color: var(--fg);
   }
+}
+
+.hero[data-long] :is(.takeHome, .amount[data-size="hero"]) {
+  font-size: min(5cqi, 4rem);
+}
+
+@container (max-width: 40rem) {
+  .hero[data-long] :is(.takeHome, .amount[data-size="hero"]) {
+    font-size: min(10cqi, 3.5rem);
+  }
+}
+
+@container (max-width: 32rem) {
+  .termsRest { white-space: normal; }
+  .partFigure, .realityBig, .figures dd { overflow-wrap: anywhere; }
+  .amount[data-size="large"] { font-size: min(10cqi, 2rem); }
+}
+
+.callout[data-list] {
+  position: static;
+  width: 100%;
+  height: auto;
+  min-height: 23px;
+  gap: 1ch;
+  grid-template-columns: minmax(0, 1fr) auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* --- narrow --------------------------------------------------------------- */

@@ -90,7 +90,7 @@ export function Lens({
             </button>
           )}
         </p>
-        <h3 className={s.lensRange}>{spanLabel(w.start, w.end)}</h3>
+        <h2 className={s.lensRange}>{spanLabel(w.start, w.end)}</h2>
         <p className={s.sum}>
           <span data-part="leave">{parts.leave === 0 ? "no leave" : `${parts.leave} leave`}</span>
           {parts.rest > 0 && (

@@ -1,4 +1,3 @@
-import { Head } from "vite-react-ssg";
 import { site } from "@/site";
 
 interface SeoProps {
@@ -28,7 +27,7 @@ export default function Seo({
   const ogImage = new URL(image, `${site.url}/`).href;
 
   return (
-    <Head>
+    <>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={url} />}
@@ -42,6 +41,6 @@ export default function Seo({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={ogImage} />
-    </Head>
+    </>
   );
 }
