@@ -19,7 +19,7 @@ import { EFFORTS, effortOf } from "./flavor/efforts";
 import { MODELS, modelOf } from "./flavor/models";
 import { IDLE_PLACEHOLDER, PLACEHOLDERS, THEMES } from "./flavor/runtime";
 import { findCommand } from "./registry";
-import { clock, shortClock } from "@/skills/focus/engine";
+import { shortClock, spokenLeft } from "@/skills/focus/engine";
 import type { FocusClock } from "@/skills/focus/clock";
 import type { EffortId, Prefs } from "./types";
 import s from "./composer.module.css";
@@ -633,7 +633,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               data-phase={focus.state.phase}
               data-paused={focus.state.status === "paused" || undefined}
               onClick={() => onRun("/focus")}
-              aria-label={`${focus.state.phase === "focus" ? "Focus" : "Break"} timer: ${clock(focus.left)} left${focus.state.status === "paused" ? ", paused" : ""}. Open the timer.`}
+              aria-label={`${focus.state.phase === "focus" ? "Focus" : "Break"} timer${spokenLeft(focus.left, focus.countdown) ? `: ${spokenLeft(focus.left, focus.countdown)} left` : ""}${focus.state.status === "paused" ? ", paused" : ""}. Open the timer.`}
             >
               <span className={s.focusMark} aria-hidden="true" />
               <span className={s.meterLabel}>{focus.state.status === "paused" ? "paused" : focus.state.phase === "focus" ? "focus" : "break"}</span>

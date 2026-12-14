@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { remaining, settle, shortClock, type Countdown, type HistoryEntry, type TimerState } from "./engine";
+import { remaining, settle, shortClock, spokenLeft, type Countdown, type HistoryEntry, type TimerState } from "./engine";
 import { ambient, chime } from "./sound";
 import { addHistory, loadPrefs, loadState, saveState, subscribe } from "./store";
 
@@ -76,6 +76,27 @@ export interface FocusClock {
   countdown: Countdown;
 }
 
+/**
+ * Whether the status pill would look and sound exactly the same: what it shows
+ * is the phase, whether it is paused, and the time at the precision the
+ * countdown setting allows. `loadState()` returns a new object on every read, so
+ * the state is compared by what it says, not by identity; this is what keeps
+ * the terminal from rendering every second for a countdown that shows minutes
+ * or nothing.
+ */
+export function sameFace(current: FocusClock | null, state: TimerState, left: number, countdown: Countdown): boolean {
+  return (
+    current !== null &&
+    current.countdown === countdown &&
+    current.state !== null &&
+    current.state.id === state.id &&
+    current.state.phase === state.phase &&
+    current.state.status === state.status &&
+    shortClock(current.left, countdown) === shortClock(left, countdown) &&
+    spokenLeft(current.left, countdown) === spokenLeft(left, countdown)
+  );
+}
+
 export function useFocusClock(): FocusClock | null {
   const [value, setValue] = useState<FocusClock | null>(null);
 
@@ -89,8 +110,8 @@ export function useFocusClock(): FocusClock | null {
       setValue((current) => {
         if (!state) return current === null ? current : null;
         const left = remaining(state, now);
-        // a hidden countdown only needs the status line to change with the state
-        if (current && current.state === state && current.countdown === countdown && shortClock(current.left, countdown) === shortClock(left, countdown)) return current;
+        // the pill only changes with what it shows, so the rest of the terminal needn't render each second
+        if (sameFace(current, state, left, countdown)) return current;
         return { state, left, countdown };
       });
       setTitle(state, now, countdown);

@@ -271,6 +271,16 @@ export function shortClock(ms: number, countdown: Countdown): string {
   return clock(ms);
 }
 
+/** The time left as a screen reader should hear it, at the precision the countdown setting allows: nothing at all when hidden. */
+export function spokenLeft(ms: number, countdown: Countdown): string {
+  if (countdown === "hidden") return "";
+  if (countdown === "minutes") {
+    const m = Math.ceil(ms / MINUTE);
+    return `${m} ${m === 1 ? "minute" : "minutes"}`;
+  }
+  return clock(ms);
+}
+
 /** "1h 05m", "25m", "40s". */
 export function span(ms: number): string {
   if (ms < MINUTE) return `${Math.round(ms / 1000)}s`;
