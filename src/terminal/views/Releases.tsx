@@ -29,7 +29,7 @@ export function ReleasesView() {
 
   return (
     <>
-      <Title kicker="fresh from the kitchen" meta={`${REPOS.length} repositories`}>
+      <Title kicker="what changed, and when" meta={`${REPOS.length} repositories`}>
         Releases
       </Title>
       <Provenance repos={REPO_NAMES} seed={block.seed} />
@@ -38,7 +38,7 @@ export function ReleasesView() {
         <div className={s.headline}>
           <p className={s.headlineKicker}>latest stable release</p>
           <p className={s.headlineTitle}>
-            <Cmd to={`/projects ${topEntry.slug}`} className={s.itemName}>
+            <Cmd to={`/contraband ${topEntry.slug}`} className={s.itemName}>
               {topEntry.meta.title}
             </Cmd>{" "}
             <Version release={top.release} />
@@ -59,7 +59,7 @@ export function ReleasesView() {
           {open && <ReleaseNotes repo={top.repo} release={top.release} />}
         </div>
       ) : (
-        <p className={s.p}>No stable release on record yet. The projects themselves are still in the Garage.</p>
+        <p className={s.p}>No stable release on record yet. Everything is still in /contraband.</p>
       )}
 
       {recent.length > 0 && (
@@ -76,7 +76,7 @@ export function ReleasesView() {
                     {release.prerelease ? "○" : "●"}
                   </span>
                   {entry ? (
-                    <Cmd to={`/projects ${entry.slug}`} className={s.itemName}>
+                    <Cmd to={`/contraband ${entry.slug}`} className={s.itemName}>
                       {entry.meta.title}
                     </Cmd>
                   ) : (
@@ -104,7 +104,7 @@ export function ReleasesView() {
                   <span className={s.num} aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <Cmd to={`/projects ${entry.slug}`} className={s.itemName}>
+                  <Cmd to={`/contraband ${entry.slug}`} className={s.itemName}>
                     {entry.meta.title}
                   </Cmd>
                   <span className={s.drawerHook}>
@@ -125,7 +125,7 @@ export function ReleasesView() {
 
       <Aside topic="projects" />
       <Next>
-        <Cmd chip to="/projects" />
+        <Cmd chip to="/contraband" />
         <Cmd chip to="/now" />
       </Next>
     </>

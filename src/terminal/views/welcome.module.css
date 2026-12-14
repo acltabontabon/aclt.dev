@@ -1,35 +1,87 @@
 /*
- * The welcome. Centred, and built from the bottom up: the prompt is the bowl,
- * the steam (a canvas behind everything here) rises off it and drifts behind
- * the words, which keep a little clear air (`data-quiet`). The menu and the
- * newest release hang under the prompt, inside the composer (WelcomeMenu).
+ * The welcome, one composition: the bowl and its steam, the status line
+ * right under it, the name, the tagline, and then the prompt (the composer,
+ * which carries the menu under it: WelcomeMenu). Centred to the eye.
  */
 
 .welcome {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  /* a little headroom for the steam to thin out in, no more */
-  min-height: clamp(13.5rem, 34vh, 20rem);
-  padding-bottom: clamp(1.5rem, 3.5vh, 2.25rem);
+  padding-bottom: clamp(1rem, 2.6vh, 1.75rem);
   text-align: center;
+}
 
-  & > :not(.steam) {
-    position: relative;
-    z-index: 1;
+/*
+ * The signature: the bowl, prerendered as an SVG and then drawn on a canvas
+ * over it once the page is live. Most of the box is air for the steam; the
+ * status line tucks up under the foot.
+ */
+.signature {
+  position: relative;
+  width: min(25rem, 92%);
+  aspect-ratio: 120 / 58.76; /* W / H in bowl.ts */
+  margin-bottom: -0.35rem;
+
+  & svg,
+  & canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  & canvas {
+    pointer-events: none;
+  }
+
+  /* the canvas has it from here */
+  &[data-live] svg {
+    visibility: hidden;
+  }
+
+  /* the same colours the canvas reads (Signature.tsx) */
+  & g[data-role="rim"],
+  & g[data-role="wall"] {
+    stroke: var(--fg-2);
+  }
+
+  & g[data-role="shade"] {
+    stroke: var(--fg-3);
+  }
+
+  & g[data-role="band"] {
+    stroke: var(--accent);
+  }
+
+  & g[data-role="broth"] {
+    stroke: var(--tint);
+  }
+
+  & g[data-role="noodle"] {
+    stroke: var(--fg);
+  }
+
+  & g[data-role="stick"] {
+    stroke: var(--sand);
+  }
+
+  & g[data-tone="0"] {
+    opacity: 0.42;
+  }
+
+  & g[data-tone="1"] {
+    opacity: 0.7;
+  }
+
+  & g[data-tone="2"] {
+    opacity: 0.95;
   }
 }
 
-/* down to the prompt's rim, where the composer's own fade takes over */
-.steam {
-  position: absolute;
-  inset: 0 0 -1.6rem;
-  z-index: 0;
-  width: 100%;
-  height: calc(100% + 1.6rem);
-  pointer-events: none;
+/* ink on paper reads heavier than light on black */
+:global(:root[data-theme="paper"]) .signature g {
+  stroke-opacity: 0.78;
 }
 
 /* ───────── one line of runtime ───────── */
@@ -62,12 +114,16 @@
   }
 }
 
+.bootReady {
+  text-wrap: balance;
+}
+
 .bootReady::before {
   content: "✓";
   color: var(--sage);
 }
 
-.hours {
+.mood {
   color: var(--fg-3);
 }
 
@@ -86,8 +142,8 @@
     animation: print 0.5s steps(24, end) calc(0.2s + var(--i) * 0.5s) both;
   }
 
-  /* the hour arrives a moment after the page is live */
-  .hours {
+  /* the second sentence arrives a moment after the page is live */
+  .mood {
     animation: fade 0.8s var(--ease) both;
   }
 }
@@ -138,7 +194,7 @@
 
 .name {
   width: fit-content;
-  margin-top: clamp(0.9rem, 2.5vh, 1.4rem);
+  margin-top: clamp(0.8rem, 2vh, 1.15rem);
   color: var(--fg);
   font-size: clamp(2.5rem, 6vw, 4.1rem);
   font-weight: 620;
@@ -162,31 +218,23 @@
 
 /* ───────── under the prompt: the menu ───────── */
 
+/* one column, like a menu card, centred under the prompt */
 .foot {
-  margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
-  /* the first column starts at the prompt's own mark */
+  max-width: 78ch;
+  margin: clamp(1rem, 2.6vh, 1.75rem) auto 0;
   padding-inline: calc(1.75ch + 1px);
 }
 
-/* what the list is, and the newest release: one line over the menu */
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 4ch;
-  margin-bottom: 0.4rem;
-  font-size: var(--fs-s);
-}
-
 .or {
+  margin-bottom: 0.4rem;
   color: var(--fg-3);
+  font-size: var(--fs-s);
+  text-align: left;
 }
 
 .menu ul {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 6ch;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* a line on a noodle-shop menu: what you'd ask for, the dots, its command */
@@ -195,7 +243,7 @@
   width: 100%;
   align-items: baseline;
   gap: 1.25ch;
-  padding: 0.42rem 0;
+  padding: 0.26rem 0;
   color: var(--fg-2);
   text-align: left;
   text-decoration: none;
@@ -219,7 +267,7 @@
   min-width: 0;
 }
 
-.today {
+.unsolicited {
   color: var(--accent);
   font-size: var(--fs-s);
 }
@@ -244,56 +292,11 @@
   transition: color 0.2s;
 }
 
-/* ───────── the newest release, said quietly ───────── */
-
-.fresh {
-  margin: 0;
-}
-
-.fresh .freshLink {
-  color: var(--fg-3);
-  text-decoration: none;
-
-  &:hover,
-  &:focus-visible {
-    & .freshName {
-      color: var(--accent);
-    }
-  }
-}
-
-.freshName {
-  color: var(--fg-2);
-  transition: color 0.2s;
-}
-
-.freshVersion > span {
-  color: var(--fg-2);
-}
-
-.freshNote {
-  color: var(--fg-3);
-}
-
 /* ───────── narrower screens ───────── */
 
-@media (max-width: 52rem) {
-  .menu ul {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 40rem) {
-  .welcome {
-    min-height: clamp(11rem, 30vh, 15rem);
-  }
-
   .foot {
     padding-inline: 0;
-  }
-
-  .hours {
-    display: block;
   }
 
   /* a phone: no one types the command there, so the row is just what it does */
@@ -312,13 +315,9 @@
     content: "›";
     display: inline-block;
     width: 2ch;
+    /* an inline block would indent its own line again */
+    text-indent: 0;
     color: var(--fg-3);
-  }
-
-  /* the release first, so the line that introduces the list sits right over it */
-  .head {
-    flex-direction: column-reverse;
-    gap: 0.6rem;
   }
 }
 

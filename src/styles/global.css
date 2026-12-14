@@ -10,7 +10,6 @@ html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
   /* a new response lands just under the top bar */
-  scroll-padding-top: var(--bar-h);
 }
 
 body {

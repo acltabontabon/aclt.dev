@@ -36,7 +36,7 @@ export const profile = profileJson as Profile;
 export const projects: GarageSummary[] = garageEntries;
 export const posts: BlogSummary[] = blogEntries;
 
-/** The Garage projects that live on GitHub, with their repository names. */
+/** What /contraband offers that lives on GitHub, with the repository names. */
 export const REPOS = projects
   .map((entry) => ({ entry, repo: repoOf(entry.meta.github) }))
   .filter((p): p is { entry: GarageSummary; repo: string } => Boolean(p.repo));
@@ -86,7 +86,7 @@ export interface TechUse {
   projects: GarageSummary[];
 }
 
-/** Every technology the Garage names, with the projects that use it. */
+/** Every technology the contraband is made of, with what uses it. */
 export function stack(): TechUse[] {
   const uses = new Map<string, GarageSummary[]>();
   for (const entry of projects) {

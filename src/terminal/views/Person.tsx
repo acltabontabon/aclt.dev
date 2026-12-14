@@ -37,9 +37,9 @@ export function AboutView() {
           </h3>
           <Depth min={1}>
             <p>
-              Useful to someone. Usually me, at first. <Cmd to="/projects draft-canvas">Draft Canvas</Cmd> for a diagram to
-              explain. <Cmd to="/projects vortex">Vortex</Cmd> for a service to test.{" "}
-              <Cmd to="/projects scuttle">Scuttle</Cmd> for a computer to clean.
+              Useful to someone. Usually me, at first. <Cmd to="/contraband draft-canvas">Draft Canvas</Cmd> for a diagram to
+              explain. <Cmd to="/contraband vortex">Vortex</Cmd> for a service to test.{" "}
+              <Cmd to="/contraband scuttle">Scuttle</Cmd> for a computer to clean.
             </p>
           </Depth>
         </section>
@@ -65,7 +65,7 @@ export function AboutView() {
         </section>
       </div>
       <P>
-        A frequent <Cmd to="/projects">tinkerer.</Cmd>
+        A frequent <Cmd to="/contraband">tinkerer.</Cmd>
       </P>
       <Depth min={2}>
         <KV
@@ -84,14 +84,14 @@ export function AboutView() {
           <P dim>
             CrisGPT is not a language model. Nothing is generated: what you type is matched against this site's own
             content by hand-written rules, and if the answer isn't here, it says so. Release facts come from GitHub. The
-            skills run in your browser. <Cmd to="/privacy">What it keeps</Cmd>.
+            coping mechanisms run in your browser. <Cmd to="/privacy">What it keeps</Cmd>.
           </P>
         </Section>
       </Depth>
       <Next>
-        <Cmd chip to="/projects" />
         <Cmd chip to="/experience" />
         <Cmd chip to="/contact" />
+        <Cmd chip to="/contraband" />
         <Cmd chip to="why noodles?" />
       </Next>
     </>
@@ -148,13 +148,13 @@ export function ExperienceView() {
       </ol>
       <Depth min={1}>
         <P dim>
-          After hours: {projects.length} side quests in <Cmd to="/projects">the Garage</Cmd>. For titles and dates in
+          After hours: {projects.length} pieces of contraband in <Cmd to="/contraband">/contraband</Cmd>. For titles and dates in
           the usual format, <Ext href={site.social.linkedin}>LinkedIn</Ext> has them.
         </P>
       </Depth>
       <Aside topic="personal" />
       <Next>
-        <Cmd chip to="/projects" />
+        <Cmd chip to="/contraband" />
         <Cmd chip to="/contact" />
         <Cmd chip to="what makes a good team?">
           on teams
@@ -193,7 +193,7 @@ export function NowView() {
                 k: "latest stable",
                 v: (
                   <>
-                    <Cmd to={`/projects ${shippedEntry.slug}`}>{shippedEntry.meta.title}</Cmd> <Version release={shipped.release} plain />
+                    <Cmd to={`/contraband ${shippedEntry.slug}`}>{shippedEntry.meta.title}</Cmd> <Version release={shipped.release} plain />
                     <span className={s.dim}> · {day(shipped.release.publishedAt)}</span>
                   </>
                 ),
@@ -210,7 +210,7 @@ export function NowView() {
           <ul className={s.plainList}>
             {busy.map(({ entry, pushed }) => (
               <li key={entry.slug}>
-                <Cmd to={`/projects ${entry.slug}`}>{entry.meta.title}</Cmd>
+                <Cmd to={`/contraband ${entry.slug}`}>{entry.meta.title}</Cmd>
                 <span className={s.dim}> · pushed {day(pushed)}</span>
               </li>
             ))}
@@ -226,7 +226,7 @@ export function NowView() {
               {cooking.map((entry, i) => (
                 <span key={entry.slug}>
                   {i > 0 && " · "}
-                  <Cmd to={`/projects ${entry.slug}`}>{entry.meta.title}</Cmd>
+                  <Cmd to={`/contraband ${entry.slug}`}>{entry.meta.title}</Cmd>
                 </span>
               ))}
             </P>
@@ -238,7 +238,7 @@ export function NowView() {
       <Aside topic="projects" />
       <Next>
         <Cmd chip to="/releases" />
-        <Cmd chip to="/projects" />
+        <Cmd chip to="/contraband" />
       </Next>
     </>
   );
@@ -267,7 +267,7 @@ export function ContactView() {
       <Next>
         <Cmd chip to="/about" />
         <Cmd chip to="/experience" />
-        <Cmd chip to="/projects" />
+        <Cmd chip to="/contraband" />
       </Next>
     </>
   );
@@ -310,7 +310,7 @@ export function HireView() {
             k: "ships after hours",
             v: (
               <>
-                {projects.length} projects in <Cmd to="/projects">the Garage</Cmd>
+                {projects.length} pieces of contraband, all free, in <Cmd to="/contraband">/contraband</Cmd>
               </>
             ),
           },
@@ -322,7 +322,7 @@ export function HireView() {
       </Section>
       <Next>
         <Cmd chip to="/experience" />
-        <Cmd chip to="/projects" />
+        <Cmd chip to="/contraband" />
         <Cmd chip to="/stack" />
       </Next>
     </>

@@ -86,7 +86,7 @@ export default function PrivacyView() {
         <ul className={k.catalog}>
           <li>JSON you paste, tokens you decode, text you diff or hash, regex test strings.</li>
           <li>Greeting names and messages. A greeting lives only inside its link, after the #, which browsers never send to a server.</li>
-          <li>Rubber duck notes, decision matrices, anything else typed into a skill. (The one exception is the focus intention, listed above, because a session outlives a refresh.)</li>
+          <li>Rubber duck notes, decision matrices, anything else typed into a coping mechanism. (The one exception is the focus intention, listed above, because a session outlives a refresh.)</li>
           <li>What you type into the prompt. The session history is in memory and gone when you close the tab.</li>
         </ul>
       </Section>
@@ -94,23 +94,23 @@ export default function PrivacyView() {
       <Section label="talks to">
         <ul className={k.catalog}>
           <li>
-            <span className={k.mono}>api.github.com</span>, for the public release facts of the projects in the Garage: at most every six hours,
-            only while you look at projects, without cookies or a referrer. Nothing you type is part of these requests.
+            <span className={k.mono}>api.github.com</span>, for the public release facts of what's in /contraband: at most every six hours,
+            only while you look at them, without cookies or a referrer. Nothing you type is part of these requests.
           </li>
-          <li>Nothing else. Skills run here, in this tab.</li>
+          <li>Nothing else. The coping mechanisms run here, in this tab.</li>
         </ul>
       </Section>
 
       {depth >= 1 && (
         <Note>
           Everything here runs in your browser. The site is static files; like any web host, the host sees ordinary requests for those files. What you
-          paste into a skill, and the messages you write, are never part of one.
+          paste into a tool, and the messages you write, are never part of one.
         </Note>
       )}
 
       <Next>
-        <Cmd chip to="/skills">
-          skills
+        <Cmd chip to="/coping">
+          coping mechanisms
         </Cmd>
         <Cmd chip to="/clear">
           clear this session

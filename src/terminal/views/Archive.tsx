@@ -62,7 +62,7 @@ export function ArchiveView() {
         ))}
       </ol>
       <Next>
-        <Cmd chip to="/projects" />
+        <Cmd chip to="/contraband" />
         <Cmd chip to="/home" />
       </Next>
     </>
@@ -154,7 +154,7 @@ export function TagsView({ args }: ViewProps) {
           ))}
         </ul>
         <Next>
-          <Cmd chip to="/projects" />
+          <Cmd chip to="/contraband" />
         </Next>
       </>
     );
@@ -175,7 +175,7 @@ export function TagsView({ args }: ViewProps) {
               <li key={`${entry.type}-${entry.slug}`} className={s.drawer}>
                 <span className={s.num}>{entry.type === "blog" ? "note" : "proj"}</span>
                 <Cmd
-                  to={entry.type === "blog" ? `/archive ${entry.slug}` : `/projects ${entry.slug}`}
+                  to={entry.type === "blog" ? `/archive ${entry.slug}` : `/contraband ${entry.slug}`}
                   className={s.itemName}
                 >
                   {entry.title}
@@ -193,7 +193,7 @@ export function TagsView({ args }: ViewProps) {
         <Cmd chip to="/tags">
           all tags
         </Cmd>
-        <Cmd chip to="/projects" />
+        <Cmd chip to="/contraband" />
       </Next>
     </>
   );

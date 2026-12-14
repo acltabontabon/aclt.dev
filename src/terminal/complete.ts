@@ -1,5 +1,5 @@
 import { projects } from "./content";
-import { findCommand, MENU, SHORTCUT_DEFS, VISIBLE } from "./registry";
+import { FINDABLE_DEFS, findCommand, MENU, SHORTCUT_DEFS, VISIBLE } from "./registry";
 import type { Prefs } from "./types";
 
 /** One row in the autocomplete menu. */
@@ -47,7 +47,7 @@ const PROMPTS = [
 
 const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** Letters of `needle` appear in `text` in order: "prj" matches "projects". */
+/** Letters of `needle` appear in `text` in order: "cbd" matches "contraband". */
 function subsequence(needle: string, text: string): boolean {
   let i = 0;
   for (const char of text) if (char === needle[i]) i++;
@@ -77,11 +77,15 @@ export function complete(input: string, prefs: Prefs): Completion {
         arg: def.argHint,
       }));
       // A familiar name (`/holidays`, `/jwt`) still works: offer it once it's clearly what's being typed,
-      // after the skills, and say which skill it opens.
+      // after the tools, and say which tool it opens.
       const shown = new Set([...starts, ...aliased, ...loose].map((def) => def.name));
       const shortcuts = typed.length >= 3 ? SHORTCUT_DEFS.filter((def) => def.name.startsWith(typed) && !shown.has(def.name)) : [];
       for (const def of shortcuts) {
-        items.splice(starts.length + aliased.length, 0, { insert: `/${def.name}`, label: `/${def.name}`, hint: `opens /${def.opens}`, group: "skills" });
+        items.splice(starts.length + aliased.length, 0, { insert: `/${def.name}`, label: `/${def.name}`, hint: `opens /${def.opens}`, group: "coping" });
+      }
+      // and the odd thing that isn't listed anywhere, for whoever goes looking
+      if (typed.length >= 3) {
+        for (const def of FINDABLE_DEFS) if (def.name.startsWith(typed)) items.push({ insert: `/${def.name}`, label: `/${def.name}`, hint: def.summary });
       }
       return { mode: "command", items: items.slice(0, 12), initial: items.length > 0 ? 0 : -1 };
     }

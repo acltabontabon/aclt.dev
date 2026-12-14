@@ -5,16 +5,16 @@ import { CATEGORIES, LISTED } from "./catalog";
 import k from "./skills.module.css";
 
 /**
- * /skills: a short, quiet index. One row per skill, the whole row a link:
+ * /coping: a short, quiet index of coping mechanisms. One row per tool, the whole row a link:
  * glyph, command, name, one line. Nothing hidden is hinted at.
  */
-export default function SkillsView() {
+export default function CopingView() {
   const { first } = useBlock();
   const Heading = first ? "h2" : "h3";
   const base = useId();
   return (
     <>
-      <Title kicker="crisgpt skills">Useful things. Questionable names.</Title>
+      <Title kicker="useful things, questionable names">Coping mechanisms</Title>
 
       {CATEGORIES.map((category) => {
         const skills = LISTED.filter((skill) => skill.category === category.id);
@@ -47,7 +47,7 @@ export default function SkillsView() {
       })}
 
       <p className={k.privacy}>
-        Everything here runs in your browser; what you type into a skill isn&rsquo;t sent anywhere. <Cmd to="/privacy">What&rsquo;s kept</Cmd>
+        Everything here runs in your browser; what you type into one isn&rsquo;t sent anywhere. <Cmd to="/privacy">What&rsquo;s kept</Cmd>
       </p>
     </>
   );

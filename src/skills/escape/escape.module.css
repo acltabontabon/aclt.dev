@@ -282,7 +282,7 @@
 /* ── the lens: one break, close up ─────────────────────────────────────── */
 
 .lensWrap {
-  scroll-margin-top: calc(var(--bar-h) + 1.5rem);
+  scroll-margin-top: 1.5rem;
 }
 
 .lens {

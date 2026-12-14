@@ -166,7 +166,7 @@ function Forbidden() {
         <Cmd chip to="/theme broth">
           wear the theme
         </Cmd>
-        <Cmd chip to="/projects">
+        <Cmd chip to="/contraband">
           ask it something
         </Cmd>
         <Cmd chip to="/effort al dente">
@@ -201,7 +201,7 @@ const LINES: Record<string, string[][]> = {
     ["Producing noodle.cooked.v2", "Schema registry: unreachable.", "Lag: you are the lag now."],
   ],
   exit: [
-    ["You're free to leave.", "The side quests will still be here."],
+    ["You're free to leave.", "The contraband will still be here."],
     ["There is no process to exit. This is a web page. The tab has an ×."],
   ],
   "2am": [
@@ -221,11 +221,11 @@ const LINES: Record<string, string[][]> = {
 const NEXT: Record<string, string[]> = {
   sudo: ["/whoami", "/hire"],
   coffee: ["/noodles", "/now"],
-  therapy: ["/projects", "/touch-grass"],
+  therapy: ["/duck", "/touch-grass"],
   rust: ["/stack rust", "/microservices"],
   kafka: ["/microservices", "/stack"],
-  exit: ["/home", "/projects"],
-  "2am": ["/model 2am", "/projects"],
+  exit: ["/home", "/contraband"],
+  "2am": ["/model 2am", "/contraband"],
   vim: ["/exit"],
   rm: ["/sudo"],
   git: ["/releases"],

@@ -188,7 +188,7 @@ export default function DeployView() {
         <Cmd chip to="/duck">debug it with a duck</Cmd>
         <Cmd chip to="/decide">decide before deploying</Cmd>
         <Cmd chip to="/escape">plan an actual weekend</Cmd>
-        <Cmd chip to="/skills">all skills</Cmd>
+        <Cmd chip to="/coping">other coping mechanisms</Cmd>
       </Next>
     </>
   );

@@ -1,7 +1,7 @@
 import { createElement, Fragment, lazy, type ComponentType, type LazyExoticComponent } from "react";
 import { SKILL_PAGES, SKILLS, type Skill, type SkillViewProps } from "@/skills/catalog";
 import SkillHeading from "@/skills/SkillHeading";
-import SkillsView from "@/skills/SkillsView";
+import CopingView from "@/skills/CopingView";
 import { allTags } from "@/content/loader";
 import type { BlogEntry } from "@/content/types";
 import { site } from "@/site";
@@ -12,7 +12,7 @@ import { THEMES } from "./flavor/runtime";
 import type { CommandDef, ViewProps } from "./types";
 import { AboutView, ContactView, ExperienceView, HireView, NowView, WhoamiView } from "./views/Person";
 import { WelcomeView } from "./views/Welcome";
-import { GARAGE_INTRO, HowView, ProjectsView, ProjectView, StackView } from "./views/Projects";
+import { CONTRABAND_INTRO, ContrabandView, ContrabandItemView, HowView, StackView } from "./views/Contraband";
 import { RELEASES_INTRO, ReleasesView } from "./views/Releases";
 import {
   FallbackView,
@@ -46,7 +46,7 @@ function egg(name: string): ComponentType<ViewProps> {
   return View;
 }
 
-/** Hidden commands that are nothing but a few deadpan lines. See views/Eggs.tsx. */
+/** Hidden commands that are nothing but a few deadpan lines (and /noodles, a game). See views/Eggs.tsx. */
 export const EGGS = [
   "sudo",
   "noodles",
@@ -69,6 +69,14 @@ export const EGGS = [
   "konami",
 ];
 
+/**
+ * Hidden, but not secret: offered in the menu once the first few letters are
+ * typed, never listed. A little surprise for whoever goes looking.
+ */
+export const FINDABLE: Record<string, string> = {
+  noodles: "Dissociate responsibly",
+};
+
 // Each skill's interface is its own chunk, fetched the first time it is invoked.
 const skillChunks = new Map<Skill["load"], LazyExoticComponent<ComponentType<SkillViewProps>>>();
 /** A skill's view; a shortcut puts its mode in front of whatever was typed after it. */
@@ -90,7 +98,7 @@ function skillView(skill: Skill, name: string, mode?: string): ComponentType<Vie
   return View;
 }
 
-/** The skills offered before anything is typed; the rest are a few letters away, and in /skills. */
+/** The tools offered before anything is typed; the rest are a few letters away, and in /coping. */
 const MENU_SKILLS = new Set(["escape", "focus", "json", "greet"]);
 
 const skillCommands: CommandDef[] = SKILLS.flatMap((skill): CommandDef[] => {
@@ -99,7 +107,7 @@ const skillCommands: CommandDef[] = SKILLS.flatMap((skill): CommandDef[] => {
     name: skill.command,
     aliases: skill.aliases,
     summary: skill.line,
-    group: skill.hidden ? "hidden" : "skills",
+    group: skill.hidden ? "hidden" : "coping",
     argHint: skill.argHint,
     args: skill.args,
     topic: "general",
@@ -147,7 +155,7 @@ const skillCommands: CommandDef[] = SKILLS.flatMap((skill): CommandDef[] => {
 /** Hidden skills behave like the eggs: found by typing, shareable as /#name. */
 export const SECRETS = [...EGGS, ...skillCommands.filter((def) => def.group === "hidden").map((def) => def.name)];
 
-const ProjectsOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ProjectView, props) : createElement(ProjectsView));
+const ContrabandOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ContrabandItemView, props) : createElement(ContrabandView));
 const ArchiveOrOne = (props: ViewProps) => (props.args.length > 0 ? createElement(ArticleView, props) : createElement(ArchiveView));
 
 const list: CommandDef[] = [
@@ -162,16 +170,15 @@ const list: CommandDef[] = [
     View: WelcomeView,
   },
   {
-    name: "projects",
-    aliases: ["garage", "project", "work"],
-    summary: "Things I've built",
+    name: "contraband",
+    summary: "Free software, no questions asked",
     group: "explore",
     menu: true,
     wide: true,
     argHint: "[name]",
     topic: "projects",
     args: () => projects.map((p) => ({ value: p.slug, label: p.meta.title, hint: p.meta.hook })),
-    path: (args) => (args.length === 0 ? "/garage" : project(args[0]) ? `/garage/${args[0]}` : null),
+    path: (args) => (args.length === 0 ? "/contraband" : project(args[0]) ? `/contraband/${args[0]}` : null),
     entity: (args) => (project(args[0]) ? args[0] : undefined),
     seo: (args) => {
       const entry = project(args[0]);
@@ -179,13 +186,13 @@ const list: CommandDef[] = [
         ? {
             title: entry.meta.title,
             description: entry.meta.description,
-            path: `/garage/${entry.slug}`,
+            path: `/contraband/${entry.slug}`,
             image: entry.meta.screenshot,
             type: "article",
           }
-        : { title: "Garage", description: GARAGE_INTRO, path: "/garage" };
+        : { title: "Contraband", description: CONTRABAND_INTRO, path: "/contraband" };
     },
-    View: ProjectsOrOne,
+    View: ContrabandOrOne,
   },
   {
     // The old notebook: its URLs still work, nothing in the terminal points at it.
@@ -212,7 +219,7 @@ const list: CommandDef[] = [
   {
     name: "about",
     aliases: ["bio", "me"],
-    summary: "Who made this",
+    summary: "The human responsible for all this",
     group: "explore",
     menu: true,
     topic: "personal",
@@ -245,7 +252,7 @@ const list: CommandDef[] = [
     group: "explore",
     argHint: "[tech]",
     topic: "architecture",
-    args: () => stack().map((t) => ({ value: t.name.toLowerCase(), label: t.name, hint: `${t.projects.length} in the garage` })),
+    args: () => stack().map((t) => ({ value: t.name.toLowerCase(), label: t.name, hint: `${t.projects.length} in /contraband` })),
     path: (args) => (args.length === 0 ? "/stack" : null),
     seo: () => ({
       title: "Stack",
@@ -259,7 +266,6 @@ const list: CommandDef[] = [
     aliases: ["status"],
     summary: "What I'm building lately",
     group: "explore",
-    menu: true,
     topic: "projects",
     path: () => "/now",
     seo: () => ({
@@ -274,7 +280,6 @@ const list: CommandDef[] = [
     aliases: ["email", "reach"],
     summary: "Ways to reach me",
     group: "explore",
-    menu: true,
     topic: "personal",
     path: () => "/contact",
     seo: () => ({ title: "Contact", path: "/contact", description: `How to reach ${site.name}.` }),
@@ -283,7 +288,7 @@ const list: CommandDef[] = [
   {
     name: "releases",
     aliases: ["release", "shipped", "changelog", "github", "gh", "repos", "versions"],
-    summary: "Recently shipped, from GitHub",
+    summary: "Every release, with what changed",
     group: "explore",
     menu: true,
     wide: true,
@@ -353,19 +358,18 @@ const list: CommandDef[] = [
     View: OptionsView,
   },
   {
-    name: "skills",
-    aliases: ["skill", "tools", "toolbox", "apps"],
-    summary: "Useful things. Questionable names.",
-    group: "skills",
+    name: "coping",
+    summary: "Coping mechanisms, in your browser",
+    group: "coping",
     menu: true,
     topic: "general",
-    path: () => "/skills",
+    path: () => "/coping",
     seo: () => ({
-      title: "Skills",
-      path: "/skills",
-      description: "CrisGPT Skills: a leave planner for Philippine holidays, a focus timer, time zones, a JSON formatter, greetings and more. Everything runs in your browser.",
+      title: "Coping mechanisms",
+      path: "/coping",
+      description: "Coping mechanisms that run in your browser: a leave planner for Philippine holidays, a focus timer, time zones, a JSON workbench, greetings, a decision machine and more. Nothing you type leaves the page.",
     }),
-    View: SkillsView,
+    View: CopingView,
   },
   ...skillCommands,
   { name: "help", aliases: ["?", "commands", "man"], summary: "How this works", group: "session", menu: true, topic: "system", View: HelpView },
@@ -394,7 +398,7 @@ const list: CommandDef[] = [
   ...EGGS.map(
     (name): CommandDef => ({
       name,
-      summary: "",
+      summary: FINDABLE[name] ?? "",
       group: "hidden",
       topic: name === "microservices" || name === "kafka" || name === "rust" ? "architecture" : "general",
       View: egg(name),
@@ -415,14 +419,16 @@ export function findCommand(word: string): CommandDef | undefined {
 }
 
 /** The commands found by typing in the menu, by group. Shortcuts are only offered once typed. */
-const GROUP_ORDER = ["explore", "skills", "runtime", "session"];
+const GROUP_ORDER = ["explore", "coping", "runtime", "session"];
 export const VISIBLE = list
   .filter((def) => def.group !== "hidden" && def.group !== "shortcut")
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
 /** Shortcuts, found when their name is typed: `/holi` offers `/holidays`, which opens /escape. */
 export const SHORTCUT_DEFS = list.filter((def) => def.group === "shortcut");
+/** The findable hidden ones, the same way: `/noo` offers `/noodles`. */
+export const FINDABLE_DEFS = list.filter((def) => def.name in FINDABLE);
 /** The short list offered before anything is typed, in this order. */
-const MENU_ORDER = ["projects", "releases", "now", "about", "contact", "skills", "escape", "focus", "json", "greet", "help", "home", "clear"];
+const MENU_ORDER = ["contraband", "releases", "about", "coping", "escape", "focus", "json", "greet", "help", "home", "clear"];
 export const MENU = MENU_ORDER.map((name) => list.find((def) => def.name === name)).filter((def): def is CommandDef => Boolean(def?.menu));
 
 /** Every name and alias a visitor could have meant, for "did you mean". */
@@ -442,7 +448,7 @@ export function fromPath(pathname: string): { name: string; args: string[] } {
   if (parts.length === 0) return { name: "home", args: [] };
   const [head, arg, ...extra] = parts;
   if (extra.length === 0) {
-    if (head === "garage") return arg === undefined || project(arg) ? { name: "projects", args: arg ? [arg] : [] } : unknown(path);
+    if (head === "contraband") return arg === undefined || project(arg) ? { name: "contraband", args: arg ? [arg] : [] } : unknown(path);
     if (head === "blog") return arg === undefined || post(arg) ? { name: "archive", args: arg ? [arg] : [] } : unknown(path);
     if (head === "tags") return { name: "tags", args: arg ? [arg] : [] };
     if (arg === undefined && ["about", "experience", "stack", "now", "contact", "releases"].includes(head)) return { name: head, args: [] };
@@ -453,7 +459,7 @@ export function fromPath(pathname: string): { name: string; args: string[] } {
 
 function unknown(path: string): { name: string; args: string[] } {
   const word = path.replace(/\/+$/, "").split("/").filter(Boolean)[0] ?? "";
-  // "/projects" isn't a page, but it is a command: say so
+  // "/help" isn't a page, but it is a command: say so
   const def = findCommand(word);
   const suggestion = def && def.group !== "hidden" ? `/${def.name}` : "";
   return { name: "notfound", args: path === "/404" ? ["", ""] : [path, suggestion] };

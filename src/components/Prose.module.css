@@ -22,7 +22,7 @@
     margin-top: 2.75rem;
     color: var(--fg);
     letter-spacing: -0.02em;
-    scroll-margin-top: calc(var(--bar-h) + 1rem);
+    scroll-margin-top: 1rem;
 
     /* headings keep their markdown marks, as a terminal would show them */
     &::before {

@@ -96,7 +96,7 @@ export function cook(
       tail.push(line);
       pool.splice(pool.indexOf(line), 1);
     }
-    return { head: `Invoking skill: ${skill.id}`, tail };
+    return { head: `Deploying coping mechanism: ${skill.id}`, tail };
   }
   // half the time, prefer a line about the subject at hand
   const specific = effort.messages[topic];

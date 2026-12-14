@@ -17,23 +17,21 @@ const HELP: { group: string; rows: [string, string][] }[] = [
   {
     group: "explore",
     rows: [
-      ["/projects", "Things I've built"],
-      ["/releases", "Recently shipped, from GitHub"],
-      ["/now", "What I'm building lately"],
-      ["/about", "Who made this"],
-      ["/experience", "Where I've worked"],
-      ["/contact", "Ways to reach me"],
+      ["/contraband", "Free software, no questions asked"],
+      ["/coping", "Coping mechanisms, in your browser"],
+      ["/releases", "Every release, with what changed"],
+      ["/about", "The human responsible for all this"],
     ],
   },
   {
-    group: "skills",
+    group: "coping",
     rows: [
-      ["/skills", "Useful things. Questionable names."],
-      ["/escape", "Plan leave around Philippine holidays"],
-      ["/focus", "A focus timer that keeps running"],
-      ["/meanwhile", "The same moment, everywhere you care about"],
-      ["/json", "Format, validate and compare JSON"],
-      ["/greet", "Make a greeting someone opens as a link"],
+      ["/escape", "Plan your leave to work fewer days, legally"],
+      ["/focus", "Focus timer. Results not guaranteed"],
+      ["/meanwhile", "Time zones, and a meeting time nobody hates"],
+      ["/json", "Format, validate and diff that JSON mess"],
+      ["/decide", "Let chance decide, then blame it"],
+      ["/greet", "Feelings, delivered as a link"],
     ],
   },
   {
@@ -69,7 +67,7 @@ export function HelpView() {
       ))}
       <Section label="try asking">
         <ul className={s.plainList}>
-          {["what have you been building?", "what's the latest version of Habi?", "when is the next long weekend?", "i need to focus for 25 minutes"].map((q) => (
+          {["got any free software?", "what's the latest version of Habi?", "when is the next long weekend?", "i need to focus for 25 minutes"].map((q) => (
             <li key={q}>
               <Cmd to={q}>{q}</Cmd>
             </li>
@@ -81,7 +79,7 @@ export function HelpView() {
           <KV
             rows={[
               { k: "/", v: "Open the command menu" },
-              { k: "Tab", v: "Complete a command or a project name" },
+              { k: "Tab", v: "Complete a command or a name" },
               { k: "↑ ↓", v: "Walk through history or suggestions" },
               { k: "Esc", v: "Dismiss a menu" },
             ]}
@@ -91,14 +89,14 @@ export function HelpView() {
       <Section label="how this works">
         <P dim>
           CrisGPT is not a language model. Nothing is generated: what you type is matched against this site's content by
-          hand-written rules, and if the answer isn't here, it says so. Project releases are read from GitHub's public API.
-          Skills run in your browser and keep nothing you type. The model and noodle effort below the prompt change how
+          hand-written rules, and if the answer isn't here, it says so. Release facts are read from GitHub's public API. The
+          coping mechanisms run in your browser and keep nothing you type. The model and noodle effort below the prompt change how
           much is shown and in what voice, never the facts. There are a few commands this list does not mention.
         </P>
       </Section>
       <Next>
-        <Cmd chip to="/projects" />
-        <Cmd chip to="/skills" />
+        <Cmd chip to="/contraband" />
+        <Cmd chip to="/coping" />
         <Cmd chip to="/about" />
       </Next>
     </>
@@ -175,11 +173,11 @@ export function GreetingView() {
       <HelloBowl />
       <div className={s.helloText}>
         <p className={s.helloLine}>{pick(GREETINGS, block.seed)}</p>
-        <p className={s.helloSub}>Ask about a project, borrow a skill, or just look around.</p>
+        <p className={s.helloSub}>Take some contraband, borrow a coping mechanism, or just look around.</p>
         <Next>
-          <Cmd chip to="/projects" />
-          <Cmd chip to="what have you been building?" />
-          <Cmd chip to="/skills" />
+          <Cmd chip to="/contraband" />
+          <Cmd chip to="/coping" />
+          <Cmd chip to="/help" />
         </Next>
       </div>
     </div>
@@ -191,8 +189,8 @@ export function ThanksView() {
     <>
       <Lead>You're welcome. Tips are accepted in noodles.</Lead>
       <Next>
-        <Cmd chip to="/contact" />
-        <Cmd chip to="/projects" />
+        <Cmd chip to="/contraband" />
+        <Cmd chip to="/coping" />
       </Next>
     </>
   );
@@ -224,8 +222,8 @@ export function FallbackView({ args }: ViewProps) {
         {related.map((command) => (
           <Cmd chip key={command} to={command} />
         ))}
-        {related.length < 3 && <Cmd chip to="/projects" />}
-        {related.length < 2 && <Cmd chip to="/skills" />}
+        {related.length < 3 && !related.includes("/contraband") && <Cmd chip to="/contraband" />}
+        {related.length < 2 && !related.includes("/coping") && <Cmd chip to="/coping" />}
         <Cmd chip to="/help" />
       </Next>
     </>
@@ -248,7 +246,7 @@ export function NotFoundView({ args }: ViewProps) {
       <Next label="try">
         {suggestion && <Cmd chip to={suggestion} />}
         <Cmd chip to="/help" />
-        <Cmd chip to="/projects" />
+        <Cmd chip to="/contraband" />
         <Cmd chip to="/home" />
       </Next>
     </>
@@ -362,8 +360,8 @@ export function LsView() {
   return (
     <>
       <pre className={s.output}>
-        {`drwxr-xr-x  projects/     ${String(projects.length).padStart(2)} items
-drwxr-xr-x  skills/
+        {`drwxr-xr-x  contraband/     ${String(projects.length).padStart(2)} items
+drwxr-xr-x  coping/
 -rw-r--r--  releases.log
 -rw-r--r--  about.txt
 -rw-r--r--  experience.log
@@ -373,11 +371,10 @@ drwxr-xr-x  skills/
 -rwx------  .secrets      permission denied`}
       </pre>
       <Next label="open">
-        <Cmd chip to="/projects" />
-        <Cmd chip to="/skills" />
+        <Cmd chip to="/contraband" />
+        <Cmd chip to="/coping" />
         <Cmd chip to="/releases" />
         <Cmd chip to="/about" />
-        <Cmd chip to="/contact" />
       </Next>
     </>
   );

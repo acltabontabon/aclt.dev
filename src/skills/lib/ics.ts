@@ -59,7 +59,7 @@ function uid(seed: string): string {
 }
 
 export function calendar(name: string, events: (AllDayEvent | TimedEvent)[], stampMs: number): string {
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//aclt.dev//CrisGPT Skills//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${escapeText(name)}`];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//aclt.dev//After Hours//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${escapeText(name)}`];
   for (const event of events) {
     const timed = "startMs" in event;
     const key = timed ? `${event.startMs}-${event.endMs}-${event.summary}` : `${event.start}-${event.end}-${event.summary}`;

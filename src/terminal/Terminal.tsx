@@ -3,7 +3,6 @@ import { useLocation, useMatches, useNavigate, useNavigation, type Location } fr
 import { Head } from "vite-react-ssg";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import Seo from "@/components/Seo";
-import { site } from "@/site";
 import Block from "./Block";
 import { Art, Bowl } from "./art/Art";
 import { effortOf } from "./flavor/efforts";
@@ -16,7 +15,6 @@ import { giftFragment, looksLikeGreeting } from "@/skills/greet/link";
 import { REPO_NAMES } from "./content";
 import type { Expression } from "./Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
-import { Cmd } from "./present";
 import { WelcomeMenu } from "./views/Welcome";
 import { COMMANDS, fromPath, SECRETS } from "./registry";
 import { canonical, hrefFor, resolve } from "./resolve";
@@ -47,7 +45,7 @@ function routeBlock(location: Location, data: unknown, prefs: Prefs, session: Se
   const { name, args } = generic ? { name: "notfound", args: ["", ""] } : route;
   const state = location.state as NavState | null;
   // the first block is seeded by its URL alone, so the prerendered joke and the hydrated one agree
-  // (GitHub Pages serves /garage/ where the build rendered /garage, hence the trim)
+  // (GitHub Pages serves /contraband/ where the build rendered /contraband, hence the trim)
   const here = generic ? "/404" : location.pathname.replace(/\/+$/, "") || "/";
   const seed = fresh ? hash(`${location.key}${here}`) : hash(here);
   const key = `${name} ${args.join(" ")}`.trim();
@@ -65,11 +63,6 @@ function routeBlock(location: Location, data: unknown, prefs: Prefs, session: Se
     fresh,
     repeat: fresh ? (session.counts[key] ?? 0) : 0,
   };
-}
-
-/** Where you are, as a working directory: "/garage/habi" → "~/garage/habi". */
-function crumb(pathname: string): string {
-  return `~${pathname.replace(/\/+$/, "")}`;
 }
 
 /** A greeting link is a gift, not a terminal session: it gets the whole page (src/skills/greet/Stage.tsx). */
@@ -206,7 +199,7 @@ export default function Terminal() {
       const { name, args } = resolve(input, { entity: current.entity });
       // the noodle bowl's sound may start from this very keypress or click
       if (name === "noodles") unlockSound();
-      // a hidden skill, once found, gets its row in /skills
+      // a hidden tool, once found, gets its row in /coping
       const found = COMMANDS[name];
       if (found?.skill && found.group === "hidden") unlock(`skill:${found.skill.id}`);
 
@@ -422,39 +415,6 @@ export default function Terminal() {
         <a className={s.skip} href="#main-content">
           Skip to content
         </a>
-        <header className={s.topbar}>
-          <a
-            className={s.wordmark}
-            href="/"
-            onClick={(event) => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-              event.preventDefault();
-              run("/home");
-            }}
-            aria-label={`${site.brand} — home`}
-          >
-            aclt<span>.dev</span>
-          </a>
-          <span className={s.runtime} aria-hidden="true">
-            / {site.identity}
-          </span>
-          {/* the three ways in that every page needs, for anyone who'd rather not type */}
-          <nav className={s.topnav} aria-label="Site">
-            <Cmd to="/projects" className={s.topnavLink}>
-              projects
-            </Cmd>
-            <Cmd to="/skills" className={s.topnavLink}>
-              skills
-            </Cmd>
-            <Cmd to="/about" className={s.topnavLink}>
-              about
-            </Cmd>
-          </nav>
-          <span className={s.crumb} aria-hidden="true">
-            {crumb(location.pathname)}
-          </span>
-        </header>
-
         <main id="main-content" className={s.main} tabIndex={-1} aria-busy={waiting}>
           {session.blocks.map((block, index) => (
             <Block
@@ -475,7 +435,7 @@ export default function Terminal() {
               {/* rinsed and put away */}
               <Art className={s.readyBowl} lines={["     ", "\\_/ "]} />
               <p>
-                Session cleared. The side quests will still be here.
+                Session cleared. The contraband will still be here.
                 <span className={s.caret} aria-hidden="true" />
               </p>
             </div>

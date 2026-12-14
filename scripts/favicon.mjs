@@ -1,17 +1,28 @@
-// Scales public/favicon/apple-touch-icon.png (rendered from scripts/favicon.html)
-// down to the tab icons and packs favicon.ico (PNG entries). Run by hand; output is committed.
+// Renders the icons in public/favicon/ from the bowl: scripts/favicon.svg (the
+// welcome's bowl, simplified) for 32px and up, scripts/favicon-16.svg (the same
+// bowl as pixel art) for 16px, and packs favicon.ico. Run by hand; output is committed.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-const DIR = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), "public", "favicon");
-const master = path.join(DIR, "apple-touch-icon.png");
-const png = (size) => sharp(master).resize(size, size, { kernel: "lanczos3" }).png().toBuffer();
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const DIR = path.join(ROOT, "public", "favicon");
+const render = (file, size, base) =>
+  sharp(fs.readFileSync(path.join(ROOT, "scripts", file)), { density: (72 * size) / base })
+    .resize(size, size)
+    .png()
+    .toBuffer();
 
-const [s16, s32, s48] = await Promise.all([png(16), png(32), png(48)]);
+const [s16, s32, s48, s180] = await Promise.all([
+  render("favicon-16.svg", 16, 16),
+  render("favicon.svg", 32, 32),
+  render("favicon.svg", 48, 32),
+  render("favicon.svg", 180, 32),
+]);
 fs.writeFileSync(path.join(DIR, "favicon-16x16.png"), s16);
 fs.writeFileSync(path.join(DIR, "favicon-32x32.png"), s32);
+fs.writeFileSync(path.join(DIR, "apple-touch-icon.png"), s180);
 
 const images = [
   [16, s16],
@@ -34,4 +45,4 @@ images.forEach(([size, data], i) => {
   offset += data.length;
 });
 fs.writeFileSync(path.join(DIR, "favicon.ico"), Buffer.concat([header, ...images.map(([, data]) => data)]));
-console.log("wrote favicon-16x16.png, favicon-32x32.png, favicon.ico");
+console.log("wrote favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png, favicon.ico");

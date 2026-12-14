@@ -26,7 +26,7 @@ export interface ProjectRelease {
   preview?: Release;
 }
 
-/** What GitHub says about one Garage project, from the shared provider. */
+/** What GitHub says about one thing in /contraband, from the shared provider. */
 export function useProjectRelease(entry: GarageSummary | undefined): ProjectRelease {
   const { facts } = useGithub();
   return useMemo(() => {

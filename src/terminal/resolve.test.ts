@@ -6,16 +6,19 @@ import { resolve } from "./resolve";
 
 describe("resolve", () => {
   it("answers the plain-language questions the site promises", () => {
-    expect(resolve("What have you been building?").name).toBe("projects");
-    expect(resolve("Tell me about Draft Canvas.")).toEqual({ name: "projects", args: ["draft-canvas"] });
-    expect(resolve("What's the latest version of Habi?")).toEqual({ name: "projects", args: ["habi"] });
+    expect(resolve("What have you been building?").name).toBe("contraband");
+    expect(resolve("got any free software?").name).toBe("contraband");
+    expect(resolve("Tell me about Draft Canvas.")).toEqual({ name: "contraband", args: ["draft-canvas"] });
+    expect(resolve("What's the latest version of Habi?")).toEqual({ name: "contraband", args: ["habi"] });
+    expect(resolve("show me the tools").name).toBe("coping");
+    expect(resolve("i need coping mechanisms").name).toBe("coping");
     expect(resolve("what did you ship lately?").name).toBe("releases");
     expect(resolve("When is the next long weekend?")).toEqual({ name: "escape", args: ["weekends"] });
     expect(resolve("I need to focus for 25 minutes.")).toEqual({ name: "focus", args: ["25"] });
     expect(resolve("Create a birthday greeting.")).toEqual({ name: "greet", args: ["birthday"] });
   });
 
-  it("opens the right skill, in the right mode, for plain requests", () => {
+  it("opens the right tool, in the right mode, for plain requests", () => {
     expect(resolve("Help me plan my vacation.").name).toBe("escape");
     expect(resolve("When is the next holiday?")).toEqual({ name: "escape", args: ["holidays", "next"] });
     expect(resolve("Format this JSON.").name).toBe("json");
@@ -28,7 +31,7 @@ describe("resolve", () => {
     expect(resolve("help me decide").name).toBe("decide");
   });
 
-  it("keeps the familiar commands as shortcuts into one skill", () => {
+  it("keeps the familiar commands as shortcuts into one tool", () => {
     expect(resolve("/holidays 2027")).toEqual({ name: "holidays", args: ["2027"] });
     expect(resolve("/jwt eyJ.a.b")).toEqual({ name: "jwt", args: ["eyJ.a.b"] });
     expect(resolve("/meeting Manila London")).toEqual({ name: "meeting", args: ["Manila London"] });
@@ -60,10 +63,27 @@ describe("resolve", () => {
     expect(resolve("writing").name).toBe("fallback");
   });
 
+  it("has one name for each thing, and no leftovers", () => {
+    for (const old of ["projects", "skills", "garage", "freeshit", "tools"]) {
+      expect(COMMANDS[old], old).toBeUndefined();
+      expect(resolve(`/${old}`).name, old).toBe("notfound");
+    }
+    expect(fromPath("/garage/")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/garage/habi")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/skills/")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/freeshit/habi/")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/contraband/")).toEqual({ name: "contraband", args: [] });
+    expect(fromPath("/contraband/habi/")).toEqual({ name: "contraband", args: ["habi"] });
+    expect(fromPath("/contraband/nope")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/coping/")).toEqual({ name: "coping", args: [] });
+    expect(fromPath("/tools/")).toMatchObject({ name: "notfound" });
+    expect(COMMANDS.contraband.aliases ?? []).toEqual([]);
+    expect(COMMANDS.coping.aliases ?? []).toEqual([]);
+  });
+
   it("keeps the old URLs working", () => {
     expect(fromPath("/blog")).toEqual({ name: "archive", args: [] });
     expect(fromPath("/blog/diverse-team/")).toEqual({ name: "archive", args: ["diverse-team"] });
-    expect(fromPath("/garage/habi")).toEqual({ name: "projects", args: ["habi"] });
     expect(fromPath("/releases")).toEqual({ name: "releases", args: [] });
     for (const page of ["holidays", "longweekends", "timezone", "epoch", "base64", "jwt", "hash", "dice", "http", "deploy"]) {
       expect(fromPath(`/${page}/`)).toEqual({ name: page, args: [] });
@@ -88,15 +108,18 @@ describe("resolve", () => {
 describe("the command menu", () => {
   it("starts short and curated", () => {
     const items = complete("/", DEFAULT_PREFS).items.map((item) => item.label);
-    expect(items.slice(0, 5)).toEqual(["/projects", "/releases", "/now", "/about", "/contact"]);
+    expect(items.slice(0, 4)).toEqual(["/contraband", "/releases", "/about", "/coping"]);
+    expect(items).not.toContain("/noodles");
     expect(items).not.toContain("/writing");
     expect(items).not.toContain("/uuid");
     expect(items.length).toBeLessThanOrEqual(13);
   });
 
-  it("offers one command per skill, and a shortcut only once it's typed", () => {
-    const skills = complete("/", DEFAULT_PREFS).items.filter((item) => item.group === "skills").map((item) => item.label);
-    expect(skills).toEqual(["/skills", "/escape", "/focus", "/json", "/greet"]);
+  it("offers one command per tool, and a shortcut only once it's typed", () => {
+    const tools = complete("/", DEFAULT_PREFS).items.filter((item) => item.group === "coping").map((item) => item.label);
+    expect(tools).toEqual(["/coping", "/escape", "/focus", "/json", "/greet"]);
+    expect(complete("/no", DEFAULT_PREFS).items.map((i) => i.label)).not.toContain("/noodles");
+    expect(complete("/noo", DEFAULT_PREFS).items.map((i) => i.label)).toContain("/noodles");
     const typed = complete("/me", DEFAULT_PREFS).items.map((item) => item.label);
     expect(typed[0]).toBe("/meanwhile");
     expect(typed).not.toContain("/meeting");

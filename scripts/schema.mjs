@@ -62,7 +62,7 @@ export const garageFrontmatter = z.object({
   art: z.string().optional(),
 });
 
-// content/profile.yml: the facts CrisGPT has beyond the Garage and the posts.
+// content/profile.yml: the facts CrisGPT has beyond /contraband and the posts.
 const sourceLink = z.object({ label: z.string(), command: z.string().startsWith("/") });
 
 export const profileFile = z.object({

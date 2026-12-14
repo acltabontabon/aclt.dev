@@ -58,7 +58,7 @@
 
   .pondHold {
     position: sticky;
-    top: calc(var(--bar-h) + 1.25rem);
+    top: 1.25rem;
   }
 }
 

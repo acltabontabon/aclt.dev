@@ -1,16 +1,16 @@
 import type { EffortId } from "../types";
 
 /**
- * The steam over the welcome: a few thin threads that rise off the prompt the
- * way they would off a bowl on a counter, on an uneven draught that leans
- * them one way for a minute and another the next. Each thread rides one
+ * The steam off the bowl on the welcome (bowl.ts): a few thin threads that
+ * rise off the broth on an uneven draught that leans them one way for a
+ * minute and another the next. Each thread rides one
  * shared slow current, so neighbours curl together, widens and thins as it
  * climbs, and is gone by the time it reaches the top. A hand moving through
  * it parts it; a keystroke lets off a little more where it was typed.
  *
  * Pure: no DOM and no clock, its own random numbers from a seed, so the same
  * steps give the same steam (a still frame under reduced motion is always the
- * same picture). The canvas around it is `SteamRising.tsx`.
+ * same picture). The canvas around it is `Signature.tsx`.
  */
 
 export interface Wisp {
@@ -50,11 +50,11 @@ export interface Heat {
 }
 
 export const HEATS: Record<EffortId, Heat> = {
-  instant: { rate: 34, rise: 0.9, sway: 0.75, life: 0.7 },
-  aldente: { rate: 62, rise: 1, sway: 1, life: 1 },
-  slow: { rate: 68, rise: 0.75, sway: 0.8, life: 1.3 },
-  spicy: { rate: 80, rise: 1.35, sway: 1.45, life: 0.9 },
-  forbidden: { rate: 86, rise: 1.05, sway: 2, life: 1.2 },
+  instant: { rate: 20, rise: 0.9, sway: 0.75, life: 0.7 },
+  aldente: { rate: 36, rise: 1, sway: 1, life: 1 },
+  slow: { rate: 40, rise: 0.75, sway: 0.8, life: 1.3 },
+  spicy: { rate: 50, rise: 1.35, sway: 1.45, life: 0.9 },
+  forbidden: { rate: 54, rise: 1.05, sway: 2, life: 1.2 },
 };
 
 /**
@@ -69,7 +69,7 @@ const VENTS: [at: number, weight: number][] = [
   [0.97, 0.75],
 ];
 
-/** Where the steam comes from: the top edge of the prompt, a bowl-wide stretch of it. */
+/** Where the steam comes from: the broth, a stretch of it this wide either side. */
 export interface Source {
   x: number;
   y: number;
@@ -89,7 +89,7 @@ export interface Breath {
 /** More than this and a frame costs more than it shows. */
 export const MAX_WISPS = 420;
 
-const RISE = 34; // px/s
+const RISE = 26; // px/s
 const LIFE = 8; // s
 
 export function createSteam(seed = 1): Steam {
@@ -139,7 +139,7 @@ function spawn(steam: Steam, x: number, y: number, heat: Heat, bright: number, l
     vy: -RISE * heat.rise * lift * (0.6 + random(steam) * 0.5),
     age: 0,
     life: LIFE * heat.life * (0.6 + random(steam) * 0.65),
-    size: 3 + random(steam) * 2.5,
+    size: 2.2 + random(steam) * 1.8,
     heat: bright,
     phase: random(steam) * Math.PI * 2,
   });
@@ -250,7 +250,7 @@ export function splat(steam: Steam, field: Field): void {
     if (amount < 0.01) continue;
     const r = radius(w);
     // a wider wisp is the same steam spread thinner
-    const peak = amount * 2.1 * Math.pow(6 / (r + 3), 0.5);
+    const peak = amount * 1.95 * Math.pow(6 / (r + 3), 0.5);
     const young = (1 - w.age / w.life) ** 3;
     const cx = w.x / pitchX;
     const cy = w.y / pitchY;

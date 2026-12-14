@@ -29,12 +29,12 @@ export const routes: RouteRecord[] = [
         },
         getStaticPaths: () => blogEntries.map((e) => `blog/${e.slug}`),
       },
-      { path: "garage", element: null },
+      { path: "contraband", element: null },
       {
-        // Every project has a page now, with or without a write-up.
-        path: "garage/:slug",
+        // every free thing has a page of its own
+        path: "contraband/:slug",
         element: null,
-        getStaticPaths: () => garageEntries.map((e) => `garage/${e.slug}`),
+        getStaticPaths: () => garageEntries.map((e) => `contraband/${e.slug}`),
       },
       { path: "about", element: null },
       { path: "experience", element: null },
@@ -45,7 +45,7 @@ export const routes: RouteRecord[] = [
       { path: "releases", element: null },
       // the unlisted archive of old posts keeps its tag pages too
       { path: "tags", element: null },
-      // CrisGPT Skills with a landing page: /skills, /escape, /focus, /json, /greet, …
+      // the tools with a landing page: /coping, /escape, /focus, /json, /greet, …
       ...SKILL_PAGES.map((page) => ({ path: page, element: null })),
       {
         path: "tags/:tag",

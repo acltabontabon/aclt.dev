@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { COMMANDS } from "../registry";
-import { dayNumber, LAST, MENU, PICK_SAYS, pickOf, PICKS } from "./welcome-menu";
+import { dayNumber, MENU, PICK_SAYS, pickOf, PICKS } from "./welcome-menu";
 
 describe("the welcome's menu", () => {
   it("only offers commands that exist", () => {
-    for (const { to } of [...MENU, LAST, ...PICKS.map((p) => ({ to: `/${p.command}` }))]) {
+    for (const { to } of [...MENU, ...PICKS.map((p) => ({ to: `/${p.command}` }))]) {
       expect(COMMANDS[to.slice(1)], to).toBeDefined();
     }
   });

@@ -1,5 +1,5 @@
 /*
- * Controls for CrisGPT Skills. Same palette and type as the terminal:
+ * Controls for the tools. Same palette and type as the terminal:
  * hairline borders, no fills unless something is selected, one accent.
  */
 
@@ -439,7 +439,7 @@ textarea.input {
   letter-spacing: 0.14em;
 }
 
-/* ───────── /skills ───────── */
+/* ───────── /coping ───────── */
 
 .group {
   display: grid;

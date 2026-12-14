@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import type { ArgOption } from "@/terminal/types";
 
 /**
- * CrisGPT Skills: useful tools with a straight face. This file is the whole
+ * The coping mechanisms (/coping; "skills" in the code): useful things with a straight face. This file is the whole
  * catalogue and it stays light, because the terminal imports it up front;
  * each skill's interface is a separate chunk that loads when it is invoked.
  *
@@ -50,11 +50,11 @@ export interface Intent {
 export interface Skill {
   id: string;
   name: string;
-  /** Where it sits in /skills. Without one it is reachable but not listed. */
+  /** Where it sits in /coping. Without one it is reachable but not listed. */
   category?: CategoryId;
   /** One or two characters in the catalogue's margin. ASCII only: the font has to have it. */
   glyph: string;
-  /** What it does, in a few words: /skills and the autocomplete hint. */
+  /** What it does, in a few words: /coping and the autocomplete hint. */
   line: string;
   command: string;
   aliases?: string[];
@@ -119,7 +119,7 @@ export const SKILLS: Skill[] = [
     name: "Strategic Disappearance Plan",
     category: "life",
     glyph: "~>",
-    line: "Most days off, fewest leave credits",
+    line: "Plan your leave to work fewer days, legally",
     command: "escape",
     aliases: ["vacation", "bakasyon", "pto"],
     page: true,
@@ -186,7 +186,7 @@ export const SKILLS: Skill[] = [
     name: "Productivity, Allegedly",
     category: "life",
     glyph: "/\\",
-    line: "A quiet place to focus, that keeps time while you wander",
+    line: "Focus timer. Results not guaranteed",
     command: "focus",
     aliases: ["timer", "deepwork"],
     page: true,
@@ -221,7 +221,7 @@ export const SKILLS: Skill[] = [
     name: "Financial Respawn",
     category: "life",
     glyph: "$",
-    line: "How long until you get paid",
+    line: "Countdown to payday, and brief solvency",
     command: "payday",
     aliases: ["sweldo", "salary"],
     page: true,
@@ -239,7 +239,7 @@ export const SKILLS: Skill[] = [
     name: "Meanwhile, Elsewhere",
     category: "life",
     glyph: "()",
-    line: "The same moment, everywhere you care about",
+    line: "Time zones, and a meeting time nobody hates",
     command: "meanwhile",
     aliases: ["elsewhere"],
     page: true,
@@ -298,7 +298,7 @@ export const SKILLS: Skill[] = [
     name: "JSON Rehabilitation Center",
     category: "engineering",
     glyph: "{}",
-    line: "Format, validate, explore, compare",
+    line: "Format, validate and diff that JSON mess",
     command: "json",
     aliases: ["jq"],
     page: true,
@@ -323,7 +323,7 @@ export const SKILLS: Skill[] = [
     name: "Chronological Witchcraft",
     category: "engineering",
     glyph: "*/",
-    line: "Cron, explained, with its next runs",
+    line: "What that cron means, and when it'll run",
     command: "cron",
     aliases: ["crontab"],
     page: true,
@@ -345,7 +345,7 @@ export const SKILLS: Skill[] = [
     name: "Spot the Damage",
     category: "engineering",
     glyph: "+-",
-    line: "Compare two texts, line by line",
+    line: "Two texts. What changed. Who lied",
     command: "diff",
     page: true,
     wide: true,
@@ -359,7 +359,7 @@ export const SKILLS: Skill[] = [
     name: "Summon the Regex Demon",
     category: "engineering",
     glyph: ".*",
-    line: "Test a pattern against real text",
+    line: "Test a regex before it ruins your weekend",
     command: "regex",
     aliases: ["regexp", "re"],
     page: true,
@@ -376,7 +376,7 @@ export const SKILLS: Skill[] = [
     name: "Trust Issues",
     category: "engineering",
     glyph: "==",
-    line: "Base64, JWTs and hashes",
+    line: "Base64, JWTs, hashes. Trust nothing",
     command: "codec",
     page: true,
     wide: true,
@@ -426,7 +426,7 @@ export const SKILLS: Skill[] = [
     name: "Identity Crisis",
     category: "engineering",
     glyph: "#",
-    line: "Fresh UUIDs, v4 or v7",
+    line: "Fresh v4 and v7 UUIDs. Probably unique",
     command: "uuid",
     aliases: ["guid"],
     page: true,
@@ -441,7 +441,7 @@ export const SKILLS: Skill[] = [
     name: "Rubber Duck Therapy",
     category: "engineering",
     glyph: "<o",
-    line: "Think it through out loud, to a duck",
+    line: "Explain the bug to a duck. It listens",
     command: "duck",
     aliases: ["rubberduck", "debug"],
     page: true,
@@ -462,7 +462,7 @@ export const SKILLS: Skill[] = [
     name: "Human Connection Protocol",
     category: "human",
     glyph: "<3",
-    line: "A small greeting, sent as a link",
+    line: "Feelings, delivered as a link",
     command: "greet",
     aliases: ["greeting-card", "card"],
     page: true,
@@ -518,7 +518,7 @@ export const SKILLS: Skill[] = [
     name: "Delegated Accountability",
     category: "human",
     glyph: "?:",
-    line: "Make it the algorithm's fault",
+    line: "Let chance decide, then blame it",
     command: "decide",
     page: true,
     wide: true,
@@ -607,7 +607,7 @@ export const SKILLS: Skill[] = [
     id: "outdoor-environment",
     name: "Outdoor Environment",
     glyph: "..",
-    line: "Go outside, virtually",
+    line: "Go outside, apparently",
     command: "touch-grass",
     aliases: ["outside", "grass"],
     page: true,
@@ -619,7 +619,7 @@ export const SKILLS: Skill[] = [
   },
 ];
 
-/** Skills in /skills, in catalogue order. */
+/** Skills listed in /coping, in catalogue order. */
 export const LISTED: Skill[] = SKILLS.filter((skill) => skill.category && !skill.hidden);
 
 /** Every shortcut, with its skill. */
@@ -627,7 +627,7 @@ export const SHORTCUTS: { skill: Skill; shortcut: Shortcut }[] = SKILLS.flatMap(
 
 /** Commands with a page of their own, for the router. */
 export const SKILL_PAGES: string[] = [
-  "skills",
+  "coping",
   ...SKILLS.filter((skill) => skill.page).map((skill) => skill.command),
   ...SHORTCUTS.filter(({ shortcut }) => shortcut.seo).map(({ shortcut }) => shortcut.name),
 ];

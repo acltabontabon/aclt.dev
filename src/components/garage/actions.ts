@@ -51,14 +51,14 @@ export function actionsFor(entry: GarageSummary): {
 
   let primary: PrimaryAction | undefined;
   if (meta.liveUrl) {
-    primary = { href: meta.liveUrl, label: meta.actionLabel ?? "Visit project", external: true };
+    primary = { href: meta.liveUrl, label: meta.actionLabel ?? "get it", external: true };
   } else if (hasBody) {
-    primary = { href: `/garage/${slug}`, label: meta.actionLabel ?? "Read more", external: false };
+    primary = { href: `/contraband/${slug}`, label: meta.actionLabel ?? "read more", external: false };
   } else if (sourceHref) {
     const provider = providerOf(sourceHref);
     primary = {
       href: sourceHref,
-      label: meta.actionLabel ?? (provider === "generic" ? "View source" : `View on ${providerName[provider]}`),
+      label: meta.actionLabel ?? (provider === "generic" ? "get the source" : `get it on ${providerName[provider]}`),
       external: true,
     };
   }

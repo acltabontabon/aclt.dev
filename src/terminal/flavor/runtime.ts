@@ -5,36 +5,43 @@ import type { ThemeId } from "../types";
  * then settle on READY_LINE. One set per page load, the first one for prerendering.
  */
 export const BOOT_LINES: string[][] = [
-  ["CrisGPT initialized.", "Side quests indexed.", "Nutritional concerns ignored."],
+  ["CrisGPT initialized.", "Contraband inventoried.", "Nutritional concerns ignored."],
   ["Broth reheated.", "Side quests indexed.", "Sleep schedule ignored."],
   ["Chopsticks located.", "Repositories counted.", "Scope creep anticipated."],
   ["CrisGPT initialized.", "Kettle on.", "Deadlines respectfully ignored."],
-  ["Noodles rehydrated.", "Side quests indexed.", "Work-life balance not found."],
+  ["Noodles rehydrated.", "Expectations lowered.", "Work-life balance not found."],
 ];
 
-/** Where the boot settles, every time. */
+/** Where the boot settles, every time; the page's first render says only this. */
 export const READY_LINE = "CrisGPT ready.";
 
 /**
- * Once the page is live the welcome's status line knows the visitor's own
- * hour (never prerendered: the server doesn't know it). From the hour given,
- * until the next one.
+ * Once the page is live the status line says one more thing, about the
+ * visitor's own hour (the server doesn't know it, so it's never prerendered).
+ * One line per part of the day, chosen by the date: it stays put while you're
+ * here and is something else tomorrow. Weekends get their own.
  */
-export const HOURS: [from: number, line: string][] = [
-  [0, "Prime after hours. Bad ideas welcome."],
-  [4, "Nearly morning. Nobody's judging."],
-  [6, "Early. Or very, very late."],
-  [9, "Office hours. Call it research."],
-  [12, "Lunch break. Take the long one."],
-  [14, "Not after hours yet. Open anyway."],
-  [18, "Evening. Things get built now."],
-  [21, "After hours, right on time."],
+export const MOODS: { from: number; to: number; weekend?: boolean; lines: string[] }[] = [
+  { from: 0, to: 5, lines: ["Sleep remains an option.", "Tomorrow's problem starts tonight.", "Questionable decisions welcome."] },
+  { from: 5, to: 8, lines: ["Consciousness is optional.", "Nobody should be awake right now.", "The coffee isn't working yet. Neither am I."] },
+  { from: 8, to: 12, lines: ["This counts as research.", "Your employer doesn't need to know.", "Productivity is loosely defined here."] },
+  { from: 12, to: 13, lines: ["Take the long lunch.", "Eating at your desk again, I see."] },
+  { from: 13, to: 18, lines: ["This counts as research.", "Your employer doesn't need to know.", "Productivity is loosely defined here."] },
+  { from: 8, to: 18, weekend: true, lines: ["It's the weekend. Bold of you.", "Nobody's paying you for this. Same.", "Rest is also a feature."] },
+  { from: 18, to: 22, lines: ["Officially after hours.", "Expectations managed.", "No business model detected."] },
+  { from: 22, to: 24, lines: ["Unfortunately operational.", "Professionalism sold separately.", "Right on time."] },
 ];
 
-export function hoursLine(hour: number): string {
-  let line = HOURS[0][1];
-  for (const [from, text] of HOURS) if (hour >= from) line = text;
-  return line;
+/** The status line's second sentence for this moment, on the visitor's own clock. */
+export function moodLine(at: Date): string {
+  const hour = at.getHours();
+  const weekend = at.getDay() === 0 || at.getDay() === 6;
+  const mood =
+    MOODS.find((m) => m.weekend && weekend && hour >= m.from && hour < m.to) ??
+    MOODS.find((m) => !m.weekend && hour >= m.from && hour < m.to) ??
+    MOODS[0];
+  const day = Math.floor(Date.UTC(at.getFullYear(), at.getMonth(), at.getDate()) / 86_400_000);
+  return mood.lines[day % mood.lines.length];
 }
 
 /** Shown only while GitHub is actually being asked. Never as decoration. */
@@ -69,6 +76,7 @@ export const FALLBACKS = [
   "No record of that. I only know what's on this site.",
   "Outside my training data, which is one person's side projects.",
   "I could make something up. I've been told not to.",
+  "No idea. Refreshingly honest, though.",
 ];
 
 /** Hello, back. Deadpan, short, and never the same twice in a row (picked by seed). */

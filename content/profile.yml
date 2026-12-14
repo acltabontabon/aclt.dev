@@ -1,4 +1,4 @@
-# What CrisGPT knows beyond the Garage and the posts.
+# What CrisGPT knows beyond /contraband and the posts.
 #
 # Everything here must be backed by something already published on the site.
 # `source` is a blog slug: the terminal links each entry to the post it came
@@ -59,7 +59,7 @@ topics:
     quoteBy: a mentor, in "A Diverse Team"
     sources:
       - { label: about, command: /about }
-      - { label: Draft Canvas, command: /projects draft-canvas }
+      - { label: Draft Canvas, command: /contraband draft-canvas }
       - { label: A Diverse Team, command: /blog/diverse-team }
 
   - id: teams
@@ -81,7 +81,7 @@ topics:
       - You're not just building a project, you're building yourself.
     sources:
       - { label: Building Something No One Asked For, command: /blog/building-something }
-      - { label: the Garage, command: /projects }
+      - { label: the contraband, command: /contraband }
 
   - id: time
     title: On time

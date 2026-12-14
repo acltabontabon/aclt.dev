@@ -31,7 +31,6 @@
   /* the workspace, and the measure text keeps to inside it */
   --col: 118ch;
   --measure: 74ch;
-  --bar-h: 3rem;
   --composer-h: 7.5rem;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --tint: var(--sage);

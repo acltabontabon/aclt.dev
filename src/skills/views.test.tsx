@@ -13,7 +13,7 @@ import Codec from "./codec/View";
 import Decide from "./decide/View";
 import Focus from "./focus/View";
 import Json from "./json/View";
-import Skills from "./SkillsView";
+import Coping from "./CopingView";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as never;
@@ -60,7 +60,7 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Decide, "decide", ["coin"]],
   [Focus, "focus", []],
   [Focus, "focus", ["stats"]],
-  [Skills as ComponentType<SkillViewProps>, "skills", []],
+  [Coping as ComponentType<SkillViewProps>, "coping", []],
   [Cron, "cron", ['"0 30 1 * * *" --tz New York']],
   [Cron, "cron", ['"0 0 * * *" --spring']],
   [Pay, "payday", []],

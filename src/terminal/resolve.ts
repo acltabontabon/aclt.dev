@@ -32,16 +32,18 @@ const STOP = new Set(
 
 /** Words that point at a command. Longer phrases count for more. */
 const INTENTS: Record<string, string[]> = {
-  projects: [
-    "project", "projects", "built", "build", "building", "made", "make", "making", "garage", "side quest", "side quests",
-    "side project", "side projects", "portfolio", "apps", "products", "open source", "open-source", "opensource",
+  contraband: [
+    "free", "contraband", "free stuff", "freebies", "freeware", "download", "downloads", "software", "apps", "app",
+    "project", "projects", "built", "build", "building", "made", "make", "making", "side project", "side projects",
+    "portfolio", "products", "open source", "open-source", "opensource",
   ],
+  coping: ["coping", "cope", "coping mechanism", "coping mechanisms", "tools", "tool", "utilities", "utility", "toolbox", "something useful", "useful", "in my browser", "browser tools"],
   about: ["about you", "about yourself", "who are you", "yourself", "bio", "introduce", "introduction", "alvin", "cris", "who is"],
   experience: [
     "experience", "career", "job", "jobs", "resume", "résumé", "cv", "worked", "work history", "employer", "employers",
     "company", "companies", "background", "avaloq", "globe", "professional", "journey", "where do you work", "where have you worked",
   ],
-  stack: ["stack", "tech", "technology", "technologies", "language", "languages", "framework", "frameworks", "skills", "tools", "what do you use", "tech stack"],
+  stack: ["stack", "tech", "technology", "technologies", "language", "languages", "framework", "frameworks", "skills", "what do you use", "tech stack"],
   now: ["now", "currently", "lately", "these days", "working on", "up to", "recently", "right now", "at the moment", "busy with"],
   releases: [
     "release", "releases", "released", "shipped", "ship", "did you ship", "you shipped", "latest version", "latest release", "new version", "changelog",
@@ -109,14 +111,14 @@ function nearest(word: string): string {
   return best ? `/${findCommand(best)?.name ?? best}` : "";
 }
 
-/** Normalises a command's arguments: "/projects Draft Canvas" → ["draft-canvas"]. */
+/** Normalises a command's arguments: "/contraband Draft Canvas" → ["draft-canvas"]. */
 function withArgs(name: string, rest: string): Resolved {
   const text = rest.trim();
   if (!text) return { name, args: [] };
   // pasted JSON, a regex, a token: passed through exactly as typed
   if (COMMANDS[name]?.raw) return { name, args: [text] };
   switch (name) {
-    case "projects": {
+    case "contraband": {
       const found = matchProject(text);
       return { name, args: [found?.slug ?? text] };
     }
@@ -140,7 +142,7 @@ function withArgs(name: string, rest: string): Resolved {
       return { name, args: [parseTheme(text) ?? `?${text}`] };
     case "how": {
       const found = matchProject(text);
-      return found ? { name, args: [found.slug] } : { name: "projects", args: [text] };
+      return found ? { name, args: [found.slug] } : { name: "contraband", args: [text] };
     }
     case "home":
     case "help":
@@ -160,7 +162,7 @@ function slash(input: string): Resolved {
   return { name: "notfound", args: [`/${word}`, nearest(word)] };
 }
 
-/** `ls`, `cd projects`, `cat about.txt`, `sudo …`: habits worth honouring. */
+/** `ls`, `cd contraband`, `cat about.txt`, `sudo …`: habits worth honouring. */
 function shell(text: string): Resolved | undefined {
   const [head, ...rest] = text.split(" ");
   const arg = rest.join(" ");
@@ -172,14 +174,14 @@ function shell(text: string): Resolved | undefined {
     const def = findCommand(first);
     if (def) return withArgs(def.name, more.join(" "));
     const found = matchProject(target);
-    if (found) return { name: "projects", args: [found.slug] };
+    if (found) return { name: "contraband", args: [found.slug] };
     return { name: "notfound", args: [`${head} ${arg}`, nearest(first)] };
   }
   if (head === "rm" || head === "git" || head === "ping" || head === "echo" || head === "vim" || head === "vi" || head === "nano" || head === "emacs") {
     const name = head === "vi" || head === "nano" || head === "emacs" ? "vim" : head;
     return { name, args: rest };
   }
-  // a bare command word, with or without its argument: "projects", "projects habi", "help"
+  // a bare command word, with or without its argument: "contraband", "contraband habi", "help"
   const def = findCommand(head);
   // the text has been normalised by now, which would mangle a raw argument
   if (def?.raw && rest.length > 0) return undefined;
@@ -214,7 +216,7 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
   const asksHow = /\bhow\b.*\b(work|works|built|made|build)\b|under the hood|internals|built with|made (of|with)|what is it (built|made)/.test(text);
   const refersBack = /\b(it|this|that|its)\b/.test(text) || asksHow;
 
-  if (namedProject) return { name: asksHow ? "how" : "projects", args: [namedProject.slug] };
+  if (namedProject) return { name: asksHow ? "how" : "contraband", args: [namedProject.slug] };
 
   if (META.some((pattern) => pattern.test(text))) return { name: "meta", args: [] };
 
@@ -229,7 +231,7 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
   if (context.entity && refersBack) {
     if (asksHow) return { name: "how", args: [context.entity] };
     if (/\b(source|code|repo|github)\b/.test(text)) return { name: "how", args: [context.entity] };
-    if (text.split(" ").length <= 6) return { name: "projects", args: [context.entity] };
+    if (text.split(" ").length <= 6) return { name: "contraband", args: [context.entity] };
   }
 
   const words = tokens(input);

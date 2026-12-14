@@ -146,7 +146,7 @@ export const MODELS: Model[] = [
       projects: [
         "None of these is the main quest. There is no main quest.",
         "Every one of these could be rewritten in Rust. Some already were. It begins.",
-        "The garage is a monorepo of the mind.",
+        "The contraband is a monorepo of the mind.",
       ],
       writing: [
         "Each post is a commit message for a feeling.",
