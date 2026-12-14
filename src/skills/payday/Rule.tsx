@@ -72,7 +72,7 @@ function Phrase({
       return;
     }
     const keys: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 0, ArrowUp: 0 };
-    if (!(e.key in keys) || !panel.current) return;
+    if (e.altKey || e.metaKey || e.ctrlKey || !(e.key in keys) || !panel.current) return;
     const options = [...panel.current.querySelectorAll<HTMLElement>("[data-opt]:not(:disabled)")];
     const at = options.indexOf(document.activeElement as HTMLElement);
     if (at < 0) return;

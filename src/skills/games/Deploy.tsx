@@ -91,7 +91,8 @@ export default function DeployView() {
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    // a held key would play the whole game
+    if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
     const n = Number(event.key);
     if (Number.isInteger(n) && n >= 1 && n <= scene.choices.length) {
       event.preventDefault();

@@ -487,6 +487,8 @@ function Dial({
   const [lo, hi] = limits;
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
+    // Cmd+1 and Ctrl+PageUp switch browser tabs: not the dial's to take
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
     const step = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : e.key === "PageUp" ? 5 : e.key === "PageDown" ? -5 : 0;
     if (step) {
       e.preventDefault();

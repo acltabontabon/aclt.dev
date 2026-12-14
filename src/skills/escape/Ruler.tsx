@@ -34,6 +34,7 @@ export function Ruler({
     return Math.floor((x / rect.width) * top) + 1;
   };
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     const step: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 };
     let next: number;
     if (event.key in step) next = budget + step[event.key];

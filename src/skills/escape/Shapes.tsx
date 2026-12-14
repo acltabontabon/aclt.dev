@@ -20,6 +20,7 @@ export interface ShapeOption {
 export function Shapes({ options, value, onChange, weeks }: { options: readonly ShapeOption[]; value: Strategy; onChange: (value: Strategy) => void; weeks: Weeks }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKeyDown = (event: KeyboardEvent, index: number) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     const delta = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
     if (!delta) return;
     event.preventDefault();

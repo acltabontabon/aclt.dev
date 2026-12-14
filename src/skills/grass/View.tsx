@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useBlock } from "@/terminal/context";
 import type { SkillViewProps } from "../catalog";
 import { useMounted } from "../hooks";
@@ -69,6 +69,7 @@ interface Said {
 export default function GrassView({ args }: SkillViewProps) {
   const { depth } = useBlock();
   const mounted = useMounted();
+  const keysId = useId();
   const [start] = useState(() => opening(args));
   const section = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
@@ -330,7 +331,7 @@ export default function GrassView({ args }: SkillViewProps) {
         role="group"
         aria-roledescription="meadow"
         aria-label={`A meadow set in type: grass, wildflowers, a tree, a small pond, low hills and the sky${name ? `, ${name}` : ""}${rain ? ", in gentle rain" : ""}.`}
-        aria-describedby="grass-keys"
+        aria-describedby={keysId}
         onKeyDown={onKeyDown}
       >
         <div className={s.canvases} aria-hidden="true">
@@ -338,7 +339,7 @@ export default function GrassView({ args }: SkillViewProps) {
           <canvas ref={mid} className={s.canvas} />
           <canvas ref={near} className={s.canvas} />
         </div>
-        <span id="grass-keys" className="visually-hidden">
+        <span id={keysId} className="visually-hidden">
           Move through the grass to bend it, or tap it. With the keyboard, Enter sends a ripple through the
           field and the arrow keys send a breeze.
         </span>

@@ -157,6 +157,8 @@ export default function MeanwhileView({ args }: SkillViewProps) {
     setMoment((m) => Math.round(((m ?? Date.now()) + ms) / STEP) * STEP);
   };
   const onKey = (event: KeyboardEvent<HTMLElement>) => {
+    // Alt+Arrow and Cmd+Arrow are the browser's own (back, forward)
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     const big = event.shiftKey;
     const actions: Record<string, () => void> = {
       ArrowRight: () => shift(big ? HOUR : STEP),

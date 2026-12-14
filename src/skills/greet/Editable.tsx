@@ -32,6 +32,9 @@ export function Editable({
   const [draft, setDraft] = useState(value);
   const field = useRef<HTMLTextAreaElement>(null);
   const before = useRef(value);
+  const rest = useRef<HTMLElement | null>(null);
+  // leaving the field from the keyboard puts focus back on the text, which is a new element by then
+  const back = useRef(false);
 
   useEffect(() => {
     if (!editing) setDraft(value);
@@ -45,7 +48,14 @@ export function Editable({
   }, [draft, editing]);
 
   useEffect(() => {
-    if (!editing || !field.current) return;
+    if (!editing) {
+      if (back.current) {
+        back.current = false;
+        rest.current?.focus();
+      }
+      return;
+    }
+    if (!field.current) return;
     const el = field.current;
     el.focus();
     el.setSelectionRange(el.value.length, el.value.length);
@@ -79,9 +89,11 @@ export function Editable({
             if (e.key === "Escape") {
               e.preventDefault();
               onChange(before.current);
+              back.current = true;
               setEditing(false);
-            } else if (e.key === "Enter" && (!multiline || e.metaKey || e.ctrlKey)) {
+            } else if (e.key === "Enter" && !e.nativeEvent.isComposing && (!multiline || e.metaKey || e.ctrlKey)) {
               e.preventDefault();
+              back.current = true;
               setEditing(false);
             }
           }}
@@ -92,6 +104,9 @@ export function Editable({
 
   return (
     <Tag
+      ref={(el: HTMLElement | null) => {
+        rest.current = el;
+      }}
       className={`${className ?? ""} ${w.editable}`}
       role="button"
       tabIndex={0}

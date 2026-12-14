@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
  * Copying, with a fallback for browsers (or embedded views) without the
@@ -36,11 +36,15 @@ export type CopyState = "idle" | "copied" | "failed";
 export function useCopy(): [CopyState, (text: string, key?: string) => Promise<boolean>, string | null] {
   const [state, setState] = useState<CopyState>("idle");
   const [which, setWhich] = useState<string | null>(null);
+  const timer = useRef(0);
+  // an earlier copy's timer must not cut a later one's answer short
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const run = useCallback(async (text: string, key?: string) => {
     const ok = await copy(text);
     setState(ok ? "copied" : "failed");
     setWhich(key ?? null);
-    window.setTimeout(() => setState("idle"), ok ? 2000 : 5000);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setState("idle"), ok ? 2000 : 5000);
     return ok;
   }, []);
   return [state, run, which];

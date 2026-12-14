@@ -40,8 +40,13 @@ export default function PrivacyView() {
   }, []);
 
   const clear = (key?: string) => {
-    for (const entry of entries ?? []) if (!key || entry.key === key) localStorage.removeItem(entry.key);
-    setEntries(scan());
+    // what is there now, not what was there when this block was drawn: a tool used since has kept things too
+    try {
+      for (const entry of scan()) if (!key || entry.key === key) localStorage.removeItem(entry.key);
+      setEntries(scan());
+    } catch {
+      setEntries([]);
+    }
     if (!key) setCleared(true);
   };
 

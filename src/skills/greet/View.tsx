@@ -136,6 +136,13 @@ export default function GreetView({ args }: SkillViewProps) {
   const [play, setPlay] = useState(0);
   const [problem, setProblem] = useState("");
   const [full, setFull] = useState(false);
+  // the control that opened the full-screen preview, which gets focus back when it closes
+  const fullFrom = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (full) return;
+    fullFrom.current?.focus();
+    fullFrom.current = null;
+  }, [full]);
   const recent = useRef(new Set<string>());
   const workshop = useRef<HTMLDivElement>(null);
   // what to steer away from, fixed when new words are asked for, so typing a name never reshuffles them
@@ -235,6 +242,9 @@ export default function GreetView({ args }: SkillViewProps) {
   useEffect(() => {
     if (wish) return;
     const onKey = (e: KeyboardEvent) => {
+      // an earlier greeting further up the transcript keeps its hands off the keys
+      const article = workshop.current?.closest("article");
+      if (article?.nextElementSibling) return;
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !sealed) {
         e.preventDefault();
         void seal();
@@ -415,7 +425,13 @@ export default function GreetView({ args }: SkillViewProps) {
         <button type="button" onClick={() => void copyText(plain)}>
           copy as text
         </button>
-        <button type="button" onClick={() => setFull(true)}>
+        <button
+          type="button"
+          onClick={(e) => {
+            fullFrom.current = e.currentTarget;
+            setFull(true);
+          }}
+        >
           see it full screen
         </button>
       </p>

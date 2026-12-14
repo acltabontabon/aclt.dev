@@ -84,6 +84,8 @@ export function Word<T extends string>({
   };
 
   const onKey = (e: React.KeyboardEvent) => {
+    // Alt+Arrow and Cmd+Arrow are the browser's own; only Cmd+Enter (the host's "do it") is let through
+    if ((e.altKey || e.metaKey || e.ctrlKey) && e.key !== "Enter") return;
     const n = options.length;
     const move = (to: number) => {
       e.preventDefault();

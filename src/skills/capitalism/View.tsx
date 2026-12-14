@@ -204,6 +204,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
   };
 
   const onTabKey = (e: KeyboardEvent, index: number) => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
     const last = ORDER.length - 1;
     const to = e.key === "ArrowRight" ? (index + 1) % ORDER.length : e.key === "ArrowLeft" ? (index + last) % ORDER.length : e.key === "Home" ? 0 : e.key === "End" ? last : -1;
     if (to < 0) return;

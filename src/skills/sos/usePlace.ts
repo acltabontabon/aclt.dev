@@ -142,6 +142,8 @@ export function usePlace() {
         setFix(next);
         try {
           const { CITY_SHAPES, REGION_SHAPES } = await import("./places/shapes");
+          // cleared (or asked again) while the outlines loaded: the position is already dropped
+          if (attempt.current !== mine) return;
           const located = locate(next, CITY_SHAPES, REGION_SHAPES);
           const rough = next.accuracy > CITY_LIMIT && located.kind !== "abroad";
           setAsking(rough ? { kind: "rough", located } : { kind: "located", located });

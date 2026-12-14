@@ -32,6 +32,8 @@ export function Choice<T extends string>({
   const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKeyDown = (event: KeyboardEvent, index: number) => {
+    // Alt+Arrow and Cmd+Arrow are the browser's history keys, Ctrl+Arrow the desktop switcher's
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     const delta = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!delta) return;
     event.preventDefault();
@@ -100,6 +102,7 @@ export function Modes<T extends string>({
   const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKeyDown = (event: KeyboardEvent, index: number) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     const last = options.length - 1;
     const to =
       event.key === "ArrowRight" ? (index + 1) % options.length : event.key === "ArrowLeft" ? (index + last) % options.length : event.key === "Home" ? 0 : event.key === "End" ? last : -1;

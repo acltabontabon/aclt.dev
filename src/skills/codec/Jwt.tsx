@@ -97,11 +97,12 @@ function Findings({ list }: { list: Finding[] }) {
 
 export default function JwtView({ input }: { input: string }) {
   const { depth } = useBlock();
-  const now = useNow(1000);
   // never persisted: this lives in component state and nowhere else
   const [token, setToken] = useState(input);
   const result = useMemo(() => (token.trim() ? decodeJwt(token) : null), [token]);
   const jwt = result?.ok ? result.jwt : null;
+  // the clock only matters (and only ticks) once there is a token to check it against
+  const now = useNow(1000, jwt !== null);
   const status = jwt && !jwt.encrypted && now !== null ? timeStatus(jwt.payload, now) : null;
 
   return (

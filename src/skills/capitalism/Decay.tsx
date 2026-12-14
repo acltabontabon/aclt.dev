@@ -37,6 +37,7 @@ function Landscape({ at, onPick }: { at: number; onPick: (index: number) => void
     onPick(Math.max(0, Math.min(MONTHS.length - 1, Math.floor((e.clientX - r.left) / step))));
   };
   const onKey = (e: KeyboardEvent) => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
     const to = e.key === "ArrowLeft" ? at - 1 : e.key === "ArrowRight" ? at + 1 : e.key === "PageUp" ? at - 12 : e.key === "PageDown" ? at + 12 : e.key === "Home" ? 0 : e.key === "End" ? MONTHS.length - 1 : null;
     if (to === null) return;
     e.preventDefault();

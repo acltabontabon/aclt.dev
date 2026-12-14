@@ -169,13 +169,21 @@ function TimeField({ value, name, disabled, onSubmit }: { value: string; name: s
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  // finishing from the keyboard puts focus back on the time, which is a new element by then
+  const back = useRef(false);
   useEffect(() => {
     if (editing) input.current?.select();
+    else if (back.current) {
+      back.current = false;
+      button.current?.focus();
+    }
   }, [editing]);
 
   if (!editing) {
     return (
       <button
+        ref={button}
         type="button"
         className={c.time}
         disabled={disabled}
@@ -193,7 +201,10 @@ function TimeField({ value, name, disabled, onSubmit }: { value: string; name: s
   const submit = () => {
     const problem = onSubmit(text);
     if (problem) setError(problem);
-    else setEditing(false);
+    else {
+      back.current = true;
+      setEditing(false);
+    }
   };
   return (
     <span className={c.timeEdit}>
@@ -212,8 +223,12 @@ function TimeField({ value, name, disabled, onSubmit }: { value: string; name: s
         }}
         onKeyDown={(e) => {
           e.stopPropagation();
-          if (e.key === "Enter") submit();
-          if (e.key === "Escape") setEditing(false);
+          // Enter that picks a candidate in an input method is not "done"
+          if (e.key === "Enter" && !e.nativeEvent.isComposing) submit();
+          if (e.key === "Escape") {
+            back.current = true;
+            setEditing(false);
+          }
         }}
         onBlur={() => setEditing(false)}
       />
@@ -254,7 +269,7 @@ function PlaceAdder({ onAdd, taken }: { onAdd: (text: string) => string | null; 
     } else if (e.key === "ArrowUp" && options.length) {
       e.preventDefault();
       setActive((a) => (a - 1 + options.length) % options.length);
-    } else if (e.key === "Enter") {
+    } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
       const exact = findPlace(text);
       if (exact) add(text);

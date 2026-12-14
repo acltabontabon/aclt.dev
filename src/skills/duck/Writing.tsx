@@ -115,9 +115,16 @@ export function Note({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(entry.text);
   const surface = useRef<SurfaceHandle>(null);
+  const written = useRef<HTMLDivElement>(null);
+  // finishing from the keyboard puts focus back on the note, which is a new element by then
+  const back = useRef(false);
 
   useEffect(() => {
     if (editing) surface.current?.focus();
+    else if (back.current) {
+      back.current = false;
+      written.current?.focus();
+    }
   }, [editing]);
 
   const open = () => {
@@ -156,8 +163,14 @@ export function Note({
             id={`duck-edit-${entry.id}`}
             value={draft}
             onChange={setDraft}
-            onSubmit={save}
-            onEscape={() => setEditing(false)}
+            onSubmit={() => {
+              back.current = true;
+              save();
+            }}
+            onEscape={() => {
+              back.current = true;
+              setEditing(false);
+            }}
             onBlur={save}
             label="Edit this note. Empty it to remove it."
             rows={1}
@@ -165,6 +178,7 @@ export function Note({
           />
         ) : (
           <div
+            ref={written}
             className={s.written}
             role="button"
             tabIndex={0}
