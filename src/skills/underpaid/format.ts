@@ -22,7 +22,7 @@ export function money(value: number, currency: string, opts: { sign?: boolean } 
 /** ₱150k, $1.2M: for scales and tight rows. */
 export function short(value: number, currency: string): string {
   const abs = Math.abs(value);
-  const [n, unit] = abs >= 1e9 ? [abs / 1e9, "B"] : abs >= 1e6 ? [abs / 1e6, "M"] : abs >= 1e4 ? [abs / 1e3, "k"] : [abs, ""];
+  const [n, unit] = abs >= 1e9 ? [abs / 1e9, "B"] : abs >= 1e6 ? [abs / 1e6, "M"] : abs >= 1e3 ? [abs / 1e3, "k"] : [abs, ""];
   const digits = unit && n < 10 ? 1 : 0;
   const body = unit ? (Math.round(n * 10 ** digits) / 10 ** digits).toString() : whole.format(Math.round(n));
   return `${value < 0 ? "−" : ""}${signOf(currency)}${body}${unit}`;
@@ -55,4 +55,46 @@ export function periodName(period: string): string {
   const [y, m] = period.split("-");
   if (!m) return y;
   return `${new Date(Date.UTC(2000, Number(m) - 1, 1)).toLocaleString("en-US", { month: "long", timeZone: "UTC" })} ${y}`;
+}
+
+/**
+ * Whole currency units, for reading: cents only when whole units would hide
+ * an amount that isn't zero, or when asked for. Exact figures stay in the
+ * receipts (`money`).
+ */
+export function cash(value: number, currency: string, opts: { sign?: boolean; digits?: 0 | 2 } = {}): string {
+  const abs = Math.abs(value);
+  if (opts.digits === 2 || (abs > 0 && abs < 0.5)) return money(value, currency, opts);
+  const sign = value < 0 && Math.round(abs) > 0 ? "−" : opts.sign && value > 0 ? "+" : "";
+  return sign + signOf(currency) + whole.format(Math.round(abs));
+}
+
+/**
+ * A salary, a benchmark and the difference between them, rounded the same
+ * way so the three always add up on the page: whole units, unless the
+ * difference is small enough that whole units would blur it (under 100 of a
+ * currency with cents, or under one of anything), then cents for all three.
+ */
+export function trio(salary: number, benchmark: number, currency: string) {
+  const exact = Math.abs(benchmark - salary);
+  const rounded = Math.abs(Math.round(benchmark) - Math.round(salary));
+  const digits: 0 | 2 = exact > 0 && (rounded === 0 || (currency !== "JPY" && exact < 100)) ? 2 : 0;
+  const difference = digits ? Math.abs(Math.round(benchmark * 100) - Math.round(salary * 100)) / 100 : rounded;
+  return {
+    digits,
+    salary: cash(salary, currency, { digits }),
+    benchmark: cash(benchmark, currency, { digits }),
+    difference: cash(difference, currency, { digits }),
+    value: difference,
+  };
+}
+
+/** "2 years", "7 months": how long ago a survey's reference period was. */
+export function ago(years: number): string {
+  const months = Math.max(0, Math.round(years * 12));
+  if (months < 12) return months <= 1 ? "a month" : `${months} months`;
+  const y = Math.floor(months / 12);
+  const rest = months - y * 12;
+  if (y === 1) return rest >= 6 ? "a year and a half" : "a year";
+  return `${y}${rest >= 6 ? "½" : ""} years`;
 }

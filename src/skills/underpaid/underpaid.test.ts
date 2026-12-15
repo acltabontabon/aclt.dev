@@ -6,10 +6,14 @@ import { between, central, compare, convert, convertPer, elsewhere, evidence, ra
 import { MARKETS, type MarketData, type Rates, type SalaryRecord, type Source } from "./data";
 import { compact } from "./compact";
 import { DATA, RATES } from "./data-files";
-import { money, pct, short } from "./format";
+import { ago, cash, money, pct, short, trio } from "./format";
 import { OCCUPATIONS } from "./occupations";
 import { realities } from "./realities";
 import { niceStep, placeTags } from "./scale";
+import { scaleFor, stack } from "./ruler-core";
+import { direction, moment, remark } from "./verdict";
+import { shift } from "./atlas";
+import { REMARKS, benchmarkName, pick } from "./words";
 import { search } from "./search";
 import { borrow, cleanStored, guessMarket, readAmount, toStore } from "./state";
 
@@ -116,7 +120,8 @@ describe("compare", () => {
     expect(money(12_345, "PHP")).toBe("₱12,345");
     expect(money(-12_344, "USD")).toBe("−$12,344");
     expect(money(4, "PHP")).toBe("₱4");
-    expect(short(4_638, "SGD")).toBe("S$4,638");
+    expect(short(4_638, "SGD")).toBe("S$4.6k");
+    expect(short(640, "SGD")).toBe("S$640");
     expect(short(150_000, "PHP")).toBe("₱150k");
     expect(short(3_954_000, "JPY")).toBe("¥4M");
   });
@@ -232,21 +237,140 @@ describe("spreads", () => {
 });
 
 describe("realities", () => {
-  it("never calls a gap money owed and never reports more than what is there", () => {
-    const r = realities({
-      market: "PH",
+  it("measures, never calls a gap money owed, and leaves out what isn't published", () => {
+    const comparison = compare(30_000, "month", record({ median: 40_000 }));
+    const facts = realities({ comparison, located: null, industries: [], regions: [], world: [], market: "PH", salaryYear: 360_000 });
+    expect(facts).toHaveLength(1);
+    expect(facts[0]).toMatchObject({ kind: "months", yearly: 120_000, above: false });
+    expect(facts[0].kind === "months" && facts[0].months).toBeCloseTo(4, 10);
+    const above = realities({ comparison: compare(50_000, "month", record({ median: 40_000 })), located: null, industries: [], regions: [], world: [], market: "PH", salaryYear: 600_000 });
+    expect(above[0]).toMatchObject({ kind: "months", above: true, yearly: 120_000 });
+    expect(JSON.stringify(facts)).not.toMatch(/owed|withheld|stolen/);
+  });
 
-      comparison: compare(30_000, "month", record({ median: 40_000 })),
-      regions: [],
-      industries: [],
-      world: [],
-      salaryYear: 360_000,
-    });
-    expect(r).toHaveLength(2);
-    expect(r[0]).toContain("₱120,000");
-    expect(r[0]).toContain("4 months");
-    expect(r[1]).toContain("17.5% below");
-    expect(r.join(" ")).not.toMatch(/owed|withheld|stolen/);
+  it("reports a spread of percentiles only when the source published both ends", () => {
+    const wide = compare(30_000, "month", record({ p10: 20_000, p25: 25_000, median: 30_000, p75: 40_000, p90: 60_000 }));
+    const f = realities({ comparison: wide, located: null, industries: [], regions: [], world: [], market: "US", salaryYear: 360_000 });
+    expect(f.find((x) => x.kind === "percentiles")).toMatchObject({ ratio: 3, low: "p10", high: "p90" });
+    const lone = compare(30_000, "month", record({ mean: 30_000 }));
+    expect(realities({ comparison: lone, located: null, industries: [], regions: [], world: [], market: "PH", salaryYear: 360_000 }).some((x) => x.kind === "percentiles")).toBe(false);
+  });
+});
+
+describe("what the page says first", () => {
+  const bench = record({ mean: 52_980.51 });
+  it("rounds the salary, the benchmark and the difference so they add up", () => {
+    const t = trio(45_000, 52_980.51, "PHP");
+    expect(t).toMatchObject({ digits: 0, salary: "₱45,000", benchmark: "₱52,981", difference: "₱7,981" });
+    // a small difference keeps its cents, for all three
+    expect(trio(52_980.5, 52_980.51, "PHP")).toMatchObject({ digits: 2, difference: "₱0.01", benchmark: "₱52,980.51" });
+    expect(trio(45_000.4, 52_980.51, "PHP").difference).toBe("₱7,981");
+    expect(trio(1_000_000, 1_000_050, "JPY")).toMatchObject({ digits: 0, difference: "¥50" });
+    expect(cash(0.3, "USD")).toBe("$0.30");
+    expect(cash(-1234.5, "USD")).toBe("−$1,235");
+    expect(cash(1234, "USD", { sign: true })).toBe("+$1,234");
+  });
+
+  it("follows the user's example: a 10% raise and a 20% raise against ₱52,980.51", () => {
+    const ten = simulate(45_000, "month", "PH", { unit: "month", percent: "10" });
+    expect(ten.value).toBe(49_500);
+    expect(compare(ten.value!, "month", bench)!.difference).toBeCloseTo(3_480.51, 6);
+    const twenty = simulate(45_000, "month", "PH", { unit: "month", percent: "20" });
+    expect(twenty.value).toBe(54_000);
+    expect(-compare(twenty.value!, "month", bench)!.difference).toBeCloseTo(1_019.49, 6);
+    const actual = compare(45_000, "month", bench)!;
+    expect(pct(actual.raise)).toBe("17.7%");
+    expect(pct(actual.below)).toBe("15.1%");
+  });
+
+  it("says exact, near, below or above, and picks the moment for a remark", () => {
+    expect(direction(null)).toBe("none");
+    expect(direction(compare(52_980.51, "month", bench))).toBe("exact");
+    expect(direction(compare(52_600, "month", bench))).toBe("near");
+    expect(direction(compare(45_000, "month", bench))).toBe("below");
+    expect(direction(compare(60_000, "month", bench))).toBe("above");
+    const actual = compare(45_000, "month", bench);
+    expect(moment(actual, null, false)).toBe("below");
+    expect(moment(compare(30_000, "month", bench), null, false)).toBe("far-below");
+    expect(moment(compare(60_000, "month", bench), null, true)).toBe("caught-up");
+    expect(moment(actual, compare(49_500, "month", bench), false)).toBe("offer-short");
+    expect(moment(actual, compare(54_000, "month", bench), false)).toBe("offer-reached");
+    expect(moment(actual, compare(40_000, "month", bench), false)).toBe("offer-cut");
+    expect(moment(compare(60_000, "month", bench), compare(70_000, "month", bench), false)).toBe("offer-beyond");
+  });
+
+  it("keeps a remark still while the situation is the same, and true to it", () => {
+    expect(remark("below", "seed", "2024")).toBe(remark("below", "seed", "2024"));
+    expect(REMARKS.below).toContain(remark("below", "a", "2024") as never);
+    expect(remark("caught-up", "x", "2024")).toContain("2024");
+    for (const lines of Object.values(REMARKS)) for (const line of lines) expect(line).not.toMatch(/owed|stolen|you should|your employer thinks/i);
+    expect(pick(["a", "b", "c"], "same")).toBe(pick(["a", "b", "c"], "same"));
+  });
+
+  it("names a benchmark as it was published", () => {
+    expect(benchmarkName({ record: record({}, { industry: { code: "J62", name: "Programming" } }), measure: "mean", market: "PH" }, "PH")).toBe(
+      "the published industry average",
+    );
+    expect(benchmarkName({ record: record({}), measure: "median", market: "US" }, "PH")).toBe("United States’ national median");
+    expect(benchmarkName({ record: record({}, { area: { level: "region", code: "ON", name: "Ontario" } }), measure: "median", market: "CA" }, "CA")).toBe(
+      "the published Ontario median",
+    );
+  });
+
+  it("says how old a survey is in words", () => {
+    expect(ago(0.3)).toBe("4 months");
+    expect(ago(1.1)).toBe("a year");
+    expect(ago(1.6)).toBe("a year and a half");
+    expect(ago(2.35)).toBe("2 years");
+    expect(ago(3.6)).toBe("3½ years");
+  });
+});
+
+describe("the ruler", () => {
+  it("marks round majors from zero, with room for every fine mark", () => {
+    const s = scaleFor(52_980.51, 1180);
+    expect(s.max).toBeGreaterThan(52_980.51);
+    expect(s.ticks[0]).toEqual({ value: 0, size: 0 });
+    expect(s.ticks.filter((t) => t.size === 0).every((t) => t.value % s.major === 0)).toBe(true);
+    const fine = s.ticks.filter((t) => t.size === 2);
+    const gap = fine.length > 1 ? ((fine[1].value - fine[0].value) / s.max) * 1180 : 99;
+    expect(gap).toBeGreaterThanOrEqual(7);
+    // narrow screens get fewer marks, never a barcode
+    expect(scaleFor(52_980.51, 320).ticks.length).toBeLessThan(s.ticks.length);
+    // zero, nothing and huge numbers still make a scale
+    expect(scaleFor(0, 600).max).toBeGreaterThan(0);
+    expect(scaleFor(12e9, 600).ticks.length).toBeLessThanOrEqual(400);
+    // held while dragging
+    expect(scaleFor(10, 600, 80_000).max).toBe(80_000);
+  });
+
+  it("keeps labels apart: a second row before dropping one, inside the width", () => {
+    const placed = stack(
+      [
+        { id: "you", at: 100, width: 90, rank: 0 },
+        { id: "now", at: 110, width: 90, rank: 1 },
+        { id: "edge", at: 598, width: 60, rank: 2 },
+      ],
+      600,
+      2,
+    );
+    expect(placed.find((p) => p.id === "you")).toMatchObject({ row: 0 });
+    expect(placed.find((p) => p.id === "now")).toMatchObject({ row: 1 });
+    expect(placed.find((p) => p.id === "edge")!.left).toBe(540);
+    expect(stack([{ id: "a", at: 10, width: 50, rank: 0 }, { id: "b", at: 12, width: 50, rank: 1 }], 600, 1).map((p) => p.id)).toEqual(["a"]);
+  });
+});
+
+describe("converted pay against purchasing power", () => {
+  it("says how the spread and the order change, from the figures alone", () => {
+    const fx = elsewhere(DATA, "software-developer", "PHP", RATES, "fx");
+    const ppp = elsewhere(DATA, "software-developer", "PHP", RATES, "ppp");
+    const s = shift(fx, ppp, "PH")!;
+    expect(s.fx).toBeCloseTo(fx[0].home / fx[fx.length - 1].home, 10);
+    expect(s.ppp).toBeLessThan(s.fx);
+    expect(s.largest?.market).not.toBe("PH");
+    // home's own figure doesn't move: it's already in its own prices
+    expect(ppp.find((r) => r.market === "PH")!.home).toBeCloseTo(fx.find((r) => r.market === "PH")!.home, 6);
   });
 });
 
@@ -263,6 +387,18 @@ describe("occupations and search", () => {
     expect(search(OCCUPATIONS, "devops")[0]).toMatchObject({ occupation: { id: "systems-administrator" }, approximate: true });
     expect(search(OCCUPATIONS, "Médecin généraliste xyz")).toEqual([]);
     expect(search(OCCUPATIONS, "soft dev")[0].occupation.id).toBe("software-developer");
+    expect(search(OCCUPATIONS, "java developer")[0]).toMatchObject({ occupation: { id: "software-developer" }, approximate: false, via: "java developer" });
+    expect(search(OCCUPATIONS, "Senior Accountant")[0]).toMatchObject({ occupation: { id: "accountant" }, approximate: true, via: "senior accountant" });
+    expect(search(OCCUPATIONS, "staff nurse")[0]).toMatchObject({ occupation: { id: "registered-nurse" }, approximate: false });
+    expect(search(OCCUPATIONS, "sr swe")[0]).toMatchObject({ occupation: { id: "software-developer" }, approximate: true });
+    expect(search(OCCUPATIONS, "acountant")[0].occupation.id).toBe("accountant");
+    expect(search(OCCUPATIONS, "QA engineer")[0].occupation.id).toBe("qa-tester");
+    expect(search(OCCUPATIONS, "software tester")[0].occupation.id).toBe("qa-tester");
+    expect(search(OCCUPATIONS, "automation engineer")[0]).toMatchObject({ occupation: { id: "qa-tester" }, approximate: true });
+    expect(search(OCCUPATIONS, "backend developer")[0].occupation.id).toBe("software-developer");
+    expect(search(OCCUPATIONS, "data engineer")[0]).toMatchObject({ occupation: { id: "database-administrator" }, approximate: true });
+    expect(search(OCCUPATIONS, "business analyst")[0]).toMatchObject({ occupation: { id: "systems-analyst" }, approximate: true });
+    for (const q of ["teacher", "nurse", "accountant", "devops engineer"]) expect(search(OCCUPATIONS, q).length).toBeGreaterThan(0);
   });
 
   it("reads an occupation and a market from the arguments", () => {
@@ -389,6 +525,25 @@ describe("the committed data", () => {
       expect(Object.keys(RATES.ppp[m.currency] ?? {}).length).toBeGreaterThan(0);
     }
     expect(Object.values(RATES.fx.USD).every((v) => v === 1)).toBe(true);
+  });
+
+  it("keeps the observation period apart from the day it was read, in that order", () => {
+    for (const data of COMMITTED)
+      for (const src of data.sources) {
+        expect(src.period <= src.published.slice(0, src.period.length)).toBe(true);
+        expect(src.published <= src.retrieved).toBe(true);
+        expect(src.period).not.toBe(src.retrieved);
+      }
+  });
+
+  it("maps every record to a known occupation and keeps narrower names from claiming another job", () => {
+    for (const data of COMMITTED) for (const r of data.records) expect(occupations.has(r.occupation)).toBe(true);
+    const names = new Map<string, string>();
+    for (const o of OCCUPATIONS)
+      for (const n of [o.name.toLowerCase(), ...o.aliases, ...(o.approximate ?? [])]) {
+        expect(names.get(n) ?? o.id, n).toBe(o.id);
+        names.set(n, o.id);
+      }
   });
 
   it("names a licence, an attribution and https links for every source", () => {

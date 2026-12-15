@@ -112,7 +112,7 @@ function Picker<T>({ label, shown, options, choose }: { label: string; shown: st
   );
 }
 
-export function Job({ name, has, choose }: { name: string; has: (id: string) => boolean; choose: (f: Found) => void }) {
+export function Job({ name, coverage, choose }: { name: string; coverage: (id: string) => { rank: number; hint: string }; choose: (f: Found) => void }) {
   return (
     <Picker
       label="Occupation"
@@ -120,12 +120,17 @@ export function Job({ name, has, choose }: { name: string; has: (id: string) => 
       choose={choose}
       options={(q) => {
         const matches = search(OFFERED, q);
-        if (!q) matches.sort((a, b) => Number(has(b.occupation.id)) - Number(has(a.occupation.id)));
+        if (!q.trim()) matches.sort((a, b) => coverage(b.occupation.id).rank - coverage(a.occupation.id).rank);
         return matches.map((f) => ({
           id: f.occupation.id,
           name: f.occupation.name,
           value: f,
-          hint: [f.approximate ? `“${f.via}” isn’t reported separately` : f.via, !has(f.occupation.id) && "other markets only"].filter(Boolean).join(" · "),
+          hint: [
+            f.approximate ? `closest to “${f.via}” · all levels` : f.via && f.via !== f.occupation.name.toLowerCase() ? `“${f.via}”` : "",
+            coverage(f.occupation.id).hint,
+          ]
+            .filter(Boolean)
+            .join(" · "),
         }));
       }}
     />

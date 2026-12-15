@@ -5,57 +5,71 @@ import { Amount } from "../capitalism/Amount";
 import { payrollDate } from "../capitalism/state";
 import { useMounted } from "../hooks";
 import { DEFAULT, readArgs } from "./args";
-import { compare, elsewhere, evidence, recordsFor, yearly, type Lens } from "./compare";
+import { ageOf, compare, elsewhere, OLD_YEARS, recordsFor, yearly, type Lens } from "./compare";
 import { marketInfo, type SalaryRecord } from "./data";
 import { DATA, RATES, dataFor } from "./data-files";
-import { FinePrint } from "./FinePrint";
-import { MEASURE_NAME, money, numerals, pct, periodName } from "./format";
-import { Gap } from "./Gap";
+import { ago, cash, numerals, pct, periodName, trio } from "./format";
 import { industryName, international, local, simulate, type Reference, type Scenario } from "./instrument";
+import { Market } from "./Market";
 import { occupation } from "./occupations";
-import { Offer } from "./Offer";
 import { Country, Job } from "./Picker";
 import { Ranks } from "./Ranks";
 import { realities } from "./realities";
+import { Receipts } from "./Receipts";
+import { Ruler } from "./Ruler";
 import { readAmount } from "./state";
 import { usePay } from "./usePay";
-import { agency, basis, NOTHING, related, sections, type Section } from "./words";
+import { direction, moment, remark } from "./verdict";
+import { WhatIf } from "./WhatIf";
+import { World } from "./World";
+import { agency, basis, benchmarkName, lensPhrase, MEASURE_WORD, NOTHING, related, scopeOf, sections, type Section } from "./words";
 import u from "./underpaid.module.css";
 
-function Context({ target, home }: { target: Reference; home: boolean }) {
-  const { market, record: r, located, world } = target;
-  const mounted = useMounted();
+/** One line on what the benchmark is, and the one or two things that limit it. */
+function Quality({ target, home, lens, today, approximate, onIndustry }: { target: Reference; home: boolean; lens: Lens; today: string; approximate: boolean; onIndustry?: () => void }) {
+  const { market, record: r, located, world, measure } = target;
   const period = located.source.period;
-  const old = evidence(located, mounted ? payrollDate(Date.now()) : located.source.retrieved).facts.some((x) => x.id === "age" && x.old);
+  const years = ageOf(period, today);
+  const warn: string[] = [];
+  if (r.match !== "exact") warn.push(`${r.match === "broader" ? "Broader" : "Related"} occupation group`);
+  if (approximate) warn.push("Not seniority-specific");
+  if (years > OLD_YEARS) warn.push(`${ago(years)} old`);
+  if (r.flags.length) warn.push("The source says: use with caution");
   return (
-    <div className={u.context}>
+    <div className={u.quality}>
       <p>
-        <strong>{marketInfo(market).name}</strong>
-        {r.industry && <> · {industryName(r.industry.name)}</>}
-        {r.area.level === "region" && <> · {r.area.name}</>} · {agency[market]} · {market === "CA" && period === "2025" ? "2024–25" : periodName(period)}
-        {world && !home && (
-          <>
-            {" "}
-            · {money(world.local / (r.per === "month" ? 12 : 1), world.currency)}/{r.per} · {world.rateYear} rates
-          </>
+        <strong>{r.code.title}</strong>
+        <span>{marketInfo(market).name}</span>
+        {r.industry && (
+          <span>
+            {onIndustry ? (
+              <button className={u.action} onClick={onIndustry} title={`${r.industry.name}. Choose your employer’s industry.`}>
+                {industryName(r.industry.name)}
+              </button>
+            ) : (
+              industryName(r.industry.name)
+            )}
+          </span>
         )}
+        {r.area.level === "region" && <span>{r.area.name}</span>}
+        <span>
+          {agency[market]} · {market === "CA" && period === "2025" ? "2024–25" : periodName(period)}
+          {years >= 1.5 && years <= OLD_YEARS && ` · ${ago(years)} ago`}
+        </span>
       </p>
       <p>
-        {basis[market]}
-        {r.benchmark && <> Default industry matches the role.</>}
+        <span>All experience levels</span>
+        <span>{scopeOf(r, measure)[0].toUpperCase() + scopeOf(r, measure).slice(1)}</span>
+        <span>{basis[market]}</span>
+        {world && !home && <span>{lensPhrase(lens, world.rateYear)}</span>}
       </p>
-      {r.match !== "exact" && (
+      {warn.length > 0 && (
         <p className={u.warning}>
-          {r.match === "broader" ? "Broader occupation" : "Related occupation"} · {r.code.title}
+          {warn.map((w) => (
+            <span key={w}>{w}</span>
+          ))}
         </p>
       )}
-      {old && <p className={u.warning}>This survey is over three years old.</p>}
-      {r.flags.map((f) => (
-        <p key={f} className={u.warning}>
-          {f}
-        </p>
-      ))}
-      {world?.extra && <p>Separate prior-year bonus · {money(world.extra.local, world.currency)} excluded.</p>}
     </div>
   );
 }
@@ -63,6 +77,7 @@ function Context({ target, home }: { target: Reference; home: boolean }) {
 export default function UnderpaidView({ args }: SkillViewProps) {
   const asked = useMemo(() => readArgs(args), [args]);
   const pay = usePay(asked);
+  const mounted = useMounted();
   const {
     info,
     per,
@@ -72,7 +87,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
   } = pay;
   const { currency } = info;
   const id = useId();
-  const result = useRef<HTMLDivElement>(null);
+  const views = useRef<HTMLDivElement>(null);
   const [via, setVia] = useState(asked.via);
   const [unmatched, setUnmatched] = useState(asked.unmatched);
   const [section, setSection] = useState<Section>("market");
@@ -82,53 +97,68 @@ export default function UnderpaidView({ args }: SkillViewProps) {
   const [index, setIndex] = useState(0);
   const data = dataFor(market);
   const found = useMemo(() => recordsFor(data, job), [data, job]);
-  const has = (id: string) => {
+  const coverage = (id: string) => {
     const r = recordsFor(data, id);
-    return !!r.national || !!r.industries.length;
+    if (r.national) return { rank: 2, hint: r.national.record.match === "exact" ? "" : `${r.national.record.match} group here` };
+    if (r.industries.length) return { rank: 1, hint: "by industry only here" };
+    return { rank: 0, hint: "other countries only" };
   };
   const industries = useMemo(() => local(found.industries, market, per), [found, market, per]);
   const regions = useMemo(() => local(found.regions, market, per), [found, market, per]);
-  const ppp = useMemo(() => elsewhere(DATA, job, currency, RATES, "ppp"), [job, currency]);
-  const world = useMemo(() => international(lens === "ppp" ? ppp : elsewhere(DATA, job, currency, RATES, "fx"), per), [ppp, lens, job, currency, per]);
+  const fxRaw = useMemo(() => elsewhere(DATA, job, currency, RATES, "fx"), [job, currency]);
+  const pppRaw = useMemo(() => elsewhere(DATA, job, currency, RATES, "ppp"), [job, currency]);
+  const fxRows = useMemo(() => international(fxRaw, per), [fxRaw, per]);
+  const pppRows = useMemo(() => international(pppRaw, per), [pppRaw, per]);
+  const world = lens === "ppp" ? pppRows : fxRows;
   const home = world.find((r) => r.market === market) ?? null;
   const foreign = world.filter((r) => r.market !== market);
   const available = { market: !!home, industries: industries.length > 0, regions: regions.length > 0, world: foreign.length > 0 };
   const view = available[section] ? section : home ? "market" : industries.length ? "industries" : "world";
   const rows = { market: [], industries, regions, world }[view];
-  const selected = rows.find((r) => r.located.record === choice);
+  const selected = [...industries, ...regions, ...world].find((r) => r.located.record === choice);
   const target = selected ?? home;
   const noLocal = !home && !industries.length;
-  const suggestions = (related[job] ?? []).filter(has);
+  const suggestions = (related[job] ?? []).filter((s) => coverage(s).rank > 0);
+  const today = mounted ? payrollDate(Date.now()) : (target?.located.source.retrieved ?? "2026-01-01");
+  const stale = target ? ageOf(target.located.source.period, today) >= 1.5 : false;
   const offer = salary && scenario && target ? simulate(salary, per, market, scenario).value : null;
-  const current = offer ?? salary;
   const actual = target && salary ? compare(salary, per, target.record) : null;
-  const gap = target && offer ? compare(offer, per, target.record) : actual;
-  const amount = target ? money(gap ? Math.abs(gap.difference) : target.value, currency) : "";
-  const facts = realities({ market, comparison: actual, regions, industries, world: ppp, salaryYear: salary ? yearly(salary, per) : null });
+  const offered = target && offer ? compare(offer, per, target.record) : null;
+  const facts = realities({
+    comparison: actual,
+    located: target?.market === market ? target.located : null,
+    industries,
+    regions,
+    world: pppRaw,
+    market,
+    salaryYear: salary ? yearly(salary, per) : null,
+  });
+  const name = target ? benchmarkName(target, market) : "";
+  const measure = target ? MEASURE_WORD[target.measure] : "average";
+  const seed = job + market + (target?.located.record.industry?.code ?? target?.market ?? "");
+  const d = direction(actual);
+  const m = moment(actual, offered, stale);
+  const said = target ? remark(m, seed, target.located.source.period.slice(0, 4)) : null;
+  const figures = actual ? trio(actual.salary, actual.benchmark, currency) : null;
   const changeView = (s: Section) => {
     setSection(s);
     setChoice(null);
     setIndex(0);
   };
-  function inspect(row: Reference) {
-    setChoice(row.located.record);
-    setIndex(0);
-    result.current?.focus({ preventScroll: true });
-    if ((result.current?.getBoundingClientRect().top ?? 0) < 0) result.current?.scrollIntoView({ block: "start" });
-  }
-  const switchJob = (job: string) => {
-    pay.setOccupation(job);
+  const switchJob = (next: string) => {
+    pay.setOccupation(next);
     setVia(null);
     setUnmatched(false);
     changeView("market");
     setScenario(null);
   };
   const saved = pay.saved;
-  const unchanged = pay.unchanged;
   const net = market === "PH" && pay.lent?.kind === "net" ? pay.lent : null;
-  const mode = gap ? Math.sign(-gap.difference) : 0;
+  const tone = actual ? Math.sign(-actual.difference) : 0;
+  const foreignTarget = target && target.market !== market;
+  const job$ = occupation(job) ?? occupation(DEFAULT)!;
   return (
-    <div className={u.underpaid} data-ready={!unmatched && !!actual}>
+    <div className={u.underpaid} data-underpaid data-ready={!unmatched && !!actual}>
       <header className={u.masthead}>
         <strong>
           The Loyalty Tax<span>.</span>
@@ -137,8 +167,8 @@ export default function UnderpaidView({ args }: SkillViewProps) {
       </header>
       <div className={u.sentence}>
         <Job
-          name={occupation(job)?.name ?? occupation(DEFAULT)!.name}
-          has={has}
+          name={job$.name}
+          coverage={coverage}
           choose={(f) => {
             switchJob(f.occupation.id);
             setVia(f);
@@ -148,9 +178,9 @@ export default function UnderpaidView({ args }: SkillViewProps) {
           in{" "}
           <Country
             market={market}
-            choose={(m) => {
-              if (m !== market) {
-                pay.setMarket(m);
+            choose={(next) => {
+              if (next !== market) {
+                pay.setMarket(next);
                 changeView("market");
                 setScenario(null);
               }
@@ -158,19 +188,23 @@ export default function UnderpaidView({ args }: SkillViewProps) {
           />
         </span>
       </div>
-      {unmatched && <p className={u.warning}>No matching occupation found. Select a job above to start comparing.</p>}
+      {unmatched && <p className={u.notice}>No matching occupation found. Choose a job above to start comparing.</p>}
       {via?.approximate && (
-        <p className={u.warning}>
-          No separate figure for “{via.via}”. Comparing the published {via.occupation.name.toLowerCase()} category.
+        <p className={u.notice}>
+          <strong>“{via.via?.replace(/^./, (c) => c.toUpperCase())}”</strong> isn’t published separately. Closest available benchmark:{" "}
+          <strong>{target?.record.code.title ?? via.occupation.name}</strong>, all experience levels together. Expect your own pay to differ for reasons the survey can’t
+          see.
         </p>
       )}
       {!unmatched && (
         <>
-          <div className={u.instrument} ref={result} tabIndex={-1}>
+          <section className={u.instrument} aria-label="Your pay against the published figure">
             <div className={u.hero}>
               <div className={u.entry}>
-                <div className={u.kicker}>Your gross pay {salary === null && "· optional"}</div>
-                <div className={u.amount} style={{ "--length": Math.max(9, text.length + info.sign.length + 1) } as CSSProperties}>
+                <div className={u.label}>
+                  Your gross pay <span>{salary === null ? "optional · never leaves this device" : "never leaves this device"}</span>
+                </div>
+                <div className={u.amount} style={{ "--length": Math.max(8, text.length + info.sign.length + 1) } as CSSProperties}>
                   <Amount
                     value={text}
                     onChange={(v) => {
@@ -181,12 +215,12 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                     parse={(v) => readAmount(v, per, market)}
                     prefix={info.sign}
                     label={`Your gross salary in ${currency} per ${per}`}
-                    placeholder="enter pay"
+                    placeholder="your pay"
                     step={market === "JP" ? 10000 : per === "month" ? 1000 : 5000}
                     describedBy={id}
                   />
                 </div>
-                <div className={u.switch}>
+                <div className={u.switch} role="group" aria-label="Per">
                   {(["month", "year"] as const).map((p) => (
                     <button key={p} disabled={!!error && !!text} aria-pressed={per === p} onClick={() => pay.setPer(p)}>
                       a {p}
@@ -196,126 +230,178 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                 <div id={id} className={u.small}>
                   {error && (
                     <span role="alert" className={u.warning}>
-                      {error}
+                      {error}{" "}
                     </span>
                   )}
                   {pay.salary.converted && <span>Rounded for display. </span>}
-                  {pay.entry.origin}
+                  {pay.entry.origin && <span>{pay.entry.origin} </span>}
                   {net && !text && (
                     <>
-                      {" "}
-                      /capitalism has take-home pay.{" "}
+                      /capitalism has a take-home pay, not a gross one.{" "}
                       {net.gross !== null && (
                         <button className={u.action} onClick={() => pay.edit(numerals.format(net.gross!), "month", "Estimated basic pay from /capitalism.")}>
-                          Use estimated gross of {money(net.gross, currency)}/mo
+                          Use its estimated gross of {cash(net.gross, currency)}/mo
                         </button>
                       )}
                     </>
                   )}
                 </div>
+                <div className={u.keep}>
+                  {saved.remember && pay.unchanged ? (
+                    <>
+                      <span>Remembered on this device.</span>
+                      <button className={u.action} onClick={() => (setScenario(null), pay.forget())}>
+                        Forget it
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {salary !== null && (
+                        <button className={u.action} onClick={pay.save}>
+                          {saved.remember ? "Remember this one instead" : "Remember on this device"}
+                        </button>
+                      )}
+                      {saved.remember && (
+                        <button className={u.action} onClick={() => (setScenario(null), pay.forget())}>
+                          Forget the remembered {marketInfo(saved.market!).currency} salary
+                        </button>
+                      )}
+                    </>
+                  )}
+                  <Cmd to="/privacy">Privacy</Cmd>
+                  <span role="status">{pay.status}</span>
+                </div>
               </div>
               {target ? (
-                <div className={u.result} aria-live="polite" data-tone={mode}>
-                  <div className={u.kicker}>
-                    {gap ? (offer !== null ? "Offer" : "Your pay") + " vs. " : "Published "}
-                    {target.record.industry ? "industry " : ""}
-                    {MEASURE_NAME[target.measure]}
-                    {target.market !== market && ` · ${target.name} · ${lens === "fx" ? "converted" : "purchasing power"}`}
-                  </div>
-                  <div className={u.number} style={{ "--length": Math.max(9, amount.length) } as CSSProperties}>
-                    {gap?.difference === 0 ? "Match" : amount}
-                  </div>
-                  {gap ? (
-                    <p>
-                      {!mode ? (
-                        "Exactly at the published figure"
-                      ) : (
-                        <>
-                          <strong>
-                            {pct(gap.below || gap.above)} {mode < 0 ? "below" : "above"}
-                          </strong>{" "}
-                          ·{" "}
-                          {mode < 0 ? (
-                            <>
-                              {offer !== null ? "further raise" : "raise"} to match{" "}
-                              <b>
-                                {gap.raise >= 0.001 ? "+" : ""}
-                                {pct(gap.raise)}
-                              </b>
-                            </>
-                          ) : (
-                            <>per {per} before tax</>
-                          )}
-                        </>
-                      )}
-                    </p>
+                <div className={u.result} aria-live="polite" data-tone={tone} data-verdict={d}>
+                  {!actual || !figures ? (
+                    <>
+                      <p className={u.figure}>{cash(target.value, currency)}</p>
+                      <p className={u.meaning}>
+                        a {per}: {name} for {job$.name.toLowerCase()}s{foreignTarget && target.world ? `, ${lensPhrase(lens, target.world.rateYear)}` : ""}.
+                      </p>
+                      <p className={u.small}>Type your pay to see where you stand. Nothing is sent anywhere.</p>
+                    </>
+                  ) : d === "exact" || d === "near" ? (
+                    <>
+                      <p className={u.figure}>{d === "exact" ? "Exactly" : "Right around"}</p>
+                      <p className={u.meaning}>
+                        {name}
+                        {foreignTarget && target.world ? `, ${lensPhrase(lens, target.world.rateYear)}` : ""}.
+                      </p>
+                      <p className={u.figures}>
+                        <span>
+                          You <b>{figures.salary}</b>
+                        </span>
+                        <span>
+                          {measure[0].toUpperCase() + measure.slice(1)} <b>{figures.benchmark}</b>
+                        </span>
+                        {d === "near" && (
+                          <span>
+                            {figures.difference} {actual.difference > 0 ? "below" : "above"} ({pct(actual.below || actual.above)})
+                          </span>
+                        )}
+                      </p>
+                    </>
                   ) : (
-                    <p>per {per} before tax</p>
+                    <>
+                      <p className={u.figure} style={{ "--length": figures.difference.length } as CSSProperties}>
+                        {figures.difference}
+                      </p>
+                      <p className={u.meaning}>
+                        a {per} {d === "below" ? "below" : "above"} {name}
+                        {foreignTarget && target.world ? `, ${lensPhrase(lens, target.world.rateYear)}` : ""}.
+                      </p>
+                      <p className={u.figures}>
+                        <span>
+                          You <b>{figures.salary}</b>
+                        </span>
+                        <span>
+                          {measure[0].toUpperCase() + measure.slice(1)} <b>{figures.benchmark}</b>
+                        </span>
+                        <span data-tone={tone}>
+                          <b>{pct(actual.below || actual.above)}</b> {d}
+                        </span>
+                        {d === "below" && (
+                          <span>
+                            A <b>{pct(actual.raise)}</b> raise would match it
+                          </span>
+                        )}
+                      </p>
+                    </>
                   )}
+                  {said && !offered && actual && <p className={u.remark}>{said}</p>}
+                  {said && !actual && <p className={u.remark}>{said}</p>}
                 </div>
               ) : (
                 <div className={u.missing}>
-                  <h2>{noLocal ? `No local benchmark for ${occupation(job)?.name.toLowerCase()}.` : "Which industry?"}</h2>
-                  <p>{noLocal ? NOTHING : `Only industry figures are available here. Choose one below to compare your pay.`}</p>
+                  <h2>{noLocal ? `No local benchmark for ${job$.name.toLowerCase()}s.` : "Which industry is your employer in?"}</h2>
+                  <p>
+                    {noLocal
+                      ? NOTHING
+                      : `${agency[market]} publishes this job only industry by industry. Choose yours below and everything here follows.`}
+                  </p>
+                  {noLocal && foreign.length > 0 && <p>Pick a country below to compare in {currency}.</p>}
+                  {noLocal && suggestions.length > 0 && (
+                    <p className={u.keep}>
+                      <span>Different jobs with local data:</span>
+                      {suggestions.map((s) => (
+                        <button key={s} className={u.action} onClick={() => switchJob(s)}>
+                          {occupation(s)?.name}
+                        </button>
+                      ))}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
             {target && (
               <>
-                <Gap
-                  key={job + market + per + view}
+                <Quality
                   target={target}
+                  home={target.market === market}
+                  lens={lens}
+                  today={today}
+                  approximate={!!via?.approximate}
+                  onIndustry={
+                    industries.length > 1 && target.record.industry && target.market === market
+                      ? () => {
+                          changeView("industries");
+                          views.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+                        }
+                      : undefined
+                  }
+                />
+                <Ruler
+                  key={job + market + per}
+                  target={target}
+                  name={scopeOf(target.record, target.measure)}
                   salary={salary}
                   offer={offer}
                   currency={currency}
-                  onOffer={(amount) => setScenario({ text: numerals.format(amount), unit: per })}
+                  per={per}
+                  onOffer={(amount) => setScenario({ text: numerals.format(Math.round(amount * 100) / 100), unit: per })}
+                  onReset={() => setScenario(null)}
                 />
-                {salary !== null && <Offer market={market} salary={salary} scenario={scenario} setScenario={setScenario} per={per} />}
-                <Context target={target} home={target.market === market} />
+                {salary !== null && (
+                  <WhatIf
+                    market={market}
+                    per={per}
+                    salary={salary}
+                    scenario={scenario}
+                    setScenario={setScenario}
+                    offered={offered}
+                    benchmark={target.value}
+                    name={measure}
+                    remark={offered ? said : null}
+                  />
+                )}
               </>
             )}
-            {!target && noLocal && (
-              <div className={u.context}>
-                <p>
-                  No comparable survey here for {info.inName}. {foreign.length > 0 && `Choose a market below to compare in ${currency}.`}
-                </p>
-                {suggestions.length > 0 && (
-                  <div className={u.actions}>
-                    Different jobs with local data
-                    {suggestions.map((s) => (
-                      <button key={s} className={u.action} onClick={() => switchJob(s)}>
-                        {occupation(s)?.name}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-          <div className={u.actions}>
-            <span>Local only.</span>
-            {salary !== null && (
-              <button className={u.action} disabled={unchanged} onClick={pay.save}>
-                {unchanged ? "Salary saved" : saved.remember ? `Replace saved ${marketInfo(saved.market!).currency} salary` : "Remember my salary"}
-              </button>
-            )}
-            {(saved.remember || text) && (
-              <button
-                className={u.action}
-                onClick={() => {
-                  setScenario(null);
-                  pay.forget();
-                }}
-              >
-                Forget pay
-              </button>
-            )}
-            <Cmd to="/privacy">Privacy</Cmd>
-            <span role="status">{pay.status}</span>
-          </div>
-          <div className={u.controls}>
+          </section>
+          <div className={u.views} ref={views}>
             {!noLocal && (
-              <div role="group" aria-label="Compare with" className={u.views}>
+              <div role="group" aria-label="Compare with" className={u.tabs}>
                 {(Object.keys(sections) as Section[]).map(
                   (s) =>
                     available[s] && (
@@ -327,32 +413,49 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                 )}
               </div>
             )}
-            <FinePrint target={target} currency={currency} lens={lens} />
+            <Receipts target={target} currency={currency} lens={lens} comparison={actual} />
           </div>
-          {view !== "market" ? (
-            <Ranks
-              rows={rows}
-              section={view}
+          {view === "market" && target ? (
+            <Market
               target={target}
-              market={market}
+              comparison={actual}
+              facts={facts}
+              index={index}
+              next={() => setIndex((i) => i + 1)}
+              currency={currency}
               per={per}
-              amount={current}
+              today={today}
               hypothetical={offer !== null}
+            />
+          ) : view === "world" ? (
+            <World
+              fx={fxRows}
+              ppp={pppRows}
+              fxRaw={fxRaw}
+              pppRaw={pppRaw}
               lens={lens}
               setLens={setLens}
-              choose={inspect}
+              market={market}
+              occupation={job}
+              per={per}
+              amount={offer ?? salary}
+              hypothetical={offer !== null}
+              target={target}
+              choose={(row) => setChoice(row.located.record)}
             />
           ) : (
-            facts.length > 0 && (
-              <aside className={u.fact}>
-                <div className={u.kicker}>Things HR didn’t mention{offer !== null && " · current pay"}</div>
-                <p aria-live="polite">{facts[index % facts.length]}</p>
-                {facts.length > 1 && (
-                  <button className={u.action} onClick={() => setIndex((i) => i + 1)}>
-                    Another uncomfortable fact ↻
-                  </button>
-                )}
-              </aside>
+            view !== "market" && (
+              <Ranks
+                rows={rows}
+                section={view}
+                target={target}
+                market={market}
+                occupation={job$.name}
+                per={per}
+                amount={offer ?? salary}
+                hypothetical={offer !== null}
+                choose={(row) => setChoice(row.located.record)}
+              />
             )
           )}
           <footer className={u.footer}>

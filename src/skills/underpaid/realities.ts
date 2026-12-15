@@ -1,50 +1,64 @@
-import { spread, type Comparison, type Elsewhere, type Row } from "./compare";
-import { marketInfo, type MarketId } from "./data";
-import { money, pct, times } from "./format";
+import { ORDER, spread, type Comparison, type Elsewhere, type Located, type Row } from "./compare";
+import type { MarketId, Measure } from "./data";
 
-/** Each item describes the real salary, never a projection of past earnings. */
+/**
+ * Things HR didn't mention: one calculated observation at a time, each
+ * about the salary as it is or the published figures as they are. Never a
+ * projection of past earnings, money owed or what anyone should be paid.
+ * Words and pictures are the view's (Fact.tsx); this only measures.
+ */
+
+export type Fact =
+  /** The year's difference, counted in months of the salary. */
+  | { kind: "months"; months: number; yearly: number; above: boolean }
+  /** The same job across a market's industries or regions. */
+  | { kind: "spread"; of: "industries" | "regions"; ratio: number; low: Row; high: Row; points: number[]; salary: number | null }
+  /** How far apart the published percentiles are. */
+  | { kind: "percentiles"; ratio: number; low: Measure; high: Measure; points: { measure: Measure; value: number }[]; salary: number | null }
+  /** How many jobs or people the figure describes. */
+  | { kind: "crowd"; n: number; of: "employment" | "sample"; title: string }
+  /** The other market whose figure, at purchasing power, comes closest to the salary. */
+  | { kind: "closest"; market: MarketId; home: number; salaryYear: number; others: number };
+
 export function realities(c: {
-  market: MarketId;
   comparison: Comparison | null;
-  regions: Row[];
+  located: Located | null;
   industries: Row[];
+  regions: Row[];
+  /** Every market's figure for the occupation at purchasing power, home currency, a year. */
   world: Elsewhere[];
+  market: MarketId;
   salaryYear: number | null;
-}): string[] {
-  const out: string[] = [];
-  const currency = marketInfo(c.market).currency;
+}): Fact[] {
+  const out: Fact[] = [];
   const gap = c.comparison;
   if (gap && Math.abs(gap.yearly) >= 0.01) {
-    const months = Math.abs(gap.yearly) / (gap.salary * (gap.per === "month" ? 1 : 1 / 12));
-    out.push(
-      `The annual difference is ${money(Math.abs(gap.yearly), currency)} before deductions${months >= 0.1 ? `, about ${Number(months.toFixed(1)).toLocaleString("en-US")} months of your current pay` : ""}.`,
-    );
-    if (gap.raise > 0) {
-      const after = gap.difference - gap.salary * 0.1;
-      out.push(
-        Math.abs(after) < 0.005
-          ? "A 10% raise would close the gap to the nearest cent."
-          : `A 10% raise would put you ${pct(Math.abs(after) / gap.benchmark)} ${after > 0 ? "below" : "above"} this figure.`,
-      );
-    }
+    const monthly = gap.salary * (gap.per === "month" ? 1 : 1 / 12);
+    out.push({ kind: "months", months: Math.abs(gap.yearly) / monthly, yearly: Math.abs(gap.yearly), above: gap.difference < 0 });
   }
-  for (const [name, rows] of [
+  for (const [of, rows] of [
     ["industries", c.industries],
     ["regions", c.regions],
   ] as const) {
     const ratio = spread(rows);
     if (ratio && ratio >= 1.05)
-      out.push(`Across ${rows.length} published ${name} in ${marketInfo(c.market).inName}, the highest figure is ${times(ratio)} the lowest.`);
+      out.push({ kind: "spread", of, ratio, high: rows[0], low: rows[rows.length - 1], points: rows.map((r) => r.value), salary: gap?.salary ?? null });
   }
-  const v = gap?.values;
-  if (v?.p10 && v.p90) out.push(`The published 90th percentile is ${times(v.p90 / v.p10)} the 10th for this occupation.`);
+  const v = gap?.values ?? c.located?.record.values;
+  if (v) {
+    const points = ORDER.filter((m) => v[m] !== undefined).map((measure) => ({ measure, value: v[measure]! }));
+    const low = points[0];
+    const high = points[points.length - 1];
+    if (points.length >= 2 && low.value > 0 && (low.measure === "p10" || low.measure === "p25") && (high.measure === "p90" || high.measure === "p75"))
+      out.push({ kind: "percentiles", ratio: high.value / low.value, low: low.measure, high: high.measure, points, salary: gap?.salary ?? null });
+  }
+  const count = c.located?.record.count;
+  if (count && count.n > 0) out.push({ kind: "crowd", n: count.n, of: count.of, title: c.located!.record.code.title });
   const salary = c.salaryYear;
   const others = c.world.filter((w) => w.market !== c.market);
   if (salary && others.length > 1) {
     const closest = others.reduce((a, b) => (Math.abs(a.home - salary) <= Math.abs(b.home - salary) ? a : b));
-    out.push(
-      `Of ${others.length} other markets, ${marketInfo(closest.market).name} comes closest to your pay after adjusting for national price levels. Pay definitions vary.`,
-    );
+    out.push({ kind: "closest", market: closest.market, home: closest.home, salaryYear: salary, others: others.length });
   }
   return out;
 }

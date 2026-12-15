@@ -104,3 +104,32 @@ health, software developers in computer programming); the page says so, and
 occupations without one are shown by industry only. The next OWS (2026 data)
 should be out around late 2027: read the new "SE CV" and statistical-table
 workbooks the same way and update `ph-ows-2024.json` (renamed for its year).
+
+## Source review, December 2026
+
+Every source was checked against its publisher on 2026-12-15; none has a newer
+edition than the files here. psa.gov.ph, bls.gov and ilostat.ilo.org refuse
+automated requests, so those were checked through official APIs (BLS), the
+publisher's own release calendars and search snippets, and should be confirmed
+by a person in a browser when the next edition is due.
+
+| Market | Edition kept | Next expected (from the release cycle) |
+|---|---|---|
+| PH | OWS 2024 (31 Aug 2024), released 2025-11-25 | OWS 2026, around late 2027. OWS is still its own survey, collected alongside ISLE; averages only. |
+| US | OEWS May 2025, released 2026-05-15 | May 2026 estimates, spring 2027 |
+| GB | ASHE 2026 provisional, 2026-10-22 | 2026 revised + 2027 provisional, autumn 2027 |
+| AU | EEH May 2025, 2026-01-23 | May 2027 survey, early 2028 (biennial) |
+| CA | Job Bank 2026 wages, 2026-11-18 | 2027 wages, around November 2027 |
+| JP | 令和7年 wage structure survey, 2026-03-24 | 令和8年, around March 2027 |
+| SG | MOM OWS June 2025, 2026-06-30 | June 2026 tables, mid-2027 |
+| Rates | World Bank WDI to 2025 (updated 2026-11-11) | 2026 values in a 2027 WDI update |
+
+Considered and not used: ILOSTAT publishes earnings by occupation only by ISCO
+major group (one digit), too coarse to stand for a job. No source here
+publishes pay by seniority, so the page never shows one. Australia's ABS
+publishes medians only for the eight broad occupation groups, so its unit
+groups stay averages. A newer figure is not preferred over a more comparable
+one, and no two surveys are ever averaged together.
+
+The page shows a survey's reference period (`period`), never the day it was
+read (`retrieved`): a 2024 survey downloaded today is still a 2024 survey.
