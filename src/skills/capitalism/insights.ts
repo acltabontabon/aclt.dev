@@ -65,7 +65,26 @@ export interface Reality {
   note?: string;
   see?: See;
   weight: number;
+  /** What the figure looks like, when it has a shape: drawn beside the words by Realities.tsx. */
+  picture?: Picture;
 }
+
+/**
+ * A reality's picture, as data. Each kind is a different shape on purpose:
+ * the working year as a grid of weekdays, a month's working days as a strip,
+ * the week as its days' hours, waking hours as a ring, ₱100 as a hundred
+ * pesos, and two amounts side by side.
+ */
+export type Picture =
+  | { type: "year"; taken: number; days: number; perWeek: number }
+  | { type: "month"; taken: number; of: number }
+  | { type: "week"; hours: number; perDay: number; days: number }
+  | { type: "waking"; share: number }
+  | { type: "hundred"; kept: number }
+  | { type: "versus"; was: number; now: number; wasLabel: string; nowLabel: string }
+  | { type: "stairs"; rates: number[]; at: number; effective: number }
+  | { type: "sacks"; kilos: number }
+  | { type: "meetings"; weeks: number; hours: number };
 
 const calendarDays = (c: Context) => isLeapYear(Number(c.today.slice(0, 4))) ? 366 : 365;
 
@@ -134,6 +153,7 @@ const MAKERS: Make[] = [
       note: `PSA consumer price index, ${shortPeriod(g.from)} against ${shortPeriod(g.to)}; both salaries are yours`,
       see: "inflation",
       weight: 96,
+      picture: { type: "versus", was: g.oldInToday, now: g.now, wasLabel: `${shortPeriod(g.from)} pay, in today's prices`, nowLabel: "your pay now" },
     };
   },
 
@@ -152,6 +172,7 @@ const MAKERS: Make[] = [
       note: "both salaries through the same payslip",
       see: "raise",
       weight: 95,
+      picture: { type: "hundred", kept: Math.round(r.kept * 100) },
     };
   },
 
@@ -222,12 +243,13 @@ const MAKERS: Make[] = [
       kind: "date",
       figure: date,
       unit: "your tax freedom day",
-      text: `If everything you earned from January 1 went straight to income tax until the year's tax was paid, you'd be done on ${date}: the first ${count(days, 1)} working days of the year.`,
+      text: `Everything you earn from January 1 to ${date} goes to the year's income tax: the first ${count(days, 1)} working days.`,
       quip: joke(["After that you work for yourself. Minus everything else.", "The BIR eats first. You get the leftovers.", "Every year, a few weeks of your life are a donation you didn't choose."]),
       basis: "calculated",
       note: `the year's estimated tax, ${pesoSay(c.year.taxDue)}, over a day's gross pay, extra months included · ${c.week.days === 6 ? "Sundays" : "weekends"} skipped, holidays counted`,
       see: "year",
       weight: 90,
+      picture: { type: "year", taken: days, days: workdaysPerYear(c.week), perWeek: c.week.days },
     };
   },
 
@@ -242,12 +264,13 @@ const MAKERS: Make[] = [
       kind: "figure",
       figure: count(days, 1),
       unit: "working days a month, worked for the deductions",
-      text: `Tax, SSS, PhilHealth and Pag-IBIG take ${pesoSay(taken)} a month, ${share(taken / c.slip.gross)} of your gross. That's the pay for ${count(days, 1)} of your ${count(perMonth, 2)} working days.`,
+      text: `Tax, SSS, PhilHealth and Pag-IBIG take ${pesoSay(taken)} a month, ${share(taken / c.slip.gross)} of your gross: the pay for ${count(days, 1)} of ${count(perMonth, 2)} working days.`,
       quip: joke(["A significant portion of your existence has been allocated elsewhere.", "Government-Sponsored Subtraction: now billed monthly.", "You have several employers. Only one of them sends a payslip."]),
       basis: "calculated",
       note: `${workdaysPerYear(c.week)} working days a year, ÷ 12`,
       see: "receipt",
       weight: 85,
+      picture: { type: "month", taken: days, of: perMonth },
     };
   },
 
@@ -266,12 +289,13 @@ const MAKERS: Make[] = [
       kind: "date",
       figure: whole === 0 ? until : `${WEEKDAY[whole].slice(0, 3)} ${until}`,
       unit: whole === 0 ? "on Monday, when you start working for yourself" : `on ${WEEKDAY[whole]}, when you start working for yourself`,
-      text: `Every week, the deductions take ${count(hours, 1)} working hours of pay. Worked in one go, that's ${said}, all of it for them.`,
+      text: `The deductions take ${count(hours, 1)} working hours of pay a week. Worked first: ${said}.`,
       quip: joke(["Mondays were already like this. Now it's documented.", "The rest of the week is yours. Mostly.", "Monday morning: a public service."]),
       basis: "calculated",
       note: `a ${c.week.days}-day week of ${c.week.hours} hours from 9:00, no lunch counted`,
       see: "time",
       weight: 82,
+      picture: { type: "week", hours, perDay: c.week.hours, days: c.week.days },
     };
   },
 
@@ -290,6 +314,7 @@ const MAKERS: Make[] = [
       note: `${workdaysPerYear(c.week)} working days of ${c.week.hours} hours`,
       see: "time",
       weight: 80,
+      picture: { type: "waking", share: hours / (16 * calendarDays(c)) },
     };
   },
 
@@ -307,6 +332,7 @@ const MAKERS: Make[] = [
       note: `your ${c.slip ? "salary's" : "take-home's"} hourly rate × 52`,
       see: "time",
       weight: 75,
+      picture: { type: "meetings", weeks: 52, hours: Math.round(hours / 52) },
     };
   },
 
@@ -445,6 +471,12 @@ const MAKERS: Make[] = [
       note: "the BIR monthly withholding table; NIRC Sec. 24(A)(2) as amended by RA 10963",
       see: "raise",
       weight: 50,
+      picture: {
+        type: "stairs",
+        rates: c.rules.tax.monthly.map((b) => b.rate),
+        at: c.rules.tax.monthly.reduce((found, b, i) => (c.slip!.taxable >= b.over ? i : found), 0),
+        effective: c.slip.tax / c.slip.gross,
+      },
     };
   },
 
@@ -574,6 +606,7 @@ const MAKERS: Make[] = [
       note: "PSA retail prices of cereals",
       see: "year",
       weight: 35,
+      picture: { type: "sacks", kilos },
     };
   },
 

@@ -601,6 +601,60 @@
   gap: 0.45rem;
 }
 
+/* a reality's figure as a shape */
+.art {
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  overflow: visible;
+  &[data-square] {
+    max-width: 7.5rem;
+  }
+  &[data-wide] {
+    max-width: 12rem;
+  }
+  & text {
+    fill: var(--fg-3);
+    font-family: inherit;
+    font-size: 5.5px;
+  }
+}
+.artFree {
+  fill: color-mix(in srgb, var(--fg-3) 55%, transparent);
+}
+.artTaken {
+  fill: var(--terra);
+}
+.artKept {
+  fill: var(--sage);
+}
+.artRing {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 5;
+  stroke-dasharray: 0.6 1.6;
+}
+.artArc {
+  fill: none;
+  stroke: var(--terra);
+  stroke-width: 5;
+}
+.artLine {
+  stroke: var(--fg-2);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+}
+.artSack {
+  fill: var(--sand);
+  opacity: 0.85;
+}
+.art .artYou {
+  fill: var(--terra);
+}
+.art .artBig {
+  fill: var(--fg);
+  font-size: 11px;
+}
 .realityText {
   max-width: 62ch;
   color: var(--fg);

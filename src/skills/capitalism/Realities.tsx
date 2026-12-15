@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { type Reality, type See } from "./insights";
+import { RealityArt } from "./RealityArt";
 import { LENSES } from "./words";
 import c from "./capitalism.module.css";
 
@@ -56,6 +57,7 @@ export function Realities({ list, n, see }: { list: Reality[]; n: number; see: (
               {r.unit && <span className={c.realityUnit}>{r.unit}</span>}
             </p>
             <div className={c.realityBody}>
+              {r.picture && <RealityArt picture={r.picture} />}
               <p className={c.realityText}>{r.text}</p>
               {r.rows && (
                 <ul className={c.realityList}>

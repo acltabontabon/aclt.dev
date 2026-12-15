@@ -189,6 +189,19 @@ describe("unsolicited realities", () => {
     expect(realities(ctx(20_000)).some((r) => r.id === "tax-freedom")).toBe(false);
   });
 
+  it("draws a reality only from the numbers its words already say", () => {
+    const all = realities(ctx(45_000));
+    const pic = (id: string) => all.find((r) => r.id === id)?.picture;
+    const year = pic("tax-freedom");
+    expect(year?.type === "year" && year.taken).toBeCloseTo(19.24, 1);
+    const stairs = pic("marginal");
+    expect(stairs?.type === "stairs" && stairs.rates[stairs.at]).toBe(0.2);
+    const month = pic("subtraction");
+    expect(month?.type === "month" && month.taken > 0 && month.taken < month.of).toBe(true);
+    const types = all.flatMap((r) => (r.picture ? [r.picture.type] : []));
+    expect(new Set(types).size).toBe(types.length);
+  });
+
   it("puts a salary under the minimum first, and never alongside 'above it'", () => {
     const low = realities(ctx(12_000));
     expect(low[0].id).toBe("below-minimum");
