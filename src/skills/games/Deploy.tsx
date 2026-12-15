@@ -4,6 +4,7 @@ import { Cmd, Next, P } from "@/terminal/present";
 import { Bar, Button, Flavor, Stats, Toolbar } from "../ui";
 import { apply, clock, destination, FIRST, METER_LABEL, METER_MAX, SCENES, START, type Meter, type Meters } from "./friday";
 import k from "../skills.module.css";
+import { Postmortem } from "./Postmortem";
 import g from "./games.module.css";
 
 const FLAVOR = [
@@ -24,6 +25,8 @@ interface Step {
   label: string;
   result: string;
   at: string;
+  /** The meters once this choice landed. */
+  after: Meters;
 }
 
 function untilWeekend(time: number): string {
@@ -76,7 +79,7 @@ export default function DeployView() {
     const choice = scene.choices[index];
     if (!choice) return;
     const next = apply(meters, choice.effects);
-    setLog((l) => [...l, { scene: sceneId, label: choice.label, result: choice.result, at: clock(meters.time) }]);
+    setLog((l) => [...l, { scene: sceneId, label: choice.label, result: choice.result, at: clock(meters.time), after: next }]);
     setMeters(next);
     setSceneId(destination(choice, next));
     area.current?.focus({ preventScroll: true });
@@ -137,7 +140,8 @@ export default function DeployView() {
         {ending ? (
           <section className={g.ending} data-tone={ending.tone} aria-label="Ending">
             <p className={k.banner}>{ending.banner}</p>
-            <Stats rows={ending.rows.map(([a, b]) => [a, b] as const)} />
+            <Postmortem history={[START, ...log.map((s) => s.after)]} at={log.map((s) => s.at)} />
+            {depth >= 1 && <Stats rows={ending.rows.map(([a, b]) => [a, b] as const)} />}
             {ending.lines.map((line) => (
               <p key={line}>{line}</p>
             ))}

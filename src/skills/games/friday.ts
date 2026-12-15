@@ -491,3 +491,23 @@ export function clock(time: number): string {
   const m = ((minutes % 60) + 60) % 60;
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
+
+/** One meter's trace on the post-incident graph: points from 0 (floor) to 1 (its max), one per step. */
+export interface Trace {
+  meter: Meter;
+  points: { x: number; y: number }[];
+}
+
+/**
+ * The run as a monitoring graph: each meter after each decision, the start
+ * first, as shares of its maximum (time below zero is past the weekend and
+ * stays on the floor). x runs from 0 to 1 across the decisions.
+ */
+export function traces(history: readonly Meters[]): Trace[] {
+  const meters: Meter[] = ["stability", "morale", "confidence", "time"];
+  const last = Math.max(1, history.length - 1);
+  return meters.map((meter) => ({
+    meter,
+    points: history.map((m, i) => ({ x: i / last, y: Math.max(0, Math.min(1, m[meter] / METER_MAX[meter])) })),
+  }));
+}

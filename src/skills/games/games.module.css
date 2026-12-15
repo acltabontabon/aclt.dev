@@ -155,3 +155,69 @@
     border-left-color: var(--terra);
   }
 }
+
+/* the ending's post-incident graph */
+.postmortem {
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+  & figcaption {
+    color: var(--fg-3);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  & svg {
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    overflow: visible;
+    font-family: inherit;
+  }
+  & text {
+    fill: var(--fg-3);
+    font-size: 6px;
+  }
+}
+.grid {
+  stroke: var(--line);
+  stroke-width: 0.5;
+  stroke-dasharray: 1 2;
+}
+.deployMark {
+  stroke: var(--fg-3);
+  stroke-width: 0.5;
+  opacity: 0.6;
+}
+.trace {
+  & polyline {
+    fill: none;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  &[data-meter="stability"] {
+    --c: var(--terra);
+  }
+  &[data-meter="morale"] {
+    --c: var(--sage);
+  }
+  &[data-meter="confidence"] {
+    --c: var(--sand);
+  }
+  &[data-meter="time"] {
+    --c: var(--fg-2);
+  }
+  &[data-meter="time"] polyline {
+    stroke-dasharray: 3 2;
+  }
+  & polyline {
+    stroke: var(--c);
+  }
+  & circle {
+    fill: var(--c);
+  }
+  & text {
+    fill: var(--c);
+  }
+}

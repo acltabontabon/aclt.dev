@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apply, clock, destination, FIRST, SCENES, START, targets, type Meters } from "./friday";
+import { apply, clock, destination, FIRST, SCENES, START, targets, traces, type Meters } from "./friday";
 
 interface Path {
   scenes: string[];
@@ -94,5 +94,18 @@ describe("Friday Deployment Simulator", () => {
     expect(clock(85)).toBe("4:35 PM");
     expect(clock(0)).toBe("6:00 PM");
     expect(clock(-370)).toBe("12:10 AM");
+  });
+});
+
+describe("the post-incident graph", () => {
+  it("traces every meter from the start across each decision, on the floor past the weekend", () => {
+    const after = { ...START, stability: 10, time: -30 };
+    const t = traces([START, after]);
+    expect(t.map((x) => x.meter)).toEqual(["stability", "morale", "confidence", "time"]);
+    expect(t[0].points).toEqual([
+      { x: 0, y: 0.5 },
+      { x: 1, y: 1 },
+    ]);
+    expect(t[3].points[1].y).toBe(0);
   });
 });
