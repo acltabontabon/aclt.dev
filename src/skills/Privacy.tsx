@@ -116,6 +116,7 @@ function Inventory() {
         <p className={s.empty}><span aria-hidden="true">∅</span> No saved entries in local storage.</p>
       ) : (
         <>
+          <Drawer items={items.map((i) => ({ key: i.key, label: i.info?.label ?? "Legacy entry", bytes: i.bytes }))} />
           <ul>
             {items.map(({ key, info, bytes }) => (
               <li key={key} className={s.row}>
@@ -244,5 +245,40 @@ export default function PrivacyView() {
         <Cmd chip to="/coping">coping mechanisms</Cmd>
       </Next>
     </div>
+  );
+}
+
+/**
+ * What's stored, as a card-catalogue drawer: a compartment per entry, as wide
+ * as its bytes, so where the space goes is plain. Labels only where they fit.
+ */
+function Drawer({ items }: { items: { key: string; label: string; bytes: number }[] }) {
+  const total = items.reduce((sum, i) => sum + i.bytes, 0) || 1;
+  const W = 300;
+  const min = 3;
+  const widths = items.map((i) => Math.max(min, (i.bytes / total) * (W - 4)));
+  const scale = (W - 4) / widths.reduce((a, b) => a + b, 0);
+  let x = 2;
+  return (
+    <svg className={s.drawer} viewBox={`0 0 ${W} 44`} aria-hidden="true">
+      <rect className={s.drawerFront} x="0.5" y="0.5" width={W - 1} height="34" rx="2" />
+      {items.map((i, n) => {
+        const w = widths[n] * scale;
+        const at = x;
+        x += w;
+        return (
+          <g key={i.key}>
+            <rect className={s.drawerCell} x={at} y="3" width={Math.max(1, w - 1.5)} height="29" />
+            <rect className={s.drawerCard} x={at + 1.5} y={3 + 29 * 0.25} width={Math.max(0, w - 4.5)} height={29 * 0.75 - 1.5} />
+            {w > i.label.length * 3.4 + 6 && (
+              <text x={at + w / 2} y="21" textAnchor="middle">
+                {i.label}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      <rect className={s.drawerPull} x={W / 2 - 14} y="36" width="28" height="5" rx="2.5" />
+    </svg>
   );
 }

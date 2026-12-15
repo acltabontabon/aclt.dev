@@ -309,3 +309,32 @@
     flex-direction: column;
   }
 }
+
+/* what's stored, as a drawer of compartments */
+.drawer {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  margin: 0.6rem 0 0.8rem;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-2);
+    font-size: 6px;
+  }
+}
+.drawerFront {
+  fill: none;
+  stroke: var(--fg-3);
+}
+.drawerCell {
+  fill: color-mix(in srgb, var(--fg-3) 10%, transparent);
+  stroke: var(--hair);
+  stroke-width: 0.6;
+}
+.drawerCard {
+  fill: color-mix(in srgb, var(--sand) 22%, transparent);
+}
+.drawerPull {
+  fill: var(--fg-3);
+}
