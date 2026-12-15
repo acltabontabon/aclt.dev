@@ -1,58 +1,117 @@
-# aclt.dev
+<div align="center">
 
-**after hours**: a terminal-inspired corner of the internet. Useful things, questionable experiments, contraband and entirely unnecessary distractions.
+<a href="https://aclt.dev"><img src="public/images/social.png" alt="aclt.dev, after hours" width="720"></a>
 
-The whole site is a terminal. A fictional agent, CrisGPT, answers commands and plain-language questions from the site's own content. There is no model and no backend: answers are looked up by hand-written rules, every page is prerendered to HTML at build time, and everything that runs, runs in your browser.
+**Useful things. Questionable experiments.**
 
-- [`/contraband`](https://aclt.dev/contraband/): free, open-source software, with its releases and changelogs read from GitHub.
-- [`/coping`](https://aclt.dev/coping/): coping mechanisms. Utilities that run in the browser: leave planning, a focus timer, a [daily work journal](https://aclt.dev/dsm/), a JSON workbench, a regex tester, time zones, a payday countdown, a Philippine salary check, a rubber duck, greetings, a decision machine, and emergency numbers for the Philippines.
-- [`/about`](https://aclt.dev/about/): the human responsible.
+[aclt.dev](https://aclt.dev) · [/contraband](https://aclt.dev/contraband/) · [/coping](https://aclt.dev/coping/) · [/about](https://aclt.dev/about/)
 
-Type `/help` once you're there. Some things are only found by typing.
+</div>
 
-React 19 renders each public URL to static HTML. Vite bundles each tool separately, and the browser History API lets Back and Forward revisit the transcript without storing prompts in the URL or browser history.
+---
 
-## Development
+## What this is
 
-Node 26 or later.
+This repository is **aclt.dev**, a corner of the internet that opens after the day job closes. It keeps three things in one place:
 
-```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run check      # content, typecheck, lint, tests
-npm run build      # prerendered site in dist/
-npm run preview    # serve dist/
-npm run e2e        # visitor journeys against dist/ (Playwright; E2E_ALL=1 adds Firefox, iPhone, Android)
+- **Contraband**: free, open-source software I've made, with its releases and changelogs.
+- **Coping mechanisms**: small tools for working life that run entirely in your browser.
+- **The person responsible**, on `/about`, with the public record to back it up.
+
+It isn't a portfolio, and there's no menu. The whole site is a terminal.
+
+## How it works
+
+Open [aclt.dev](https://aclt.dev) and type a command, or just ask:
+
+```text
+/coping                            see every tool
+/escape                            plan your leave
+When is the next long weekend?     plain words work too
+Convert Manila time to London.
+/help                              everything else
 ```
 
-`npm run content` turns `content/` into the JSON the app imports (`dev` and `build` run it for you; the dev server doesn't watch `content/`). Set `GITHUB_SNAPSHOT=off` to build without asking GitHub for releases.
+The answers come from **CrisGPT**, a fictional agent. It isn't a language model: it looks things up from the site's own content using hand-written rules, so it never guesses or makes anything up. There's no backend either. Every page is plain HTML, and everything that runs, runs on your device.
 
-## Layout
+Beside the prompt you can pick who's talking and how much they say:
 
-```
-content/          what /contraband offers (one Markdown file of frontmatter each) and profile.yml
-scripts/          build-time Node: content, GitHub snapshot, sitemap, art and data generators
-src/terminal/     the shell: command registry, resolver, views, flavour text, the bowl
-src/skills/       the coping mechanisms, one folder each, logic tested apart from views
-src/github/       release facts: validation, snapshot, browser refresh
-src/content/      the generated contraband list, typed
-public/           static files, served as is
-```
+| Personality | | Effort | |
+| --- | --- | --- | --- |
+| **CrisGPT** | balanced, dry | **Instant** | just the answer |
+| **CrisGPT-Architect** | structured, decision records | **Al dente** | the answer, and why |
+| **CrisGPT-Unhinged** | same facts, less restraint | **Slow-cooked** | and the fine print |
 
-A command is an entry in `src/terminal/registry.ts`; a coping mechanism is an entry in `src/skills/catalog.ts` plus its folder. `CLAUDE.md` has the details and the rules each part keeps.
+Neither one changes a fact or a result. Some things are only found by typing.
+
+## Contraband
+
+Free and open source. The name is the joke; the software isn't. [Browse it all →](https://aclt.dev/contraband/)
+
+| | What it does |
+| --- | --- |
+| [**Draft Canvas**](https://aclt.dev/contraband/draft-canvas/) | An architecture whiteboard fast enough for a live meeting. |
+| [**Habi**](https://aclt.dev/contraband/habi/) | Finds the AI agent skills that fit your repo, and says why. |
+| [**Scuttle**](https://aclt.dev/contraband/scuttle/) | Finds what your computer left lying around, and why. |
+| [**Isalin**](https://aclt.dev/contraband/isalin/) | Annotate a Spring method, get its result translated. |
+| [**Katha**](https://aclt.dev/contraband/katha/) | Turns your GitHub and GitLab activity into chapters. |
+| [**Muni**](https://aclt.dev/contraband/muni/) | Sprint retros that start from notes kept during the sprint. |
+| [**Vortex**](https://aclt.dev/contraband/vortex/) | Turns a vague load requirement into a k6 run and a verdict. |
+| [**Launchpad**](https://aclt.dev/contraband/launchpad/) | Prepares a repo's context before an AI coding agent arrives. |
+| [**OpenWealth Spring Boot Starter**](https://aclt.dev/contraband/openwealth-spring-boot-starter/) | Calls OpenWealth APIs from Spring Boot, minus the plumbing. |
+
+Versions and release notes come straight from each project's GitHub releases, so the site never claims one that doesn't exist.
+
+## Coping mechanisms
+
+One purpose, one tool, one command. Nothing to install, no account, nothing sent anywhere. [See them all →](https://aclt.dev/coping/)
+
+**Life outside production**
+
+| Command | | |
+| --- | --- | --- |
+| [`/escape`](https://aclt.dev/escape/) | Strategic Disappearance Plan | Plan your leave to work fewer days, legally. |
+| [`/focus`](https://aclt.dev/focus/) | Productivity, Allegedly | Focus timer. Results not guaranteed. |
+| [`/payday`](https://aclt.dev/payday/) | Financial Respawn | Countdown to payday, and brief solvency. |
+| [`/capitalism`](https://aclt.dev/capitalism/) | The Cost of Existing | Financial literacy, against your will. |
+| [`/underpaid`](https://aclt.dev/underpaid/) | The Loyalty Tax | Discover the cost of being a team player. |
+| [`/meanwhile`](https://aclt.dev/meanwhile/) | Meanwhile, Elsewhere | Time zones, and a meeting time nobody hates. |
+
+**Engineering survival**
+
+| Command | | |
+| --- | --- | --- |
+| [`/dsm`](https://aclt.dev/dsm/) | Proof of Employment | Remember what you did before someone asks. |
+| [`/json`](https://aclt.dev/json/) | JSON Rehabilitation Center | Format, validate and diff that JSON mess. |
+| [`/regex`](https://aclt.dev/regex/) | Summon the Regex Demon | Test a regex before it ruins your weekend. |
+| [`/duck`](https://aclt.dev/duck/) | Rubber Duck Therapy | Explain the bug to a duck. It listens. |
+
+**Human things**
+
+| Command | | |
+| --- | --- | --- |
+| [`/greet`](https://aclt.dev/greet/) | Human Connection Protocol | Feelings, delivered as a link. |
+| [`/decide`](https://aclt.dev/decide/) | Delegated Accountability | Let chance decide, then blame it. |
+| [`/sos`](https://aclt.dev/sos/) | No Joke | Emergency and help numbers for the Philippines. |
+
+The jokes are in the names. The numbers aren't: salaries, taxes and holidays come from official, cited sources, and `/sos` has no jokes at all.
 
 ## Privacy
 
-The tools process inputs in the browser. [`/privacy`](https://aclt.dev/privacy/) lists and clears this site's `act.*` entries without displaying their values. It has a separate control for the offline emergency directory. The `/dsm` journal uses IndexedDB separately. Export, restore and delete it from Journal data in `/dsm`. The `/clear` command resets the in-memory transcript. Greeting links carry their message in the fragment and can persist in browser history.
+Everything you type into a tool stays in your browser. Nothing is tracked, and nothing you paste, write or calculate is sent anywhere.
 
-GitHub Pages serves the site. Project views may refresh public release data from the GitHub API without credentials or a referrer. The emergency directory loads a shared map bundle so the requested filename doesn't identify the visitor's area.
+- **What's kept on your device**: your preferences, your timer history, and a few things you explicitly choose to remember (a salary, a saved place). [`/privacy`](https://aclt.dev/privacy/) lists every one of them and clears them in one go, without showing their values.
+- **The `/dsm` journal** lives in your browser's own database, separately. Back it up, restore it or erase it from *Journal data* at the foot of `/dsm`.
+- **Greeting links** carry the whole message inside the link itself, so it may stay in browser history.
+- **What the browser does fetch** from outside this site: public release data from GitHub (no cookies, no referrer), and in `/escape` only, a weather forecast once you pick a destination and the LRT-1 and LRT-2 notices if you ask for them. Nothing else.
+- `/clear` wipes the conversation.
 
-The production build adds a Content Security Policy before the first resource and hashes the inline startup script. The policy allows local scripts, styles, fonts and workers, inline style attributes for layout, and connections to this site, the GitHub API, and the specific Open-Meteo forecast and LRT-1 and LRT-2 notice endpoints used by `/escape`. To block other sites from framing these pages, set `Content-Security-Policy: frame-ancestors 'none'` as an HTTP response header at the serving edge. HTML meta policies cannot enforce that directive.
+## Where it lives
 
-Run `npm audit` with registry access to check the locked dependency tree. The separate dependency audit workflow checks weekly and on dependency changes.
+[aclt.dev](https://aclt.dev), served by GitHub Pages. Questions, corrections, or a number on `/sos` that's wrong: [open an issue](https://github.com/acltabontabon/aclt.dev/issues).
 
-## Deployment
+<div align="center">
 
-Pushes to `master` run the checks, build, run the end-to-end journeys against the build, keep the previous builds' files for 72 hours (so pages opened before a deploy can still open every tool), and deploy to GitHub Pages (`.github/workflows/deploy.yml`), and a daily run keeps the release snapshot fresh. DNS for aclt.dev is on Cloudflare, pointing at GitHub Pages; the old domain redirects there.
+<sub>Made after hours, by an Asian man who codes to eat noodles. 🍜</sub>
 
-Two weekly jobs open an issue when the holiday proclamations or the sources behind `/sos` may have changed. They never change the data themselves.
+</div>
