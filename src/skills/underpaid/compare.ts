@@ -307,6 +307,23 @@ export function spread(rows: Row[]): number | null {
   return lo > 0 ? hi / lo : null;
 }
 
+/**
+ * A salary among a market's industries or regions (sorted highest first):
+ * how many of them publish a figure above it, and the two ends. `more` is
+ * null without a salary.
+ */
+export function among<T extends { value: number }>(rows: T[], amount: number | null): { of: number; more: number | null; best: T; worst: T } | null {
+  if (rows.length < 2) return null;
+  return { of: rows.length, more: amount === null ? null : rows.filter((r) => r.value > amount).length, best: rows[0], worst: rows[rows.length - 1] };
+}
+
+/** Which remark an `among` calls for. */
+export function amongMood(a: { of: number; more: number | null }): "unknown" | "none" | "most" | "some" {
+  if (a.more === null) return "unknown";
+  if (a.more === 0) return "none";
+  return a.more / a.of >= 0.5 ? "most" : "some";
+}
+
 // --- the salary someone types ------------------------------------------------
 
 /** A year of the salary, from what was typed and how often it's paid. */

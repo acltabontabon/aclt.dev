@@ -1,10 +1,10 @@
 import { useId, type CSSProperties } from "react";
-import { delta } from "./compare";
+import { among, amongMood, delta } from "./compare";
 import { marketInfo, type MarketId } from "./data";
-import { cash, short } from "./format";
+import { cash, short, times } from "./format";
 import type { Reference } from "./instrument";
 import type { Period } from "./state";
-import { MEASURE_WORD, titles } from "./words";
+import { MEASURE_WORD, pick, RANKS, titles } from "./words";
 import u from "./underpaid.module.css";
 
 interface Props {
@@ -30,20 +30,50 @@ export function Ranks({ rows, target, section, market, occupation, per, amount, 
   const max = Math.max(...rows.map((r) => r.value), amount ?? 0) * 1.04;
   const at = (n: number) => (n / max) * 100 + "%";
   const lowest = rows[rows.length - 1];
+  const standing = among(rows, amount);
+  const one = section === "industries" ? "industry" : "region";
+  const many = section;
+  const you = hypothetical ? "your what-if" : "you";
   return (
     <section aria-labelledby={id} className={u.explore}>
       <header className={u.exploreHead}>
         <h2 id={id}>{titles[section]}</h2>
+        {standing && (
+          <>
+            <p className={u.factLead} aria-live="polite" data-tone={standing.more === null ? undefined : standing.more === 0 ? 1 : -1}>
+              {standing.more === null ? (
+                <>
+                  The best-paying {one} pays this job <strong>{times(standing.best.value / standing.worst.value)}</strong> what the worst does.
+                </>
+              ) : standing.more === 0 ? (
+                <>
+                  <strong>None</strong> of the {standing.of} published {many} in {inName} pay this job more than {you}.
+                </>
+              ) : (
+                <>
+                  <strong>
+                    {standing.more} of {standing.of}
+                  </strong>{" "}
+                  published {many} in {inName} pay this job more than {you}.
+                </>
+              )}
+            </p>
+            <p>
+              Best: {standing.best.name}, {cash(standing.best.value, currency)} a {per}
+              {amount !== null && standing.best.value > amount && `, ${cash(standing.best.value - amount, currency)} more than ${you}`}. Lowest: {standing.worst.name},{" "}
+              {cash(standing.worst.value, currency)}
+              {amount !== null && standing.worst.value < amount && `, ${cash(amount - standing.worst.value, currency)} less`}.
+            </p>
+            <p className={u.remark}>{pick(RANKS[section][amongMood(standing)], occupation + market + section)}</p>
+          </>
+        )}
         <p>
           {section === "industries" ? (
             <>
-              {occupation}s don’t only work for companies in their own line. {rows.length} {rows.length === 1 ? "industry publishes" : "industries publish"} a
-              figure in {inName}: choose your employer’s to compare with it.
+              {occupation}s don’t only work for companies in their own line. Choose your employer’s industry to compare with it.
             </>
           ) : (
-            <>
-              {rows.length} published {rows.length === 1 ? "region" : "regions"} in {inName}. Choose one to compare with it.
-            </>
+            <>Choose a region to compare with it.</>
           )}
         </p>
       </header>

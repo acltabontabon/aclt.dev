@@ -1146,6 +1146,16 @@
   & .remark {
     margin-top: 0;
   }
+  & .factLead {
+    margin: 0.5rem 0 0;
+    max-width: 52ch;
+    color: var(--fg);
+    font-size: 1.2rem;
+  }
+  & .factLead strong {
+    color: var(--tone, var(--brass));
+    font-weight: 560;
+  }
 }
 .board {
   display: grid;

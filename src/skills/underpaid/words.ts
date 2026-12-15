@@ -187,6 +187,41 @@ export const FACT_LINES = {
   },
 } as const;
 
+/**
+ * Under the industries and regions: one remark, chosen by how many of them
+ * publish more than the salary (`amongMood`). About the situation only.
+ */
+export const RANKS = {
+  industries: {
+    most: [
+      "Loyalty to an industry: a hobby with a monthly fee.",
+      "The job is the same. The overlord’s budget is not.",
+      "Most of the economy would pay this job more. It has not called.",
+      "Your skills are portable. Your payslip, apparently, is not.",
+    ],
+    some: [
+      "Mid-table. The industry equivalent of a participation medal.",
+      "Not the worst overlord for this job. Not the best. Very on-brand.",
+      "Statistically fine. Emotionally, a Tuesday.",
+    ],
+    none: [
+      "Every industry here would be a pay cut. You found the overlord with the budget.",
+      "The rest of the economy is, respectfully, below you.",
+    ],
+    unknown: [
+      "The job description is identical. The pay is a matter of opinion.",
+      "Same work. The industry decides how much it was worth.",
+      "Pick an industry. Any industry. The spread is the punchline.",
+    ],
+  },
+  regions: {
+    most: ["Geography: the raise nobody puts in the job ad.", "The postcode is doing the negotiating.", "Your address appears to be underperforming."],
+    some: ["Mid-table geography.", "Your postcode is doing an adequate job."],
+    none: ["Every other region would be a pay cut. The map is on your side.", "Geography is on your side. Rent may disagree."],
+    unknown: ["Same job. Different postcode. Different number.", "The map has opinions about this job."],
+  },
+} as const;
+
 /** FNV-1a: a stable choice from a seed. */
 export function pick<T>(list: readonly T[], seed: string): T {
   let h = 2166136261;

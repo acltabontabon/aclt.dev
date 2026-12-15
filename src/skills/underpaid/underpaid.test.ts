@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { international, simulate } from "./instrument";
 import { MARKETS as SCHEMA_MARKETS, problems } from "../../../scripts/underpaid/schema.mjs";
 import { OFFERED, readArgs } from "./args";
-import { between, central, compare, convert, convertPer, elsewhere, evidence, rank, rateIn, recordsFor, spread, type Elsewhere, type Located, type Row } from "./compare";
+import { among, amongMood, between, central, compare, convert, convertPer, elsewhere, evidence, rank, rateIn, recordsFor, spread, type Elsewhere, type Located, type Row } from "./compare";
 import { MARKETS, type MarketData, type Rates, type SalaryRecord, type Source } from "./data";
 import { compact } from "./compact";
 import { DATA, RATES } from "./data-files";
@@ -286,6 +286,18 @@ describe("realities", () => {
     });
     expect(f.find((x) => x.kind === "abroad")).toMatchObject({ market: "US", years: 8, ppp: 3 });
     expect(f.find((x) => x.kind === "countries")).toMatchObject({ more: 2, of: 3, closest: { market: "SG" } });
+  });
+});
+
+describe("a salary among industries or regions", () => {
+  const rows = [{ value: 60 }, { value: 50 }, { value: 40 }, { value: 30 }];
+  it("counts the published figures above it and picks the remark that fits", () => {
+    expect(among(rows, 45)).toMatchObject({ of: 4, more: 2, best: { value: 60 }, worst: { value: 30 } });
+    expect(amongMood(among(rows, 45)!)).toBe("most");
+    expect(amongMood(among(rows, 55)!)).toBe("some");
+    expect(amongMood(among(rows, 60)!)).toBe("none");
+    expect(amongMood(among(rows, null)!)).toBe("unknown");
+    expect(among([{ value: 1 }], 1)).toBeNull();
   });
 });
 
