@@ -108,19 +108,35 @@ export const REMARKS = {
 
 export type Moment = keyof typeof REMARKS;
 
-/** Lines for the comparison between countries, one per occupation. */
-export const WORLD = [
-  "Same occupation. Different spawn point.",
-  "Geography has entered the compensation discussion.",
-  "Your passport has requested a performance review.",
-  "Capitalism, geographically distributed.",
-];
-
-/** When purchasing power changes the picture. */
-export const PRICES = {
-  narrower: ["Rent has entered the chat.", "The exchange rate was telling a particularly optimistic story.", "Unfortunately, numbers also have to pay rent."],
-  wider: ["Prices made it worse. Of course they did."],
-};
+/**
+ * Around the world: one remark, chosen by the lens and by how many other
+ * countries publish more for the job than the salary (`amongMood`). About
+ * the situation only.
+ */
+export const WORLD = {
+  fx: {
+    most: [
+      "Same job. Different spawn point.",
+      "Your passport has requested a performance review.",
+      "Converted at the official rate. The pain is unofficial.",
+      "Capitalism, geographically distributed.",
+    ],
+    some: ["Mid-table, internationally. Your passport is doing an adequate job.", "Not the worst spawn point. Not the best."],
+    none: ["Converted, the rest of the world is a pay cut. Enjoy it before prices weigh in.", "Every border crossing, a pay cut. On paper."],
+    unknown: ["Same occupation. Different spawn point.", "Geography has entered the compensation discussion.", "Capitalism, geographically distributed."],
+  },
+  ppp: {
+    most: [
+      "Even after prices, the map is unkind.",
+      "Rent has entered the chat. It didn’t help much.",
+      "Adjusted for prices: the one discount that didn’t apply to you.",
+      "Prices made it worse. Of course they did.",
+    ],
+    some: ["Prices did most of the heavy lifting here.", "Rent has entered the chat.", "The exchange rate was telling a particularly optimistic story."],
+    none: ["Even adjusted for prices, the map is on your side.", "Purchasing power: finally, a ranking you win."],
+    unknown: ["Unfortunately, numbers also have to pay rent.", "Same job, priced in local reality."],
+  },
+} as const;
 
 /** For a benchmark older than a year and a half. */
 export const STALE = [

@@ -1,13 +1,13 @@
 import { useId, useState, type CSSProperties } from "react";
 import { shift } from "./atlas";
-import { central, convertPer, delta, type Elsewhere, type Lens } from "./compare";
+import { among, amongMood, central, convertPer, delta, type Elsewhere, type Lens } from "./compare";
 import { marketInfo, type MarketId } from "./data";
 import { cash, money, pct, periodName, short, times } from "./format";
 import type { Reference } from "./instrument";
 import { useWidth } from "./useWidth";
 import { stack } from "./ruler-core";
 import type { Period } from "./state";
-import { MEASURE_WORD, PRICES, WORLD, pick, scopeOf, titles } from "./words";
+import { lensPhrase, MEASURE_WORD, WORLD, pick, scopeOf, titles } from "./words";
 import u from "./underpaid.module.css";
 
 const ORDINAL = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
@@ -64,14 +64,51 @@ export function World({
     4,
   );
   const story = shift(fxRaw, pppRaw, market);
-  const narrower = story && story.ppp < story.fx * 0.8;
-  const wider = story && story.ppp > story.fx * 1.25;
   const homeName = marketInfo(market).name;
+  const others = rows.filter((r) => r.market !== market);
+  const standing = amount === null ? among(rows, null) : among(others, amount);
+  const inHome = marketInfo(market).inName;
+  const homeOwn = inHome[0].toUpperCase() + inHome.slice(1) + (inHome.endsWith("s") ? "’" : "’s");
+  const named = (m: MarketId) => standing && (standing.best.market === m || standing.worst.market === m);
+  const place = rows.findIndex((r) => r.market === market) + 1;
+  const rateYear = others[0]?.world?.rateYear;
+  const how = rateYear ? lensPhrase(lens, rateYear) : lens === "fx" ? "converted" : "at purchasing power";
+  const you = hypothetical ? "your what-if" : "you’re paid";
+  const them = hypothetical ? "your what-if" : "you";
   return (
     <section aria-labelledby={id} className={u.explore}>
       <header className={u.exploreHead}>
         <h2 id={id}>{titles.world}</h2>
-        <p className={u.remark}>{pick(WORLD, occupation + market)}</p>
+        {standing && (
+          <>
+            <p className={u.factLead} aria-live="polite" data-tone={standing.more === null ? undefined : standing.more === 0 ? 1 : -1}>
+              {standing.more === null ? (
+                <>
+                  This job’s published figure in the best-paid country is <strong>{times(standing.best.value / standing.worst.value)}</strong> the lowest, {how}.
+                </>
+              ) : standing.more === 0 ? (
+                <>
+                  <strong>None</strong> of the {standing.of} other countries publish more for this job than {you}, {how}.
+                </>
+              ) : (
+                <>
+                  <strong>
+                    {standing.more} of {standing.of}
+                  </strong>{" "}
+                  other countries publish more for this job than {you}, {how}.
+                </>
+              )}
+            </p>
+            <p>
+              Highest: {standing.best.name}, {cash(standing.best.value, currency)} a {per}
+              {amount !== null && standing.best.value > amount && `, ${cash(standing.best.value - amount, currency)} more than ${them}`}. Lowest: {standing.worst.name},{" "}
+              {cash(standing.worst.value, currency)}
+              {amount !== null && standing.worst.value < amount && `, ${cash(amount - standing.worst.value, currency)} less`}.
+              {place > 0 && !named(market) && ` ${homeOwn} own figure ranks ${ORDINAL[place] ?? place + "th"} of ${rows.length}.`}
+            </p>
+            <p className={u.remark}>{pick(WORLD[lens][amongMood(standing)], occupation + market + lens)}</p>
+          </>
+        )}
       </header>
       <div className={u.lens} role="group" aria-label="How to compare currencies">
         <button aria-pressed={lens === "fx"} onClick={() => setLens("fx")}>
@@ -91,7 +128,6 @@ export function World({
             : story.largest && Math.abs(story.largest.factor - 1) >= 0.05
               ? `${marketInfo(story.largest.market).name} moves most: ${pct(Math.abs(1 - story.largest.factor))} ${story.largest.factor < 1 ? "lower" : "higher"} at purchasing power, in ${currency}. `
               : ""}
-          {(narrower || wider) && <em>{pick(narrower ? PRICES.narrower : PRICES.wider, occupation + market + "ppp")}</em>}
         </p>
       )}
       <div ref={ref} className={u.spectrum} style={{ "--lanes": Math.max(1, ...tags.map((t) => t.row + 1)) } as CSSProperties} aria-hidden="true">
