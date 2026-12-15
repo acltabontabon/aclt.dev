@@ -1419,3 +1419,40 @@ button.ticket:hover {
     cursor: pointer;
   }
 }
+
+/* the days a briefing covers */
+.covers {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  margin-bottom: 0.2rem;
+  overflow: visible;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-3);
+    font-size: 6px;
+  }
+}
+.coversLine {
+  stroke: var(--hair);
+  stroke-width: 0.6;
+  stroke-dasharray: 0 2.4;
+  stroke-linecap: round;
+}
+.coversOn {
+  fill: var(--bg);
+  stroke: var(--sage);
+  stroke-width: 1.2;
+}
+.coversOff {
+  fill: var(--fg-3);
+}
+.covers .coversToday {
+  fill: var(--fg);
+  font-size: 11px;
+}
+.covers .coversGap {
+  fill: var(--fg-3);
+  font-size: 9px;
+}

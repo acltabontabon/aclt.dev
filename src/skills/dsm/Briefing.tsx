@@ -4,6 +4,7 @@ import { shortDate } from "../lib/days";
 import { arrange, briefText, reorder, unword, type Edits, type Group } from "./journal";
 import { Grow } from "./Note";
 import { BRIEF_EMPTY, BRIEF_QUIET } from "./words";
+import { Covers } from "./Covers";
 import s from "./journal.module.css";
 
 /**
@@ -28,10 +29,11 @@ export function Briefing({ groups, edits, setEdits, covered, today, empty, onFix
   const changed = edits.off.length > 0 || Object.keys(edits.order).length > 0 || Object.keys(edits.words).length > 0;
   const span = covered.length
     ? <>Covers {covered.map((day, i) => <span key={day}>{i ? (i === covered.length - 1 ? " and " : ", ") : ""}<b>{shortDate(day, true)}</b></span>)}{covered.length ? " and today." : ""}
-      {today - covered[covered.length - 1] > 4 && <> The last day on record was {today - covered[covered.length - 1]} days ago.</>}</>
+      {today - covered[covered.length - 1] > 4 && <span className="visually-hidden"> The last day on record was {today - covered[covered.length - 1]} days ago.</span>}</>
     : <>Covers <b>today</b>. There’s nothing earlier on record.</>;
 
   if (!groups.length) return <div className={s.brief}>
+    {!empty && <Covers covered={covered} today={today} />}
     <p className={s.cover}>{empty ? BRIEF_EMPTY : <>{span} {BRIEF_QUIET}</>}</p>
     <p className={s.sendTools}><button type="button" onClick={onBack}>← back to the journal</button></p>
   </div>;
@@ -45,6 +47,7 @@ export function Briefing({ groups, edits, setEdits, covered, today, empty, onFix
         <button type="button" onClick={onBack}>← back to the journal</button>
       </p>
     </div>
+    <Covers covered={covered} today={today} />
     <p className={s.cover}>{span}</p>
     {shaped.map(group => <section key={group.key} className={s.group}>
       <h3>{group.title}{group.note && !/\d/.test(group.title) && <span>{group.note}</span>}</h3>
