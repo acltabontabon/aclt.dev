@@ -53,6 +53,14 @@ describe("regex: matching", () => {
     expect(collect("a", "g", "aaaaa", 5).truncated).toBe(false);
   });
 
+  it("bounds the total capture data even for overlapping lookaheads", () => {
+    const result = collect("(?=(.*))", "g", "a".repeat(10_000));
+    expect(result.truncated).toBe(true);
+    expect(result.matches.length).toBeGreaterThan(0);
+    expect(result.matches.reduce((total, m) => total + m.groups[0]!.length, 0)).toBeLessThanOrEqual(1_000_000);
+    expect(collect("()".repeat(100), "g", "a".repeat(300)).truncated).toBe(true);
+  });
+
   it("finds group names past escapes and classes", () => {
     expect(groupNames("\\((a)[(](?:b)(?<n>c)(?=d)(?<!e)")).toEqual([undefined, "n"]);
   });
@@ -78,6 +86,11 @@ describe("regex: explanation", () => {
     expect(meaning("\\k<x>")[0]).toMatch(/group "x"/);
     expect(meaning("x{2,}")[1]).toMatch(/2 or more/);
     expect(meaning("(?!x)")[0]).toMatch(/not followed/);
+  });
+
+  it("ends empty classes and counts named captures alongside numbered ones", () => {
+    expect(tokens("[^]+[]")).toEqual(["[^]", "+", "[]"]);
+    expect(explain("(?<id>ab)(?:cd)(?=e)(e)").map((t) => t.meaning)).toContain("start of capture group 2");
   });
 
   it("nests group contents one level deeper", () => {

@@ -9,7 +9,7 @@ export const MAX_FRAGMENT = 6000;
 
 /** Whether a URL fragment looks like a greeting at all (cheap, synchronous). */
 export function looksLikeGreeting(fragment: string): boolean {
-  return /^#?\d+z?\.[A-Za-z0-9_-]{8,}$/.test(fragment) && fragment.length <= MAX_FRAGMENT + 1;
+  return fragment.length <= MAX_FRAGMENT + Number(fragment.startsWith("#")) && /^#?\d+z?\.[A-Za-z0-9_-]{8,}$/.test(fragment);
 }
 
 /**

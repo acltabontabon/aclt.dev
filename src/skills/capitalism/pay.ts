@@ -128,7 +128,7 @@ export interface Workweek {
 
 export const DEFAULT_WEEK: Workweek = { days: 5, hours: 8 };
 
-/** DOLE's factors for monthly-paid employees: 261 working days a year on a five-day week, 313 on six. */
+/** Estimated scheduled days before holidays, using 365 days less 52 or 104 rest days. */
 export function workdaysPerYear(week: Workweek): number {
   return week.days === 6 ? 313 : 261;
 }

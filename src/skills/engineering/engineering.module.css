@@ -180,7 +180,8 @@
 
 .token {
   display: grid;
-  grid-template-columns: minmax(6ch, max-content) minmax(0, 1fr);
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 0 2ch;
 
   & code {

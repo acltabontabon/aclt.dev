@@ -102,7 +102,8 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
 
   const name = input.to.trim() || "you";
   const what = input.custom.trim() || "this";
-  const fill = (text: string) => text.replace(/\{to\}/g, name).replace(/\{what\}/g, what).replace(/\{WHAT\}/g, what.toUpperCase());
+  // Insert a name or occasion once, literally, even if it contains $& or {what}.
+  const fill = (text: string) => text.replace(/\{(to|what|WHAT)\}/g, (_, key) => key === "to" ? name : key === "what" ? what : what.toUpperCase());
 
   /** One sentence from a list: suitable, unused in this greeting, and fresh if possible. */
   const pick = (lines: readonly Line[]): string => {

@@ -162,7 +162,7 @@ describe("payslip", () => {
     }
   });
 
-  it("divides by DOLE's working-day factors", () => {
+  it("divides by the estimated scheduled days", () => {
     expect(workdaysPerYear({ days: 5, hours: 8 })).toBe(261);
     expect(workdaysPerYear({ days: 6, hours: 8 })).toBe(313);
     const r = ratesOf(26_100, { days: 5, hours: 8 });

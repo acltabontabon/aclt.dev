@@ -183,11 +183,12 @@
 }
 @container (max-width: 39rem) {
   .header {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) min(24cqi, 5rem);
     padding-bottom: 0.8rem;
+    & p { grid-column: 1 / -1; }
     & p:last-of-type { font-size: 0.82rem; }
   }
-  .ink { position: absolute; width: min(24cqi, 5rem); right: 0; top: -0.55rem; grid-area: auto; }
+  .ink { grid-row: 1; }
   .title { font-size: clamp(1.25rem, 7.35cqi, 2.1rem); }
   .row {
     grid-template-columns: 1.6ch 1fr auto;

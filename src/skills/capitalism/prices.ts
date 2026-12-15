@@ -3,8 +3,8 @@ export const RICE = {
   amount: 55.61,
   source: {
     label: "PSA, retail prices of cereals (OpenSTAT 0042M4ARN01): well-milled rice, Philippines, November 2026",
-    url: "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2M/2018NEW/0042M4ARN01.px",
+    url: "https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2M__2018NEW/0042M4ARN01.px/",
     period: "November 2026",
-    read: "2026-12-14",
+    read: "2026-12-15",
   },
 };

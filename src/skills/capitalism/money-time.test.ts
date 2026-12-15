@@ -15,6 +15,8 @@ describe("the CPI dataset", () => {
     expect(CPI.latest).toBe("2026-11");
     expect(cpiAt("2018")).toBe(100);
     expect(cpiAt("2026-11")).toBe(138.5);
+    // PSA release 2026-390, table A.
+    expect((lastYear()!.rise * 100).toFixed(1)).toBe("7.4");
     expect(cpiAt("2016-11")).toBe(93.4);
     expect(cpiAt("2025")).toBe(128.192);
     // no month is missing between the first and the latest
@@ -155,6 +157,8 @@ describe("minimum wages", () => {
     const ii = region("ii")!;
     expect(rateOn(ii, "2026-12-14").daily).toBe(500);
     expect(rateOn(ii, "2026-12-16").daily).toBe(530);
+    expect(rateOn(ii, "2027-04-30").daily).toBe(530);
+    expect(rateOn(ii, "2027-05-01").daily).toBe(540);
     expect(nextRate(ii, "2026-12-14")!.daily).toBe(530);
     expect(rateOn(region("i")!, "2026-12-14").daily).toBe(545);
     expect(rateOn(region("ncr")!, "2026-12-14").daily).toBe(755);
@@ -233,6 +237,14 @@ describe("unsolicited realities", () => {
     const extras = realities(ctx(45_000, { year: fifteen })).find((r) => r.id === "extra")!;
     expect(extras.figure).toBe("₱126,000");
     expect(extras.text).toMatch(/the rest/);
+  });
+
+  it("keeps a bonus distinct from a 13th month and links to the figures used", () => {
+    const year = computeYear({ year: 2026, basic: 45_000, week: DEFAULT_WEEK, months: 12, otherBenefits: 5000 }, R);
+    const bonus = realities(ctx(45_000, { year, raise: compare(45_000, 40_000, R) })).find((r) => r.id === "extra")!;
+    expect(bonus.text).not.toContain("13th");
+    expect(bonus.see).toBe("year");
+    expect(bonus.figure).toBe("₱5,000");
   });
 
   it("prices rice from the PSA, and says so", () => {

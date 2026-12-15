@@ -24,6 +24,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   min-width: 0;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 
@@ -430,13 +431,15 @@
 
 .dimensionLabel {
   position: absolute;
+  width: max-content;
+  max-width: 100%;
   padding: 0 0.6em;
   background: var(--bg);
   color: var(--fg-2);
   font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   line-height: 1;
-  white-space: nowrap;
+  text-align: center;
   transform: translate(-50%, -50%);
 
   &[data-part] {
@@ -526,17 +529,22 @@
   flex-wrap: wrap;
   gap: 0.3rem 1rem;
   align-items: baseline;
-  white-space: nowrap;
+
+  & .kicker {
+    text-wrap: balance;
+  }
 }
 
 .realitiesCount {
+  white-space: nowrap;
   color: var(--fg-3);
   font-size: var(--fs-xs);
 }
 
 .realitiesNav {
   display: flex;
-  gap: 1.2rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
   margin-left: auto;
   font-size: var(--fs-s);
 }
@@ -547,11 +555,13 @@
   gap: 1rem 2.5rem;
 }
 
+/* Let each article wrap independently, including when two share the row. */
 .reality {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
-  gap: 0.4rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.5rem;
   align-items: start;
+  align-content: start;
   margin: 0;
   animation: arrive 0.35s var(--ease) both;
 
@@ -560,23 +570,21 @@
   }
 }
 
-@container (max-width: 40rem) {
-  .reality {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .realityFigure {
+  flex: 3 1 15rem;
+  min-width: 0;
+  container-type: inline-size;
   display: grid;
   gap: 0.2rem;
 }
 
 .realityBig {
   color: var(--sand);
-  font-size: clamp(1.9rem, 5.2cqi, 3rem);
+  /* Fit a full month and day. Longer amounts scale with their digit count. */
+  font-size: clamp(1.25rem, 155cqi / max(12, var(--chars)), 3rem);
   font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .realityUnit {
@@ -587,6 +595,8 @@
 }
 
 .realityBody {
+  flex: 5 1 23.5rem;
+  min-width: 0;
   display: grid;
   gap: 0.45rem;
 }
@@ -668,21 +678,21 @@
   border-bottom: 1px solid var(--rule);
 }
 
-@container (max-width: 52rem) {
+@container (max-width: 58rem) {
   .index {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 /* on a phone the index is a line of words, wrapping; the summaries step aside */
-@container (max-width: 34rem) {
+@container (max-width: 37rem) {
   .index {
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.1rem;
   }
 
-  .indexItem {
+  .index .indexItem {
     display: block;
     padding: 0.45rem 0;
 
@@ -745,7 +755,7 @@
 }
 
 .indexName {
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .indexValue {
@@ -761,6 +771,7 @@
 }
 
 .panel {
+  scroll-margin-top: 1rem;
   display: grid;
   gap: 1.1rem;
   min-width: 0;
@@ -802,7 +813,8 @@
 }
 
 .leadPair {
-  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
 
   & strong {
     color: var(--fg);
@@ -892,14 +904,19 @@
 
 .slipLines {
   display: grid;
-  gap: 0.15rem;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 0.15rem 0.6rem;
   margin: 0;
+
+  &[data-month] {
+    grid-template-columns: minmax(0, 1fr) repeat(3, max-content);
+  }
 }
 
 .slipLine {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 11ch 6ch 6.5ch;
-  gap: 0 0.6rem;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: baseline;
   color: var(--fg-2);
 
@@ -940,20 +957,22 @@
       color: var(--kept);
     }
   }
-
-  /* the year's two-column lines */
-  .slipLines[data-year] > & {
-    grid-template-columns: minmax(0, 1fr) 13ch;
-  }
 }
 
 @container (max-width: 30rem) {
-  .slipLine {
-    grid-template-columns: minmax(0, 1fr) 10.5ch 5.5ch;
+  .slipLines[data-month] {
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
 
     & dd:nth-of-type(3) {
       display: none;
     }
+  }
+}
+
+@container (max-width: 23rem) {
+  .slipLines {
+    column-gap: 0.4rem;
+    font-size: var(--fs-s);
   }
 }
 
@@ -963,6 +982,7 @@
 }
 
 .slipRule {
+  grid-column: 1 / -1;
   height: 0;
   margin: 0.2rem 0;
   border-top: 3px double var(--hair);
@@ -1083,6 +1103,7 @@
 }
 
 .dialFace {
+  container-type: inline-size;
   position: absolute;
   top: 58%;
   left: 50%;
@@ -1095,10 +1116,14 @@
 
 .dialTime {
   color: var(--kept);
-  font-size: clamp(1.6rem, 5cqi, 2.2rem);
+  font-size: min(19cqi, 2.2rem);
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1;
+}
+
+.dialTime[data-amount] {
+  font-size: min(15cqi, 2.2rem);
 }
 
 .dialSays {
@@ -1586,8 +1611,8 @@
 
 .figures {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, max-content));
-  gap: 0.6rem 3rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem 1.5rem;
   margin: 0;
 
   & div {
@@ -1609,9 +1634,10 @@
   }
 }
 
-@container (max-width: 36rem) {
+@container (max-width: 52rem) {
   .figures {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.6rem;
   }
 }
 
@@ -1774,6 +1800,47 @@
   }
 }
 
+/* Keep each source beside its rule in reading order on small screens. */
+@container (max-width: 46rem) {
+  .ruleTable {
+    & table, & tbody {
+      display: block;
+      min-width: 0;
+    }
+
+    & thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    & tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.35rem 1ch;
+      padding: 0.8rem 0;
+    }
+
+    & th[scope="row"], & td {
+      padding: 0;
+      white-space: normal;
+    }
+
+    & td:nth-child(3) {
+      grid-area: 1 / 2;
+      max-width: 16ch;
+      white-space: normal;
+      text-align: right;
+    }
+
+    & td:nth-child(2), & td:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
 /* --- privacy ------------------------------------------------------------- */
 
 .foot {
@@ -1825,7 +1892,6 @@
 
 @container (max-width: 32rem) {
   .termsRest { white-space: normal; }
-  .partFigure, .realityBig, .figures dd { overflow-wrap: anywhere; }
   .amount[data-size="large"] { font-size: min(10cqi, 2rem); }
 }
 

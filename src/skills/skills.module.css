@@ -183,7 +183,9 @@ textarea.input {
   color: var(--fg-2);
   font-size: var(--fs-s);
   line-height: 1.6;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   transition: border-color 0.15s, color 0.15s, background-color 0.15s;
 
   &:hover:not(:disabled) {

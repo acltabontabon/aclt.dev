@@ -1,7 +1,10 @@
 {
  "series": "Consumer Price Index for All Income Households, all items, Philippines (2018=100)",
  "publisher": "Philippine Statistics Authority",
- "sources": [ { "label": "PSA OpenSTAT table 0012M4ACP22: CPI by commodity group, January 2018 to November 2026", "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2M/PI/CPI/2018NEW/0012M4ACP22.px", "read": "2026-12-14" }, { "label": "PSA OpenSTAT table 0012M4ACP28: back-cast CPI on the 2018 base, 1994 to 2017", "url": "https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2M/PI/CPI/2018NEW/0012M4ACP28.px", "read": "2026-12-14" }
+ "sources": [
+  { "label": "PSA inflation report, November 2026", "url": "https://psa.gov.ph/content/summary-inflation-report-consumer-price-index-2018100-november-2026", "read": "2026-12-15" },
+  { "label": "PSA OpenSTAT table 0012M4ACP22: CPI by commodity group, January 2018 to November 2026", "url": "https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2M__PI__CPI__2018NEW/0012M4ACP22.px/", "read": "2026-12-15" },
+  { "label": "PSA OpenSTAT table 0012M4ACP28: back-cast CPI on the 2018 base, 1994 to 2017", "url": "https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2M__PI__CPI__2018NEW/0012M4ACP28.px/", "read": "2026-12-15" }
  ],
  "notes": "Monthly values to one decimal as published (back-cast months rounded to one decimal here). Annual values are OpenSTAT averages of the months. 2010 to 2017 are PSA back-cast figures on the 2018 base.",
  "latest": "2026-11",

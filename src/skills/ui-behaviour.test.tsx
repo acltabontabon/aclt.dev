@@ -10,6 +10,7 @@ import { Note } from "./duck/Writing";
 import DeployView from "./games/Deploy";
 import { write } from "./lib/storage";
 import PrivacyView from "./Privacy";
+import Capitalism from "./capitalism/View";
 import { useCopy } from "./sos/copy";
 import { Choice, Modes } from "./ui";
 
@@ -252,5 +253,45 @@ describe("editing in place", () => {
     await act(async () => written().click());
     press(host.querySelector("textarea")!, { key: "Escape" });
     expect(document.activeElement).toBe(written());
+  });
+});
+
+describe("salary results", () => {
+  it.each([0, 3])("keeps long dates and figures separate from their explanations at depth %i", async (depth) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-15T02:00:00Z"));
+    await mount(block(<Capitalism command="capitalism" args={[]} />, depth));
+    const field = host.querySelector<HTMLInputElement>('input[aria-label="Monthly basic salary, gross"]')!;
+    const enter = (value: string) => act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, value);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    enter("98500");
+    const section = host.querySelector('section[aria-label="Unsolicited financial realities"]')!;
+    const next = section.querySelectorAll("header button")[1] as HTMLButtonElement;
+    const first = section.textContent;
+    expect(section.querySelectorAll("article")).toHaveLength(depth ? 2 : 1);
+    const figures: string[] = [];
+    do {
+      for (const article of section.querySelectorAll("article")) {
+        const figure = article.querySelector<HTMLElement>("p > span")!;
+        figures.push(figure.textContent);
+        expect(figure.style.getPropertyValue("--chars")).toBe(String(figure.textContent.length));
+        expect(figure.parentElement?.nextElementSibling?.textContent).toBeTruthy();
+      }
+      act(() => next.click());
+    } while (section.textContent !== first && figures.length < 100);
+    expect(section.textContent).toBe(first);
+    expect(figures).toContain("February 24");
+    expect(localStorage.getItem("act.capitalism")).toBeNull();
+
+    enter("1000m");
+    expect(host.querySelector('[aria-label="Your salary"]')?.hasAttribute("data-long")).toBe(true);
+    expect(host.querySelector("dl[data-month]")?.textContent).toContain("₱1,000,000,000.00");
+    for (const tab of host.querySelectorAll<HTMLButtonElement>('[role="tab"]')) {
+      act(() => tab.click());
+      expect(host.querySelector('[role="tabpanel"]')?.getAttribute("aria-labelledby")).toBe(tab.id);
+    }
+    expect(host.querySelector('[role="tabpanel"]')?.textContent).toContain("Secs. 5 and 9");
   });
 });

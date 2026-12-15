@@ -116,6 +116,10 @@ export interface MatchResult {
 }
 
 const MATCH_LIMIT = 1000;
+// A match count alone cannot bound the worker message or the table it renders.
+// Captures inside lookaheads can repeat the entire input at each position.
+const MAX_CAPTURE_CELLS = 20_000;
+const MAX_CAPTURE_CHARS = 1_000_000;
 
 export function collect(pattern: string, flags: string, text: string, limit = MATCH_LIMIT): MatchResult {
   const re = new RegExp(pattern, flags);
@@ -123,10 +127,19 @@ export function collect(pattern: string, flags: string, text: string, limit = MA
   const unicode = re.unicode || flags.includes("v");
   const matches: Match[] = [];
   let truncated = false;
+  let remainingChars = MAX_CAPTURE_CHARS;
+  let remainingCells = MAX_CAPTURE_CELLS;
   re.lastIndex = 0;
   for (;;) {
     const m = re.exec(text);
     if (!m) break;
+    remainingCells -= m.length - 1;
+    for (let i = 1; i < m.length; i++) remainingChars -= m[i]?.length ?? 0;
+    if (remainingCells < 0 || remainingChars < 0) {
+      if (!matches.length) throw new RangeError("Too much captured text. Use fewer groups or a shorter test string.");
+      truncated = true;
+      break;
+    }
     const match: Match = { index: m.index, end: m.index + m[0].length, text: m[0], groups: m.slice(1) };
     if (m.groups) match.named = { ...m.groups };
     const withIndices = m as RegExpExecArray & { indices?: ([number, number] | undefined)[] };
@@ -252,6 +265,7 @@ function describeClass(body: string): string {
 export function explain(pattern: string, flags = ""): Token[] {
   const out: Token[] = [];
   let depth = 0;
+  let captures = 0;
   let i = 0;
   const push = (token: string, meaning: string, d = depth) => out.push({ token, meaning, depth: d });
   while (i < pattern.length) {
@@ -288,7 +302,6 @@ export function explain(pattern: string, flags = ""): Token[] {
     if (ch === "[") {
       let j = i + 1;
       if (pattern[j] === "^") j++;
-      if (pattern[j] === "]") j++; // a leading ] is literal
       for (; j < pattern.length && pattern[j] !== "]"; j++) if (pattern[j] === "\\") j++;
       const body = pattern.slice(i + 1, j);
       push(pattern.slice(i, j + 1), describeClass(body));
@@ -297,6 +310,7 @@ export function explain(pattern: string, flags = ""): Token[] {
     }
     if (ch === "(") {
       const rest = pattern.slice(i);
+      if (pattern[i + 1] !== "?" || (pattern[i + 2] === "<" && !["=", "!"].includes(pattern[i + 3]))) captures++;
       const kinds: [RegExp, (m: RegExpExecArray) => string][] = [
         [/^\(\?<([A-Za-z_$][\w$]*)>/, (m) => `start of capture group "${m[1]}"`],
         [/^\(\?:/, () => "start of a group that doesn't capture"],
@@ -305,7 +319,7 @@ export function explain(pattern: string, flags = ""): Token[] {
         [/^\(\?<=/, () => "lookbehind: preceded by…"],
         [/^\(\?<!/, () => "negative lookbehind: not preceded by…"],
         [/^\(\?[ims-]+:/, () => "a group with its own flags"],
-        [/^\(/, () => `start of capture group ${out.filter((t) => /^\((?!\?)|^\(\?<[A-Za-z_$]/.test(t.token)).length + 1}`],
+        [/^\(/, () => `start of capture group ${captures}`],
       ];
       for (const [re, say] of kinds) {
         const m = re.exec(rest);

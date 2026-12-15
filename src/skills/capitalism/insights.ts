@@ -225,7 +225,7 @@ const MAKERS: Make[] = [
       text: `If everything you earned from January 1 went straight to income tax until the year's tax was paid, you'd be done on ${date}: the first ${count(days, 1)} working days of the year.`,
       quip: joke(["After that you work for yourself. Minus everything else.", "The BIR eats first. You get the leftovers.", "Every year, a few weeks of your life are a donation you didn't choose."]),
       basis: "calculated",
-      note: `the year's estimated tax, ${pesoSay(c.year.taxDue)}, over a day's gross pay, extra months included; weekends skipped, holidays not`,
+      note: `the year's estimated tax, ${pesoSay(c.year.taxDue)}, over a day's gross pay, extra months included · ${c.week.days === 6 ? "Sundays" : "weekends"} skipped, holidays counted`,
       see: "year",
       weight: 90,
     };
@@ -331,13 +331,14 @@ const MAKERS: Make[] = [
   (c, joke) => {
     const extra =
       c.outcome?.kind === "refund"
-        ? { amount: c.outcome.difference, what: "Your estimated refund", quip: ["Congratulations. You've won your own money.", "A refund: the government returning what it borrowed, interest-free."] }
+        ? { amount: c.outcome.difference, what: "Your estimated refund", see: "year" as const, quip: ["Congratulations. You've won your own money.", "A refund: the government returning what it borrowed, interest-free."] }
         : c.raise && c.raise.annual > 0
-          ? { amount: c.raise.annual, what: "Twelve regular take-home increases,", quip: ["Not life-changing. Lunch-changing, though."] }
+          ? { amount: c.raise.annual, what: "A year of regular take-home increases", see: "raise" as const, quip: ["Not life-changing. Lunch-changing, though."] }
           : c.year && c.year.netBenefits > 0
             ? {
                 amount: c.year.netBenefits,
-                what: c.year.pay > 13 || c.year.otherBenefits > 0 ? "Your 13th month and the rest of the extras, after tax," : "Your 13th month, after tax,",
+                what: !c.year.thirteenth ? "Your extra pay after tax" : c.year.pay > 13 || c.year.otherBenefits > 0 ? "The total of your 13th month and the rest of the extras after tax" : "Your 13th month after tax",
+                see: "year" as const,
                 quip: ["The annual ritual of receiving money you already earned.", "Annual bonus to your ability to pay annual bills."],
               }
             : null;
@@ -358,7 +359,7 @@ const MAKERS: Make[] = [
       rows,
       basis: "calculated",
       note: "at your current take-home rate",
-      see: c.outcome?.kind === "refund" || !c.raise ? "year" : "raise",
+      see: extra.see,
       weight: 68,
     };
   },
@@ -479,7 +480,7 @@ const MAKERS: Make[] = [
       kind: "figure",
       figure: left === 0 ? "today" : `${left} day${left === 1 ? "" : "s"}`,
       unit: "until the 13th month is due",
-      text: "The law expects the 13th month to have been paid by December 24 at the latest. Employers may pay it earlier, or in halves.",
+      text: "Eligible rank-and-file employees must receive their 13th-month pay by December 24. Employers can pay it earlier.",
       quip: joke(["Or with an apology. The apology isn't legally sufficient.", "If it hasn't arrived, it's not late yet. Just suspenseful."]),
       basis: "official",
       note: "PD 851 and its implementing rules",

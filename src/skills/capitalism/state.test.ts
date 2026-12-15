@@ -17,6 +17,8 @@ describe("payroll inputs", () => {
     expect(error({ previousTaxable: "0", previousWithheld: "0", previousExempt: "0" })).toBeNull();
     expect(error({ previousTaxable: "0", previousWithheld: "0", previousExempt: "90000.01" })).toMatch(/exemption/);
     expect(error({ additional: "2..5" })).toBeTruthy();
+    expect(error({ withheld: "2..5" })).toBeTruthy();
+    expect(error({ withheld: "0" })).toBeNull();
   });
 
   it("rejects impossible dates, ambiguous changes and unsupported leave fractions", () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { type Reality, type See } from "./insights";
 import { LENSES } from "./words";
 import c from "./capitalism.module.css";
@@ -50,7 +50,9 @@ export function Realities({ list, n, see }: { list: Reality[]; n: number; see: (
         {shown.map((r) => (
           <article key={`${r.id}-${offset}`} className={c.reality} data-kind={r.kind}>
             <p className={c.realityFigure}>
-              <span className={c.realityBig}>{r.figure}</span>
+              <span className={c.realityBig} style={{ "--chars": r.figure.length } as CSSProperties}>
+                {r.figure}
+              </span>
               {r.unit && <span className={c.realityUnit}>{r.unit}</span>}
             </p>
             <div className={c.realityBody}>

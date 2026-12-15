@@ -105,7 +105,7 @@ const MONTHLY_2018: Bracket[] = [
   { over: 666_667, base: 200_833.33, rate: 0.35 },
 ];
 
-const TRAIN_LAW: Source = { label: "Republic Act No. 10963 (TRAIN), Sec. 5 and Sec. 7", url: "https://lawphil.net/statutes/repacts/ra2017/ra_10963_2017.html", read: "2026-12-14" };
+const TRAIN_LAW: Source = { label: "Republic Act No. 10963 (TRAIN), Secs. 5 and 9", url: "https://lawphil.net/statutes/repacts/ra2017/ra_10963_2017.html", read: "2026-12-15" };
 const RR_11_2018: Source = { label: "BIR Revenue Regulations No. 11-2018, Annex E (withholding tax tables on compensation)", url: "https://bir-cdn.bir.gov.ph/local/pdf/Annex%20E%20RR%2011-2018.pdf", read: "2026-12-14" };
 const RR_EXEMPT: Source = { label: "BIR Revenue Regulations No. 11-2018, Sec. 2.78.1(B)(11)–(13): benefits up to ₱90,000, contributions, minimum wage", url: "https://bir-cdn.bir.gov.ph/local/pdf/RR%20No.%2011-2018.pdf", read: "2026-12-14" };
 

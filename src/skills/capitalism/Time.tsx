@@ -124,7 +124,7 @@ export function Time({
                 </>
               ) : (
                 <>
-                  <span className={c.dialTime}>{peso(kept.hour, { cents: false })}</span>
+                  <span className={c.dialTime} data-amount>{peso(kept.hour, { cents: false })}</span>
                   <span className={c.dialSays}>an hour, kept</span>
                 </>
               )}
@@ -185,7 +185,7 @@ export function Time({
             </table>
           </div>
           <p className={c.small}>
-            Regular pay only: {perYear} working days a year (DOLE's factor for a {week.days}-day week).
+            Regular pay assumes {perYear} working days a year on a {week.days}-day week, before holidays.
             {withBonus !== null && <> Counting {year && year.pay !== 13 ? `all ${year.pay} months` : "the 13th month"}
                 {year && year.otherBenefits > 0 ? ", the bonuses" : ""} and the year's own tax, an hour is worth {peso(withBonus)} kept.</>}
           </p>

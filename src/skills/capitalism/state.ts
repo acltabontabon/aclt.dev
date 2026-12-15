@@ -128,7 +128,7 @@ export function annualError(i: Inputs, year: number, cap: number): string | null
   if (i.earlier.some((e) => !(Number(amountOf(e.amount)) > 0))) return "Enter each previous monthly basic or remove the unused change.";
   if (new Set(i.earlier.map((e) => e.until)).size !== i.earlier.length) return "Choose a different effective month for each salary change.";
   if (i.start && i.earlier.some((e) => e.until <= Number(i.start.slice(5, 7)))) return "Salary changes must follow your starting month.";
-  if ([i.otherBenefits, i.additional, i.previousTaxable, i.previousWithheld, i.previousExempt].some((v) => parseAmount(v).kind === "invalid"))
+  if ([i.withheld, i.otherBenefits, i.additional, i.previousTaxable, i.previousWithheld, i.previousExempt].some((v) => parseAmount(v).kind === "invalid"))
     return "Check the highlighted amounts before using the annual figures.";
   if ([i.previousTaxable, i.previousWithheld, i.previousExempt].some((v) => v.trim()) &&
       [i.previousTaxable, i.previousWithheld, i.previousExempt].some((v) => !v.trim()))

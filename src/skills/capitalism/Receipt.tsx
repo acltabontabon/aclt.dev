@@ -72,7 +72,7 @@ export function Receipt({
       <div className={c.receiptGrid}>
         <div className={c.slip}>
           <SlipHead stamp={stamp} region={region} />
-          <dl className={c.slipLines}>
+          <dl className={c.slipLines} data-month>
             <div className={c.slipLine} data-head>
               <dt>a month</dt>
               <dd>pesos</dd>
@@ -117,7 +117,7 @@ export function Receipt({
           </p>
           <div className={c.slipTear} aria-hidden="true" />
           {year && (
-            <dl className={c.slipLines} data-year>
+            <dl className={c.slipLines}>
               <div className={c.slipLine} data-head>
                 <dt>{stamp.slice(-4)}, this job</dt>
                 <dd>pesos</dd>

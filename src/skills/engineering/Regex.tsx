@@ -257,6 +257,8 @@ export default function RegexView({ args }: SkillViewProps) {
                   {!flags.includes("g") && current.result.matches.length === 1 && <span className={k.muted}> · first only, without g</span>}
                   {depth >= 2 && <span className={k.muted}> · {current.ms < 1 ? "<1" : Math.round(current.ms)} ms</span>}
                 </>
+              ) : current?.status === "error" ? (
+                <span className={k.errText}>matching stopped</span>
               ) : current?.status === "timeout" ? (
                 <span className={k.errText}>timed out</span>
               ) : (
@@ -293,7 +295,7 @@ export default function RegexView({ args }: SkillViewProps) {
         <Section label="the pattern, token by token" meta="common syntax only">
           <ul className={e.tokens}>
             {tokens.slice(0, 80).map((t, i) => (
-              <li key={i} className={e.token} style={{ paddingLeft: `${t.depth * 2}ch` }}>
+              <li key={i} className={e.token} style={{ paddingLeft: `min(${t.depth * 2}ch, 15%)` }}>
                 <code>{t.token}</code>
                 <span>{t.meaning}</span>
               </li>

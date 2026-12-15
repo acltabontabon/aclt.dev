@@ -244,9 +244,18 @@ export default function CapitalismView({ args }: SkillViewProps) {
     </div>
   );
 
+  const openLens = (next: Lens) => {
+    setLens(next);
+    window.requestAnimationFrame(() => {
+      const panel = document.getElementById(`${id}-panel`);
+      panel?.focus({ preventScroll: true });
+      panel?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    });
+  };
+
   let body: ReactNode = null;
   if (ready) {
-    if (lens === "receipt") body = <Receipt slip={slip} takeHome={takeHome!} year={year} week={week} rules={rules} stamp={stamp} region={regionName} grossGuess={grossGuess} open={setLens} />;
+    if (lens === "receipt") body = <Receipt slip={slip} takeHome={takeHome!} year={year} week={week} rules={rules} stamp={stamp} region={regionName} grossGuess={grossGuess} open={openLens} />;
     else if (lens === "time") body = <Time slip={slip} takeHome={takeHome!} year={year} week={week} dayStart={inputs.dayStart} setDayStart={(m) => set({ dayStart: m })} seed={visit} />;
     else if (lens === "year")
       body =
@@ -274,7 +283,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
         <span className={c.tagline}>{TAGLINE}</span>
       </header>
 
-      <section className={c.hero} data-long={inputs.amount.length > 8 || undefined} aria-label="Your salary">
+      <section className={c.hero} data-long={inputs.amount.length > 8 || whole.length > 8 || undefined} aria-label="Your salary">
         <div className={c.earn}>
           <span className={c.kicker} id={`${id}-earn`}>
             {inputs.mode === "gross" ? "you earn" : "you take home"}
@@ -375,16 +384,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
         </p>
       )}
 
-      {ready && (
-        <Realities
-          list={list}
-          n={depth >= 2 ? 2 : 1}
-          see={(lens) => {
-            setLens(lens);
-            window.requestAnimationFrame(() => document.getElementById(`${id}-panel`)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }));
-          }}
-        />
-      )}
+      {ready && <Realities list={list} n={depth >= 2 ? 2 : 1} see={openLens} />}
 
       {ready && (
         <section className={c.lenses} aria-label="Ways of looking at it">
@@ -414,7 +414,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
               </button>
             ))}
           </div>
-          <div className={c.panel} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${lens}`}>
+          <div className={c.panel} role="tabpanel" tabIndex={-1} id={`${id}-panel`} aria-labelledby={`${id}-tab-${lens}`}>
             <h2 className={c.lensTitle}>{LENSES[lens].title}</h2>
             {body}
           </div>
@@ -445,7 +445,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
             </button>
           )}
           {ready && (
-            <button type="button" className={c.inlineLink} onClick={() => setLens("sources")}>
+            <button type="button" className={c.inlineLink} onClick={() => openLens("sources")}>
               how this is worked out
             </button>
           )}

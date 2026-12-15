@@ -194,13 +194,13 @@ function Composition({
         </div>
       </Seascape>
       <p className={c.caption}>
-        <span className={c.capEnd} data-hidden={captionAt < 0.24 || undefined}>
+        <span className={c.capEnd}>
           {shortDate(prev.day)}
         </span>
         <span className={c.capMid} style={{ "--x": captionAt } as CSSProperties}>
           {pointedInfo ? pointedInfo.text : stage === "payday" ? "day 1, sunrise" : `day ${cycle.dayIndex} of ${length}`}
         </span>
-        <span className={c.capEnd} data-next data-hidden={captionAt > 0.76 || undefined}>
+        <span className={c.capEnd} data-next>
           {shortDate(next.day)}
         </span>
       </p>

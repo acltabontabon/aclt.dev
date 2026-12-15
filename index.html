@@ -20,7 +20,8 @@
       // A greeting link: keep the page quiet until the greeting is decoded (src/skills/greet/Stage.tsx).
       // After it opens, the payload moves out of the address into this tab's history entry (Stage.tsx).
       var gift = location.hash || (history.state && typeof history.state.gift === "string" ? "#" + history.state.gift : "");
-      if (/^\/greet\/?$/.test(location.pathname) && /^#\d+z?\.[A-Za-z0-9_-]{8,}$/.test(gift)) {
+      // Match the fragment limit in src/skills/greet/link.ts, plus the leading #.
+      if (gift.length <= 6001 && /^\/greet\/?$/.test(location.pathname) && /^#\d+z?\.[A-Za-z0-9_-]{8,}$/.test(gift)) {
         document.documentElement.dataset.transmission = "1";
         setTimeout(function () { delete document.documentElement.dataset.transmission; }, 8000);
       }

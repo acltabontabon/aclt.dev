@@ -70,7 +70,7 @@ export function Method({ rules, stale }: { rules: Rules; stale: boolean }) {
             <tr>
               <th scope="col">what</th>
               <th scope="col">the rule</th>
-              <th scope="col">in force</th>
+              <th scope="col">period</th>
               <th scope="col">source</th>
             </tr>
           </thead>
@@ -123,24 +123,29 @@ export function Method({ rules, stale }: { rules: Rules; stale: boolean }) {
               what="13th month"
               rule={
                 <>
-                  a twelfth of the basic salary earned in the year; a 14th or later month, which is company policy, counted the same way; the 13th month, the extra months and other bonuses
-                  are exempt together up to ₱{count(t.benefitsCap)}, the 13th month first
+                  Rank-and-file employees who worked at least one month are due at least 1/12 of the year’s basic pay by December 24.
+                  We estimate extra months the same way and apply the shared ₱{count(t.benefitsCap)} benefits exemption to the 13th month first.
                 </>
               }
-              since="1975"
+              since="1975 · cap from 2018"
               source={
                 <>
                   <a href="https://lawphil.net/statutes/presdecs/pd1975/pd_851_1975.html" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                     Presidential Decree No. 851
                   </a>
-                  {" · "}<a href="https://dole.gov.ph/php_assets/uploads/2026/11/LA-21-26-Guidelines-on-the-Payment-of-Thirteenth-Month-Pay-2.pdf" target="_blank" rel="noopener noreferrer">DOLE Labor Advisory 21-26</a>
-                  {" · "}<Links list={t.sources.slice(2)} />
+                  {" · "}<a href="https://dole.gov.ph/news/labor-advisory-no-21-26-guidelines-on-the-payment-of-thirteenth-month-pay/" target="_blank" rel="noopener noreferrer">DOLE Labor Advisory 21-26</a>
+                  {" · "}<Links list={[t.sources[0], ...t.sources.slice(2)]} />
                 </>
               }
             />
             <Row what="Prices" rule={<>{CPI.series}; a month against the latest month, never projected</>} since={`to ${periodLabel(CPI.latest)}`} source={<Links list={CPI.sources} />} />
-            <Row what="Minimum wages" rule={<>highest non-agricultural rate per region, compared at daily × working days a year ÷ 12</>} since="per wage order" source={<Links list={WAGES.sources} />} />
-            <Row what="Working time" rule={<>261 working days a year on a five-day week, 313 on six (DOLE's factors)</>} since="—" source="DOLE Handbook on Workers' Statutory Monetary Benefits" />
+            <Row what="Minimum wages" rule="Highest listed non-agricultural rate in each region × estimated workdays per year ÷ 12. Coverage varies." since="per wage order" source={<Links list={WAGES.sources} />} />
+            <Row
+              what="Working time"
+              rule="We estimate 261 days for a five-day week or 313 for six, before holidays. DOLE uses 365 paid days for the equivalent monthly rate of monthly-paid employees."
+              since="estimate"
+              source={<a href="https://nwpc.dole.gov.ph/wp-content/uploads/2023/08/2023-07-25-Handbook-on-Workers-Statutory-Monetary-Benefits-2023_edition.pdf#page=16" target="_blank" rel="noopener noreferrer">DOLE handbook, monthly and daily pay</a>}
+            />
             <Row
               what="Rice"
               rule={<>₱{RICE.amount} a kilo, well-milled, national average</>}

@@ -107,9 +107,8 @@ export function Offer({
               Of every extra ₱100 on paper, <strong>₱{count(raise.kept * 100)}</strong> reaches you.{" "}
               {raise.next.marginal > 0 ? (
                 <>
-                  The extra pesos are taxed at {percent(raise.next.marginal, 0)}
-                  {raise.next.marginal > raise.now.marginal ? `, the next bracket up` : ""}, the rate on the top slice; the whole gross loses {share(raise.next.tax / raise.next.gross)} to tax, up from{" "}
-                  {share(raise.now.tax / raise.now.gross)}. Only the slice above a bracket's line pays its rate.
+                  The marginal withholding rate is {percent(raise.next.marginal, 0)} on the new salary. Each rate applies only to the slice in its bracket.
+                  Tax takes {share(raise.next.tax / raise.next.gross)} of the new gross, compared with {share(raise.now.tax / raise.now.gross)} today.
                 </>
               ) : (
                 <>The new salary still sits under the first tax bracket; only the contributions notice.</>

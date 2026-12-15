@@ -66,6 +66,8 @@ describe("greeting links", () => {
     expect(validate({ ...sample, d: "2028-02-29" })?.d).toBe("2028-02-29");
     expect(validate({ ...sample, to: "" })).toBeNull();
     expect(validate({ ...sample, to: 42 })).toBeNull();
+    expect(validate({ ...sample, from: false })).toBeNull();
+    expect(validate({ ...sample, d: [] })).toBeNull();
     expect(validate({ ...sample, b: "x".repeat(2000) })).toBeNull();
     expect(validate([sample])).toBeNull();
     expect(validate(null)).toBeNull();
@@ -97,6 +99,14 @@ describe("short links (version 2)", () => {
         expect(await decode(await encode(greeting))).toEqual({ ok: true, greeting });
       }
     }
+  });
+
+  it("uses names literally and preserves them across a share link", async () => {
+    const to = "Maya $& {what}";
+    const { headline, body } = generate(EN, { occasion: "birthday", custom: "", to, tone: "witty", relation: "friend", seed: 4242 });
+    expect(body).toContain(to);
+    const greeting = { ...sample, to, h: headline, b: body };
+    expect(await decode(await encode(greeting))).toEqual({ ok: true, greeting });
   });
 
   it("keeps edits and the personal message, character for character", async () => {
@@ -133,6 +143,8 @@ describe("short links (version 2)", () => {
     expect(await decode(link([2, 0, 0, 1, 0, 5, "Maya", 999999, [""]]))).toEqual({ ok: false, error: "invalid" });
     expect(await decode(link([2, 99, 0, 1, 0, 5, "Maya", "Hi", [""]]))).toEqual({ ok: false, error: "invalid" });
     expect(await decode(link([2, 0, 0, 1, 0, 5, "Maya", "Hi", [[1.5]]]))).toEqual({ ok: false, error: "invalid" });
+    expect(await decode(link([2, 0, 0, 1, 0, 5, "x".repeat(64), 0, [6]]))).toEqual({ ok: false, error: "invalid" });
+    expect(await decode(link([2, 0, 0, 1, 0, 5, "Maya", 0, [Array(400).fill(6)]]))).toEqual({ ok: false, error: "invalid" });
     expect(await decode(link({ v: 2 }))).toEqual({ ok: false, error: "invalid" });
   });
 });

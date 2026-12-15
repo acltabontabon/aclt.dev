@@ -98,6 +98,13 @@ const isISODate = (text: string) => {
   return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text;
 };
 
+// Reject oversized substitutions before expanding any compact phrase.
+function fitsField(value: unknown, key: keyof typeof LIMITS): value is string {
+  const max = Math.floor(LIMITS[key] * 1.05);
+  // A Unicode code point occupies at most two UTF-16 code units.
+  return typeof value === "string" && value.length <= max * 2 && [...value].length <= max;
+}
+
 const KEYS = ["v", "o", "c", "to", "from", "h", "b", "m", "l", "p", "a", "d", "s"];
 
 /** Checks a decoded object against version 1. Anything unexpected is refused, not repaired. */
@@ -106,12 +113,13 @@ export function validate(raw: unknown): Greeting | null {
   const r = raw as Record<string, unknown>;
   if (Object.keys(r).some((key) => !KEYS.includes(key))) return null;
   if (r.v !== 1) return null;
+  for (const key of ["c", "from", "m", "d"]) if (Object.hasOwn(r, key) && typeof r[key] !== "string") return null;
   const str = (key: string) => (typeof r[key] === "string" ? (r[key] as string) : null);
   const fields = { o: str("o"), c: str("c") ?? "", to: str("to"), from: str("from") ?? "", h: str("h"), b: str("b"), m: str("m") ?? "", l: str("l"), p: str("p"), a: str("a"), d: str("d") ?? "" };
   if (!OCCASIONS.includes(fields.o as Occasion) || !LANGS.includes(fields.l as Lang) || !TONES.includes(fields.p as Tone) || !ARTS.includes(fields.a as ArtId)) return null;
   if (fields.to === null || fields.h === null || fields.b === null) return null;
   for (const key of ["to", "from", "c", "h", "b", "m"] as const) {
-    if ([...(fields[key] as string)].length > LIMITS[key] * 1.05) return null;
+    if (!fitsField(fields[key], key)) return null;
   }
   if (fields.d && !isISODate(fields.d)) return null;
   const seed = r.s;
@@ -199,6 +207,8 @@ type Token = number | string;
 /** A line of wording: one sentence by number, plain text, or a mix. */
 type Line = number | string | Token[];
 
+// Keep the original v2 substitution rules for links already sent. New wording
+// that differs from these phrases travels literally through tokenize().
 const fillFor = (to: string, custom: string) => {
   const name = to.trim() || "you";
   const what = custom.trim() || "this";
@@ -271,10 +281,10 @@ function unpack(raw: unknown): Greeting | null {
   const tone = index(p, TONES);
   const art = index(a, ARTS);
   if (!occasion || !lang || !tone || !art) return null;
-  if (![to, from, c, d, m].every((x) => typeof x === "string")) return null;
+  if (!fitsField(to, "to") || !fitsField(c, "c") || !fitsField(from, "from") || !fitsField(m, "m") || typeof d !== "string") return null;
   // the lines of a body at its longest are one character each: bounded by the body's own limit, not by a guess at how many a person writes
   if (!Array.isArray(b) || b.length > MAX_LINES) return null;
-  const fill = fillFor(to as string, c as string);
+  const fill = fillFor(to, c);
   let budget = 4000;
   const expand = (line: unknown): string | null => {
     const tokens = Array.isArray(line) ? line : [line];
@@ -285,13 +295,19 @@ function unpack(raw: unknown): Greeting | null {
       else if (Number.isInteger(token) && token >= 0 && token < PHRASES.length) text += fill(PHRASES[token]);
       else if (Number.isInteger(token) && token < 0 && -token - 1 < PHRASES.length) text += lowerFirst(fill(PHRASES[-token - 1]));
       else return null;
+      if (text.length > budget) return null;
     }
     budget -= text.length;
-    return budget < 0 ? null : text;
+    return text;
   };
   const headline = expand(h);
-  const lines = b.map(expand);
-  if (headline === null || lines.some((line) => line === null)) return null;
+  if (headline === null) return null;
+  const lines: string[] = [];
+  for (const line of b) {
+    const expanded = expand(line);
+    if (expanded === null) return null;
+    lines.push(expanded);
+  }
   return validate({ v: 1, o: occasion, c, to, from, h: headline, b: lines.join("\n"), m, l: lang, p: tone, a: art, d, s });
 }
 

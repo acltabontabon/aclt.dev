@@ -58,15 +58,23 @@ export function pesoSay(value: number): string {
   return peso(value, { cents: Math.abs(value) < 100 && Math.round(value) !== value });
 }
 
+// A salary edit formats dozens of figures with the same few precisions.
+const formats = new Map([[0, whole]]);
+
 /** A count in words people read at a glance: 1,234 or 2.5. */
 export function count(value: number, digits = 0): string {
-  return new Intl.NumberFormat("en-PH", { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(value);
+  let format = formats.get(digits);
+  if (!format) {
+    format = new Intl.NumberFormat("en-PH", { maximumFractionDigits: digits });
+    formats.set(digits, format);
+  }
+  return format.format(value);
 }
 
 export function percent(value: number, digits = 1): string {
   const p = value * 100;
   const d = Math.abs(p) >= 100 ? 0 : digits;
-  return `${new Intl.NumberFormat("en-PH", { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(p)}%`;
+  return `${count(p, d)}%`;
 }
 
 /** A share, always to one decimal, so a column of them lines up: 8.0%, 0.4%. */
