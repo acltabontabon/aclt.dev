@@ -3,6 +3,7 @@ import type { Analysis } from "./analyze";
 import { count, size, type Note } from "./notes";
 import type { Plan } from "./repair";
 import { place, type Fix } from "./tape";
+import { Stitches } from "./Marks";
 import { Pack } from "./Specimen";
 import j from "./json.module.css";
 
@@ -143,6 +144,7 @@ export const Diagnosis = memo(function Diagnosis({ analysis, text, busy, bytes, 
               <button type="button" className={j.disclose} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
                 <span aria-hidden="true">{open ? "▾" : "▸"}</span> treatment plan
               </button>
+              <Stitches steps={plan.steps} stuck={plan.text === null} />
               <span className={j.dim}>
                 {plan.text
                   ? `${count(plan.steps.length, "repair")} make it valid${guesses ? `; ${guesses === plan.steps.length ? (guesses === 1 ? "it is a guess" : "all are guesses") : `${guesses} ${guesses === 1 ? "is a guess" : "are guesses"}`}` : ", none of them guesses"}.`

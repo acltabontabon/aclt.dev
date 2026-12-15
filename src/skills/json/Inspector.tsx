@@ -5,6 +5,7 @@ import { INDENTS, print, type Indent } from "./print";
 import { weights } from "./strata-core";
 import { ARRAY, NUMBER, OBJECT, STRING, TYPE, decode, jsonPath, parse, place, pointer, segments, type Tape } from "./tape";
 import { shown } from "./shown";
+import { Drift } from "./Marks";
 import j from "./json.module.css";
 
 /**
@@ -118,6 +119,7 @@ export const Inspector = memo(function Inspector({ tape, text, node, indent, not
           line {at.line}:{at.column}
         </button>
         {note && <span className={j.noteText}>{note.message}</span>}
+        {note && note.js !== undefined && (note.code === "unsafe-integer" || note.code === "precision") && <Drift written={text.slice(tape.start[node], tape.end[node])} read={note.js} />}
       </p>
       <p className={j.actions}>
         {actions.map((a) => (

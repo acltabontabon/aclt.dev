@@ -1269,3 +1269,74 @@
 .packCore {
   fill: var(--sage);
 }
+
+/* tally strokes, stitches across a fracture, and a number's drift */
+.strokes {
+  display: inline-block;
+  height: auto;
+  margin-right: 0.6ch;
+  vertical-align: -0.1em;
+  & line {
+    stroke: currentColor;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+  }
+}
+.stitches {
+  display: inline-block;
+  height: auto;
+  margin: 0 1ch;
+  vertical-align: -0.25em;
+}
+.crack,
+.crackOpen {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 0.8;
+}
+.crackOpen {
+  stroke: var(--crimson);
+  stroke-dasharray: 2 1.5;
+}
+.stitch,
+.stitchGuess {
+  stroke: var(--sage);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.stitchGuess {
+  stroke: var(--accent);
+  stroke-dasharray: 2 1.6;
+}
+.seam {
+  fill: var(--sage);
+}
+.stitches .seamOpen {
+  fill: var(--crimson);
+  font-size: 10px;
+}
+.drift {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  margin-top: 0.35rem;
+  font-family: inherit;
+  & text {
+    fill: var(--fg);
+    font-size: 6.5px;
+  }
+}
+.drift .driftLabel {
+  fill: var(--fg-3);
+  font-size: 5.5px;
+}
+.driftCell {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.6;
+}
+.driftOff {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  stroke: var(--accent);
+  stroke-width: 0.6;
+}

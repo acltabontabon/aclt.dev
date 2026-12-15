@@ -11,6 +11,7 @@ import { StrataView, type Marked } from "./Strata";
 import { ARRAY, NUMBER, OBJECT, STRING, TYPE } from "./tape";
 import { shown } from "./shown";
 import { compareRemark } from "./words";
+import { Strokes } from "./Marks";
 import j from "./json.module.css";
 
 /**
@@ -263,11 +264,11 @@ export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA
   };
 
   const words = [
-    c && c.added > 0 && <span key="a" data-op="added">{count(c.added, "added", "added")}</span>,
-    c && c.removed > 0 && <span key="r" data-op="removed">{count(c.removed, "removed", "removed")}</span>,
-    c && c.changed > 0 && <span key="c" data-op="changed">{count(c.changed, "changed", "changed")}</span>,
-    c && c.retyped > 0 && <span key="t" data-op="retyped">{count(c.retyped, "retyped", "retyped")}</span>,
-    c && c.rewritten > 0 && <span key="w" data-op="rewritten">{count(c.rewritten, "rewritten", "rewritten")}</span>,
+    c && c.added > 0 && <span key="a" data-op="added"><Strokes n={c.added} />{count(c.added, "added", "added")}</span>,
+    c && c.removed > 0 && <span key="r" data-op="removed"><Strokes n={c.removed} />{count(c.removed, "removed", "removed")}</span>,
+    c && c.changed > 0 && <span key="c" data-op="changed"><Strokes n={c.changed} />{count(c.changed, "changed", "changed")}</span>,
+    c && c.retyped > 0 && <span key="t" data-op="retyped"><Strokes n={c.retyped} />{count(c.retyped, "retyped", "retyped")}</span>,
+    c && c.rewritten > 0 && <span key="w" data-op="rewritten"><Strokes n={c.rewritten} />{count(c.rewritten, "rewritten", "rewritten")}</span>,
   ].filter(Boolean);
 
   return (

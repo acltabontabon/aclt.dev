@@ -1,4 +1,5 @@
 import { DOTS, tray } from "./specimen-core";
+import { drift, strokes } from "./marks-core";
 import { describe, expect, it } from "vitest";
 import { fingerprint, notes, numberNote, numericEqual, utf8Length } from "./notes";
 import { detectIndent, print } from "./print";
@@ -345,5 +346,18 @@ describe("the specimen tray", () => {
     const big = tray({ string: 10_000, number: 2, boolean: 0, null: 0 });
     expect(big.per).toBe(Math.ceil(10_002 / DOTS));
     expect(big.compartments[1].dots).toBe(1);
+  });
+});
+
+describe("small marks", () => {
+  it("counts in gates of five, up to a cap", () => {
+    expect(strokes(7)).toEqual({ groups: [5, 2], more: 0 });
+    expect(strokes(30)).toEqual({ groups: [5, 5, 5, 5, 5], more: 5 });
+    expect(strokes(0)).toEqual({ groups: [], more: 0 });
+  });
+
+  it("finds where a number's two spellings part ways", () => {
+    expect(drift("12345678901234567890", "12345678901234567000")).toEqual({ width: 20, from: 17 });
+    expect(drift("0.1", "0.1")).toEqual({ width: 3, from: null });
   });
 });
