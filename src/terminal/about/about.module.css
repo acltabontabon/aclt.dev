@@ -763,3 +763,46 @@ li:focus-within .thing button {
     justify-self: start;
   }
 }
+
+/* Lately on a line of days */
+.timeline {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin-top: 0.8rem;
+  overflow: visible;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-3);
+    font-size: 6px;
+  }
+}
+.timeAxis {
+  stroke: var(--hair);
+  stroke-dasharray: 0 2.2;
+  stroke-linecap: round;
+}
+.timeTick {
+  stroke: var(--fg-3);
+  stroke-width: 0.6;
+}
+.markRelease {
+  fill: var(--accent);
+}
+.markPreview {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.markCreated {
+  fill: var(--bg);
+  stroke: var(--sage);
+  stroke-width: 1.2;
+}
+.markPull {
+  fill: var(--sand);
+}
+.markUpdate {
+  fill: var(--fg-2);
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { yearStart, type Footprint } from "@/github/footprint";
 import { angleOf, clockOf, commitsOn, dateOf, dialFor, minuteGap, monthStarts, nearest, pointsOf, polar, ringOf, unpolar } from "./fingerprint-core";
 import { ago, agoInWords, fullDate, languagesToSay, nameOf, percent } from "./record";
+import { timeline } from "./timeline-core";
 
 const since = yearStart("2026-12-14T12:00:00Z");
 const minute = (iso: string) => Math.floor(Date.parse(iso) / 60000);
@@ -115,5 +116,24 @@ describe("how the record is said", () => {
     expect(said.other?.share).toBeCloseTo(0.05);
     expect(percent(0.004)).toBe("<1%");
     expect(percent(0)).toBe("0%");
+  });
+});
+
+describe("Lately on a line of days", () => {
+  it("places each row at its own date within the 120 days, with the months for scale", () => {
+    const t = timeline(
+      [
+        { kind: "released", repo: "a/b", at: "2026-12-15T00:00:00Z", url: "" },
+        { kind: "updated", repo: "c/d", at: "2026-10-16T00:00:00Z", url: "" },
+        { kind: "created", repo: "e/f", at: "2020-01-01T00:00:00Z", url: "" },
+      ],
+      "2026-12-15T00:00:00Z",
+    )!;
+    expect(t.marks[0].at).toBe(1);
+    expect(t.marks[1].at).toBeCloseTo(0.5, 9);
+    expect(t.marks).toHaveLength(2);
+    expect(t.earlier).toBe(1);
+    expect(t.months.map((m) => m.label)).toEqual(["Sep", "Oct", "Nov", "Dec"]);
+    expect(timeline([], "not a date")).toBeNull();
   });
 });

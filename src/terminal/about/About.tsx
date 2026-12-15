@@ -9,6 +9,7 @@ import { Cmd, Ext } from "../present";
 import Portrait from "./Portrait";
 import Fingerprint from "./Fingerprint";
 import { ago, agoInWords, dateOf, languagesToSay, nameOf, percent, VERBS } from "./record";
+import { timeline } from "./timeline-core";
 import s from "./about.module.css";
 
 /**
@@ -136,6 +137,8 @@ function Lately({ now, hold, Sub }: { now: number | null; hold: (repo: string | 
       {RECORD.lately.length === 0 ? (
         <p className={s.quiet}>Nothing public in the last few months.</p>
       ) : (
+        <>
+        {RECORD.readAt && <Timeline items={RECORD.lately} readAt={RECORD.readAt} />}
         <ol className={s.log}>
           {RECORD.lately.map((item) => {
             const n = named(item.repo);
@@ -162,11 +165,56 @@ function Lately({ now, hold, Sub }: { now: number | null; hold: (repo: string | 
             );
           })}
         </ol>
+        </>
       )}
       <p className={s.aside}>
         Only what's public on GitHub; the day job isn't. Everything released is in <Cmd to="/contraband">/contraband</Cmd>.
       </p>
     </section>
+  );
+}
+
+/**
+ * Lately on a line of the last 120 days, each row a mark at its own date:
+ * releases as amber diamonds, previews as rings, new repositories as
+ * circles, updates as dots, pull requests as triangles. Dates only; nothing
+ * on it measures how much.
+ */
+function Timeline({ items, readAt }: { items: LatelyItem[]; readAt: string }) {
+  const t = timeline(items, readAt);
+  if (!t) return null;
+  const W = 300;
+  const x = (a: number) => 4 + a * (W - 8);
+  return (
+    <svg className={s.timeline} viewBox={`0 0 ${W} 30`} aria-hidden="true">
+      <line className={s.timeAxis} x1="4" x2={W - 4} y1="14" y2="14" />
+      {t.months.map((m) => (
+        <g key={m.label + m.at}>
+          <line className={s.timeTick} x1={x(m.at)} x2={x(m.at)} y1="11" y2="17" />
+          <text x={x(m.at) + 2} y="27">
+            {m.label}
+          </text>
+        </g>
+      ))}
+      {t.marks.map((m) => {
+        const cx = x(m.at);
+        const cy = 14;
+        const key = `${m.kind}-${m.repo}`;
+        if (m.kind === "released") return <path key={key} className={s.markRelease} d={`M${cx} ${cy - 4.5}L${cx + 4} ${cy}L${cx} ${cy + 4.5}L${cx - 4} ${cy}Z`} />;
+        if (m.kind === "previewed") return <circle key={key} className={s.markPreview} cx={cx} cy={cy} r="3.2" />;
+        if (m.kind === "created") return <circle key={key} className={s.markCreated} cx={cx} cy={cy} r="3.2" />;
+        if (m.kind === "contributed") return <path key={key} className={s.markPull} d={`M${cx} ${cy - 4}L${cx + 3.6} ${cy + 3}L${cx - 3.6} ${cy + 3}Z`} />;
+        return <circle key={key} className={s.markUpdate} cx={cx} cy={cy} r="1.8" />;
+      })}
+      <text x={W - 4} y="7" textAnchor="end">
+        {dateOf(readAt)}
+      </text>
+      {t.earlier > 0 && (
+        <text x="4" y="7">
+          ‹ {t.earlier} earlier
+        </text>
+      )}
+    </svg>
   );
 }
 
