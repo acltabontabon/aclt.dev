@@ -10,7 +10,7 @@ import type { ModelId } from "../types";
 /**
  * What there is to try, as what a person wants rather than what the software
  * does, but never untrue about it. One a day, the same all day.
- * /sos is never on it: emergencies get their own plain line, not a rotation.
+ * /sos is never on it: emergencies aren't a rotation (it's in / and answers "emergency").
  * /noodles isn't either: it's for whoever goes looking.
  */
 export const SUGGESTIONS: { command: string; say: Record<ModelId, string> }[] = [

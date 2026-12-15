@@ -20,7 +20,7 @@ export interface Effort {
   /** The small bowl on the control, and its steam. */
   bowl: string;
   steam: string[];
-  /** Said once, quietly, when it's chosen. */
+  /** Said once, quietly, beside its control when it's chosen: short, so it never has to be cut off. */
   chosen: string;
 }
 
@@ -33,7 +33,7 @@ export const EFFORTS: Effort[] = [
     shows: "the answer",
     bowl: "\\_/  ",
     steam: [" ~   ", "  ~  ", "   ~ "],
-    chosen: "Just the answer from now on.",
+    chosen: "Just the answer.",
   },
   {
     id: "aldente",
@@ -43,7 +43,7 @@ export const EFFORTS: Effort[] = [
     shows: "the answer, and why",
     bowl: "\\≋/  ",
     steam: ["~ ~  ", " ~ ~ ", "~ ~  ", " ~  ~"],
-    chosen: "The recommended amount of overthinking.",
+    chosen: "Recommended overthinking.",
   },
   {
     id: "slow",
@@ -53,7 +53,7 @@ export const EFFORTS: Effort[] = [
     shows: "the answer, why, and the fine print",
     bowl: "\\≋≋≋/",
     steam: ["~ ~ ~", " ~ ~ ", "~ ~ ~", " ~ ~~"],
-    chosen: "Everything there is, unpacked.",
+    chosen: "Fine. Unpacking everything.",
   },
 ];
 

@@ -56,7 +56,7 @@ export interface Model {
   suggests: string;
   /** The help page's group names, in its own words. */
   groups: { explore: string; coping: string; session: string };
-  /** Said once, quietly, when it's chosen. */
+  /** Said once, quietly, beside its control when it's chosen: short, so it never has to be cut off. */
   chosen: string;
 }
 
@@ -307,7 +307,7 @@ export const MODELS: Model[] = [
     clarify: "Could be a few things. Pick your poison:",
     suggests: "unsolicited",
     groups: { explore: "the goods", coping: "coping mechanisms", session: "escape hatches" },
-    chosen: "Restraint has left the building.",
+    chosen: "Restraint has left.",
   },
 ];
 

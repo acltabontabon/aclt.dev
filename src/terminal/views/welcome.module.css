@@ -226,27 +226,7 @@
   padding-inline: calc(1.75ch + 1px);
 }
 
-.sos {
-  margin-top: clamp(1rem, 2.4vh, 1.5rem);
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  text-align: left;
 
-  & a {
-    color: var(--fg-2);
-    text-decoration: underline;
-    text-decoration-color: var(--hair);
-    text-underline-offset: 0.2em;
-
-    &:hover {
-      color: var(--fg);
-    }
-  }
-}
-
-.emergency {
-  white-space: nowrap;
-}
 
 /* what you'd ask for, the dots, its command */
 .item {
@@ -310,10 +290,6 @@
 @media (max-width: 40rem) {
   .foot {
     padding-inline: 0;
-  }
-
-  .sos a {
-    display: inline-block;
   }
 
   /* a phone: the suggestion is its words; the leader would only squeeze them */

@@ -191,9 +191,10 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
   const configure = useCallback(
     (kind: PrefKind, value: string) => {
       const { prefs: now } = live.current;
-      const say = (text: string) => {
+      // the control already shows the new name, so the line by it says only the rest; a screen reader hears both
+      const say = (text: string, name = "") => {
         setNotice({ id: Date.now(), kind, text });
-        setAnnouncement(text);
+        setAnnouncement(name ? `${name}. ${text}` : text);
       };
       if (kind === "model") {
         const id = parseModel(value);
@@ -206,7 +207,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
           react(MODEL_MOODS[id]);
         }
         const model = modelOf(id);
-        return say(`${model.label}. ${model.chosen}`);
+        return say(model.chosen, model.label);
       }
       if (kind === "effort") {
         const id = parseEffort(value);
@@ -219,7 +220,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
           react(EFFORT_MOODS[id]);
         }
         const effort = effortOf(id);
-        return say(`${effort.label}. ${effort.chosen}`);
+        return say(effort.chosen, effort.label);
       }
       const id = parseTheme(value);
       const theme = THEMES.find((t) => t.id === id && (!t.hidden || now.unlocked.includes("forbidden")));
@@ -228,7 +229,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
         return say(`No theme called “${value}”. Pick one:`);
       }
       if (theme.id !== now.theme) setPrefs({ theme: theme.id as ThemeId });
-      say(`${theme.label}. ${theme.note}`);
+      say(theme.note, theme.label);
     },
     [react, setPrefs],
   );

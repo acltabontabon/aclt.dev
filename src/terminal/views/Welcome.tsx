@@ -12,8 +12,8 @@ import w from "./welcome.module.css";
  * The welcome: after hours, and what there is to do here. No portrait, no
  * biography, no announcements (the person is /about, the releases live with
  * the software in /contraband). The bowl is the signature, the prompt is the
- * thing to use. Under it, one suggestion a day, in the personality's words,
- * and the plain line about emergencies. Everything else is a question or a /
+ * thing to use. Under it, one suggestion a day, in the personality's words.
+ * Everything else is a question or a /
  * away: a returning visitor gets a clean page, a new one a place to start.
  *
  *                   ⠂⠄ ⠠⠂  steam off the broth
@@ -75,8 +75,8 @@ export function WelcomeView() {
 
 /**
  * Under the welcome's prompt, only while the welcome is alone: one
- * suggestion for today, and the line about emergencies, which is never a
- * suggestion and never a joke.
+ * suggestion for today. (/sos is a / or a plain "emergency" away, never a
+ * suggestion and never a joke; the welcome doesn't pretend to be a hotline.)
  */
 export function WelcomeMenu() {
   const { prefs } = useTerminal();
@@ -96,10 +96,6 @@ export function WelcomeMenu() {
           <span className={w.cmd}>/{today.command}</span>
         </Cmd>
       </p>
-      {/* the one line on the welcome that isn't a bit */}
-      <footer className={w.sos}>
-        Emergency in the Philippines? <span className={w.emergency}>Call <a href="tel:911">911</a>.</span> <Cmd to="/sos">More numbers, no joke: /sos</Cmd>
-      </footer>
     </div>
   );
 }
