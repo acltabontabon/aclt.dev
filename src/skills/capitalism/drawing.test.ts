@@ -8,6 +8,7 @@ import { partsOf } from "./parts";
 import { rulesOn } from "./rules";
 import { cleanInputs, EMPTY_INPUTS } from "./state";
 import { clock, shifts, stretch, wall } from "./workday";
+import { balance, funnel, jar, TILT } from "./vessel-core";
 
 const R = rulesOn("2026-12-14");
 
@@ -143,5 +144,43 @@ describe("formats and stored inputs", () => {
     expect(back.dayStart).toBe(7 * 60);
     expect("extra" in back).toBe(false);
     expect(cleanInputs({ recurring: "yes", dayStart: 9999 })).toMatchObject({ recurring: false, dayStart: 540 });
+  });
+});
+
+describe("the year's vessels", () => {
+  it("tips the balance toward whoever is owed, never past its stop", () => {
+    expect(balance(40_000, 46_120).tilt).toBeLessThan(0);
+    expect(balance(50_000, 46_120).tilt).toBeGreaterThan(0);
+    expect(balance(46_120, 46_120).tilt).toBe(0);
+    expect(Math.abs(balance(1, 1_000_000).tilt)).toBe(TILT);
+    expect(balance(20_000, 40_000)).toMatchObject({ left: 0.5, right: 1 });
+  });
+
+  it("fills the tax-free jar in order and spills only what doesn't fit", () => {
+    const { layers, overflow } = jar(
+      [
+        { id: "13th", value: 45_000 },
+        { id: "other", value: 60_000 },
+      ],
+      90_000,
+    );
+    expect(layers.map((l) => [l.id, l.from, l.to])).toEqual([
+      ["13th", 0, 0.5],
+      ["other", 0.5, 1],
+    ]);
+    expect(overflow).toBeCloseTo(15_000 / 90_000, 9);
+    expect(jar([{ id: "13th", value: 30_000 }], 90_000).overflow).toBe(0);
+    expect(jar([{ id: "13th", value: 30_000 }], 0)).toEqual({ layers: [], overflow: 1 });
+  });
+});
+
+describe("the raise's funnel", () => {
+  it("narrows from paper to hand to market, sized by the biggest", () => {
+    const s = funnel(2_000, 1_560, -1_206);
+    expect(s.map((x) => x.id)).toEqual(["paper", "hand", "market"]);
+    expect(s[0].width).toBe(1);
+    expect(s[1].width).toBeCloseTo(0.78, 9);
+    expect(s[2].width).toBeCloseTo(0.603, 9);
+    expect(funnel(2_000, 1_560, null)).toHaveLength(2);
   });
 });

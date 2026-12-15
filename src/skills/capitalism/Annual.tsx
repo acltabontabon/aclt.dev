@@ -6,6 +6,8 @@ import { ratesOf, type Workweek } from "./pay";
 import type { Inputs } from "./state";
 import { MAX_MONTHS, MIN_MONTHS, type Outcome, type Year as YearOf } from "./year";
 import { DEFICIENCY, EVEN, pickLine, REFUND, SUBTRACTION, THIRTEENTH } from "./words";
+import { Balance, Jar } from "./Vessels";
+import { useBlock } from "@/terminal/context";
 import c from "./capitalism.module.css";
 
 /**
@@ -97,6 +99,7 @@ export function Annual({
   const id = useId();
   const detailed = Boolean(inputs.start || inputs.earlier.length || inputs.unpaidDays || inputs.additional || inputs.previousExempt || inputs.previousTaxable || inputs.previousWithheld);
   const [more, setMore] = useState(detailed);
+  const { depth } = useBlock();
   const daily = ratesOf(takeHome, week).day;
   const days = daily > 0 ? year.netBenefits / daily : 0;
 
@@ -139,6 +142,18 @@ export function Annual({
                 )}
               </p>
               {year.benefits > 0 && (
+                <Jar
+                  parts={[
+                    { id: "13th", label: "13th month", value: year.thirteenth },
+                    { id: "extra", label: extraName(year.pay).replace(/^the /, ""), value: year.extraMonths },
+                    { id: "other", label: "bonuses", value: year.otherBenefits },
+                  ]}
+                  cap={year.cap}
+                  taxed={year.taxableBenefits}
+                  tax={year.taxOnBenefits}
+                />
+              )}
+              {year.benefits > 0 && depth >= 2 && (
                 <dl className={c.ledger}>
                   {year.thirteenth > 0 && (
                     <div>
@@ -299,25 +314,28 @@ function Verdict({ outcome }: { outcome: Outcome }) {
     );
   if (outcome.kind === "even")
     return (
-      <p className={c.verdict} data-kind="even" role="status">
-        <span className={c.verdictWord}>Balanced.</span> Withholding and estimated tax both come to {peso(outcome.taxDue)}. {EVEN}
-      </p>
+      <div className={c.verdictBox}>
+        <Balance withheld={outcome.withheld} due={outcome.taxDue} />
+        <p className={c.verdict} data-kind="even" role="status">
+          <span className={c.verdictWord}>Balanced.</span> Both come to {peso(outcome.taxDue)}. {EVEN}
+        </p>
+      </div>
     );
   if (outcome.kind === "refund")
     return (
-      <p className={c.verdict} data-kind="refund" role="status">
-        <span className={c.verdictWord}>Estimated refund {peso(outcome.difference)}.</span> {REFUND}{" "}
-        <span className={c.dim}>
-          Withheld {peso(outcome.withheld)} against {peso(outcome.taxDue)} estimated tax.
-        </span>
-      </p>
+      <div className={c.verdictBox}>
+        <Balance withheld={outcome.withheld} due={outcome.taxDue} />
+        <p className={c.verdict} data-kind="refund" role="status">
+          <span className={c.verdictWord}>Estimated refund {peso(outcome.difference)}.</span> {REFUND}
+        </p>
+      </div>
     );
   return (
-    <p className={c.verdict} data-kind="deficiency" role="status">
-      <span className={c.verdictWord}>Estimated shortfall {peso(-outcome.difference)}.</span> {DEFICIENCY}{" "}
-      <span className={c.dim}>
-        Withheld {peso(outcome.withheld)} against {peso(outcome.taxDue)} estimated tax.
-      </span>
-    </p>
+    <div className={c.verdictBox}>
+      <Balance withheld={outcome.withheld} due={outcome.taxDue} />
+      <p className={c.verdict} data-kind="deficiency" role="status">
+        <span className={c.verdictWord}>Estimated shortfall {peso(-outcome.difference)}.</span> {DEFICIENCY}
+      </p>
+    </div>
   );
 }

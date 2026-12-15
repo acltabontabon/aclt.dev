@@ -2,13 +2,14 @@ import { useId } from "react";
 import { Amount, AmountError } from "./Amount";
 import { Anatomy, type AnatomyPart } from "./Anatomy";
 import { shortPeriod } from "./inflation";
-import { count, peso, percent, share } from "./money";
+import { count, peso, percent } from "./money";
 import { ratesOf, type Workweek } from "./pay";
 import { DEDUCTIONS, LABELS } from "./parts";
 import type { Raise } from "./raise";
 import type { Inputs } from "./state";
 import type { Year } from "./year";
 import { raiseLine } from "./words";
+import { Funnel } from "./Vessels";
 import c from "./capitalism.module.css";
 
 /**
@@ -103,17 +104,20 @@ export function Offer({
           )}
 
           {!cut && raise.kept >= 0 && raise.kept <= 1 && (
-            <p className={c.say}>
-              Of every extra ₱100 on paper, <strong>₱{count(raise.kept * 100)}</strong> reaches you.{" "}
-              {raise.next.marginal > 0 ? (
-                <>
-                  The marginal withholding rate is {percent(raise.next.marginal, 0)} on the new salary. Each rate applies only to the slice in its bracket.
-                  Tax takes {share(raise.next.tax / raise.next.gross)} of the new gross, compared with {share(raise.now.tax / raise.now.gross)} today.
-                </>
-              ) : (
-                <>The new salary still sits under the first tax bracket; only the contributions notice.</>
-              )}
-            </p>
+            <div className={c.funnelBox}>
+              <Funnel gross={raise.gross} takeHome={raise.takeHome} market={raise.prices ? raise.now.takeHome * (1 + raise.prices.real) - raise.now.takeHome : null} />
+              <p className={c.say}>
+                Of every extra ₱100 on paper, <strong>₱{count(raise.kept * 100)}</strong> reaches you
+                {raise.next.marginal > 0 ? <>; the next peso is taxed at {percent(raise.next.marginal, 0)}.</> : <>; the new salary is still under the first tax bracket.</>}
+                {raise.prices && (
+                  <>
+                    {" "}
+                    After {percent(raise.prices.rise)} prices ({shortPeriod(raise.prices.from)} to {shortPeriod(raise.prices.to)}), the take-home is <strong>{rate(raise.prices.real)}</strong> in what it buys
+                    {raise.prices.real <= 0 && raise.gross > 0 ? ": a raise on paper, a cut at the market." : "."}
+                  </>
+                )}
+              </p>
+            </div>
           )}
 
           <div className={c.tableScroll} role="region" aria-label="Monthly pay comparison" tabIndex={0}>
@@ -147,12 +151,6 @@ export function Offer({
             <p className={c.say}>
               Over a year, with {year.pay === 13 ? "the 13th month" : `${year.pay} months of pay`}{year.otherBenefits > 0 ? " and the same bonuses" : ""}: {peso(year.gross, { cents: false })} becomes {peso(nextYear.gross, { cents: false })} on paper, and{" "}
               <strong>{peso(Math.abs(nextYear.kept - year.kept), { cents: false })}</strong> {nextYear.kept >= year.kept ? "more" : "less"} is kept after the year's tax and contributions.
-            </p>
-          )}
-          {raise.prices && (
-            <p className={c.say}>
-              Prices rose {percent(raise.prices.rise)} from {shortPeriod(raise.prices.from)} to {shortPeriod(raise.prices.to)}. Against that, the new take-home is{" "}
-              <strong>{rate(raise.prices.real)}</strong> in what it buys{raise.prices.real <= 0 && raise.gross > 0 ? ": a raise on paper, a cut at the market." : "."}
             </p>
           )}
           <p className={c.small}>Pay is one of the things that changes with a job. The others aren't on a payslip.</p>

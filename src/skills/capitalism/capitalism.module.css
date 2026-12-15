@@ -1385,6 +1385,114 @@
   }
 }
 
+/* the verdict as a balance, the extra months as a jar */
+.verdictBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+}
+.scale,
+.jar {
+  width: 100%;
+  max-width: 15rem;
+  height: auto;
+  overflow: visible;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-3);
+    font-size: 6.5px;
+  }
+}
+.jar {
+  max-width: 24rem;
+}
+.scaleStand,
+.scaleCord {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 0.8;
+}
+.scaleBeam {
+  stroke: var(--fg-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: all 0.5s var(--ease);
+}
+.scalePivot {
+  fill: var(--fg-2);
+}
+.scalePan {
+  fill: none;
+  stroke: var(--fg-2);
+  stroke-width: 1;
+}
+.coinPaid {
+  fill: var(--sage);
+  stroke: var(--bg);
+  stroke-width: 0.5;
+}
+.coinOwed {
+  fill: var(--terra);
+  stroke: var(--bg);
+  stroke-width: 0.5;
+}
+.scale .scaleAmount {
+  fill: var(--fg);
+  font-size: 7.5px;
+}
+.jarGlass {
+  fill: none;
+  stroke: var(--fg-2);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.jarLayer {
+  fill: var(--sand);
+  opacity: 0.75;
+  &[data-n="1"] {
+    fill: color-mix(in srgb, var(--sand) 60%, var(--sage));
+  }
+  &[data-n="2"] {
+    fill: var(--sage);
+  }
+}
+.jarSpill {
+  fill: var(--terra);
+  opacity: 0.8;
+}
+.jar .jarTaxed {
+  fill: var(--terra);
+}
+.funnelBox {
+  display: grid;
+  gap: 0.5rem;
+}
+.funnel {
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-3);
+    font-size: 8.5px;
+  }
+}
+.stage {
+  & path {
+    fill: color-mix(in srgb, var(--sage) 55%, transparent);
+  }
+  &:first-child path {
+    fill: color-mix(in srgb, var(--fg-2) 45%, transparent);
+  }
+  &[data-down] path {
+    fill: var(--terra);
+  }
+}
+.funnel .stageAmount {
+  fill: var(--fg);
+  font-size: 10px;
+}
 .verdict {
   margin: 0;
   max-width: var(--measure);
