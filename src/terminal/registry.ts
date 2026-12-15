@@ -90,7 +90,8 @@ function skillView(skill: Skill, name: string, mode?: string): ComponentType<Vie
     createElement(
       Fragment,
       null,
-      createElement(SkillHeading, { name: skill.name }),
+      // Privacy already renders its own visible page heading.
+      skill.command !== "privacy" && createElement(SkillHeading, { name: skill.name }),
       createElement(Loaded, { command: skill.command, args: mode ? [mode, ...props.args] : props.args }),
     );
   View.displayName = `Skill(${name})`;

@@ -70,14 +70,10 @@ function List({ items, depth }: { items: Status[]; depth: number }) {
           <div>
             <span className={e.codeName}>{s.name}</span>
             {s.rare && depth >= 1 && <span className={k.muted}> · rarely used</span>}
-            <br />
-            <span className={e.codeMeaning}>{s.meaning}</span>
-            {depth >= 2 && (
-              <>
-                <br />
-                <span className={k.muted}>{s.use}</span>
-              </>
-            )}
+            <p>
+              {s.meaning}
+              {depth >= 2 && <span className={k.muted}> {s.use}</span>}
+            </p>
             {depth >= 1 && <p className={e.feeling}>{s.feeling}</p>}
           </div>
         </li>

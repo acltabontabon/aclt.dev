@@ -410,12 +410,19 @@ textarea.input {
 .banner {
   color: var(--fg);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
+  text-wrap: balance;
+
+  & + p {
+    max-width: var(--measure);
+    margin-top: 0.35rem;
+  }
 }
 
 /* ───────── /coping ───────── */
 
 .group {
+  container-type: inline-size;
   display: grid;
   gap: 0.35rem;
   margin-top: 1.5rem;
@@ -432,7 +439,9 @@ textarea.input {
 
 .catalog {
   display: grid;
-  gap: 0;
+  gap: 0.65rem;
+  max-width: var(--measure);
+  text-wrap: pretty;
 }
 
 .skillList {
@@ -445,11 +454,11 @@ textarea.input {
 /* one row: glyph · command · name · line · arrow, aligned down the list */
 .skill {
   display: grid;
-  grid-template-columns: 3ch 10ch minmax(14rem, 18rem) minmax(0, 1fr) 2ch;
+  grid-template-columns: 2ch 11ch 29ch minmax(0, 1fr) 2ch;
   gap: 0 2ch;
   align-items: baseline;
   width: 100%;
-  padding: 0.4rem 0.5ch;
+  padding: 0.65rem 0;
   border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
   color: var(--fg-2);
   text-align: left;
@@ -489,10 +498,12 @@ textarea.input {
 
 .name {
   color: var(--fg);
+  text-wrap: balance;
 }
 
 .line {
-  color: var(--fg-3);
+  text-wrap: pretty;
+  color: var(--fg-2);
   font-size: var(--fs-s);
 }
 
@@ -513,9 +524,10 @@ textarea.input {
   font-size: var(--fs-s);
 }
 
-@media (max-width: 52rem) {
+@container (max-width: 92ch) {
   .skill {
-    grid-template-columns: 3ch 9ch minmax(0, 1fr);
+    grid-template-columns: 2ch 11ch minmax(0, 1fr);
+    row-gap: 0.15rem;
 
     & .line {
       grid-column: 3;
@@ -527,13 +539,26 @@ textarea.input {
   }
 }
 
-@media (max-width: 30rem) {
+@container (max-width: 49ch) {
   .skill {
-    grid-template-columns: 3ch minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1ch;
 
-    & .name,
+    & .name {
+      letter-spacing: -0.025em;
+    }
+
+    & .glyph {
+      display: none;
+    }
+
+    & .command {
+      font-size: var(--fs-s);
+    }
+
     & .line {
-      grid-column: 2;
+      flex-basis: 100%;
     }
   }
 }

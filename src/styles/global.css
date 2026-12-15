@@ -9,7 +9,6 @@
 html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
-  /* a new response lands just under the top bar */
 }
 
 body {
@@ -40,10 +39,15 @@ h4 {
   font-size: inherit;
   font-weight: 600;
   line-height: 1.3;
+  text-wrap: balance;
 }
 
 p {
   margin: 0;
+}
+
+:where(p, dd, blockquote) {
+  text-wrap: pretty;
 }
 
 a {

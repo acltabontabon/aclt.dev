@@ -54,7 +54,7 @@ export function HelpView() {
       </Lead>
       {HELP.map(({ group, rows }) => (
         <Section key={group} label={group}>
-          <ul className={s.helpList}>
+          <ul>
             {rows.map(([command, text]) => (
               <li key={command} className={s.helpRow}>
                 <Cmd to={command} className={s.helpCmd}>
@@ -309,7 +309,7 @@ export function OptionsView({ args }: ViewProps) {
   const kind = args[0];
   if (kind === "effort") {
     return (
-      <ul className={s.helpList}>
+      <ul>
         {EFFORTS.filter((e) => !e.hidden || prefs.unlocked.includes("forbidden")).map((effort) => (
           <li key={effort.id} className={s.helpRow}>
             <Cmd to={`/effort ${effort.id}`} className={s.helpCmd}>
@@ -323,7 +323,7 @@ export function OptionsView({ args }: ViewProps) {
   }
   if (kind === "model") {
     return (
-      <ul className={s.helpList}>
+      <ul>
         {MODELS.filter((m) => !m.hidden || prefs.unlocked.includes("2am")).map((model) => (
           <li key={model.id} className={s.helpRow}>
             <Cmd to={`/model ${model.id}`} className={s.helpCmd}>
@@ -336,7 +336,7 @@ export function OptionsView({ args }: ViewProps) {
     );
   }
   return (
-    <ul className={s.helpList}>
+    <ul>
       {THEMES.filter((t) => !t.hidden || prefs.unlocked.includes("broth")).map((theme) => (
         <li key={theme.id} className={s.helpRow}>
           <Cmd to={`/theme ${theme.id}`} className={s.helpCmd}>

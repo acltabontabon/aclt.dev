@@ -82,7 +82,6 @@
 
 .table {
   width: 100%;
-  max-width: 60ch;
   border-collapse: collapse;
   font-size: var(--fs-s);
 
@@ -99,6 +98,14 @@
     padding: 0.25rem 1.5ch 0.25rem 0;
     border-top: 1px dashed var(--line);
     vertical-align: top;
+  }
+
+  & :is(th, td):first-child {
+    width: 22%;
+  }
+
+  & :is(th, td):nth-child(2) {
+    width: 24%;
   }
 
   & td:nth-child(2) {

@@ -218,7 +218,12 @@
   display: grid;
   grid-template-columns: 4ch minmax(0, 1fr);
   gap: 0 2ch;
-  padding: 0.5rem 0;
+  padding: 0.85rem 0;
+  align-items: baseline;
+
+  & p {
+    max-width: var(--measure);
+  }
 
   & + & {
     border-top: 1px dashed var(--line);
@@ -233,10 +238,7 @@
 
 .codeName {
   color: var(--fg);
-}
-
-.codeMeaning {
-  color: var(--fg-2);
+  font-weight: 550;
 }
 
 /* the second opinion: visibly not part of the reference */

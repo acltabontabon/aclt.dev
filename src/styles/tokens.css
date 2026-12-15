@@ -31,8 +31,7 @@
   --fs-xs: 0.6875rem;
   --lh: 1.7;
   --pad: clamp(1rem, 4vw, 3rem);
-  /* the workspace, and the measure text keeps to inside it */
-  --col: 118ch;
+  /* Shorter lines for prose within a wider command or tool. */
   --measure: 74ch;
   --composer-h: 7.5rem;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);

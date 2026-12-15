@@ -680,7 +680,7 @@ li:focus-within .thing button {
     grid-row: 1;
     align-self: end;
     padding-bottom: 0.3rem;
-    font-size: clamp(1.9rem, 10cqw, 3.4rem);
+    font-size: clamp(1.65rem, 10cqw, 3.4rem);
   }
 
   .face {
@@ -711,6 +711,7 @@ li:focus-within .thing button {
   }
 
   .status {
+    justify-self: start;
     margin-top: 1.1rem;
   }
 

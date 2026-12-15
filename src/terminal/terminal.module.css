@@ -7,6 +7,28 @@
   min-height: 100dvh;
 }
 
+/* Each answer keeps its own width in history. Only the composer follows
+   the latest command, including when it becomes a small "open terminal". */
+.terminal,
+.block {
+  --col: 100ch;
+}
+
+.terminal[data-stage="welcome"],
+.block[data-welcome] {
+  --col: 78ch;
+}
+
+.terminal:has(.block[data-last][data-wide]),
+.block[data-wide] {
+  --col: 118ch;
+}
+
+.terminal:has(.block[data-last] :is([data-about], [data-contraband])),
+.block:has([data-about], [data-contraband]) {
+  --col: 160ch;
+}
+
 .skip {
   position: absolute;
   left: var(--pad);
@@ -25,19 +47,11 @@
 .main {
   flex: 1 0 auto;
   width: 100%;
-  max-width: calc(var(--col) + 2 * var(--pad));
-  margin: 0 auto;
   padding: 0 var(--pad) 0.5rem;
 
   /* focused by the skip link, which is announcement enough */
   &:focus-visible {
     outline: none;
-  }
-
-  /* /about and /contraband are compositions, not a column: on a big screen they take more of it */
-  &:has([data-about]),
-  &:has([data-contraband]) {
-    max-width: min(100%, calc(160ch + 2 * var(--pad)));
   }
 
   /* The welcome on its own: it and the prompt sit together, a little above the middle. */
@@ -46,6 +60,12 @@
     margin-top: auto;
     padding-bottom: 0;
   }
+}
+
+.block,
+.ready {
+  max-width: var(--col);
+  margin-inline: auto;
 }
 
 .ready {
@@ -82,7 +102,8 @@
 /* ───────── a prompt and its response ───────── */
 
 .block {
-  padding: 2.5rem 0 1rem;
+  --rail: min(2.5ch, var(--pad) - 0.65rem);
+  padding: clamp(1.25rem, 4vh, 2.5rem) 0 1rem;
 
   /* room to bring a short final response to the top of the screen */
   &[data-last] {
@@ -114,7 +135,7 @@
 
 .prompt {
   display: flex;
-  gap: 0;
+  margin-left: calc(-1 * var(--rail));
   color: var(--fg);
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -122,28 +143,23 @@
 
 .promptMark {
   flex: none;
-  width: 2.5ch;
+  width: var(--rail);
   color: var(--accent);
   font-weight: 600;
 }
 
-/* Everything a prompt produced hangs off one quiet guide line. */
+/* Hang the guide in the gutter. The command, response and dock line up. */
 .body {
-  margin: 0.6rem 0 0 0.4ch;
-  padding-left: calc(2.1ch - 1px);
+  margin: 0.85rem 0 0 calc(0.4ch - var(--rail));
+  padding-left: calc(var(--rail) - 0.4ch - 1px);
   border-left: 1px solid var(--line);
-}
-
-/* a reading response keeps to a comfortable width; a workspace gets the room */
-.block:not([data-wide], [data-welcome]) .response {
-  max-width: 100ch;
 }
 
 .cooking {
   display: flex;
   align-items: flex-start;
   gap: 2ch;
-  padding: 0.2rem 0 1.5rem;
+  padding-bottom: 1.25rem;
   color: var(--tint);
   font-size: var(--fs-s);
   line-height: 1.55;
@@ -157,6 +173,11 @@
 .cookingBowl {
   flex: none;
   opacity: 0.9;
+}
+
+.cookingText {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .cookingHead {
@@ -299,7 +320,8 @@
 
 /* ───────── text primitives ───────── */
 
-.response > * + * {
+/* Hidden skill headings don't introduce an extra blank line. */
+.response > :where(:not(:global(.visually-hidden))) + * {
   margin-top: 1rem;
 }
 
@@ -355,9 +377,10 @@
 
 .sectionHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2ch;
+  gap: 0.2rem 2ch;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--line);
   margin-bottom: 0.35rem;
@@ -424,6 +447,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 /* a suggestion: a quiet key, not a button begging to be pressed */
@@ -440,6 +464,8 @@
   line-height: 1.7;
   text-decoration: none;
   text-align: left;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   transition: border-color 0.15s, color 0.15s, background-color 0.15s;
 
   &:hover,
@@ -487,7 +513,6 @@
 
 .kv {
   margin: 0;
-  max-width: 96ch;
 }
 
 .kvRow {
@@ -715,10 +740,6 @@ ol.notesList {
   }
 }
 
-.drawers {
-  max-width: 100ch;
-}
-
 .drawer {
   display: grid;
   grid-template-columns: 4ch 22ch minmax(0, 1fr);
@@ -738,6 +759,7 @@ ol.notesList {
 
 .drawerHook {
   color: var(--fg-2);
+  text-wrap: pretty;
 }
 
 .bars {
@@ -746,10 +768,14 @@ ol.notesList {
 
 .barRow {
   display: grid;
-  grid-template-columns: 19ch 18ch 3ch minmax(0, 1fr);
-  align-items: baseline;
+  grid-template-columns: 20ch minmax(0, 1fr) 3ch;
+  align-items: center;
   gap: 0 2ch;
-  padding: 0.3rem 0;
+  padding: 0.4rem 0;
+
+  &:has(.barProjects) {
+    grid-template-columns: 20ch minmax(0, 1fr) 3ch minmax(0, 1.7fr);
+  }
 }
 
 .barName {
@@ -757,11 +783,17 @@ ol.notesList {
   font-weight: 500;
 }
 
+/* Scale the whole bar with the column so a phone never clips a value. */
 .bar {
-  color: var(--tint);
-  letter-spacing: 0;
-  white-space: nowrap;
-  overflow: hidden;
+  height: 0.65em;
+  background: var(--line);
+  mask-image: repeating-linear-gradient(to right, #000 0 calc(5% - 2px), transparent 0 5%);
+
+  & span {
+    display: block;
+    height: 100%;
+    background: var(--tint);
+  }
 }
 
 .barCount {
@@ -772,19 +804,17 @@ ol.notesList {
 .barProjects {
   color: var(--fg-3);
   font-size: var(--fs-s);
+  text-wrap: pretty;
 }
 
 /* ───────── help, settings ───────── */
 
-.helpList {
-  max-width: 96ch;
-}
-
 .helpRow {
   display: grid;
-  grid-template-columns: 18ch minmax(0, 1fr);
+  grid-template-columns: 22ch minmax(0, 1fr);
   gap: 0 2ch;
-  padding: 0.3rem 0;
+  padding: 0.4rem 0;
+  text-wrap: pretty;
 }
 
 .helpCmd {
@@ -846,16 +876,6 @@ ol.notesList {
 
 /* ───────── narrower screens ───────── */
 
-@media (max-width: 60rem) {
-  .feature {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .featureShot {
-    max-width: 26rem;
-  }
-}
-
 @media (max-width: 40rem) {
   .heading {
     font-size: 1.45rem;
@@ -863,11 +883,26 @@ ol.notesList {
 
   .body {
     margin-left: 0;
-    padding-left: calc(1.5ch - 1px);
+    padding-left: 0;
+    border: 0;
+  }
+
+  .prompt {
+    margin-left: 0;
   }
 
   .promptMark {
-    width: 2ch;
+    width: 1.75ch;
+  }
+
+  /* Don't let the temporary noodle animation take up an entire line. */
+  .strand {
+    display: none;
+  }
+
+  .cooking {
+    gap: 1.25ch;
+    padding-bottom: 1rem;
   }
 
   .drawer {
@@ -878,8 +913,10 @@ ol.notesList {
     }
   }
 
-  .barRow {
-    grid-template-columns: minmax(0, 14ch) minmax(0, 1fr) 3ch;
+  .barRow,
+  .barRow:has(.barProjects) {
+    grid-template-columns: 18ch minmax(0, 1fr) 2ch;
+    column-gap: 1ch;
 
     & .barProjects {
       grid-column: 1 / -1;
@@ -899,9 +936,21 @@ ol.notesList {
     flex-direction: column;
     gap: 0.5rem;
   }
+}
 
-  .mark {
-    display: none;
+@media (max-width: 30rem) {
+  .kvRow {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.55rem 0;
+
+    & dt {
+      font-size: var(--fs-s);
+    }
+  }
+
+  .aside {
+    flex-direction: column;
+    gap: 0.2rem;
   }
 }
 

@@ -120,8 +120,10 @@ function Inventory() {
             {items.map(({ key, info, bytes }) => (
               <li key={key} className={s.row}>
                 <div>
-                  <strong>{info?.label ?? "Legacy entry"}</strong>
-                  <small>{info?.key ?? "act.*"} · {size(bytes)}</small>
+                  <div className={s.entry}>
+                    <strong>{info?.label ?? "Legacy entry"}</strong>
+                    <small>{info?.key ?? "act.*"} · {size(bytes)}</small>
+                  </div>
                   <p>{info?.what ?? "An unrecognized entry from this site."}</p>
                 </div>
                 <button type="button" className={s.action} aria-label={`Forget ${info?.label ?? "legacy entry"}`} onClick={() => forget(key)}>forget</button>
@@ -198,12 +200,10 @@ export default function PrivacyView() {
   return (
     <div className={s.page}>
       <header className={s.header}>
-        <div>
-          <p className={s.kicker}>Bureau of Selective Amnesia</p>
-          <Title>None of my business<span>.</span></Title>
-        </div>
+        <p className={s.kicker}>Bureau of Selective Amnesia</p>
+        <Title>None of my business<span>.</span></Title>
         <Seal />
-        <p className={s.intro}>Your salary, your JSON and whatever the hell you told the duck stay in your browser. No accounts, analytics or tracking cookies.</p>
+        <p className={s.intro}>Your salary, JSON and confessions to the duck stay in your browser. <strong>No&nbsp;accounts, analytics or tracking&nbsp;cookies.</strong></p>
       </header>
 
       <Inventory />
@@ -214,19 +214,19 @@ export default function PrivacyView() {
         <dl className={s.facts}>
           <div>
             <dt>In this tab</dt>
-            <dd>CrisGPT matches commands locally. Prompts, pasted JSON, regex tests and duck notes stay in memory. <Cmd to="/clear">/clear</Cmd> drops the transcript. Deleting saved data above leaves open tools and browser history alone.</dd>
+            <dd>CrisGPT matches commands locally. Prompts, JSON, regex tests and duck notes stay in memory. <Cmd to="/clear">/clear</Cmd> drops the transcript. Deleting saved entries leaves open tools and browser history alone.</dd>
           </div>
           <div>
             <dt>Shared devices</dt>
-            <dd>Salary inputs are saved only if you opt in. Focus notes, recent decision groups and manually chosen places can stick around. Anyone using this browser profile can read saved data.</dd>
+            <dd>Anyone using this browser profile can read saved data. That includes focus notes, decision groups and places you chose. Saving your salary is opt-in.</dd>
           </div>
           <div>
             <dt>Greeting links</dt>
-            <dd>The message travels after the # in a /greet link. The browser leaves that part out of the page request and keeps a copy in the tab’s history. Anyone with the link can read it.</dd>
+            <dd>Anyone with a /greet link can read the message after the #. Your browser keeps it in the tab’s history and leaves it out of the page request.</dd>
           </div>
           <div>
             <dt>Location</dt>
-            <dd>With permission, /sos matches coordinates on this device. It can cache the public directory and maps for offline use. Sharing a location message gives the recipient your position. Opening its map link sends coordinates to Google.</dd>
+            <dd>With permission, /sos matches your location on this device. It can save the public directory and maps for offline use. A shared message tells the recipient where you are. Opening the map link sends coordinates to Google.</dd>
           </div>
           <div>
             <dt>On the wire</dt>

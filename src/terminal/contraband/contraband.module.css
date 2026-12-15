@@ -112,6 +112,8 @@
 }
 
 .rowName {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   grid-area: name;
   color: var(--fg-2);
   font-size: var(--fs);
@@ -135,6 +137,7 @@
 
 .rowLine {
   grid-area: line;
+  text-wrap: pretty;
   color: var(--fg-3);
   font-size: var(--fs-s);
   line-height: 1.45;

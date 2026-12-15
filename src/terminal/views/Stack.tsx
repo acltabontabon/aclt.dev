@@ -103,8 +103,6 @@ export function HowView({ args }: ViewProps) {
   );
 }
 
-const BAR = 18;
-
 export function StackView({ args }: ViewProps) {
   const uses = stack();
   const focus = args.length > 0 ? matchTech(args.join(" ")) : undefined;
@@ -119,7 +117,7 @@ export function StackView({ args }: ViewProps) {
         >
           {focus.name}
         </Title>
-        <ul className={s.drawers}>
+        <ul>
           {focus.projects.map((entry, i) => (
             <Row key={entry.slug} entry={entry} index={i} />
           ))}
@@ -154,7 +152,7 @@ export function StackView({ args }: ViewProps) {
                 {use.name}
               </Cmd>
               <span className={s.bar} aria-hidden="true">
-                {"█".repeat(Math.max(1, Math.round((use.projects.length / max) * BAR)))}
+                <span style={{ width: `${(use.projects.length / max) * 100}%` }} />
               </span>
               <span className={s.barCount}>
                 {use.projects.length}

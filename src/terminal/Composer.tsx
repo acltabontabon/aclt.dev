@@ -610,7 +610,10 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               <Typed value={value} head={head} known={known} caret={value ? caret : null} ghost={ghost} />
               {!value && (
                 <span className={s.placeholder} data-idle={placeholder === IDLE_PLACEHOLDER || undefined}>
-                  {workshopId ? "Type a command" : stage === "welcome" && placeholder !== IDLE_PLACEHOLDER ? WELCOME_PLACEHOLDER : placeholder}
+                  <span className={s.fullHint}>
+                    {workshopId ? "Type a command" : stage === "welcome" && placeholder !== IDLE_PLACEHOLDER ? WELCOME_PLACEHOLDER : placeholder}
+                  </span>
+                  <span className={s.shortHint}>{stage === "welcome" ? "What’s cooking?" : "Type a command"}</span>
                 </span>
               )}
             </div>

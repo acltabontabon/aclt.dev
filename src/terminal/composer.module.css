@@ -189,6 +189,7 @@
 }
 
 .field {
+  container: prompt / inline-size;
   position: relative;
   flex: 1;
   min-width: 0;
@@ -282,6 +283,26 @@
   vertical-align: -0.28em;
 }
 
+/* The mirror is a single line. Keep the hint shorter than the space
+   left after the run button and any workshop controls. */
+.shortHint {
+  display: none;
+}
+
+@container prompt (max-width: 24rem) {
+  .composer[data-stage="session"] .fullHint { display: none; }
+  .composer[data-stage="session"] .shortHint { display: inline; }
+}
+
+@container prompt (max-width: 17rem) {
+  .fullHint { display: none; }
+  .shortHint { display: inline; }
+}
+
+@container prompt (max-width: 10rem) {
+  .composer[data-stage] .shortHint { display: none; }
+}
+
 .field:focus-within .placeholder::before {
   background: var(--accent);
   box-shadow: none;
@@ -353,15 +374,13 @@
 .status {
   display: flex;
   align-items: center;
-  gap: 2.5ch;
-  height: 2rem;
-  padding: 0 0.25ch 0 1.75ch;
+  flex-wrap: wrap;
+  gap: 0.25rem 2.5ch;
+  min-height: 2rem;
+  padding: 0.3rem 0.25ch 0.3rem 1.75ch;
   color: var(--fg-3);
   font-size: var(--fs-s);
   white-space: nowrap;
-  /* clips sideways on a narrow screen; the steam above the bowl still has room */
-  overflow-x: clip;
-  overflow-y: visible;
 }
 
 .pill {
@@ -759,6 +778,16 @@
 
 /* ───────── narrow and touch ───────── */
 
+@media (max-width: 54rem) {
+  .meters {
+    display: none;
+  }
+
+  .pillMenu {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 40rem) {
   .inner {
     padding-top: 1rem;
@@ -774,17 +803,13 @@
   }
 
   .status {
-    padding-left: 1.25ch;
+    padding-inline: 0.25ch;
+    column-gap: 1.5ch;
   }
 
-  .meters,
   .sendLabel,
   .preview {
     display: none;
-  }
-
-  .status {
-    gap: 2ch;
   }
 
   .suggestion {
@@ -793,7 +818,20 @@
   }
 
   .option {
-    gap: 0 2ch;
+    gap: 0 1.25ch;
+    padding-inline: 1ch;
+  }
+
+  .optionText {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
+  .sugHint {
+    white-space: normal;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -805,7 +843,12 @@
   }
 
   .status {
-    height: 2.6rem;
+    min-height: 2.6rem;
+  }
+
+  .pill {
+    min-height: 2rem;
+    align-items: center;
   }
 
   .suggestion,

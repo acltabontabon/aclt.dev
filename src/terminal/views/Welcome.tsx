@@ -19,7 +19,7 @@ import w from "./welcome.module.css";
  *                after hours.
  *     Useful things. Questionable experiments.
  *   [ › What are we cooking today?            ↵ ]
- *     the menu, two columns, and one unsolicited recommendation
+ *     the menu and one unsolicited recommendation
  */
 
 /**
@@ -102,7 +102,7 @@ export function WelcomeMenu() {
       </nav>
       {/* the one line on the welcome that isn't a bit */}
       <footer className={w.sos}>
-        Emergency in the Philippines? Call <a href="tel:911">911</a>. <Cmd to="/sos">More numbers, no joke: /sos</Cmd>
+        Emergency in the Philippines? <span className={w.emergency}>Call <a href="tel:911">911</a>.</span> <Cmd to="/sos">More numbers, no joke: /sos</Cmd>
       </footer>
     </div>
   );
