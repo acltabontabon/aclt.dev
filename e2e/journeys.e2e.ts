@@ -18,15 +18,15 @@ const pages = (() => {
 test.describe("a shared link is a whole entry point", () => {
   test("homepage, then a command", async ({ page }) => {
     await open(page, "/");
-    await run(page, "/cron");
-    await expect(page).toHaveURL(/\/cron$/);
-    const block = await answered(page, "/cron");
-    await expect(block).toContainText(/at 09:00|weekdays|cron/i);
+    await run(page, "/regex");
+    await expect(page).toHaveURL(/\/regex$/);
+    const block = await answered(page, "/regex");
+    await expect(block).toContainText(/regex|pattern/i);
   });
 
-  test("a shared /coping link, then /underpaid and /cron, switching back and forth without a refresh", async ({ page }) => {
+  test("a shared /coping link, then /underpaid and /regex, switching back and forth without a refresh", async ({ page }) => {
     await open(page, "/coping/?fbclid=IwAR0abc123&utm_source=messenger");
-    for (const command of ["/underpaid", "/cron", "/underpaid", "/cron"]) {
+    for (const command of ["/underpaid", "/regex", "/underpaid", "/regex"]) {
       await run(page, command);
       await answered(page, command);
     }
@@ -65,16 +65,16 @@ test.describe("a shared link is a whole entry point", () => {
     await expect(block).toHaveAttribute("data-effort", "slow");
     await expect(block).toHaveAttribute("data-model", "unhinged");
     await run(page, "/effort instant");
-    await run(page, "/cron");
-    await answered(page, "/cron");
+    await run(page, "/regex");
+    await answered(page, "/regex");
   });
 
   test("back, forward and a hard refresh keep working", async ({ page }) => {
     await open(page, "/coping/");
     await run(page, "/underpaid");
     await answered(page, "/underpaid");
-    await run(page, "/cron");
-    await answered(page, "/cron");
+    await run(page, "/regex");
+    await answered(page, "/regex");
     await page.goBack();
     await expect(page).toHaveURL(/\/underpaid$/);
     await page.goBack();
@@ -85,8 +85,8 @@ test.describe("a shared link is a whole entry point", () => {
     await ready(page);
     await answered(page);
     await expect(page.locator("main")).toContainText("Loyalty Tax");
-    await run(page, "/cron");
-    await answered(page, "/cron");
+    await run(page, "/regex");
+    await answered(page, "/regex");
   });
 
   test("a hidden command in a shared link", async ({ page }) => {
@@ -104,7 +104,7 @@ test.describe("every page is its own deep link", () => {
       expect(response?.status()).toBe(200);
       await answered(page);
       await expect(page.locator("main")).not.toBeEmpty();
-      await run(page, route.startsWith("/cron") ? "/regex" : "/cron");
+      await run(page, route.startsWith("/regex") ? "/json" : "/regex");
       await answered(page);
     });
   }
@@ -124,7 +124,7 @@ test.describe("a deploy while the page is open", () => {
     await open(page, "/coping/");
     await page.evaluate(() => ((window as { stillHere?: boolean }).stillHere = true));
     site.deploy("retained");
-    for (const command of ["/underpaid", "/cron", "/json", "/greet"]) {
+    for (const command of ["/underpaid", "/regex", "/json", "/greet"]) {
       await run(page, command);
       await answered(page, command);
     }
@@ -143,8 +143,8 @@ test.describe("a deploy while the page is open", () => {
     await answered(page);
     await expect(page.locator("main")).toContainText("Loyalty Tax");
     // and from the new version, everything works
-    await run(page, "/cron");
-    await answered(page, "/cron");
+    await run(page, "/regex");
+    await answered(page, "/regex");
   });
 
   test("without them, a page holding a tool's work asks first", async ({ page, site }) => {
@@ -190,8 +190,8 @@ test.describe("a bad connection", () => {
     await run(page, "/help");
     await answered(page, "/help");
     await context.setOffline(false);
-    await run(page, "/cron");
-    await answered(page, "/cron");
+    await run(page, "/regex");
+    await answered(page, "/regex");
     // the offline block retried by itself when the connection came back
     await expect(page.locator('[data-failure="network"]')).toHaveCount(0, { timeout: 15_000 });
   });
@@ -268,8 +268,8 @@ test.describe("greeting links", () => {
     await ready(theirs);
     await run(theirs, "/underpaid");
     await answered(theirs, "/underpaid");
-    await run(theirs, "/cron");
-    await answered(theirs, "/cron");
+    await run(theirs, "/regex");
+    await answered(theirs, "/regex");
     expect(errors).toEqual([]);
     await stranger.close();
   });
@@ -299,8 +299,8 @@ test.describe("nothing in a link is executed or trusted", () => {
     await page.goto(`/${encodeURIComponent("<img src=x onerror=window.__pwned=1>")}?q=<script>window.__pwned=1</script>`);
     await ready(page);
     expect(await page.evaluate(() => (window as { __pwned?: number }).__pwned)).toBeUndefined();
-    await run(page, "/cron");
-    await answered(page, "/cron");
+    await run(page, "/regex");
+    await answered(page, "/regex");
   });
 
   test("a hash names a hidden command or nothing", async ({ page }) => {

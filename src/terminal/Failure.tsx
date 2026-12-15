@@ -25,7 +25,7 @@ interface Reload {
 
 interface FailureProps {
   error: unknown;
-  /** What failed, as the visitor knows it: "/cron", "This greeting". */
+  /** What failed, as the visitor knows it: "/regex", "This greeting". */
   what: string;
   emergency?: boolean;
   onRetry: () => void;

@@ -406,9 +406,6 @@ export default function MeanwhileView({ args }: SkillViewProps) {
       {showStamp && instant !== null && <Stamp instant={instant} opening={opening} onPick={(ms) => setMoment(ms)} />}
 
       <Next>
-        <Cmd chip to="/cron">
-          schedule it with cron
-        </Cmd>
         <Cmd chip to="/escape">
           time off, instead
         </Cmd>

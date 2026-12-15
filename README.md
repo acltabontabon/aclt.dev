@@ -5,7 +5,7 @@
 The whole site is a terminal. A fictional agent, CrisGPT, answers commands and plain-language questions from the site's own content. There is no model and no backend: answers are looked up by hand-written rules, every page is prerendered to HTML at build time, and everything that runs, runs in your browser.
 
 - [`/contraband`](https://aclt.dev/contraband/): free, open-source software, with its releases and changelogs read from GitHub.
-- [`/coping`](https://aclt.dev/coping/): coping mechanisms. Utilities that run in the browser: leave planning, a focus timer, a [daily work journal](https://aclt.dev/dsm/), a JSON workbench, cron and regex, time zones, a payday countdown, a Philippine salary check, a rubber duck, greetings, a decision machine, and emergency numbers for the Philippines.
+- [`/coping`](https://aclt.dev/coping/): coping mechanisms. Utilities that run in the browser: leave planning, a focus timer, a [daily work journal](https://aclt.dev/dsm/), a JSON workbench, a regex tester, time zones, a payday countdown, a Philippine salary check, a rubber duck, greetings, a decision machine, and emergency numbers for the Philippines.
 - [`/about`](https://aclt.dev/about/): the human responsible.
 
 Type `/help` once you're there. Some things are only found by typing.

@@ -20,7 +20,6 @@ export const SLASH_COMMANDS = [
   "meanwhile",
   "dsm",
   "json",
-  "cron",
   "regex",
   "duck",
   "greet",
@@ -83,4 +82,4 @@ export const PREFERENCES = ["model", "effort", "theme"] as const;
 export const INTERNAL = ["topic", "meta", "greeting", "thanks", "fallback", "notfound", "clarify"] as const;
 
 /** Plain words, no slash: each must get an answer, never a failure. */
-export const PLAIN = ["hello", "thanks", "why noodles?", "how does this site work?", "I'm bored", "salary", "what is cron", "qwertyuiop asdf"] as const;
+export const PLAIN = ["hello", "thanks", "why noodles?", "how does this site work?", "I'm bored", "salary", "what is regex", "qwertyuiop asdf"] as const;

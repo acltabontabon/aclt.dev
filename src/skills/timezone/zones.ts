@@ -1,6 +1,6 @@
 /**
  * Wall clocks in IANA time zones, using nothing but Intl.DateTimeFormat.
- * Shared by /timezone, /meeting and /cron.
+ * Shared by /timezone and /meeting.
  *
  * A "local" millisecond value below is a wall-clock reading written as if it
  * were UTC (Date.UTC(y, m - 1, d, h, mi, s)); an "instant" is a real moment.

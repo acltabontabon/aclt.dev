@@ -6,7 +6,6 @@ import { expect, it } from "vitest";
 import { BlockContext, TerminalContext } from "@/terminal/context";
 import type { SkillViewProps } from "./catalog";
 import Journal from "./dsm/View";
-import Cron from "./cron/View";
 import Meanwhile from "./meanwhile/View";
 import Pay from "./payday/View";
 import Escape from "./escape/View";
@@ -28,11 +27,6 @@ function wrap(View: ComponentType<SkillViewProps>, command: string, args: string
 }
 
 const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
-  [Cron, "cron", ['"0 9 * * MON-FRI"']],
-  [Cron, "cron", ["next 30 2 * * * --tz America/New_York"]],
-  [Cron, "cron", ["0 0 0 13 * FRI"]],
-  [Cron, "cron", ["0 25 * * *"]],
-  [Cron, "cron", ["@reboot"]],
   [Meanwhile, "meanwhile", ["9am Manila New York"]],
   [Meanwhile, "meanwhile", []],
   // the shortcuts: /meeting and /epoch put their mode first; /time and /timezone add nothing
@@ -59,8 +53,6 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Focus, "focus", []],
   [Focus, "focus", ["stats"]],
   [Coping as ComponentType<SkillViewProps>, "coping", []],
-  [Cron, "cron", ['"0 30 1 * * *" --tz New York']],
-  [Cron, "cron", ['"0 0 * * *" --spring']],
   [Pay, "payday", []],
   [Capitalism, "capitalism", []],
   [Underpaid, "underpaid", []],
