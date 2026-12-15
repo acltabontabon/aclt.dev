@@ -15,11 +15,47 @@ function kind(h: Holiday): string {
   return TYPE_LABEL[h.type];
 }
 
+/** When each past year's proclamation was signed, on one line from January to December of the year before. */
+function Signings() {
+  const signed = Object.entries(DATASET.years).map(([y, info]) => ({ year: Number(y), date: info.signed }));
+  if (!signed.length) return null;
+  const W = 300;
+  const x = (iso: string) => {
+    const [y, m, d] = iso.split("-").map(Number);
+    const start = Date.UTC(y, 0, 1);
+    return 4 + ((Date.UTC(y, m - 1, d) - start) / (Date.UTC(y + 1, 0, 1) - start)) * (W - 8);
+  };
+  return (
+    <svg className={s.signings} viewBox={`0 0 ${W} 30`} aria-hidden="true">
+      <line className={s.signAxis} x1="4" x2={W - 4} y1="14" y2="14" />
+      <rect className={s.signHalf} x={W / 2} y="10" width={W / 2 - 4} height="8" />
+      {["Jan", "Jul", "Dec"].map((m, i) => (
+        <text key={m} x={[4, W / 2, W - 4][i]} y="27" textAnchor={["start", "middle", "end"][i] as "start"}>
+          {m}
+        </text>
+      ))}
+      {signed.map((p, i) => (
+        <g key={p.year}>
+          <circle className={s.signMark} cx={x(p.date)} cy="14" r="2.6" />
+          <text x={x(p.date) + (i % 2 ? 3 : -3)} y="7" textAnchor={i % 2 ? "start" : "end"}>
+            for {p.year}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export function Almanac({ year, today, depth }: { year: number; today: number | null; depth: number }) {
   const info = yearInfo(year);
   const all = holidaysIn(year);
   if (!info && all.length === 0) {
-    return <p className={s.footnote}>No holidays have been proclaimed for {year} yet. I'd rather show nothing than guess; the proclamation usually comes out in the second half of the year before.</p>;
+    return (
+      <>
+        <Signings />
+        <p className={s.footnote}>No holidays have been proclaimed for {year} yet. I'd rather show nothing than guess; the proclamation usually comes out in the second half of the year before.</p>
+      </>
+    );
   }
   const dated = datedHolidays(all);
   const pending = all.filter((h) => !h.date);

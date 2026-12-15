@@ -1290,3 +1290,28 @@
     white-space: nowrap;
   }
 }
+
+/* when past proclamations were signed, in the year before */
+.signings {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  margin: 0.4rem 0;
+  overflow: visible;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-3);
+    font-size: 6px;
+  }
+}
+.signAxis {
+  stroke: var(--fg-3);
+  stroke-width: 0.6;
+}
+.signHalf {
+  fill: color-mix(in srgb, var(--gift) 12%, transparent);
+}
+.signMark {
+  fill: var(--gift);
+}
