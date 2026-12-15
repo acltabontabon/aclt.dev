@@ -124,3 +124,20 @@ export function standing(piece: Piece): string {
   if (piece.shelf === "ready") return piece.shown?.version ?? "released";
   return condition(piece).toLowerCase();
 }
+
+/**
+ * Every piece's latest release on one line, oldest to newest, as shares of
+ * the span between them (the line's ends are releases, never today, so it
+ * renders the same wherever it's prerendered). Pieces with nothing released
+ * aren't on it.
+ */
+export function releaseLine(pieces: readonly Piece[]): { slug: string; at: number; time: number }[] {
+  const dated = pieces.flatMap((p) => {
+    const t = p.shown ? Date.parse(p.shown.publishedAt) : NaN;
+    return Number.isFinite(t) ? [{ slug: p.entry.slug, time: t }] : [];
+  });
+  if (!dated.length) return [];
+  const first = Math.min(...dated.map((d) => d.time));
+  const last = Math.max(...dated.map((d) => d.time));
+  return dated.map((d) => ({ ...d, at: last === first ? 1 : (d.time - first) / (last - first) }));
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Contraband } from "@/content/contraband";
 import type { Facts, Release } from "@/github/facts";
-import { arrange, condition, freshness, shelfOf, standing } from "./arrange";
+import { arrange, condition, freshness, releaseLine, shelfOf, standing, type Piece } from "./arrange";
 
 const entry = (slug: string, status?: string, { date = "2026-01-01", featured = false } = {}) =>
   ({
@@ -137,5 +137,16 @@ describe("arranging the collection", () => {
     expect(row("new")).toBe("1.0.0");
     expect(row("alpha")).toBe("alpha");
     expect(row("gone")).toBe("archived");
+  });
+});
+
+describe("the release line", () => {
+  it("places each latest release between the oldest and the newest, leaving out the unreleased", () => {
+    const piece = (slug: string, publishedAt?: string) => ({ entry: { slug }, shown: publishedAt ? { publishedAt } : undefined }) as unknown as Piece;
+    const line = releaseLine([piece("a", "2026-01-01T00:00:00Z"), piece("b", "2026-12-01T00:00:00Z"), piece("c")]);
+    expect(line.map((m) => [m.slug, m.at])).toEqual([
+      ["a", 0],
+      ["b", 1],
+    ]);
   });
 });

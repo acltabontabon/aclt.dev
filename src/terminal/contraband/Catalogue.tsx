@@ -7,7 +7,7 @@ import { projects, REPO_NAMES, shortUrl } from "../content";
 import { Provenance, ReleaseNotes } from "../views/github";
 import { day } from "../views/release-facts";
 import type { ViewProps } from "../types";
-import { accentOf, arrange, standing, type Piece } from "./arrange";
+import { accentOf, arrange, releaseLine, standing, type Piece } from "./arrange";
 import { Sample, Shot } from "./Plate";
 import { warm } from "./shots";
 import { NAME, TAGLINE } from "./words";
@@ -236,6 +236,7 @@ export function ContrabandView({ args }: ViewProps) {
               </ul>
             </section>
           ))}
+          <Releases pieces={all} selected={piece.entry.slug} />
         </nav>
 
         <div className={s.side}>
@@ -250,6 +251,32 @@ export function ContrabandView({ args }: ViewProps) {
         </Go>
       </footer>
     </div>
+  );
+}
+
+/** The latest releases on one quiet line, oldest to newest, each in its piece's colour; the selected one stands up. */
+function Releases({ pieces, selected }: { pieces: Piece[]; selected: string }) {
+  const marks = releaseLine(pieces);
+  if (marks.length < 2) return null;
+  const W = 300;
+  const x = (a: number) => 4 + a * (W - 8);
+  const first = Math.min(...marks.map((m) => m.time));
+  const last = Math.max(...marks.map((m) => m.time));
+  return (
+    <svg className={s.releases} viewBox={`0 0 ${W} 26`} aria-hidden="true">
+      <line className={s.releaseAxis} x1="4" x2={W - 4} y1="12" y2="12" />
+      {marks.map((m) => {
+        const entry = pieces.find((p) => p.entry.slug === m.slug)!.entry;
+        const on = m.slug === selected;
+        return <line key={m.slug} className={s.releaseTick} data-on={on || undefined} style={accentOf(entry)} x1={x(m.at)} x2={x(m.at)} y1={on ? 2 : 7} y2="16" />;
+      })}
+      <text x="4" y="24">
+        {day(new Date(first).toISOString())}
+      </text>
+      <text x={W - 4} y="24" textAnchor="end">
+        latest release {day(new Date(last).toISOString())}
+      </text>
+    </svg>
   );
 }
 
