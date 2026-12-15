@@ -4,7 +4,7 @@ import { parseSummary, type LatelyItem, type Summary } from "@/github/footprint"
 import { useNow } from "@/skills/hooks";
 import { site } from "@/site";
 import { useBlock, useTerminal } from "../context";
-import { projectOf } from "../content";
+import { BY_DAY, projectOf } from "../content";
 import { Cmd, Ext } from "../present";
 import Portrait, { type Expression } from "./Portrait";
 import Fingerprint from "./Fingerprint";
@@ -20,9 +20,6 @@ import s from "./about.module.css";
  */
 
 const RECORD: Summary = parseSummary(summaryJson);
-
-/** What the day job runs on. Said by me, not measured: that code is private. */
-const BY_DAY = ["Java", "Spring Boot", "AWS", "Kafka", "Kubernetes"];
 
 const find = (repo: string) => {
   const entry = projectOf(repo);

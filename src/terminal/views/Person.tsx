@@ -75,7 +75,7 @@ export function HireView() {
       </Section>
       <Next>
         <Cmd chip to="/contraband" />
-        <Cmd chip to="/stack" />
+        <Cmd chip to="/about" />
       </Next>
     </>
   );

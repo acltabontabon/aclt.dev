@@ -62,7 +62,7 @@ export const contrabandEntry = z.strictObject({
   sample: z.strictObject({ lang: z.string(), code: z.string() }).optional(),
   /** The page's social image, when it has one made for that; else the first shot. */
   socialImage: z.string().startsWith("/").optional(),
-  /** Display-cased, for /stack ("Spring Boot"). */
+  /** Display-cased for the project’s “Built with” list ("Spring Boot"). */
   tech: z.array(z.string()).default([]),
   /** The project's own accent, legible on a dark background. */
   accentDark: z.string().optional(),

@@ -725,88 +725,6 @@ ol.notesList {
   font-size: var(--fs-s);
 }
 
-/* ───────── projects listed on /stack ───────── */
-
-.itemName {
-  color: var(--fg);
-  font-weight: 600;
-  text-decoration: none;
-  text-align: left;
-
-  &:hover {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 0.28em;
-  }
-}
-
-.drawer {
-  display: grid;
-  grid-template-columns: 4ch 22ch minmax(0, 1fr);
-  align-items: baseline;
-  gap: 0 2ch;
-  padding: 0.5rem 0;
-
-  & + & {
-    border-top: 1px solid var(--line);
-  }
-}
-
-.num {
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-}
-
-.drawerHook {
-  color: var(--fg-2);
-  text-wrap: pretty;
-}
-
-.bars {
-  display: grid;
-}
-
-.barRow {
-  display: grid;
-  grid-template-columns: 20ch minmax(0, 1fr) 3ch;
-  align-items: center;
-  gap: 0 2ch;
-  padding: 0.4rem 0;
-
-  &:has(.barProjects) {
-    grid-template-columns: 20ch minmax(0, 1fr) 3ch minmax(0, 1.7fr);
-  }
-}
-
-.barName {
-  composes: itemName;
-  font-weight: 500;
-}
-
-/* Scale the whole bar with the column so a phone never clips a value. */
-.bar {
-  height: 0.65em;
-  background: var(--line);
-  mask-image: repeating-linear-gradient(to right, #000 0 calc(5% - 2px), transparent 0 5%);
-
-  & span {
-    display: block;
-    height: 100%;
-    background: var(--tint);
-  }
-}
-
-.barCount {
-  color: var(--fg);
-  text-align: right;
-}
-
-.barProjects {
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  text-wrap: pretty;
-}
-
 /* ───────── help, settings ───────── */
 
 .helpRow {
@@ -818,8 +736,16 @@ ol.notesList {
 }
 
 .helpCmd {
-  composes: itemName;
+  color: var(--fg);
   font-weight: 500;
+  text-decoration: none;
+  text-align: left;
+
+  &:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.28em;
+  }
 }
 
 .setLine {
@@ -905,24 +831,6 @@ ol.notesList {
     padding-bottom: 1rem;
   }
 
-  .drawer {
-    grid-template-columns: 4ch minmax(0, 1fr);
-
-    & .drawerHook {
-      grid-column: 2 / -1;
-    }
-  }
-
-  .barRow,
-  .barRow:has(.barProjects) {
-    grid-template-columns: 18ch minmax(0, 1fr) 2ch;
-    column-gap: 1ch;
-
-    & .barProjects {
-      grid-column: 1 / -1;
-    }
-  }
-
   .kvRow {
     grid-template-columns: 13ch minmax(0, 1fr);
   }
@@ -963,7 +871,7 @@ ol.notesList {
 
   .cmd,
   .ext,
-  .itemName {
+  .helpCmd {
     padding-block: 0.15rem;
   }
 }

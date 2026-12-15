@@ -1,4 +1,4 @@
-import { matchProject, matchTech, profile, projects, stack } from "./content";
+import { BY_DAY, matchProject, profile, projects } from "./content";
 import { parseEffort } from "./flavor/efforts";
 import { parseModel } from "./flavor/models";
 import { parseTheme } from "./flavor/runtime";
@@ -38,8 +38,10 @@ const INTENTS: Record<string, string[]> = {
     "portfolio", "products", "open source", "open-source", "opensource",
   ],
   coping: ["coping", "cope", "coping mechanism", "coping mechanisms", "tools", "tool", "utilities", "utility", "toolbox", "something useful", "useful", "in my browser", "browser tools"],
-  about: ["about you", "about yourself", "who are you", "yourself", "bio", "introduce", "introduction", "alvin", "cris", "who is"],
-  stack: ["stack", "tech", "technology", "technologies", "language", "languages", "framework", "frameworks", "skills", "what do you use", "tech stack"],
+  about: [
+    "about you", "about yourself", "who are you", "yourself", "bio", "introduce", "introduction", "alvin", "cris", "who is",
+    "stack", "tech", "technology", "technologies", "language", "languages", "framework", "frameworks", "skills", "what do you use", "tech stack",
+  ],
   contact: ["contact", "reach", "email", "e-mail", "mail", "message", "linkedin", "get in touch", "touch", "connect", "talk to you"],
   help: ["help", "commands", "command", "options", "menu", "what can you do", "what can i ask", "how do i use"],
   hire: ["hire", "hiring", "recruit", "recruiter", "job offer", "available for work", "freelance"],
@@ -75,7 +77,9 @@ function hasPhrase(text: string, phrase: string): boolean {
   return ` ${text} `.includes(` ${phrase} `);
 }
 
-function projectIn(text: string) {
+function projectIn(input: string) {
+  // Strip possessives before normalisation turns “Habi’s” into “habis”.
+  const text = normalise(input.replace(/[’']s\b/gi, ""));
   const plain = ` ${text.replace(/[-/.]/g, " ").replace(/\s+/g, " ")} `;
   return projects.find((p) => {
     const title = normalise(p.meta.title).replace(/-/g, " ");
@@ -84,8 +88,12 @@ function projectIn(text: string) {
   });
 }
 
-function techIn(text: string) {
-  return stack().find((t) => hasPhrase(text.replace(/[-.]/g, " "), normalise(t.name).replace(/[-.]/g, " ")));
+const technologies = [...new Set([...BY_DAY, ...projects.flatMap((p) => p.meta.tech)])]
+  .map((name) => normalise(name).replace(/[-.]/g, " "));
+
+function mentionsTechnology(text: string) {
+  const plain = text.replace(/[-.]/g, " ");
+  return technologies.some((name) => hasPhrase(plain, name));
 }
 
 function nearest(word: string): string {
@@ -112,10 +120,6 @@ function withArgs(name: string, rest: string): Resolved {
     case "contraband": {
       const found = matchProject(text);
       return { name, args: [found?.slug ?? text] };
-    }
-    case "stack": {
-      const found = matchTech(text);
-      return { name, args: [found?.name ?? text] };
     }
     case "effort":
       return { name, args: [parseEffort(text) ?? `?${text}`] };
@@ -198,11 +202,12 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
   if (/\b2\s?am\b/.test(text)) return { name: "2am", args: [] };
 
   // Things on the site, named outright.
-  const namedProject = projectIn(text);
+  const namedProject = projectIn(input);
   const asksHow = /\bhow\b.*\b(work|works|built|made|build)\b|under the hood|internals|built with|made (of|with)|what is it (built|made)/.test(text);
+  const asksTech = /\b(stack|tech|technology|technologies|frameworks?|languages?)\b/.test(text);
   const refersBack = /\b(it|this|that|its)\b/.test(text) || asksHow;
 
-  if (namedProject) return { name: asksHow ? "how" : "contraband", args: [namedProject.slug] };
+  if (namedProject) return { name: asksHow || asksTech ? "how" : "contraband", args: [namedProject.slug] };
 
   if (META.some((pattern) => pattern.test(text))) return { name: "meta", args: [] };
 
@@ -215,7 +220,7 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
 
   // "How does it work?" after looking at a project.
   if (context.entity && refersBack) {
-    if (asksHow) return { name: "how", args: [context.entity] };
+    if (asksHow || asksTech) return { name: "how", args: [context.entity] };
     if (/\b(source|code|repo|github)\b/.test(text)) return { name: "how", args: [context.entity] };
     if (text.split(" ").length <= 6) return { name: "contraband", args: [context.entity] };
   }
@@ -247,8 +252,7 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
     }
   }
 
-  const tech = techIn(text);
-  if (tech && commandScore <= 1.5 && topicScore <= 1) return { name: "stack", args: [tech.name] };
+  if (commandScore <= 1.5 && topicScore <= 1 && mentionsTechnology(text)) return { name: "about", args: [] };
 
   if (commandScore > 0 && commandScore >= topicScore) {
     return COMMANDS[command] ? { name: command, args: [] } : { name: "fallback", args: [] };

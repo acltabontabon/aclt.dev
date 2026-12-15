@@ -3,7 +3,7 @@ import { SKILL_PAGES, SKILLS, type Skill, type SkillViewProps } from "@/skills/c
 import SkillHeading from "@/skills/SkillHeading";
 import CopingView from "@/skills/CopingView";
 import { site } from "@/site";
-import { project, projects, stack } from "./content";
+import { project, projects } from "./content";
 import { EFFORTS } from "./flavor/efforts";
 import { MODELS } from "./flavor/models";
 import { THEMES } from "./flavor/runtime";
@@ -13,7 +13,7 @@ import { ContactView, HireView, WhoamiView } from "./views/Person";
 import { WelcomeView } from "./views/Welcome";
 import { ContrabandView } from "./contraband/Catalogue";
 import { INTRO as CONTRABAND_INTRO } from "./contraband/words";
-import { HowView, StackView } from "./views/Stack";
+import { HowView } from "./views/How";
 import {
   FallbackView,
   GreetingView,
@@ -224,27 +224,6 @@ const list: CommandDef[] = [
     View: AboutView,
   },
   {
-    name: "stack",
-    aliases: ["tech"],
-    summary: "What the work is made of",
-    group: "explore",
-    argHint: "[tech]",
-    topic: "architecture",
-    args: () =>
-      stack().map((t) => ({
-        value: t.name.toLowerCase(),
-        label: t.name,
-        hint: `${t.projects.length} in /contraband`,
-      })),
-    path: (args) => (args.length === 0 ? "/stack" : null),
-    seo: () => ({
-      title: "Stack",
-      path: "/stack",
-      description: `The technologies ${site.shortName} works with, and the projects that use each one.`,
-    }),
-    View: StackView,
-  },
-  {
     name: "contact",
     aliases: ["email", "reach"],
     summary: "Ways to reach me",
@@ -439,7 +418,7 @@ export function fromPath(pathname: string): { name: string; args: string[] } {
       return arg === undefined || project(arg)
         ? { name: "contraband", args: arg ? [arg] : [] }
         : unknown(path);
-    if (arg === undefined && ["about", "stack", "contact"].includes(head))
+    if (arg === undefined && ["about", "contact"].includes(head))
       return { name: head, args: [] };
     if (arg === undefined && SKILL_PAGES.includes(head)) return { name: head, args: [] };
   }

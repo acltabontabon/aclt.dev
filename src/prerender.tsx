@@ -5,7 +5,7 @@ import { SKILLS, SKILL_PAGES } from "./skills/catalog";
 
 // The URL selects the terminal's first command, both here and in the browser.
 export const paths = [
-  "/", "/about", "/stack", "/contact", "/contraband",
+  "/", "/about", "/contact", "/contraband",
   ...contraband.map(({ slug }) => "/contraband/" + slug),
   ...SKILL_PAGES.map((page) => "/" + page),
   "/404",

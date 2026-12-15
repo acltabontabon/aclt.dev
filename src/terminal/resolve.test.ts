@@ -18,6 +18,15 @@ describe("resolve", () => {
     expect(resolve("Create a birthday greeting.")).toEqual({ name: "greet", args: ["birthday"] });
   });
 
+  it("answers technology questions with the profile or the relevant project", () => {
+    for (const question of ["what technologies do you use?", "what’s your tech stack?", "do you use Java?", "Kubernetes"]) {
+      expect(resolve(question)).toEqual({ name: "about", args: [] });
+    }
+    expect(resolve("what is Draft Canvas built with?")).toEqual({ name: "how", args: ["draft-canvas"] });
+    expect(resolve("what is Habi’s tech stack?")).toEqual({ name: "how", args: ["habi"] });
+    expect(resolve("what’s its stack?", { entity: "habi" })).toEqual({ name: "how", args: ["habi"] });
+  });
+
   it("keeps shell habits for shell habits, and leaves questions alone", () => {
     // `open`, `cat` and `less` are ordinary words: only a target that exists is a shell habit
     expect(resolve("open source software").name).toBe("contraband");
@@ -31,7 +40,6 @@ describe("resolve", () => {
   });
 
   it("answers the questions its own pages suggest", () => {
-    // the chips on /stack and /about
     expect(resolve("what do you think about software architecture?")).toEqual({ name: "topic", args: ["architecture"] });
     expect(resolve("why noodles?")).toEqual({ name: "topic", args: ["noodles"] });
     expect(resolve("why do you build so many things?")).toEqual({ name: "topic", args: ["builds"] });
@@ -102,10 +110,11 @@ describe("resolve", () => {
   });
 
   it("has one name for each thing, and no leftovers", () => {
-    for (const old of ["projects", "skills", "garage", "freeshit", "tools", "diff", "uuid", "guid", "archive", "tags", "experience"]) {
+    for (const old of ["stack", "tech", "projects", "skills", "garage", "freeshit", "tools", "diff", "uuid", "guid", "archive", "tags", "experience"]) {
       expect(COMMANDS[old], old).toBeUndefined();
       expect(resolve(`/${old}`).name, old).toBe("notfound");
     }
+    expect(fromPath("/stack/")).toMatchObject({ name: "notfound" });
     expect(fromPath("/garage/")).toMatchObject({ name: "notfound" });
     expect(fromPath("/blog/")).toMatchObject({ name: "notfound" });
     expect(fromPath("/blog/diverse-team/")).toMatchObject({ name: "notfound" });

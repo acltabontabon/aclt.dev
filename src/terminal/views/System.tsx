@@ -357,7 +357,6 @@ export function LsView() {
         {`drwxr-xr-x  contraband/     ${String(projects.length).padStart(2)} items
 drwxr-xr-x  coping/
 -rw-r--r--  about.txt
--rw-r--r--  stack.yml
 -rw-r--r--  contact.vcf
 -rwx------  .secrets      permission denied`}
       </pre>

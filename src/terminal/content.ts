@@ -21,6 +21,9 @@ export interface Profile {
 
 export const profile = profileJson as Profile;
 
+/** The day job as listed on /about. Private work isn't part of the GitHub data. */
+export const BY_DAY = ["Java", "Spring Boot", "AWS", "Kafka", "Kubernetes"];
+
 export const projects: Contraband[] = contraband;
 
 /** What /contraband offers that lives on GitHub, with the repository names. */
@@ -48,31 +51,6 @@ export function matchProject(text: string): Contraband | undefined {
     projects.find((p) => squash(p.slug) === key || squash(p.meta.title) === key) ??
     projects.find((p) => key.length >= 3 && (squash(p.slug).startsWith(key) || squash(p.meta.title).startsWith(key)))
   );
-}
-
-export interface TechUse {
-  name: string;
-  projects: Contraband[];
-}
-
-/** Every technology the contraband is made of, with what uses it. */
-export function stack(): TechUse[] {
-  const uses = new Map<string, Contraband[]>();
-  for (const entry of projects) {
-    for (const tech of entry.meta.tech) {
-      uses.set(tech, [...(uses.get(tech) ?? []), entry]);
-    }
-  }
-  return [...uses.entries()]
-    .map(([name, list]) => ({ name, projects: list }))
-    .sort((a, b) => b.projects.length - a.projects.length || a.name.localeCompare(b.name));
-}
-
-export function matchTech(text: string): TechUse | undefined {
-  const key = squash(text);
-  if (!key) return undefined;
-  const all = stack();
-  return all.find((t) => squash(t.name) === key) ?? all.find((t) => key.length >= 2 && squash(t.name).startsWith(key));
 }
 
 /** "github.com/acltabontabon/habi" from a full URL. */
