@@ -39,6 +39,7 @@ export function Amount({
   autoFocus = false,
   describedBy,
   prefix = true,
+  parse = parseAmount,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -51,11 +52,12 @@ export function Amount({
   describedBy?: string;
   /** The currency sign before the numerals: ₱ by default, another sign, or none. */
   prefix?: boolean | string;
+  parse?: (text: string) => ReturnType<typeof parseAmount>;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const caret = useRef<number | null>(null);
-  const parsed = parseAmount(value);
+  const parsed = parse(value);
   const invalid = parsed.kind === "invalid";
 
   useLayoutEffectInBrowser(() => {
@@ -133,7 +135,7 @@ export function Amount({
           if ((start || end !== value.length) && /^\d+$/.test(raw) && raw.length + value.length - (end - start) <= 64) return;
           event.preventDefault();
           const next = value.slice(0, start) + raw + value.slice(end);
-          const pasted = parseAmount(next);
+          const pasted = parse(next);
           onChange(pasted.kind === "ok" ? whole.format(pasted.value) : next.length > 64 ? next.slice(0, 63) + "…" : next);
         }}
         maxLength={64}

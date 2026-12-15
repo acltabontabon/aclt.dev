@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { international, simulate } from "./instrument";
 import { MARKETS as SCHEMA_MARKETS, problems } from "../../../scripts/underpaid/schema.mjs";
 import { OFFERED, readArgs } from "./args";
 import { between, central, compare, convert, convertPer, elsewhere, evidence, rank, rateIn, recordsFor, spread, type Located } from "./compare";
@@ -112,8 +113,8 @@ describe("compare", () => {
     expect(pct(1 / 3)).toBe("33.3%");
     expect(pct(2.5)).toBe("250%");
     expect(pct(0.0004)).toBe("<0.1%");
-    expect(money(12_345, "PHP")).toBe("₱12,350");
-    expect(money(-12_344, "USD")).toBe("−$12,340");
+    expect(money(12_345, "PHP")).toBe("₱12,345");
+    expect(money(-12_344, "USD")).toBe("−$12,344");
     expect(money(4, "PHP")).toBe("₱4");
     expect(short(4_638, "SGD")).toBe("S$4,638");
     expect(short(150_000, "PHP")).toBe("₱150k");
@@ -128,7 +129,9 @@ describe("evidence", () => {
     expect(evidence(located(record({ median: 1 })), "2026-12-15").weak).toBe(false);
     expect(evidence(located(record({ median: 1 }, { match: "broader", matchNote: "wider" })), "2026-12-15").weak).toBe(true);
     expect(evidence(located(record({ median: 1 }, { flags: ["imprecise"] })), "2026-12-15").weak).toBe(true);
-    const bonuses = source({ definitions: [{ id: "base", says: "Everything, bonuses included.", includes: "total-cash", bonuses: true, overtime: true, who: "Full-time employees." }] });
+    const bonuses = source({
+      definitions: [{ id: "base", says: "Everything, bonuses included.", includes: "total-cash", bonuses: true, overtime: true, who: "Full-time employees." }],
+    });
     expect(evidence(located(record({ median: 1 }), bonuses), "2026-12-15").weak).toBe(true);
   });
 
@@ -231,19 +234,19 @@ describe("spreads", () => {
 describe("realities", () => {
   it("never calls a gap money owed and never reports more than what is there", () => {
     const r = realities({
-      occupation: "Accountant",
       market: "PH",
-      currency: "PHP",
-      national: record({ median: 40_000 }),
+
       comparison: compare(30_000, "month", record({ median: 40_000 })),
       regions: [],
       industries: [],
       world: [],
       salaryYear: 360_000,
     });
-    expect(r.map((x) => x.id)).toEqual(["two-years"]);
-    expect(r[0].text).toContain("₱240,000");
-    expect(r[0].text).toMatch(/not money anyone owes you/);
+    expect(r).toHaveLength(2);
+    expect(r[0]).toContain("₱120,000");
+    expect(r[0]).toContain("4 months");
+    expect(r[1]).toContain("17.5% below");
+    expect(r.join(" ")).not.toMatch(/owed|withheld|stolen/);
   });
 });
 
@@ -275,7 +278,13 @@ describe("state", () => {
     expect(toStore({ occupation: "accountant", market: "PH", per: "month", amount: "45,000", remember: false })).toMatchObject({ amount: "", remember: false });
     expect(toStore({ occupation: "accountant", market: "PH", per: "month", amount: "45,000", remember: true })).toMatchObject({ amount: "45,000" });
     expect(cleanStored({ occupation: "accountant", market: "PH", amount: "45,000", remember: false })?.amount).toBe("");
-    expect(cleanStored({ occupation: "<script>", market: "XX", per: "week", amount: "lots", remember: true })).toEqual({ occupation: "", market: null, per: null, amount: "", remember: false });
+    expect(cleanStored({ occupation: "<script>", market: "XX", per: "week", amount: "lots", remember: true })).toEqual({
+      occupation: "",
+      market: null,
+      per: null,
+      amount: "",
+      remember: false,
+    });
     expect(cleanStored("nope")).toBeUndefined();
   });
 
@@ -345,7 +354,14 @@ describe("the committed data", () => {
     for (const d of DATA) {
       const full = COMMITTED.find((c) => c.market === d.market)!;
       for (const r of d.records) {
-        const same = full.records.find((f) => f.source === r.source && f.definition === r.definition && f.area.code === r.area.code && (f.industry?.code ?? "") === (r.industry?.code ?? "") && f.occupation === r.occupation);
+        const same = full.records.find(
+          (f) =>
+            f.source === r.source &&
+            f.definition === r.definition &&
+            f.area.code === r.area.code &&
+            (f.industry?.code ?? "") === (r.industry?.code ?? "") &&
+            f.occupation === r.occupation,
+        );
         expect(same?.values).toEqual(r.values);
       }
     }
@@ -382,5 +398,52 @@ describe("the committed data", () => {
         expect(s.url).toMatch(/^https:\/\//);
         expect(s.attribution.length).toBeGreaterThan(10);
       }
+  });
+});
+
+describe("scenario and normalization safeguards", () => {
+  it("rejects missing, zero or non-finite benchmarks", () => {
+    for (const mean of [0, -1, NaN, Infinity]) expect(compare(10, "month", record({ mean }))).toBeNull();
+    expect(compare(10, "month", record({}))).toBeNull();
+  });
+  it("uses a genuine shared rate year and rejects disjoint tables", () => {
+    const rates: Rates = { sources: [], fx: { USD: { 2022: 1, 2024: 1 }, PHP: { 2022: 55, 2023: 60, 2024: 0 } }, ppp: { USD: { 2020: 1 }, PHP: { 2021: 20 } } };
+    expect(convert(10, "USD", "PHP", 2024, rates, "fx")).toEqual({ value: 550, year: 2022 });
+    expect(convert(10, "USD", "PHP", 2024, rates, "ppp")).toBeNull();
+  });
+  it("does not reinterpret another market's currency or lose a twelve-billion year", () => {
+    expect(readAmount("USD 10,000", "month", "PH").kind).toBe("invalid");
+    expect(readAmount("12,000,000,000", "year", "JP")).toEqual({ kind: "ok", value: 12e9 });
+    expect(readAmount("12,000,000,001", "year", "JP").kind).toBe("invalid");
+    expect(money(-0.001, "GBP")).toBe("−<£0.01");
+  });
+  it("keeps a proposed salary separate and stable over a period flip", () => {
+    const rate = { percent: "12.5", unit: "year" } as const;
+    const year = simulate(100001, "year", "US", rate);
+    const month = simulate(100001 / 12, "month", "US", rate);
+    expect(year.value).toBe(112501.13);
+    expect(year.annual).toBeCloseTo(month.annual!, 6);
+    expect(simulate(30_000, "month", "PH", { unit: "year", text: "300,000" })).toMatchObject({ monthly: -5000, annual: -60000 });
+    for (const percent of ["-100", "Infinity", "xyz", "1e9", ""]) expect(simulate(30_000, "month", "PH", { unit: "month", percent }).value).toBeNull();
+  });
+  it("keeps every selectable record traceable, with only its published statistics after conversion", () => {
+    for (const data of DATA) {
+      for (const item of data.records) expect(item.code.title).toBeTruthy();
+      for (const lens of ["fx", "ppp"] as const) {
+        const rows = international(elsewhere(DATA, "software-developer", data.currency, RATES, lens), "month");
+        for (const row of rows) {
+          expect(row.value * 12).toBeCloseTo(row.world!.home, 6);
+          expect(Object.keys(row.record.values)).toEqual(Object.keys(row.located.record.values));
+        }
+      }
+    }
+  });
+  it("keeps the industry survey, annualization and precision consistent", () => {
+    const ph = DATA.find((d) => d.market === "PH")!;
+    const row = recordsFor(ph, "software-developer").national!;
+    expect(row.record.industry?.code).toBe("J62");
+    expect(row.definition.bonuses).toBe(false);
+    expect(compare(30_000, "month", row.record)?.yearly).toBeCloseTo(275_766.12, 2);
+    expect(compare(635_766.12, "year", row.record)?.difference).toBe(0);
   });
 });

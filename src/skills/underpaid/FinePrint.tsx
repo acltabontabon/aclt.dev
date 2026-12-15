@@ -1,167 +1,158 @@
-import { useId } from "react";
-import { PER_YEAR, type Lens, type Located } from "./compare";
-import { marketInfo, type MarketId, type Rates, type Source } from "./data";
-import { periodName } from "./format";
+import { type ReactNode } from "react";
+import { central, ORDER, PER_YEAR, type Lens } from "./compare";
+import { marketInfo, type Source } from "./data";
+import { DATA, RATES } from "./data-files";
+import { MEASURE_NAME, money, periodName } from "./format";
+import type { Reference } from "./instrument";
 import u from "./underpaid.module.css";
 
-/**
- * Where every figure on the page comes from, what it measures and on what
- * terms it may be shown: each source with its own definitions, notes,
- * licence and the attribution it asks for, the occupation codes behind this
- * occupation, the World Bank's rates, and the arithmetic, in sentences.
- * Text from the sources is shown as text; links are the publishers' own.
- */
-export function FinePrint({
-  sources,
-  rates,
-  lens,
-  title,
-  occupation,
-  records,
-}: {
-  sources: { source: Source; market: MarketId }[];
-  rates: Rates;
-  lens: Lens;
-  title: string;
-  occupation: string;
-  records: Located[];
-}) {
-  const id = useId();
+function Link({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <section className={u.section} aria-labelledby={`${id}-title`}>
-      <h2 className={u.sectionTitle} id={`${id}-title`}>
-        {title}
-      </h2>
-      <p className={u.aside}>Trust Me Bro Mode: permanently disabled.</p>
-
-      <div className={u.method}>
-        <p>
-          Every figure is a published statistic, bundled with this page and read from each publisher&rsquo;s own download or API. Nothing is estimated, interpolated or invented: a source
-          that publishes only an average gets only an average; a percentile is never worked out between two published ones; seniority isn&rsquo;t shown because no source here publishes it.
-        </p>
-        <p>
-          Your salary is compared with the {`occupation's`} national median, or its average where there is no median, under the pay definition listed first for that source. Figures
-          published per hour, week or month become a year at {PER_YEAR.hour.toLocaleString("en-US")} hours (52 weeks of 40), 52 weeks or 12 months. &ldquo;Below by&rdquo; is the
-          difference as a share of the benchmark; &ldquo;a raise of&rdquo; is the same difference as a share of your salary, which is why the second is always larger.
-        </p>
-        <p>
-          Between countries, each year of pay is converted at the World Bank&rsquo;s figures for the source&rsquo;s own year (or the latest year published):{" "}
-          {lens === "fx" ? "the average official exchange rate" : "purchasing power parity for private consumption"}. Purchasing power parity compares what a currency buys across a
-          whole country&rsquo;s household spending; it is not a cost of living for a city, a rent, or what is left after tax. Taxes are not estimated for any country.
-        </p>
-      </div>
-
-      <p className={u.small}>
-        Sources on this page:{" "}
-        {sources.map(({ source: s }, i) => (
-          <span key={s.id}>
-            {i > 0 && "; "}
-            {s.publisher}, <em>{s.title}</em> (
-            <a href={s.licenceUrl} rel="noreferrer noopener license" target="_blank" className={u.plainLink}>
-              {s.licence}
-            </a>
-            )
-          </span>
-        ))}
-        ; World Bank, World Development Indicators (
-        <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer noopener license" target="_blank" className={u.plainLink}>
-          CC BY 4.0
-        </a>
-        ). Each one&rsquo;s full attribution is below.
-      </p>
-
-      {records.length > 0 && (
-        <details className={u.details}>
-          <summary>What “{occupation.toLowerCase()}” is in each source</summary>
-          <ul className={u.codes}>
-            {records.filter((x, i) => records.findIndex((y) => y.record === x.record) === i).map((x) => (
-              <li key={x.source.id + x.record.code.code}>
-                <span className={u.codeMarket}>{marketInfo(sourcesMarket(sources, x.source.id)).name}</span> <span className={u.code}>{x.record.code.code}</span> {x.record.code.title}
-                <span className={u.dim}> · {x.record.match === "exact" ? "matched" : x.record.match === "broader" ? "broader category" : "closest published category"}</span>
-                {x.record.matchNote && <span className={u.codeNote}>{x.record.matchNote}</span>}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      {sources.map(({ source: s, market }) => (
-        <details key={s.id} className={u.details}>
-          <summary>
-            {marketInfo(market).name}: {s.title}
-            <span className={u.dim}> · {s.publisher}</span>
-          </summary>
-          <dl className={u.sourceFacts}>
-            <dt>Observed</dt>
-            <dd>
-              {periodName(s.period)}, published {s.published}, read {s.retrieved}
-            </dd>
-            <dt>Classification</dt>
-            <dd>{s.classification}</dd>
-            {s.definitions.map((d) => (
-              <div key={d.id} className={u.pair}>
-                <dt>{d === s.definitions[0] ? "Benchmark" : "Also published"}</dt>
-                <dd>
-                  {d.says} <span className={u.dim}>{d.who}</span>
-                </dd>
-              </div>
-            ))}
-            {s.notes.length > 0 && (
-              <>
-                <dt>Notes</dt>
-                <dd>
-                  <ul className={u.notes}>
-                    {s.notes.map((n) => (
-                      <li key={n}>{n}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </>
-            )}
-            <dt>Licence</dt>
-            <dd>
-              <a href={s.licenceUrl} rel="noreferrer noopener license" target="_blank">
-                {s.licence}
-              </a>
-              . {s.attribution}
-            </dd>
-            <dt>Source</dt>
-            <dd>
-              <a href={s.url} rel="noreferrer noopener" target="_blank">
-                {s.url.replace(/^https:\/\//, "")}
-              </a>
-            </dd>
-          </dl>
-        </details>
-      ))}
-
-      <details className={u.details}>
-        <summary>
-          Exchange rates and purchasing power parities<span className={u.dim}> · World Bank</span>
-        </summary>
-        <dl className={u.sourceFacts}>
-          {rates.sources.map((r) => (
-            <div key={r.id} className={u.pair}>
-              <dt>{r.id}</dt>
-              <dd>
-                <a href={r.url} rel="noreferrer noopener" target="_blank">
-                  {r.title}
-                </a>
-                . {r.says} {r.publisher}, updated {r.updated ?? "—"}, read {r.retrieved}.{" "}
-                <a href={r.licenceUrl} rel="noreferrer noopener license" target="_blank">
-                  {r.licence}
-                </a>
-                .
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-      <p className={u.small}>No publisher listed here endorses this page or what it says about their figures.</p>
-    </section>
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
   );
 }
 
-function sourcesMarket(list: { source: Source; market: MarketId }[], id: string): MarketId {
-  return list.find((x) => x.source.id === id)?.market ?? "PH";
+function Credit({ s }: { s: Source }) {
+  return (
+    <>
+      <Link href={s.licenceUrl}>{s.licence}</Link> · {s.attribution}
+    </>
+  );
+}
+
+function Receipt({ target, currency, lens }: { target: Reference; currency: string; lens: Lens }) {
+  const {
+    located: { record: r, source: s, definition },
+    world,
+    market,
+  } = target;
+  const local = marketInfo(market).currency;
+  const rate = RATES[lens];
+  const original = central(r.values)!;
+  return (
+    <dl className={u.receipt}>
+      <dt>Source</dt>
+      <dd>
+        {s.publisher} · <Link href={s.url}>{s.title}</Link> · {periodName(s.period)}
+      </dd>
+      <dt>Occupation</dt>
+      <dd>
+        {r.code.code} · {r.code.title} · {r.match} match {r.matchNote && <span>{r.matchNote}</span>}
+      </dd>
+      <dt>Coverage</dt>
+      <dd>
+        {r.area.name}
+        {r.industry && ` · ${r.industry.code} ${r.industry.name}`}. {definition.who}
+        {r.count && (
+          <>
+            {" "}
+            Estimated {r.count.of === "sample" ? "sample size" : "employment"} · {r.count.n.toLocaleString("en-US")}.
+          </>
+        )}
+      </dd>
+      <dt>Pay basis</dt>
+      <dd>{definition.says}</dd>
+      <dt>Per {r.per}</dt>
+      <dd className={u.measures}>
+        {[...ORDER, "mean" as const].map(
+          (k) =>
+            r.values[k] !== undefined && (
+              <span key={k}>
+                {MEASURE_NAME[k]} <b>{money(r.values[k], local)}</b>
+              </span>
+            ),
+        )}
+      </dd>
+      <dt>Calculation</dt>
+      <dd>
+        {money(original.value, local)} × {PER_YEAR[r.per].toLocaleString("en-US")} per year
+        {target.record.per === "month" ? " ÷ 12" : ""}
+        {world && currency !== local && (
+          <>
+            {" "}
+            ÷ {rate[local][world.rateYear]} × {rate[currency][world.rateYear]} ({world.rateYear} World Bank{" "}
+            {lens === "ppp" ? "household PPP" : "average exchange rates"})
+          </>
+        )}
+        {" ≈ "}
+        {money(target.value, currency)} per {target.record.per}. Calculations use unrounded values. Displays round to two decimal places.
+      </dd>
+      {world?.extra && (
+        <>
+          <dt>Separate bonus</dt>
+          <dd>
+            {money(world.extra.local, local)} for the prior year, excluded from this comparison. {world.extra.label}
+          </dd>
+        </>
+      )}
+      <dt>Licence</dt>
+      <dd>
+        <Credit s={s} />
+      </dd>
+    </dl>
+  );
+}
+
+export function FinePrint({ target, currency, lens }: { target: Reference | null; currency: string; lens: Lens }) {
+  return (
+    <details className={u.details}>
+      <summary>Show me the receipts</summary>
+      {target && <Receipt target={target} currency={currency} lens={lens} />}
+      <details className={u.details}>
+        <summary>The Fine Print · methods, sources & licences</summary>
+        <p>
+          We use the published median when available, otherwise the average. No inferred percentiles or seniority adjustments. Hourly pay assumes 40 hours × 52
+          weeks. Weekly pay uses 52 weeks and monthly pay uses 12 months.
+        </p>
+        <p>
+          The percentage gap divides the difference by published pay. The raise divides the same difference by current pay. Neither measures fairness or the cost of
+          loyalty.
+        </p>
+        <p>
+          Conversions use the observation year or the latest common prior year, falling back to the earliest common year. They do not adjust for inflation between
+          surveys. Foreign figures describe different groups of workers.
+        </p>
+        {DATA.map((d) =>
+          d.sources.map((s) => (
+            <details key={s.id} className={u.details}>
+              <summary>
+                {marketInfo(d.market).name} · {s.title}
+              </summary>
+              <p>
+                <Link href={s.url}>{s.publisher}</Link> · {periodName(s.period)} · published {s.published} · retrieved {s.retrieved}
+              </p>
+              <p>{s.classification}</p>
+              {s.definitions.map((def) => (
+                <p key={def.id}>
+                  {def.says} {def.who}
+                </p>
+              ))}
+              <ul>
+                {s.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+              <p>
+                <Credit s={s} />
+              </p>
+              {s.data.map((href, i) => (
+                <Link key={href} href={href}>
+                  Data {i + 1} ↗{" "}
+                </Link>
+              ))}
+            </details>
+          )),
+        )}
+        {RATES.sources.map((s) => (
+          <p key={s.id}>
+            {s.publisher} · <Link href={s.url}>{s.title}</Link> ({s.id}). {s.says} Updated {s.updated}, retrieved {s.retrieved}.{" "}
+            <Link href={s.licenceUrl}>{s.licence}</Link>
+          </p>
+        ))}
+        <p>No publisher endorses this page. Trust Me Bro Mode remains permanently disabled.</p>
+      </details>
+    </details>
+  );
 }

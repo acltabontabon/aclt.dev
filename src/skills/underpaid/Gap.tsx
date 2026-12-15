@@ -1,145 +1,105 @@
-import { useRef, useState, type CSSProperties } from "react";
-import { useLayoutEffectInBrowser } from "../hooks";
-import { ORDER } from "./compare";
+import { useState, type CSSProperties } from "react";
 import { niceStep, placeTags } from "./scale";
-import type { Measure } from "./data";
-import { MEASURE_SHORT, money, short } from "./format";
+import { MEASURE_NAME, money, short } from "./format";
+import type { Reference } from "./instrument";
 import u from "./underpaid.module.css";
 
-/**
- * The comparison as a drawing, on one scale from zero. Above: the market,
- * as the source published it: the middle half solid, the outer tenths as a
- * dotted whisker, the median a tick, the mean a small diamond. A source with
- * only an average gets only the diamond, never an invented range. Below:
- * the salary as a solid rule from zero, and what separates it from the
- * benchmark as a hollow: the gap drawn as an absence. Labels that would
- * collide give way, the median and "you" last.
- */
-
-interface Props {
-  values: Partial<Record<Measure, number>>;
-  /** The benchmark measure the comparison uses. */
-  benchmark: "median" | "mean";
+/** Two separate label lanes, so a one-cent gap and a perfect match both fit.
+ * Tick spacing is linear. The range input lays directly over the same scale. */
+export function Gap({
+  target,
+  salary,
+  offer,
+  currency,
+  onOffer,
+}: {
+  target: Reference;
   salary: number | null;
+  offer: number | null;
   currency: string;
-  /** "a month", "a year": what every figure here is per. */
-  per: string;
-  label: string;
-}
-
-interface Tag {
-  id: string;
-  at: number;
-  text: string;
-  sub: string;
-  rank: number;
-}
-
-export function Gap({ values, benchmark, salary, currency, per, label }: Props) {
-  const field = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(640);
-  useLayoutEffectInBrowser(() => {
-    const el = field.current;
-    if (!el) return;
-    setWidth(el.clientWidth || 640);
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => setWidth(el.clientWidth || 640));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  const center = values[benchmark]!;
-  const top = Math.max(center, salary ?? 0, ...ORDER.map((m) => values[m] ?? 0), values.mean ?? 0);
-  const step = niceStep(top * 1.08);
-  const max = Math.ceil((top * 1.06) / step) * step;
-  const x = (v: number) => (v / max) * 100;
-  const all = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
-  // every other tick when they'd crowd (about 8 characters each)
-  const ticks = all.length > 2 && width / (all.length - 1) < 64 ? all.filter((_, i) => i % 2 === 0 || i === all.length - 1) : all;
-
-  const p = (m: Measure) => values[m];
-  const box = p("p25") !== undefined && p("p75") !== undefined ? [p("p25")!, p("p75")!] : null;
-  const whisker = p("p10") !== undefined && p("p90") !== undefined ? [p("p10")!, p("p90")!] : null;
-
-  // a label is about 10 characters wide
-  const room = Math.min(0.5, (10.5 * 7.4) / Math.max(200, width)) * 100;
-  const marketTags = placeTags<Tag>(
-    [
-      { id: benchmark, at: x(center), text: short(center, currency), sub: benchmark === "median" ? "median" : "average", rank: 0 },
-      ...(["p10", "p25", "p75", "p90"] as Measure[]).flatMap((m, i) => (p(m) === undefined ? [] : [{ id: m, at: x(p(m)!), text: short(p(m)!, currency), sub: MEASURE_SHORT[m], rank: [3, 1, 1, 3][i] }])),
-      ...(benchmark === "median" && p("mean") !== undefined ? [{ id: "mean", at: x(p("mean")!), text: short(p("mean")!, currency), sub: "avg", rank: 4 }] : []),
-    ],
-    room,
+  onOffer: (amount: number) => void;
+}) {
+  const [held, setHeld] = useState<number | null>(null);
+  const {
+    value,
+    measure,
+    record: { values },
+  } = target;
+  const current = offer ?? salary;
+  const high = Math.max(value, values.p90 ?? 0, values.p75 ?? 0, salary ?? 0);
+  const unit = niceStep(Math.max(high, offer ?? 0), 6);
+  const limit = target.record.per === "year" ? 12e9 : 1e9;
+  const max = held ?? Math.min(limit, Math.ceil(Math.max(high * 1.2, offer ?? 0) / unit) * unit);
+  const at = (n: number) => (n / max) * 100;
+  const tick = niceStep(max, 6);
+  const marks = placeTags(
+    [...Array.from({ length: Math.ceil(max / tick) }, (_, i) => ({ at: at(i * tick), rank: i === 0 ? 0 : 1, n: i * tick })), { at: 100, rank: 0, n: max }],
+    14,
   );
-
-  const gap = salary !== null ? center - salary : 0;
-  const style = (left: number, w?: number) => ({ "--l": `${left}%`, ...(w !== undefined ? { "--w": `${Math.max(0, w)}%` } : {}) }) as CSSProperties;
-
+  const low = values.p25 ?? values.p10;
+  const upper = values.p75 ?? values.p90;
+  const color = current === null || value === current ? "var(--accent)" : current > value ? "var(--sage)" : "var(--terra)";
+  const pos = (v: number) => ({ left: at(v) + "%" });
+  const label = (v: number) => ({ "--pos": at(v) + "%" }) as CSSProperties;
+  const band = (a: number, b: number) => ({ ...pos(Math.min(a, b)), width: at(Math.abs(a - b)) + "%" });
+  const step = Math.max(0.01, niceStep(max, 500));
   return (
-    <figure className={u.gap} aria-label={label}>
-      <div className={u.gapField} ref={field} aria-hidden="true">
-        <span className={u.laneName} data-lane="market">
-          market
-        </span>
-        <div className={u.lane} data-lane="market">
-          <span className={u.baseline} />
-          {whisker && <span className={u.whisker} style={style(x(whisker[0]), x(whisker[1]) - x(whisker[0]))} />}
-          {box && <span className={u.box} style={style(x(box[0]), x(box[1]) - x(box[0]))} />}
-          {benchmark === "median" && <span className={u.tick} data-measure="median" style={style(x(center))} />}
-          {p("mean") !== undefined && <span className={u.diamond} style={style(x(p("mean")!))} />}
-        </div>
-        <div className={u.tags} data-lane="market">
-          {marketTags.map((t) => (
-            <span key={t.id} className={u.tag} data-id={t.id} style={style(t.at)}>
-              <span className={u.tagValue}>{t.text}</span>
-              <span className={u.tagSub}>{t.sub}</span>
-            </span>
-          ))}
-        </div>
-
-        <span className={u.laneName} data-lane="you">
-          you
-        </span>
-        <div className={u.lane} data-lane="you">
-          <span className={u.baseline} />
-          {salary !== null ? (
-            <>
-              <span className={u.yours} style={style(0, x(Math.min(salary, center)))} />
-              {gap > 0 && <span className={u.absence} style={style(x(salary), x(center) - x(salary))} />}
-              {gap < 0 && <span className={u.surplus} style={style(x(center), x(salary) - x(center))} />}
-              <span className={u.you} style={style(x(salary))} />
-              <span className={u.guide} style={style(x(center))} />
-            </>
-          ) : (
-            <span className={u.unknown} />
-          )}
-        </div>
-        <div className={u.tags} data-lane="you">
-          {salary !== null && (
-            <>
-              <span className={u.tag} data-id="you" data-edge={x(salary) > 82 ? "end" : x(salary) < 8 ? "start" : undefined} style={style(x(salary))}>
-                <span className={u.tagValue}>{short(salary, currency)}</span>
-                <span className={u.tagSub}>you</span>
-              </span>
-              {Math.abs(gap) > 0 && Math.abs(x(center) - x(salary)) > room * 2.2 && (
-                <span className={u.gapTag} data-sign={gap > 0 ? "short" : "over"} style={style((x(salary) + x(center)) / 2)}>
-                  {gap > 0 ? "" : "+"}
-                  {money(Math.abs(gap), currency)}
-                </span>
-              )}
-            </>
-          )}
-        </div>
-
-        <div className={u.axis}>
-          {ticks.map((t) => (
-            <span key={t} className={u.axisTick} data-last={t === ticks[ticks.length - 1] || undefined} style={style(x(t))}>
-              {t === 0 ? "0" : short(t, currency)}
-            </span>
-          ))}
-          <span className={u.axisPer}>{per}</span>
-        </div>
+    <div className={u.ruler} style={{ "--ink": color } as CSSProperties}>
+      <div className={u.marketLabel} style={label(value)}>
+        {MEASURE_NAME[measure]} <b>{money(value, currency)}</b>
       </div>
-    </figure>
+      <div className={u.track}>
+        <div aria-hidden="true" className={u.engraving}>
+          {current !== null && <span className={u.paid} style={{ width: at(Math.min(value, current)) + "%" }} />}
+          {current === null && <span className={u.published} style={{ width: at(value) + "%" }} />}
+          {current !== null && <span className={u.hatch} style={band(value, current)} />}
+        </div>
+        {low && upper && <span className={u.range} style={band(low, upper)} />}
+        {[values.p10, values.p25, values.p75, values.p90].map((v, i) => v !== undefined && <i key={i} className={u.quantile} style={pos(v)} />)}
+        <i className={u.pin} style={pos(value)} />
+        {offer !== null && salary !== null && <i className={u.original} style={pos(salary)} />}
+        {current !== null && <i className={u.handle} style={pos(current)} />}
+        {salary !== null && (
+          <input
+            type="range"
+            min={0}
+            max={max}
+            value={current ?? 0}
+            step="any"
+            aria-label={`Try a gross offer in ${currency} per ${target.record.per}`}
+            aria-valuetext={money(current!, currency)}
+            onPointerDown={() => setHeld(max)}
+            onPointerUp={() => setHeld(null)}
+            onPointerCancel={() => setHeld(null)}
+            onBlur={() => setHeld(null)}
+            onKeyDown={(e) => {
+              const by = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 } as Record<string, number>)[e.key];
+              if (by) {
+                e.preventDefault();
+                onOffer(Math.max(0.01, Math.min(limit, max, current! + by * step)));
+              }
+            }}
+            onChange={(e) => onOffer(Math.min(limit, Math.max(0.01, Math.round(e.target.valueAsNumber / step) * step)))}
+          />
+        )}
+      </div>
+      {current !== null && (
+        <div className={u.yourLabel} style={label(current)}>
+          {offer === null ? "You" : "Offer"} <b>{money(current, currency)}</b>
+        </div>
+      )}
+      <div className={u.ticks} aria-hidden="true">
+        {marks.map((m, i) => (
+          <span key={i} style={{ left: m.at + "%", transform: `translateX(-${m.at}%)` }}>
+            {short(m.n, currency)}
+          </span>
+        ))}
+      </div>
+      {low && upper && (
+        <div className={u.extent}>
+          {values.p25 && values.p75 ? "Middle 50%" : "Published interval"} · {money(low, currency)} to {money(upper, currency)}
+        </div>
+      )}
+    </div>
   );
 }

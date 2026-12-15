@@ -3,12 +3,11 @@ import { parseAmount } from "../capitalism/money";
 import { grossFor } from "../capitalism/pay";
 import { rulesOn } from "../capitalism/rules";
 import { isRecord } from "../lib/storage";
-import { isMarket, type MarketId } from "./data";
+import { isMarket, marketInfo, type MarketId } from "./data";
 
 /**
- * What /underpaid remembers and what it borrows. The occupation, market and
- * pay period are preferences, kept in act.underpaid like any other tool's.
- * The salary is kept only when the visitor ticks "Remember on this device".
+ * What /underpaid remembers and what it borrows. An explicit save keeps only the
+ * current salary, its units, occupation and market in act.underpaid.
  * /capitalism's salary is read, never written: it is a Philippine monthly
  * basic (or a take-home, which is never passed off as gross).
  */
@@ -19,6 +18,8 @@ export interface Stored {
   occupation: string;
   market: MarketId | null;
   per: "month" | "year" | null;
+  /** Original unit when viewing a conversion, to avoid saving rounded pay. */
+  enteredPer?: Period;
   /** Only when `remember`. */
   amount: string;
   remember: boolean;
@@ -29,11 +30,16 @@ export const EMPTY: Stored = { occupation: "", market: null, per: null, amount: 
 export function cleanStored(raw: unknown): Stored | undefined {
   if (!isRecord(raw)) return undefined;
   const remember = raw.remember === true;
-  const amount = remember && typeof raw.amount === "string" && raw.amount.length <= 32 && parseAmount(raw.amount).kind === "ok" ? raw.amount : "";
+  const enteredPer = raw.enteredPer === "year" || raw.enteredPer === "month" ? raw.enteredPer : undefined;
+  const per = raw.per === "month" || raw.per === "year" ? raw.per : null;
+  const text = remember && isMarket(raw.market) && typeof raw.amount === "string" && raw.amount.length <= 32 ? raw.amount : "";
+  const parsed = readAmount(text, enteredPer ?? per ?? "month", isMarket(raw.market) ? raw.market : undefined);
+  const amount = parsed.kind === "ok" && parsed.value > 0 ? text : "";
   return {
     occupation: typeof raw.occupation === "string" && /^[a-z0-9-]{1,40}$/.test(raw.occupation) ? raw.occupation : "",
     market: isMarket(raw.market) ? raw.market : null,
-    per: raw.per === "month" || raw.per === "year" ? raw.per : null,
+    per,
+    ...(enteredPer && amount ? { enteredPer } : {}),
     amount,
     remember: remember && amount !== "",
   };
@@ -44,9 +50,7 @@ export function toStore(s: Stored): Stored {
   return s.remember && s.amount ? s : { ...s, amount: "", remember: false };
 }
 
-export type Borrowed =
-  | { kind: "gross"; amount: number }
-  | { kind: "net"; amount: number; gross: number | null };
+export type Borrowed = { kind: "gross"; amount: number } | { kind: "net"; amount: number; gross: number | null };
 
 /**
  * /capitalism's remembered salary, if there is one that reads: a gross
@@ -54,6 +58,7 @@ export type Borrowed =
  * gross beside it (offered, never applied unasked).
  */
 export function borrow(raw: unknown, today: string): Borrowed | null {
+  if (!isRecord(raw) || (raw.mode !== "net" && raw.mode !== "gross")) return null;
   const inputs = cleanInputs(raw);
   if (!inputs) return null;
   const parsed = parseAmount(inputs.amount);
@@ -72,8 +77,14 @@ const ZONES: [RegExp, MarketId][] = [
   [/^Asia\/Tokyo$/, "JP"],
   [/^(Australia\/|Antarctica\/Macquarie)/, "AU"],
   [/^Europe\/(London|Belfast)$/, "GB"],
-  [/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Whitehorse|Yellowknife|Iqaluit|Glace_Bay|Goose_Bay|Dawson_Creek|Rankin_Inlet)$/, "CA"],
-  [/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+|Juneau|Sitka|Nome|Menominee)|Pacific\/Honolulu)$/, "US"],
+  [
+    /^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Whitehorse|Yellowknife|Iqaluit|Glace_Bay|Goose_Bay|Dawson_Creek|Rankin_Inlet)$/,
+    "CA",
+  ],
+  [
+    /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+|Juneau|Sitka|Nome|Menominee)|Pacific\/Honolulu)$/,
+    "US",
+  ],
 ];
 
 /**
@@ -93,7 +104,25 @@ export function guessMarket(hints: { capitalism: boolean; sos: boolean; timeZone
  * codes are dropped first, then it reads like /capitalism's (separators,
  * k and m, never a guess).
  */
-export function readAmount(text: string): ReturnType<typeof parseAmount> {
-  const s = text.trim().replace(/^(?:[SAC]\$|US\$|\$|£|¥|₱|php|sgd|usd|gbp|aud|cad|jpy|yen)\s*/i, "").replace(/\s*(?:php|sgd|usd|gbp|aud|cad|jpy|yen)$/i, "");
-  return parseAmount(s);
+export type Period = "month" | "year";
+
+export function readAmount(text: string, per: Period = "month", market?: MarketId): ReturnType<typeof parseAmount> {
+  if (market) {
+    const { currency, sign } = marketInfo(market);
+    const token = /^(?:[sac]\$|us\$|\$|£|¥|₱|php|sgd|usd|gbp|aud|cad|jpy|yen)|(?:php|sgd|usd|gbp|aud|cad|jpy|yen)$/i.exec(text.trim())?.[0].toUpperCase();
+    if (
+      token &&
+      token !== currency &&
+      token !== sign &&
+      !(token === "$" && sign.endsWith("$")) &&
+      !(token === "US$" && currency === "USD") &&
+      !(token === "YEN" && currency === "JPY")
+    )
+      return { kind: "invalid", reason: "Enter pay in " + currency + " or change your country." };
+  }
+  const s = text
+    .trim()
+    .replace(/^(?:[SAC]\$|US\$|\$|£|¥|₱|php|sgd|usd|gbp|aud|cad|jpy|yen)\s*/i, "")
+    .replace(/\s*(?:php|sgd|usd|gbp|aud|cad|jpy|yen)$/i, "");
+  return parseAmount(s, per);
 }

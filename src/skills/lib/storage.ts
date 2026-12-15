@@ -24,7 +24,7 @@ export const STORED: { key: string; label: string; what: string }[] = [
   {
     key: "act.underpaid",
     label: "The Loyalty Tax",
-    what: "Occupation, country and pay period. Your salary only if you turn on “Remember my salary on this device”. It reads /capitalism’s saved salary, never changes it.",
+    what: "“Remember my salary” saves your occupation, country, pay period and current salary. Offers stay in memory. It reads /capitalism’s saved salary and leaves it unchanged.",
   },
   { key: "act.tz", label: "Meanwhile, Elsewhere", what: "The places you follow, and the working and waking hours they are judged by." },
   { key: "act.decide", label: "Delegated Accountability", what: "The last five groups of candidates you delegated, with their question, so a team can reuse its stand-up rota. Never the verdicts." },

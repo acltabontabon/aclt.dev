@@ -20,7 +20,7 @@ export type Parsed = { kind: "empty" } | { kind: "ok"; value: number } | { kind:
  * apostrophes), a peso sign or "PHP", centavos, and k/m suffixes. Never
  * guesses: anything else is invalid, with the reason in plain words.
  */
-export function parseAmount(text: string): Parsed {
+export function parseAmount(text: string, period: "month" | "year" = "month"): Parsed {
   let s = text.trim().toLowerCase().replace(/[\u00a0\u202f]/g, " ");
   if (!s) return { kind: "empty" };
   s = s.replace(/^(₱|php|p)\s*/, "").replace(/\s*(php|pesos?)$/, "");
@@ -37,7 +37,7 @@ export function parseAmount(text: string): Parsed {
   if (!/^\d+([,' ]\d+)*,?(\.\d*)?$|^\.\d+$/.test(s)) return { kind: "invalid", reason: "That isn't an amount I can read. Digits, please: 45000, 45,000 or 45k." };
   const value = Number(s.replace(/[,' ]/g, "")) * scale;
   if (!Number.isFinite(value)) return { kind: "invalid", reason: "That isn't an amount I can read." };
-  if (value > MAX_AMOUNT) return { kind: "invalid", reason: "That's more than a billion a month. The tables weren't written for you." };
+  if (value > MAX_AMOUNT * (period === "year" ? 12 : 1)) return { kind: "invalid", reason: period === "year" ? "Enter at most 12 billion a year." : "That's more than a billion a month. The tables weren't written for you." };
   return { kind: "ok", value: r2(value) };
 }
 

@@ -20,7 +20,12 @@ export const ORDER: Measure[] = ["p10", "p25", "median", "p75", "p90"];
 
 /** A figure published per one unit, as the same pay per another. */
 export function convertPer(value: number, from: Per, to: Per): number {
-  return (value * PER_YEAR[from]) / PER_YEAR[to];
+  return from === to ? value : (value * PER_YEAR[from]) / PER_YEAR[to];
+}
+
+/** Remove binary noise at equality, keeping genuine sub-cent differences. */
+export function delta(a: number, b: number) {
+  return Math.abs(a - b) <= 4 * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b)) ? 0 : a - b;
 }
 
 export interface Located {
@@ -64,8 +69,9 @@ export function extrasFor(data: MarketData | undefined, occupation: string): Loc
 
 /** The figure a comparison is made against: the median when published, else the mean. */
 export function central(values: SalaryRecord["values"]): { measure: "median" | "mean"; value: number } | null {
-  if (values.median !== undefined) return { measure: "median", value: values.median };
-  if (values.mean !== undefined) return { measure: "mean", value: values.mean };
+  const measure = values.median !== undefined ? "median" : "mean";
+  const value = values[measure];
+  if (value !== undefined && value > 0 && Number.isFinite(value)) return { measure, value };
   return null;
 }
 
@@ -124,7 +130,7 @@ export function compare(salary: number, per: Per, record: SalaryRecord): Compari
   const values: Partial<Record<Measure, number>> = {};
   for (const [m, v] of Object.entries(record.values) as [Measure, number][]) values[m] = to(v);
   const benchmark = to(c.value);
-  const difference = benchmark - salary;
+  const difference = delta(benchmark, salary);
   const low: Measure | null = values.p25 !== undefined ? "p25" : values.p10 !== undefined ? "p10" : null;
   const high: Measure | null = values.p75 !== undefined ? "p75" : values.p90 !== undefined ? "p90" : null;
   const range = low && high ? { low: values[low]!, high: values[high]!, lowMeasure: low, highMeasure: high } : null;
@@ -215,16 +221,18 @@ export function rateIn(table: Record<string, number> | undefined, year: number):
  * year actually used is returned, because a source's year may not be out yet.
  */
 export function convert(amount: number, from: string, to: string, year: number, rates: Rates, lens: Lens): { value: number; year: number } | null {
+  if (!Number.isFinite(amount)) return null;
   if (from === to) return { value: amount, year };
   const table = lens === "fx" ? rates.fx : rates.ppp;
-  const a = rateIn(table[from], year);
-  const b = rateIn(table[to], year);
-  if (!a || !b) return null;
-  // use one year for both sides: the earlier of what each has
-  const y = Math.min(a.year, b.year);
-  const ra = rateIn(table[from], y)!;
-  const rb = rateIn(table[to], y)!;
-  return { value: (amount / ra.value) * rb.value, year: y };
+  const src = table[from], dst = table[to];
+  if (!src || !dst) return null;
+  // Missing years need not line up. Choose from the intersection, never
+  // independently backfill either currency with a different year's rate.
+  const common = Object.fromEntries(Object.entries(src).filter(([y, v]) =>
+    Number.isFinite(v) && v > 0 && Number.isFinite(dst[y]) && dst[y] > 0));
+  const rate = rateIn(common, year);
+  if (!rate) return null;
+  return { value: (amount / rate.value) * dst[rate.year], year: rate.year };
 }
 
 export const yearOf = (period: string) => Number(period.slice(0, 4));
