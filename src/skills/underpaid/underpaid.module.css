@@ -725,6 +725,144 @@
   & span[data-tone] {
     color: var(--tone);
   }
+  & small {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+}
+/* the what-if as an install: what's there, what's new, what prices took back */
+.installer {
+  --dots: radial-gradient(circle, currentColor 1px, transparent 1.3px) 0 0 / 3.4px 3.4px;
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  max-width: 44rem;
+}
+.installHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--fg-2);
+  & strong {
+    color: var(--tone);
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+}
+.track {
+  position: relative;
+  height: 2.1rem;
+  margin-top: 1.1rem;
+  border: 1px solid var(--hair);
+  & i {
+    position: absolute;
+    inset-block: 2px;
+    left: 2px;
+    transition:
+      left 0.4s var(--ease),
+      width 0.4s var(--ease);
+  }
+}
+.paid {
+  color: var(--fg-2);
+  background: var(--dots);
+}
+.added {
+  color: var(--sage);
+  background: var(--dots);
+  background-color: color-mix(in srgb, var(--sage) 18%, transparent);
+}
+.removed {
+  background: repeating-linear-gradient(-45deg, var(--copper) 0 1px, transparent 1px 4px);
+}
+.eaten {
+  background: repeating-linear-gradient(-45deg, var(--copper) 0 1.2px, transparent 1.2px 3.5px);
+  mix-blend-mode: normal;
+  border-left: 1px solid var(--copper);
+  opacity: 0.9;
+}
+.togo {
+  border: 1px dashed var(--fg-3);
+  border-left: none;
+}
+.cursor {
+  position: absolute;
+  inset-block: -4px;
+  width: 0.45rem;
+  margin-left: -0.1rem;
+  background: var(--tone);
+  animation: blink 1.1s steps(1) infinite;
+  transition: left 0.4s var(--ease);
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+.hundred {
+  position: absolute;
+  top: -1.15rem;
+  bottom: -1px;
+  padding-left: 0.3rem;
+  border-left: 2px solid var(--brass);
+  color: var(--brass);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  &[data-end] {
+    padding: 0 0.3rem 0 0;
+    border-left: none;
+    border-right: 2px solid var(--brass);
+    transform: translateX(-100%);
+  }
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  & li::before {
+    content: "";
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.65rem;
+    margin-right: 0.4rem;
+    vertical-align: -0.05rem;
+  }
+  & [data-k="paid"]::before {
+    color: var(--fg-2);
+    background: var(--dots);
+  }
+  & [data-k="added"]::before,
+  & [data-k="past"]::before {
+    color: var(--sage);
+    background: var(--dots);
+  }
+  & [data-k="removed"]::before,
+  & [data-k="eaten"]::before {
+    background: repeating-linear-gradient(-45deg, var(--copper) 0 1px, transparent 1px 3px);
+  }
+  & [data-k="togo"]::before {
+    border: 1px dashed var(--fg-3);
+  }
+}
+.status {
+  color: var(--fg-2);
+  font-size: 0.875rem;
+  & [data-warn] {
+    color: var(--copper);
+  }
 }
 .survives {
   display: flex;
@@ -1221,6 +1359,73 @@
     color: var(--tone, var(--brass));
     font-weight: 560;
   }
+}
+/* the skyline, flooded to the salary */
+.skyline {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  & text {
+    font-family: inherit;
+    font-size: 8px;
+  }
+}
+.tower {
+  cursor: pointer;
+  & .off {
+    fill: var(--bg);
+  }
+  & .on {
+    fill: var(--brass);
+  }
+  & .hotWindow {
+    fill: var(--copper);
+  }
+  & .drowned {
+    fill: var(--fg-3);
+    opacity: 0.6;
+  }
+  &:hover rect:first-of-type {
+    opacity: 0.85;
+  }
+}
+.outline {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 1;
+  stroke-dasharray: 0 2.2;
+  stroke-linecap: round;
+}
+.best {
+  fill: var(--copper);
+}
+.sea {
+  pointer-events: none;
+  & .depth {
+    fill: var(--bg);
+    opacity: 0.4;
+  }
+  & > rect:first-child {
+    opacity: 0.7;
+  }
+  & path {
+    fill: none;
+    stroke: var(--fg-2);
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+  }
+  & text {
+    fill: var(--fg);
+    font-weight: 600;
+  }
+}
+.ground {
+  stroke: var(--fg-3);
+  stroke-width: 1;
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 .board {
   display: grid;

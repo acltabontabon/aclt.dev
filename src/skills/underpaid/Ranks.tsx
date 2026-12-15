@@ -2,10 +2,13 @@ import { useId, type CSSProperties } from "react";
 import { among, amongMood, delta } from "./compare";
 import { marketInfo, type MarketId } from "./data";
 import { cash, short, times } from "./format";
+import { Skyline } from "./Skyline";
 import type { Reference } from "./instrument";
 import type { Period } from "./state";
 import { MEASURE_WORD, pick, RANKS, titles } from "./words";
 import u from "./underpaid.module.css";
+
+const keyOf = (r: Reference) => r.record.industry?.code ?? r.record.area.code;
 
 interface Props {
   rows: Reference[];
@@ -58,25 +61,19 @@ export function Ranks({ rows, target, section, market, occupation, per, amount, 
                 </>
               )}
             </p>
-            <p>
-              Best: {standing.best.name}, {cash(standing.best.value, currency)} a {per}
-              {amount !== null && delta(standing.best.value, amount) > 0 && `, ${cash(standing.best.value - amount, currency)} more than ${you}`}. Lowest: {standing.worst.name},{" "}
-              {cash(standing.worst.value, currency)}
-              {amount !== null && standing.worst.value < amount && `, ${cash(amount - standing.worst.value, currency)} less`}.
-            </p>
             <p className={u.remark}>{pick(RANKS[section][amongMood(standing)], occupation + market + section)}</p>
           </>
         )}
-        <p>
-          {section === "industries" ? (
-            <>
-              {occupation}s don’t only work for companies in their own line. Choose your employer’s industry to compare with it.
-            </>
-          ) : (
-            <>Choose a region to compare with it.</>
-          )}
-        </p>
       </header>
+      <Skyline
+        rows={rows.map((r) => ({ key: keyOf(r), name: r.name, value: r.value, ref: r }))}
+        amount={amount}
+        selected={target ? keyOf(target) : null}
+        currency={currency}
+        you={you}
+        choose={(t) => choose(t.ref)}
+      />
+      <p className={u.hint}>{section === "industries" ? "Pick your employer’s industry, a tower or a row, to compare with it." : "Pick a region, a tower or a row, to compare with it."}</p>
       <div className={u.board} style={{ "--you": amount === null ? "-10%" : at(amount) } as CSSProperties}>
         <div className={u.boardHead} aria-hidden="true">
           <span>{section === "industries" ? "Employer industry" : "Region"}</span>
@@ -95,7 +92,7 @@ export function Ranks({ rows, target, section, market, occupation, per, amount, 
           const official = record.industry?.name ?? record.area.name;
           return (
             <button
-              key={record.industry?.code ?? record.area.code}
+              key={keyOf(r)}
               aria-pressed={selected}
               className={u.row}
               onClick={() => choose(r)}

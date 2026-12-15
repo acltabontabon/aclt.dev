@@ -6,7 +6,8 @@ import { rulesOn } from "../capitalism/rules";
 import { payrollDate } from "../capitalism/state";
 import { useMounted } from "../hooks";
 import type { Comparison } from "./compare";
-import { outcome, WORKDAYS } from "./whatif-core";
+import { Installer } from "./Installer";
+import { install, outcome } from "./whatif-core";
 import { convertPer, delta } from "./compare";
 import { marketInfo, type MarketId } from "./data";
 import { cash, pct, trio } from "./format";
@@ -64,7 +65,6 @@ export function WhatIf({
   const figures = active && offered ? trio(bid.value!, offered.benchmark, currency) : null;
   const year = market === "PH" ? lastYear() : null;
   const result = active && offered && actual ? outcome(actual, offered, year ? { rise: year.rise, to: periodLabel(year.to) } : null) : null;
-  const date = (day: number) => new Date(Date.UTC(2025, 0, Math.min(365, day))).toLocaleString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
   return (
     <section className={u.whatif} aria-label="A hypothetical raise or offer" data-active={active || undefined}>
       <h3>What if they finally appreciated you?</h3>
@@ -137,60 +137,19 @@ export function WhatIf({
               {cash(bid.change!, currency, { sign: true })} ({bid.change! > 0 ? "+" : "−"}
               {pct(Math.abs(bid.change!) / salary)})
             </span>
+            <small>
+              {per === "month" ? `${cash(bid.annual!, currency, { sign: true })} a year` : `${cash(bid.monthly!, currency, { sign: true })} a month`}, before deductions
+            </small>
           </p>
-          {result && figures && (
-            <>
-              <p className={u.factLead} data-tone={result.change < 0 || result.gap > 0 ? -1 : 1}>
-                {result.change < 0 ? (
-                  <>
-                    A <strong>{cash(-result.change, currency)}</strong> pay cut.
-                  </>
-                ) : result.gap > 0 ? (
-                  <>
-                    Still <strong>{figures.difference}</strong> a {per} below the {name}.
-                  </>
-                ) : result.gap === 0 ? (
-                  <>
-                    <strong>Exactly</strong> the {name}.
-                  </>
-                ) : result.needed > 0 ? (
-                  <>
-                    <strong>{figures.difference}</strong> a {per} past the {name}.
-                  </>
-                ) : (
-                  <>
-                    <strong>{figures.difference}</strong> a {per} past the {name}, up from {cash(-actual!.difference, currency)}.
-                  </>
-                )}
-              </p>
-              <p className={u.small}>
-                {result.change < 0
-                  ? result.gap > 0
-                    ? `${pct(-result.share)} less than now, and ${figures.difference} below the ${name}.`
-                    : result.gap === 0
-                      ? `${pct(-result.share)} less than now. Exactly the ${name}.`
-                      : `${pct(-result.share)} less than now. Still ${figures.difference} past the ${name}, for now.`
-                  : result.gap > 0
-                    ? `Another ${pct(result.rest)} on top would close it. Even with this, someone on the ${name} has made your whole year by ${date(result.day!)}.`
-                    : result.needed > 0
-                      ? result.share - result.needed >= 0.001
-                        ? `${pct(result.needed)} would have just reached it. This is ${pct(result.share)}.`
-                        : "Just enough. Payroll can put the confetti away."
-                      : "You were already at or above it. This is just more."}
-              </p>
-            </>
-          )}
-          <p className={u.small}>
-            That’s {per === "month" ? `${cash(bid.annual!, currency, { sign: true })} a year` : `${cash(bid.monthly!, currency, { sign: true })} a month`} before deductions
-            {result && `, about ${cash(result.perDay, currency, { sign: true })} per working day (${WORKDAYS} a year)`}.
-          </p>
-          {result?.prices && (
-            <p className={u.small}>
-              Prices rose {pct(result.prices.rise)} in the year to {result.prices.to} (PSA consumer price index).{" "}
-              {result.prices.real < 0
-                ? `A ${pct(result.share)} raise doesn’t keep up: in what it buys, it’s about ${pct(-result.prices.real)} behind them.`
-                : `In what it buys, this raise is about ${pct(result.prices.real)} ahead of them.`}
-            </p>
+          {result && figures && offered && (
+            <Installer
+              bar={install(salary, bid.value!, offered.benchmark, result.prices ? result.prices.rise : null)}
+              result={result}
+              name={name}
+              currency={currency}
+              per={per}
+              difference={figures.difference}
+            />
           )}
           {takeHome && takeHome.gross > 0 && (
             <div className={u.survives}>
@@ -202,7 +161,7 @@ export function WhatIf({
                 <dd>{cash(takeHome.net, currency, { sign: true })}/mo</dd>
               </dl>
               <small>
-                {takeHome.gross > takeHome.net && `Deductions take ${cash(takeHome.gross - takeHome.net, currency)} of it before you see any. `}Estimated with <Cmd to="/capitalism">/capitalism</Cmd>’s payslip: SSS, PhilHealth, Pag-IBIG and withholding tax, if all of it is basic pay.
+                {takeHome.gross > takeHome.net && `Deductions take ${cash(takeHome.gross - takeHome.net, currency)} of it first. `}<Cmd to="/capitalism">/capitalism</Cmd>’s payslip, if all of it is basic pay.
               </small>
             </div>
           )}

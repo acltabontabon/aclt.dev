@@ -277,6 +277,15 @@ export const RANKS = {
   },
 } as const;
 
+/** The what-if's installer, by what the offer does. */
+export const INSTALL = {
+  short: "Installing appreciation…",
+  exact: "Appreciation installed.",
+  beyond: "Appreciation installed. Overclocked.",
+  above: "Appreciation already installed. Applying patch…",
+  cut: "Uninstalling appreciation…",
+} as const;
+
 /** FNV-1a: a stable choice from a seed. */
 export function pick<T>(list: readonly T[], seed: string): T {
   let h = 2166136261;

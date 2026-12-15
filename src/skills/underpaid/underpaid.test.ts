@@ -9,11 +9,12 @@ import { DATA, RATES } from "./data-files";
 import { ago, cash, money, pct, short, trio } from "./format";
 import { OCCUPATIONS } from "./occupations";
 import { realities } from "./realities";
-import { outcome } from "./whatif-core";
+import { along, install, outcome } from "./whatif-core";
 import { niceStep, placeTags } from "./scale";
 import { scaleFor, stack } from "./ruler-core";
 import { direction, marketNote, moment, remark } from "./verdict";
 import { heightOf, lineup, silhouette, stampAge, VIEW } from "./lineup-core";
+import { lit, SKY, skyline, yOf } from "./skyline-core";
 import { shift } from "./atlas";
 import { REMARKS, benchmarkName, pick } from "./words";
 import { search } from "./search";
@@ -714,5 +715,34 @@ describe("the line-up", () => {
     const s = silhouette(100, 80, 26);
     expect(s.head.cy - s.head.r).toBeCloseTo(80, 1);
     expect(s.body).toMatch(/^M.*Z$/);
+  });
+});
+
+describe("the skyline and the installer", () => {
+  it("raises towers linearly from the ground and floods them to the salary", () => {
+    const view = skyline(
+      [
+        { key: "a", value: 66_000 },
+        { key: "b", value: 44_000 },
+      ],
+      55_000,
+    )!;
+    const rise = (t: { top: number }) => SKY.ground - t.top;
+    expect(rise(view.towers[0]) / rise(view.towers[1])).toBeCloseTo(66 / 44, 6);
+    expect(view.water).toBeCloseTo(yOf(55_000, view.max), 6);
+    expect(view.towers[0].top).toBeLessThan(view.water!);
+    expect(view.towers[1].top).toBeGreaterThan(view.water!);
+    expect(view.towers.every((t) => t.windows.every((w) => w.y > t.top))).toBe(true);
+    expect(skyline([{ key: "a", value: 50 }], null)!.water).toBeNull();
+    expect(lit("a", 3)).toBe(lit("a", 3));
+  });
+
+  it("puts the salary, the offer and the benchmark on one scale, with prices taken back", () => {
+    const bar = install(45_000, 49_500, 52_981, 0.074);
+    expect(bar.progress).toBeCloseTo(49_500 / 52_981, 9);
+    expect(bar.bought).toBeCloseTo(49_500 / 1.074, 6);
+    expect(along(bar.benchmark, bar.max)).toBeLessThan(100);
+    expect(along(-5, bar.max)).toBe(0);
+    expect(install(45_000, 49_500, 52_981, null).bought).toBeNull();
   });
 });
