@@ -22,6 +22,7 @@ import { Settings as CalendarPanel, type CalendarSettings } from "./Settings";
 import { workweekLabel } from "./words";
 import { Shapes } from "./Shapes";
 import { Legend, Year } from "./Year";
+import { Taffy } from "./Taffy";
 import s from "./escape.module.css";
 
 /**
@@ -248,11 +249,14 @@ export default function EscapeView({ args }: SkillViewProps) {
               {current.chosen.length === 0 ? (
                 <p>Nothing fits that budget in that range. One more credit usually does it.</p>
               ) : (
-                <p>
-                  {current.leaveUsed > 0 ? `Each credit buys ${(current.totalDays / current.leaveUsed).toFixed(1)} days` : "Not a single credit spent"}
-                  {current.chosen.length > 1 ? `, across ${current.chosen.length} breaks.` : "."}
-                  {tentativeAny && <span className={s.dim}> † Leans on a holiday that isn't proclaimed yet.</span>}
-                </p>
+                <>
+                  {current.leaveUsed > 0 && <Taffy ratio={current.totalDays / current.leaveUsed} breaks={current.chosen.length} />}
+                  <p className={current.leaveUsed > 0 ? "visually-hidden" : undefined}>
+                    {current.leaveUsed > 0 ? `Each credit buys ${(current.totalDays / current.leaveUsed).toFixed(1)} days` : "Not a single credit spent"}
+                    {current.chosen.length > 1 ? `, across ${current.chosen.length} breaks.` : "."}
+                  </p>
+                  {tentativeAny && <p className={s.dim}>† Leans on a holiday that isn't proclaimed yet.</p>}
+                </>
               )}
               {caveats.map((note) => (
                 <p key={note} className={s.caveat}>

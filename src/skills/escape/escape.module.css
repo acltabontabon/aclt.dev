@@ -1167,3 +1167,31 @@
     animation: none !important;
   }
 }
+
+/* what one credit buys, pulled like taffy */
+.taffy {
+  display: block;
+  width: 100%;
+  max-width: 20rem;
+  height: auto;
+  overflow: visible;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-3);
+    font-size: 7px;
+  }
+}
+.taffyCredit {
+  fill: var(--sand);
+}
+.taffyPull {
+  fill: color-mix(in srgb, var(--sand) 28%, transparent);
+}
+.taffyDay {
+  fill: none;
+  stroke: var(--sage);
+  stroke-width: 0.9;
+}
+.taffyFill {
+  fill: color-mix(in srgb, var(--sage) 45%, transparent);
+}
