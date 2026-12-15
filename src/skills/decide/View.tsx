@@ -412,7 +412,13 @@ export default function DecideView({ args }: SkillViewProps) {
       <span>A.D.E.{depth >= 1 && <span className={s.wide}> · Accountability Delegation Engine</span>}</span>
       <span>
         {exec && seats.length ? "Candidates · yes, no" : `Candidates · ${String(count).padStart(2, "0")}`}
-        {appeals > 0 && <span> · Appeals · {String(appeals).padStart(2, "0")}</span>}
+        {appeals > 0 && (
+          <span>
+            {" "}
+            · Appeals <Scratches n={appeals} />
+            <span className="visually-hidden">{appeals}</span>
+          </span>
+        )}
       </span>
     </>
   );
@@ -664,5 +670,26 @@ export default function DecideView({ args }: SkillViewProps) {
         </Cmd>
       </Next>
     </div>
+  );
+}
+
+/** Appeals scratched into the plate, five to a gate, as a cell wall keeps count. */
+function Scratches({ n }: { n: number }) {
+  const gates = Math.ceil(Math.min(n, 30) / 5);
+  const shown = Math.min(n, 30);
+  return (
+    <svg className={s.scratches} viewBox={`0 0 ${gates * 11} 10`} style={{ width: `${gates * 0.75}rem` }} aria-hidden="true">
+      {Array.from({ length: gates }, (_, g) => {
+        const k = Math.min(5, shown - g * 5);
+        return (
+          <g key={g}>
+            {Array.from({ length: Math.min(4, k) }, (_, i) => (
+              <line key={i} x1={g * 11 + 1.5 + i * 2} x2={g * 11 + 1.2 + i * 2 + (i % 2) * 0.6} y1="1" y2="9" />
+            ))}
+            {k === 5 && <line x1={g * 11} x2={g * 11 + 8.5} y1="7.5" y2="2.5" />}
+          </g>
+        );
+      })}
+    </svg>
   );
 }

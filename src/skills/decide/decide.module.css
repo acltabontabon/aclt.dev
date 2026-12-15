@@ -705,3 +705,15 @@
     width: 100%;
   }
 }
+
+/* appeals, scratched into the plate */
+.scratches {
+  display: inline-block;
+  height: 0.75em;
+  vertical-align: -0.05em;
+  & line {
+    stroke: currentColor;
+    stroke-width: 1;
+    stroke-linecap: round;
+  }
+}
