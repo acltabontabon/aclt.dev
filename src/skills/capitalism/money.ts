@@ -11,7 +11,9 @@ export function r2(value: number): number {
 }
 
 /** The largest monthly amount the tool takes seriously. */
-const MAX_AMOUNT = 1_000_000_000;
+export const MAX_AMOUNT = 1_000_000_000;
+
+export const MAX_AMOUNT_LENGTH = 64;
 
 export type Parsed = { kind: "empty" } | { kind: "ok"; value: number } | { kind: "invalid"; reason: string };
 
@@ -21,6 +23,7 @@ export type Parsed = { kind: "empty" } | { kind: "ok"; value: number } | { kind:
  * guesses: anything else is invalid, with the reason in plain words.
  */
 export function parseAmount(text: string, period: "month" | "year" = "month"): Parsed {
+  if (text.length > MAX_AMOUNT_LENGTH) return { kind: "invalid", reason: "That amount is too long." };
   let s = text.trim().toLowerCase().replace(/[\u00a0\u202f]/g, " ");
   if (!s) return { kind: "empty" };
   s = s.replace(/^(₱|php|p)\s*/, "").replace(/\s*(php|pesos?)$/, "");

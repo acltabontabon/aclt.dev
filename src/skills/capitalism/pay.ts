@@ -1,4 +1,4 @@
-import { r2 } from "./money";
+import { MAX_AMOUNT, r2 } from "./money";
 import type { Bracket, PagIbigRules, PhilHealthRules, Rules, SssRules } from "./rules";
 
 /**
@@ -14,9 +14,15 @@ import type { Bracket, PagIbigRules, PhilHealthRules, Rules, SssRules } from "./
 
 export function bracketTax(amount: number, brackets: readonly Bracket[]): number {
   if (!(amount > 0)) return 0;
-  let tax = 0;
-  for (const b of brackets) if (amount > b.over) tax = b.base + b.rate * (amount - b.over);
-  return r2(tax);
+  // Calculate in centavos and percentage points. Multiplying pesos by
+  // 0.35 first can lose a half-centavo tie on large taxable amounts.
+  const cents = Math.round(amount * 100);
+  for (let i = brackets.length - 1; i >= 0; i--) {
+    const { over, base, rate } = brackets[i];
+    const excess = cents - Math.round(over * 100);
+    if (excess > 0) return (Math.round(base * 100) + Math.round((excess * (rate * 100)) / 100)) / 100;
+  }
+  return 0;
 }
 
 /** The rate on the next peso. */
@@ -34,6 +40,7 @@ export interface SssShare {
   mpf: number;
   employee: number;
   employer: number;
+  ec: number;
 }
 
 /**
@@ -45,14 +52,16 @@ export function sss(compensation: number, rules: SssRules): SssShare {
   const msc = Math.min(rules.mscMax, Math.max(rules.mscMin, credit));
   const employee = r2(msc * rules.employee);
   const regular = r2(Math.min(msc, rules.regularMax) * rules.employee);
-  return { msc, regular, mpf: r2(employee - regular), employee, employer: r2(msc * rules.employer) };
+  const ec = msc >= rules.ec.threshold ? rules.ec.high : rules.ec.low;
+  return { msc, ec, regular, mpf: r2(employee - regular), employee, employer: r2(msc * rules.employer) };
 }
 
 export function philhealth(basic: number, rules: PhilHealthRules): { premium: number; employee: number; basis: number } {
   const basis = Math.min(rules.ceiling, Math.max(rules.floor, basic));
   const premium = r2(basis * rules.rate);
-  // the employee's half straight from the basis, so an odd centavo lands on the employer, not on both
-  return { premium, employee: r2(basis * rules.rate * rules.employeeShare), basis };
+  // Split the rounded premium in centavos. The employer absorbs any odd centavo.
+  const employee = Math.floor(Math.round(premium * 100) * rules.employeeShare) / 100;
+  return { premium, employee, basis };
 }
 
 export function pagibig(compensation: number, rules: PagIbigRules): { employee: number; employer: number; basis: number } {
@@ -96,7 +105,7 @@ export function payslip(gross: number, rules: Rules): Payslip {
  */
 export function grossFor(takeHome: number, rules: Rules): number | null {
   if (!Number.isFinite(takeHome) || !(takeHome > 0)) return null;
-  const top = takeHome * 2 + 10_000;
+  const top = Math.min(MAX_AMOUNT, takeHome * 2 + 10_000);
   if (payslip(top, rules).takeHome < takeHome) return null;
   // between the cliffs take-home only rises, so the first stretch that gets there holds the answer
   const cliffs = [rules.pagibig.lowUpTo + 0.01];
@@ -105,15 +114,15 @@ export function grossFor(takeHome: number, rules: Rules): number | null {
   for (const cliff of cliffs.filter((x) => x < top).concat(top)) {
     const end = cliff === top ? top : cliff - 0.01;
     if (lo <= end && payslip(end, rules).takeHome >= takeHome) {
-      let from = Math.max(lo, 0);
-      let to = end;
-      if (payslip(from, rules).takeHome >= takeHome) return r2(from);
-      for (let i = 0; i < 80 && to - from > 0.005; i++) {
-        const mid = (from + to) / 2;
-        if (payslip(mid, rules).takeHome >= takeHome) to = mid;
-        else from = mid;
+      // Search centavos, including the first cent of a take-home plateau.
+      let from = Math.round(lo * 100);
+      let to = Math.round(end * 100);
+      while (from < to) {
+        const mid = Math.floor((from + to) / 2);
+        if (payslip(mid / 100, rules).takeHome >= takeHome) to = mid;
+        else from = mid + 1;
       }
-      return r2(to);
+      return from / 100;
     }
     lo = cliff;
   }

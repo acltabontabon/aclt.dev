@@ -236,8 +236,8 @@ export default function CapitalismView({ args }: SkillViewProps) {
       <p className={c.say}>
         {what}{" "}
         {grossGuess !== null && (
-          <button type="button" className={c.inlineLink} onClick={() => set({ mode: "gross", amount: count(Math.round(grossGuess / 10) * 10) })}>
-            try it with about {peso(Math.round(grossGuess / 10) * 10, { cents: false })} as the gross, an estimate
+          <button type="button" className={c.inlineLink} onClick={() => set({ mode: "gross", amount: count(grossGuess, 2) })}>
+            try it with about {peso(grossGuess)} as the gross, an estimate
           </button>
         )}
       </p>
@@ -262,7 +262,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
         projection ? (
           <Annual year={projection} error={invalidYear} outcome={outcome} takeHome={takeHome!} week={week} inputs={inputs} set={set} calendarYear={calendarYear} seed={visit} />
         ) : (
-          needsGross("The 13th month (and any 14th or 15th) is a twelfth of the basic salary earned, and the year's tax is worked out from gross pay; take-home has already lost the evidence.")
+          needsGross("The 13th month depends on basic pay earned. The year’s tax needs gross pay. Take-home has already lost the evidence.")
         );
     else if (lens === "inflation") body = <Decay amount={amount!} mode={inputs.mode} inputs={inputs} set={set} seed={visit} />;
     else if (lens === "price") body = <Meetings takeHome={takeHome!} week={week} inputs={inputs} set={set} />;
@@ -361,7 +361,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
 
       {(!slip || ready) && <Anatomy
         parts={parts}
-        total={slip ? <>{peso(slip.gross)} gross</> : ready ? <>{grossGuess !== null ? <>about {peso(Math.round(grossGuess / 10) * 10, { cents: false })} gross, if that</> : "take-home"}</> : "a salary"}
+        total={slip ? <>{peso(slip.gross)} gross</> : ready ? <>{grossGuess !== null ? <>about {peso(grossGuess)} gross, if that</> : "take-home"}</> : "a salary"}
         focus={ready ? { id: "kept", label: <>take-home {slip ? percent(Math.max(0, slip.takeHome) / slip.gross) : ""}</> } : undefined}
         callout={slip ? DEDUCTIONS.filter((d) => parts.find((p) => p.id === d)!.value > 0) : ready && grossGuess !== null ? ["unknown"] : []}
         label={

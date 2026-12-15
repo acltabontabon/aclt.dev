@@ -54,7 +54,7 @@ export function Receipt({
           <p className={c.slipNote}>{TAKE_HOME_ONLY}</p>
           <p className={c.slipNote}>
             Gross, tax and contributions can't be read back from take-home: loans, HMO, allowances and the rest hide in between.
-            {grossGuess !== null && <> If tax and the three contributions were the only deductions, the gross would be about {peso(Math.round(grossGuess / 10) * 10, { cents: false })}.</>}
+            {grossGuess !== null && <> If tax and the three contributions were the only deductions, the gross would be about {peso(grossGuess)}.</>}
           </p>
           <p className={c.slipThanks}>* thank you for existing *</p>
         </div>
@@ -64,7 +64,7 @@ export function Receipt({
   const hourly = ratesOf(slip.gross, week).hour;
   const taken = slip.tax + slip.contributions;
   const ph = philhealth(slip.gross, rules.philhealth);
-  const employer = slip.sss.employer + (ph.premium - ph.employee) + pagibig(slip.gross, rules.pagibig).employer;
+  const employer = slip.sss.employer + slip.sss.ec + (ph.premium - ph.employee) + pagibig(slip.gross, rules.pagibig).employer;
   const effective = slip.gross > 0 ? slip.tax / slip.gross : 0;
 
   return (
@@ -145,7 +145,7 @@ export function Receipt({
               <div className={c.slipRule} aria-hidden="true" />
               <div className={c.slipLine} data-strong data-part="kept">
                 <dt>Kept in the year</dt>
-                <dd>{peso(year.kept, { cents: false }).slice(1)}</dd>
+                <dd>{peso(year.kept, { cents: false }).replace("₱", "")}</dd>
               </div>
             </dl>
           )}
@@ -156,7 +156,7 @@ export function Receipt({
           <p className={c.margin}>
             <span className={c.marginFigure}>{peso(employer, { cents: false })}</span>
             <span className={c.marginText}>
-              more a month is what your employer pays SSS, PhilHealth and Pag-IBIG on your behalf (plus a few pesos of employees' compensation). It isn't on your
+              more a month is what your employer pays SSS, PhilHealth and Pag-IBIG on your behalf (including {peso(slip.sss.ec, { cents: false })} for Employees’ Compensation). It isn't on your
               payslip: you cost about {peso(slip.gross + employer, { cents: false })} a month before anyone buys you a chair.
             </span>
           </p>

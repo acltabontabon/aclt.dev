@@ -93,7 +93,7 @@ export function Method({ rules, stale }: { rules: Rules; stale: boolean }) {
               rule={
                 <>
                   {percent(rules.sss.employee, 0)} of the salary credit, ₱{count(rules.sss.mscMin)}–₱{count(rules.sss.mscMax)} in ₱500 steps; above ₱{count(rules.sss.regularMax)} to the provident fund
-                  (MPF). Employer {percent(rules.sss.employer, 0)}.
+                  (MPF). Employer {percent(rules.sss.employer, 0)} plus ₱{rules.sss.ec.low} for Employees’ Compensation, rising to ₱{rules.sss.ec.high} at a ₱{count(rules.sss.ec.threshold)} salary credit.
                 </>
               }
               since={SINCE(rules.sss.from)}
@@ -103,7 +103,7 @@ export function Method({ rules, stale }: { rules: Rules; stale: boolean }) {
               what="PhilHealth"
               rule={
                 <>
-                  {percent(rules.philhealth.rate, 0)} of basic between ₱{count(rules.philhealth.floor)} and ₱{count(rules.philhealth.ceiling)}, split equally with the employer
+                  {percent(rules.philhealth.rate, 0)} of basic between ₱{count(rules.philhealth.floor)} and ₱{count(rules.philhealth.ceiling)}, split equally with the employer, who covers any odd centavo
                 </>
               }
               since={SINCE(rules.philhealth.from)}
@@ -134,7 +134,7 @@ export function Method({ rules, stale }: { rules: Rules; stale: boolean }) {
                   <a href="https://lawphil.net/statutes/presdecs/pd1975/pd_851_1975.html" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                     Presidential Decree No. 851
                   </a>
-                  {" · "}<a href="https://dole.gov.ph/news/labor-advisory-no-21-26-guidelines-on-the-payment-of-thirteenth-month-pay/" target="_blank" rel="noopener noreferrer">DOLE Labor Advisory 21-26</a>
+                  {" · "}<a href="https://dole.gov.ph/php_assets/uploads/2026/11/LA-21-26-Guidelines-on-the-Payment-of-Thirteenth-Month-Pay.pdf" target="_blank" rel="noopener noreferrer">DOLE Labor Advisory 21-26</a>
                   {" · "}<Links list={[t.sources[0], ...t.sources.slice(2)]} />
                 </>
               }

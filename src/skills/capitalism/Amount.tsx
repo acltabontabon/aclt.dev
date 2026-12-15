@@ -1,6 +1,6 @@
 import { useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useLayoutEffectInBrowser } from "../hooks";
-import { parseAmount, r2, tidyTyping } from "./money";
+import { MAX_AMOUNT_LENGTH, parseAmount, r2, tidyTyping } from "./money";
 import c from "./capitalism.module.css";
 
 /**
@@ -70,7 +70,11 @@ export function Amount({
   }, [value]);
 
   const write = (raw: string, at: number | null) => {
-    const tidy = tidyTyping(raw);
+    // Only regroup existing separators as digits move. A newly entered
+    // decimal comma or a foreign currency must reach the validator intact.
+    const separators = (s: string) => s.replace(/[^, ']/g, "");
+    const regroup = !invalid && separators(raw) === separators(value) && /^[\d,.km]*$/i.test(raw);
+    const tidy = regroup || parse(raw).kind === "ok" ? tidyTyping(raw) : raw;
     // text the tidying leaves alone (or can't read) is already where the browser put the caret
     const n = at === null || tidy === raw ? null : significantBefore(raw, at);
     caret.current = n;
@@ -132,13 +136,17 @@ export function Amount({
           const start = el.selectionStart ?? 0;
           const end = el.selectionEnd ?? value.length;
           // Let a partial paste of digits behave as typing, including automatic regrouping.
-          if ((start || end !== value.length) && /^\d+$/.test(raw) && raw.length + value.length - (end - start) <= 64) return;
+          if ((start || end !== value.length) && /^\d+$/.test(raw) && raw.length + value.length - (end - start) <= MAX_AMOUNT_LENGTH) return;
           event.preventDefault();
           const next = value.slice(0, start) + raw + value.slice(end);
+          if (next.length > MAX_AMOUNT_LENGTH) {
+            onChange(next.slice(0, MAX_AMOUNT_LENGTH - 1) + "…");
+            return;
+          }
           const pasted = parse(next);
-          onChange(pasted.kind === "ok" ? whole.format(pasted.value) : next.length > 64 ? next.slice(0, 63) + "…" : next);
+          onChange(pasted.kind === "ok" ? whole.format(pasted.value) : next);
         }}
-        maxLength={64}
+        maxLength={MAX_AMOUNT_LENGTH}
         autoFocus={autoFocus}
         onChange={(e) => write(e.target.value, e.target.selectionStart)}
         onKeyDown={onKeyDown}

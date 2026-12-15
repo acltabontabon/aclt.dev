@@ -30,6 +30,11 @@ describe("rules by date", () => {
 });
 
 describe("income tax", () => {
+  it("rounds half-centavo tax ties up even at the top of the input range", () => {
+    expect(bracketTax(999_999_999.30, R.tax.monthly)).toBe(349_950_208.11);
+    expect(bracketTax(11_999_999_999.90, R.tax.annual)).toBe(4_199_402_499.97);
+  });
+
   it("applies the 2023 annual table at its boundaries", () => {
     const t = R.tax.annual;
     expect(bracketTax(250_000, t)).toBe(0);
@@ -121,10 +126,24 @@ describe("payslip", () => {
     expect(huge.marginal).toBe(0.35);
   });
 
+  it("assigns odd premium centavos to the employer after rounding the premium", () => {
+    expect(philhealth(20_000.21, R.philhealth)).toMatchObject({ premium: 1000.01, employee: 500 });
+    expect(philhealth(20_000.30, R.philhealth)).toMatchObject({ premium: 1000.02, employee: 500.01 });
+    expect(philhealth(20_000.69, R.philhealth)).toMatchObject({ premium: 1000.03, employee: 500.01 });
+  });
+
+  it("charges Employees’ Compensation only to the employer at the salary credit boundary", () => {
+    expect(sss(14_749.99, R.sss)).toMatchObject({ msc: 14_500, ec: 10, employee: 725 });
+    expect(sss(14_750, R.sss)).toMatchObject({ msc: 15_000, ec: 30, employee: 750 });
+    expect(payslip(45_000, R).sss).toMatchObject({ employer: 3500, ec: 30 });
+  });
+
   it("finds the gross a take-home would come from", () => {
     expect(Math.abs((grossFor(38_331.6, R) ?? 0) - 45_000)).toBeLessThanOrEqual(0.01);
     expect(grossFor(18_300, R)).toBe(20_000);
     expect(grossFor(0, R)).toBeNull();
+    expect(grossFor(1_000_000_000, R)).toBeNull();
+    expect(grossFor(payslip(1_000_000_000, R).takeHome, R)).toBeLessThanOrEqual(1_000_000_000);
     const g = grossFor(123_456.78, R)!;
     expect(payslip(g, R).takeHome).toBeGreaterThanOrEqual(123_456.78);
     expect(payslip(g - 0.02, R).takeHome).toBeLessThan(123_456.78);

@@ -42,6 +42,8 @@ export interface SssRules {
   mscMax: number;
   /** Credits above this go to the Mandatory Provident Fund (WISP) rather than regular SS. */
   regularMax: number;
+  /** Employer-only Employees' Compensation contribution, by salary credit. */
+  ec: { threshold: number; low: number; high: number };
   sources: Source[];
 }
 
@@ -123,8 +125,10 @@ const SSS: SssRules[] = [
     mscMin: 5_000,
     mscMax: 35_000,
     regularMax: 20_000,
+    ec: { threshold: 15_000, low: 10, high: 30 },
     sources: [
       { label: "SSS Circular No. 2024-006, schedule of contributions effective January 2025", url: "https://www.sss.gov.ph/wp-content/uploads/2024/12/2025-SSS-Contribution-Table-rev.pdf", read: "2026-12-14" },
+      { label: "SSS contribution rates and Employees’ Compensation", url: "https://www.sss.gov.ph/pay-contribution", read: "2026-12-15" },
       { label: "Republic Act No. 11199 (Social Security Act of 2018), Sec. 4", url: "https://lawphil.net/statutes/repacts/ra2019/ra_11199_2019.html", read: "2026-12-14" },
     ],
   },
@@ -141,6 +145,7 @@ const PHILHEALTH: PhilHealthRules[] = [
     sources: [
       { label: "PhilHealth Circular No. 2020-0005 (Rev. 1)", url: "https://www.philhealth.gov.ph/circulars/2020/circ2020-0005.pdf", read: "2026-12-14" },
       { label: "PhilHealth Advisory No. 2025-0002: the rate remains 5%", url: "https://www.philhealth.gov.ph/advisories/2025/PA2025-0002.pdf", read: "2026-12-14" },
+      { label: "PhilHealth Advisory 2018-0003, splitting odd centavos", url: "https://www.philhealth.gov.ph/advisories/2018/adv2018-0003.pdf#page=2", read: "2026-12-15" },
       { label: "Republic Act No. 11223 (Universal Health Care Act), Sec. 10", url: "https://lawphil.net/statutes/repacts/ra2019/ra_11223_2019.html", read: "2026-12-14" },
     ],
   },
