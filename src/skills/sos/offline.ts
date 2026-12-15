@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
-import { SW_SCOPE, SW_URL } from "./offline-copy";
-import { loadArea } from "./places/areas";
+import { OFFLINE_CHANGE, SW_SCOPE, SW_URL } from "./offline-copy";
 import { directoryVersion } from "./registry/registry";
-import { areaFor, cleanPrefs, SOS_KEY } from "./usePlace";
 
 /**
  * Keeping /sos for offline use: a service worker (public/sos-sw.js) with the
@@ -22,14 +20,6 @@ export type Offline =
   /** `date`: when the kept copy was fetched, as the server dated it. */
   | { kind: "saved"; date: string | null }
   | { kind: "failed" };
-
-function storedPrefs() {
-  try {
-    return cleanPrefs(JSON.parse(localStorage.getItem(SOS_KEY) ?? "null"));
-  } catch {
-    return undefined;
-  }
-}
 
 /** Same-origin files this page has loaded: the lazy chunks the HTML doesn't name. */
 function loadedFiles(): string[] {
@@ -109,10 +99,10 @@ export function useOfflineCopy(): { offline: Offline; online: boolean; updated: 
         const registration = await navigator.serviceWorker.register(`${SW_URL}?v=${directoryVersion()}`, { scope: SW_SCOPE });
         const worker = await activeWorker(registration);
         if (!worker) throw new Error("no worker");
-        // the location outlines load only when asked for; fetch them now so offline location works too,
-        // and the barangays of a city chosen here before
-        await import("./places/shapes").catch(() => undefined);
-        await loadArea(areaFor(storedPrefs()));
+        window.dispatchEvent(new Event(OFFLINE_CHANGE));
+        // Cache the same public outlines for everyone, after the directory is usable.
+        await Promise.allSettled([import("./places/shapes"), import("./places/atlas")]);
+        if (cancelled) return;
         worker.postMessage({ type: "keep", urls: loadedFiles() });
         const status = await ask(worker);
         if (cancelled) return;

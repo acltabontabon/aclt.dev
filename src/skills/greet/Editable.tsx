@@ -78,7 +78,8 @@ export function Editable({
           maxLength={max}
           aria-label={label}
           placeholder={placeholder}
-          spellCheck
+          spellCheck={false}
+          autoComplete="off"
           onChange={(e) => {
             const next = multiline ? e.target.value : e.target.value.replace(/\n/g, " ");
             setDraft(next);

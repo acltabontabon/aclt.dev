@@ -33,7 +33,7 @@ function Extra({ label, value, placeholder, onChange }: { label: string; value: 
   return (
     <label className={x.extra}>
       <span className={x.extraLabel}>{label}</span>
-      <input className={x.input} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoComplete="off" autoFocus={value.length === 0} />
+      <input className={x.input} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoComplete="off" spellCheck={false} autoFocus={value.length === 0} />
     </label>
   );
 }
@@ -173,7 +173,7 @@ export default function Share({
       </div>
 
       {editing ? (
-        <textarea className={x.message} value={message} onChange={(e) => onDraft({ ...draft, edited: e.target.value })} rows={Math.min(9, message.split("\n").length + 1)} aria-label="Your message" spellCheck={false} />
+        <textarea className={x.message} value={message} onChange={(e) => onDraft({ ...draft, edited: e.target.value })} rows={Math.min(9, message.split("\n").length + 1)} aria-label="Your message" autoComplete="off" spellCheck={false} />
       ) : (
         <pre className={x.preview} tabIndex={0} aria-label="Your message">
           {message}

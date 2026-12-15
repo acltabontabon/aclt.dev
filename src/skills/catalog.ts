@@ -580,15 +580,15 @@ export const SKILLS: Skill[] = [
   // Not in the catalogue: linked from where it matters, or found by typing.
   {
     id: "privacy",
-    name: "What This Browser Remembers",
+    name: "Bureau of Selective Amnesia",
     glyph: "..",
     line: "See and clear what this site stores",
     command: "privacy",
     aliases: ["storage", "forget"],
     page: true,
     intents: [{ pattern: /\b(privacy|cookies|what do you (store|track|keep)|tracking|telemetry)\b/ }],
-    cooking: ["Inventorying local storage.", "Confirming the absence of telemetry."],
-    seo: { title: "Privacy", description: "Everything this site keeps in your browser, and how to clear it. There are no accounts and no tracking." },
+    cooking: ["Redacting the gossip.", "Getting the duck to sign an NDA."],
+    seo: { title: "Privacy", description: "Inspect and delete saved data on this device. See what stays in this tab, what gets shared and who handles requests." },
     ...view("Privacy"),
   },
   {

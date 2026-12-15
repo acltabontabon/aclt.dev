@@ -507,22 +507,6 @@ textarea.input {
   }
 }
 
-/* /privacy: one stored key per row */
-.entry {
-  display: grid;
-  grid-template-columns: 16ch minmax(0, 1fr);
-  gap: 0 2ch;
-  padding: 0.55rem 0;
-
-  & + & {
-    border-top: 1px dashed var(--line);
-  }
-}
-
-.entryWhat {
-  color: var(--fg-2);
-}
-
 .privacy {
   margin-top: 1.5rem;
   color: var(--fg-3);
@@ -551,11 +535,5 @@ textarea.input {
     & .line {
       grid-column: 2;
     }
-  }
-}
-
-@media (max-width: 40rem) {
-  .entry {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -32,16 +32,6 @@ export function cleanPrefs(raw: unknown): SosPrefs | undefined {
   return names.length ? { place, learned: names } : { place };
 }
 
-/**
- * The outlines file the offline copy should keep for a chosen place: its
- * city's barangays, so the place can be said, and changed, without a signal.
- */
-export function areaFor(prefs: SosPrefs | undefined): string | undefined {
-  if (!prefs?.place) return undefined;
-  if (prefs.learned) learn(prefs.learned);
-  return chain(prefs.place).find((p) => p.level === "city" || p.level === "municipality")?.code;
-}
-
 /** What has to be stored for a place to be said again offline: the learned part of its chain. */
 export function learnedChain(code: string): Place[] {
   return chain(code).filter((p) => p.code !== PH && !isFixed(p.code));

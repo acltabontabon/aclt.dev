@@ -65,7 +65,7 @@ export const Surface = forwardRef<
       placeholder={placeholder}
       aria-label={label}
       aria-describedby={describedBy}
-      spellCheck
+      spellCheck={false}
       autoComplete="off"
       onChange={(event) => onChange(event.target.value)}
       onKeyDown={onKeyDown}

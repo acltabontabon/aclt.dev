@@ -8,6 +8,7 @@ import { BlockContext, TerminalContext } from "@/terminal/context";
 import { Editable } from "./greet/Editable";
 import { Note } from "./duck/Writing";
 import DeployView from "./games/Deploy";
+import { write } from "./lib/storage";
 import PrivacyView from "./Privacy";
 import { useCopy } from "./sos/copy";
 import { Choice, Modes } from "./ui";
@@ -132,15 +133,64 @@ describe("Deploy", () => {
 });
 
 describe("Privacy", () => {
-  it("'forget everything' removes what is stored now, not only what was there when the block was drawn", async () => {
-    localStorage.setItem("act.json", '{"indent":"4"}');
-    await mount(block(createElement(PrivacyView)));
-    // a tool used after this block was drawn keeps something too
-    localStorage.setItem("act.tz", "{}");
-    const button = [...host.querySelectorAll("button")].find((b) => b.textContent === "forget everything")!;
+  const click = async (label: string) => {
+    const button = [...host.querySelectorAll("button")].find((b) => b.textContent === label)!;
     await act(async () => button.click());
+  };
+
+  it("confirms bulk deletion, rescans and preserves other storage", async () => {
+    localStorage.setItem("act.json", '{"indent":"4"}');
+    localStorage.setItem("other", "keep");
+    await mount(block(createElement(PrivacyView)));
+    await click("forget all saved data");
+    await click("cancel");
+    expect(localStorage.getItem("act.json")).not.toBeNull();
+    await click("forget all saved data");
+    localStorage.setItem("act.tz", "{}");
+    await click("yes, delete saved data");
     expect(localStorage.getItem("act.json")).toBeNull();
     expect(localStorage.getItem("act.tz")).toBeNull();
+    expect(localStorage.getItem("other")).toBe("keep");
+    expect(host.textContent).toContain("Saved data deleted");
+  });
+
+  it("refreshes for this tab and other tabs, never showing a stored value", async () => {
+    await mount(block(createElement(PrivacyView)));
+    await act(async () => { write("act.focus.intent", "private thought"); });
+    expect(host.textContent).toContain("1 entry");
+    expect(host.innerHTML).not.toContain("private thought");
+    localStorage.setItem("act.capitalism", '{"amount":"91234567"}');
+    act(() => { window.dispatchEvent(new StorageEvent("storage", { key: "act.capitalism" })); });
+    expect(host.textContent).toContain("2 entries");
+    expect(host.innerHTML).not.toContain("91234567");
+    await click("forget");
+    expect(localStorage.getItem("act.capitalism")).toBeNull();
+    expect(localStorage.getItem("act.focus.intent")).not.toBeNull();
+    expect(host.textContent).toContain("1 entry");
+  });
+
+  it("does not claim a failed deletion succeeded", async () => {
+    localStorage.setItem("act.old", "private");
+    await mount(block(createElement(PrivacyView)));
+    const remove = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => { throw new Error("blocked"); });
+    try {
+      await click("forget");
+      expect(host.textContent).toContain("Couldn’t finish deleting");
+      expect(host.textContent).toContain("1 entry");
+    } finally {
+      remove.mockRestore();
+    }
+  });
+
+  it("distinguishes blocked storage from an empty browser", async () => {
+    const read = vi.spyOn(Storage.prototype, "length", "get").mockImplementation(() => { throw new Error("blocked"); });
+    try {
+      await mount(block(createElement(PrivacyView)));
+      expect(host.textContent).toContain("Browser storage is unavailable");
+      expect(host.textContent).not.toContain("No saved entries");
+    } finally {
+      read.mockRestore();
+    }
   });
 });
 

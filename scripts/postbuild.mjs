@@ -1,10 +1,32 @@
 // Vite supplies the asset URLs. React supplies the finished HTML for each
 // command, including its metadata and the contents of lazy views.
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { paths, render } from "../generated/renderer/prerender.js";
 
-const template = fs.readFileSync("dist/index.html", "utf8");
+// GitHub Pages serves static HTML. Install the policy before any resource
+// loads, hashing only the pre-paint script in Vite's trusted template.
+const source = fs.readFileSync("dist/index.html", "utf8");
+const scripts = [...source.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+if (scripts.length !== 1) throw new Error("Expected one inline bootstrap script");
+const digest = createHash("sha256").update(scripts[0][1].replace(/\r\n?/g, "\n")).digest("base64");
+const policy = [
+  "default-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  `script-src 'self' 'sha256-${digest}'`,
+  "style-src 'self'",
+  "style-src-attr 'unsafe-inline'", // prerendered theme variables and layout
+  "connect-src 'self' https://api.github.com",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data:",
+  "font-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+].join("; ");
+const template = source.replace(/<meta charset="UTF-8"\s*\/?>/, `$&\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />`);
+if (template === source) throw new Error("Missing CSP insertion point");
 const manifest = JSON.parse(fs.readFileSync("dist/.vite/manifest.json", "utf8"));
 const root = '<div id="root"></div>';
 if (!template.includes(root)) throw new Error("Missing terminal mount point");
@@ -24,6 +46,10 @@ function assets(entry) {
   }
   if (entry) visit(entry);
   return [...links].join("\n");
+}
+
+if (Object.keys(manifest).some((key) => key.includes("sos/places/areas/") && manifest[key].isDynamicEntry)) {
+  throw new Error("SOS requests must not identify individual areas");
 }
 
 const urls = [];

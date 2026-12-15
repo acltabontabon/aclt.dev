@@ -15,7 +15,7 @@ const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLay
 /** Small talk is answered straight away: no cooking line, no status. */
 const SMALL_TALK = new Set(["greeting", "thanks"]);
 /** Workshops open straight away too: the cooking line would only push them down. */
-const NO_COOKING = new Set([...SMALL_TALK, "greet", "duck", "focus", "pomodoro", "break", "touch-grass", "json", "capitalism", "decide", "coin", "dice", "pick"]);
+const NO_COOKING = new Set([...SMALL_TALK, "privacy", "greet", "duck", "focus", "pomodoro", "break", "touch-grass", "json", "capitalism", "decide", "coin", "dice", "pick"]);
 
 interface BlockProps {
   block: BlockData;

@@ -42,7 +42,13 @@ A command is an entry in `src/terminal/registry.ts`; a coping mechanism is an en
 
 ## Privacy
 
-Nothing typed into a utility is sent anywhere. The only outside request is to GitHub's public API, for release facts. Preferences and a few things a utility needs to remember live in `localStorage` under `act.*`; [`/privacy`](https://aclt.dev/privacy/) lists every key and clears them.
+The tools process inputs in the browser. [`/privacy`](https://aclt.dev/privacy/) lists and clears this site's `act.*` entries without displaying their values. It has a separate control for the offline emergency directory. The `/clear` command resets the in-memory transcript. Greeting links carry their message in the fragment and can persist in browser history.
+
+GitHub Pages serves the site. Project views may refresh public release data from the GitHub API without credentials or a referrer. The emergency directory loads a shared map bundle so the requested filename doesn't identify the visitor's area.
+
+The production build adds a Content Security Policy before the first resource and hashes the inline startup script. The policy allows local scripts, styles, fonts and workers, inline style attributes for layout, and connections to this site and the GitHub API. To block other sites from framing these pages, set `Content-Security-Policy: frame-ancestors 'none'` as an HTTP response header at the serving edge. HTML meta policies cannot enforce that directive.
+
+Run `npm audit` with registry access to check the locked dependency tree. The separate dependency audit workflow checks weekly and on dependency changes.
 
 ## Deployment
 

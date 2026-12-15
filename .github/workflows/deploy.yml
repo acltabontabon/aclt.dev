@@ -12,8 +12,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -22,21 +20,21 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # content (in check and build) snapshots the projects' public GitHub
-      # releases (scripts/github.mjs) as a first-visit fallback, and /about's
-      # public record (scripts/footprint.mjs). The token only raises the API
-      # rate limit; it reads public data and never reaches the output.
-      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
       - run: npm ci
       - run: npm run check
+        env:
+          GITHUB_SNAPSHOT: "off"
       - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       # /draft-canvas/, /habi/, /vortex/ and /scuttle/ are reserved for those
       # projects' own builds: copy them into dist/<name>/ here, before the upload.
       - uses: actions/upload-pages-artifact@v5
@@ -44,6 +42,9 @@ jobs:
           path: dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     environment:

@@ -1,27 +1,31 @@
-/**
- * The offline copy's address, and what /privacy needs to see and drop it:
- * kept apart from offline.ts so /privacy doesn't carry the directory along.
- */
-
+/** Shared with /privacy, which doesn't need to load the emergency directory. */
 export const SW_URL = "/sos-sw.js";
 export const SW_SCOPE = "/sos";
+export const OFFLINE_CHANGE = "act-sos-offline";
 
-/** For /privacy: drop the offline copy and its worker. */
-export async function forgetOfflineCopy(): Promise<boolean> {
+async function offlineFiles() {
+  const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+  const workers = registrations.filter((r) => new URL(r.scope).pathname === SW_SCOPE);
+  const keys = typeof caches === "undefined" ? [] : await caches.keys();
+  return { workers, copies: keys.filter((key) => /^sos-(?:atlas-)?[a-z0-9]{1,7}$/.test(key)) };
+}
+
+/** null means the browser denied access. Never report that as an empty cache. */
+export async function hasOfflineCopy(): Promise<boolean | null> {
   try {
-    const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
-    await Promise.all(registrations.filter((r) => new URL(r.scope).pathname.startsWith(SW_SCOPE)).map((r) => r.unregister()));
-    for (const key of await caches.keys()) if (key.startsWith("sos-")) await caches.delete(key);
-    return true;
+    const { workers, copies } = await offlineFiles();
+    return workers.length > 0 || copies.length > 0;
   } catch {
-    return false;
+    return null;
   }
 }
 
-export async function hasOfflineCopy(): Promise<boolean> {
+export async function forgetOfflineCopy(): Promise<boolean> {
   try {
-    if (typeof caches === "undefined") return false;
-    return (await caches.keys()).some((key) => key.startsWith("sos-"));
+    const { workers, copies } = await offlineFiles();
+    await Promise.all(workers.map((worker) => worker.unregister()));
+    await Promise.all(copies.map((key) => caches.delete(key)));
+    return (await hasOfflineCopy()) === false;
   } catch {
     return false;
   }

@@ -1,4 +1,5 @@
 import { startTransition, useCallback, useEffect, useState } from "react";
+import { write } from "@/skills/lib/storage";
 import { DEFAULT_EFFORT, EFFORTS } from "./flavor/efforts";
 import { DEFAULT_MODEL, MODELS } from "./flavor/models";
 import { DEFAULT_THEME, THEMES } from "./flavor/runtime";
@@ -49,16 +50,20 @@ export function usePrefs(): [Prefs, (patch: Partial<Prefs>) => void] {
     // a transition, so it can't interrupt a lazily loaded view that is still hydrating
     startTransition(() => setPrefs(saved));
     applyTheme(saved);
+    const reset = (event: StorageEvent) => {
+      if ((event.key === KEY || event.key === null) && event.newValue === null) {
+        setPrefs(DEFAULT_PREFS);
+        applyTheme(DEFAULT_PREFS);
+      }
+    };
+    window.addEventListener("storage", reset);
+    return () => window.removeEventListener("storage", reset);
   }, []);
 
   const update = useCallback((patch: Partial<Prefs>) => {
     setPrefs((current) => {
       const next = { ...current, ...patch };
-      try {
-        localStorage.setItem(KEY, JSON.stringify(next));
-      } catch {
-        // private mode: the choice simply lasts for this page
-      }
+      write(KEY, next);
       applyTheme(next);
       return next;
     });

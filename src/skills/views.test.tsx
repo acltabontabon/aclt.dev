@@ -13,6 +13,7 @@ import Decide from "./decide/View";
 import Focus from "./focus/View";
 import Json from "./json/View";
 import Coping from "./CopingView";
+import Privacy from "./Privacy";
 import Capitalism from "./capitalism/View";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -60,6 +61,7 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Cron, "cron", ['"0 0 * * *" --spring']],
   [Pay, "payday", []],
   [Capitalism, "capitalism", []],
+  [Privacy, "privacy", []],
   [Pay, "payday", ["configure"]],
   [Json, "json", []],
   [Json, "json", ['{"id": 12345678901234567890, "tags": ["a", "b"]}']],

@@ -19,15 +19,15 @@ export const STORED: { key: string; label: string; what: string }[] = [
   {
     key: "act.capitalism",
     label: "The Cost of Existing",
-    what: "Only if you ticked \u201cRemember on this device\u201d: the salary and other amounts you typed into it, your working week and when your working day starts. Forgotten from there or here.",
+    what: "Salary, tax inputs, dates, region, work schedule and other calculator entries. Saved only if you turn on “Remember on this device”.",
   },
   { key: "act.tz", label: "Meanwhile, Elsewhere", what: "The places you follow, and the working and waking hours they are judged by." },
   { key: "act.decide", label: "Delegated Accountability", what: "The last five groups of candidates you delegated, with their question, so a team can reuse its stand-up rota. Never the verdicts." },
   { key: "act.json", label: "JSON Rehabilitation Center", what: "How you like your JSON indented. Never a payload." },
   { key: "act.greet", label: "Human Connection Protocol", what: "Preferred language and tone. Never the names or the message." },
-  { key: "act.noodles", label: "Just Noodles", what: "How many bowls you have had; whether you turned the sound off, and its volume; which noodles you had last; and which remarks have had their turn (as short codes, not words)." },
-  { key: "act.sos", label: "Emergency numbers (/sos)", what: "The city or barangay you chose for local numbers. Never your location or a message." },
-  { key: "act.github", label: "Project releases", what: "Public release facts from GitHub, so the site asks GitHub at most every six hours." },
+  { key: "act.noodles", label: "Just Noodles", what: "Bowl count, sound settings, last order and codes for jokes you’ve already endured." },
+  { key: "act.sos", label: "Emergency numbers (/sos)", what: "The place you picked manually. No GPS coordinates or messages." },
+  { key: "act.github", label: "Project releases", what: "Public GitHub releases, repository details and when to check again." },
 ];
 
 export function read<T>(key: string, fallback: T, clean: (raw: unknown) => T | undefined): T {
@@ -48,10 +48,16 @@ export function removeStored(key: string): void {
   if (typeof window !== "undefined") window.dispatchEvent(new StorageEvent("storage", { key, newValue: null }));
 }
 
+// Same-tab inventory updates carry no values. Defer until React finishes
+// applying the update that initiated a write.
+export const STORED_CHANGE = "act-stored";
 export function write(key: string, value: unknown): boolean {
   try {
     if (value === undefined) removeStored(key);
-    else localStorage.setItem(key, JSON.stringify(value));
+    else {
+      localStorage.setItem(key, JSON.stringify(value));
+      if (typeof window !== "undefined") queueMicrotask(() => window.dispatchEvent(new Event(STORED_CHANGE)));
+    }
     return true;
   } catch {
     return false;

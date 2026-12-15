@@ -232,6 +232,7 @@ export function Composition({
                   placeholder="your name"
                   aria-label="From (your name, as you'd sign it)"
                   maxLength={LIMITS.from}
+                  spellCheck={false}
                   autoComplete="off"
                   style={{ "--len": Math.max(9, [...greeting.from].length + 1) } as CSSProperties}
                 />

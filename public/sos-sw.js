@@ -16,7 +16,8 @@
 
 // versioned by the directory's fingerprint, given when the page registers this worker
 const VERSION = new URL(self.location.href).searchParams.get("v") || "0";
-const CACHE = `sos-${VERSION}`;
+// Retire older caches that could contain place-specific filenames.
+const CACHE = `sos-atlas-${VERSION}`;
 const PAGE = "/sos/";
 
 self.addEventListener("install", (event) => {
@@ -32,7 +33,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      for (const key of await caches.keys()) if (key.startsWith("sos-") && key !== CACHE) await caches.delete(key);
+      for (const key of await caches.keys()) if (/^sos-(?:atlas-)?[a-z0-9]{1,7}$/.test(key) && key !== CACHE) await caches.delete(key);
       await self.clients.claim();
     })(),
   );
@@ -69,7 +70,7 @@ async function keep(cache, urls) {
     urls.map(async (url) => {
       try {
         const u = new URL(url, self.location.origin);
-        if (u.origin !== self.location.origin) return;
+        if (u.origin !== self.location.origin || !publicAsset(u.pathname)) return;
         if (await cache.match(u.pathname)) return;
         const response = await fetch(u.pathname);
         if (response.ok) await cache.put(u.pathname, response);
@@ -102,6 +103,10 @@ self.addEventListener("message", (event) => {
   }
 });
 
+function publicAsset(path) {
+  return path.startsWith("/assets/") || path.startsWith("/favicon/");
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -113,7 +118,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(page(event));
     return;
   }
-  if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/favicon/")) {
+  if (publicAsset(url.pathname)) {
     event.respondWith(asset(request, url.pathname));
   }
 });
