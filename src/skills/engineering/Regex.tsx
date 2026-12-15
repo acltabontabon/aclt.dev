@@ -3,6 +3,7 @@ import { useBlock } from "@/terminal/context";
 import { Cmd, Next, Section } from "@/terminal/present";
 import type { SkillViewProps } from "../catalog";
 import { Button, CopyButton, Flavor, Note, TextField, Toggle, Toolbar } from "../ui";
+import { Railroad } from "./Railroad";
 import { compile, explain, FLAG_INFO, FLAGS, parseLiteral, toLiteral, type Match, type MatchResult } from "./regex-core";
 import type { RegexRequest, RegexResponse } from "./regex.worker";
 import k from "../skills.module.css";
@@ -303,16 +304,19 @@ export default function RegexView({ args }: SkillViewProps) {
       )}
 
       {tokens.length > 0 && (
-        <Section label="the pattern, token by token" meta="common syntax only">
-          <ul className={e.tokens}>
-            {tokens.slice(0, 80).map((t, i) => (
-              <li key={i} className={e.token} style={{ paddingLeft: `min(${t.depth * 2}ch, 15%)` }}>
-                <code>{t.token}</code>
-                <span>{t.meaning}</span>
-              </li>
-            ))}
-          </ul>
-          {tokens.length > 80 && <p className={k.muted}>…and {tokens.length - 80} more. That is a lot of regex.</p>}
+        <Section label="the pattern, drawn" meta="common syntax only">
+          <Railroad tokens={tokens.slice(0, 200)} />
+          {depth >= 2 && (
+            <ul className={e.tokens}>
+              {tokens.slice(0, 80).map((t, i) => (
+                <li key={i} className={e.token} style={{ paddingLeft: `min(${t.depth * 2}ch, 15%)` }}>
+                  <code>{t.token}</code>
+                  <span>{t.meaning}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {tokens.length > 200 && <p className={k.muted}>…and {tokens.length - 200} more. That is a lot of regex.</p>}
         </Section>
       )}
 

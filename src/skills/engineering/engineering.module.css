@@ -169,6 +169,113 @@
   vertical-align: text-bottom;
 }
 
+/* the pattern as a railroad */
+.railroad {
+  display: grid;
+  gap: 0.6rem;
+}
+.track {
+  overflow-x: auto;
+  padding: 0.3rem 0 0.4rem;
+  & svg {
+    display: block;
+    max-width: none;
+    font-family: inherit;
+  }
+}
+.railLines path,
+.railLoops path {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.railLoops path {
+  stroke: var(--terra);
+  stroke-dasharray: 0 3.2;
+  stroke-width: 1.8;
+}
+.railCount {
+  fill: var(--terra);
+  font-size: 9px;
+}
+.railEnd {
+  fill: var(--fg-2);
+}
+.railBox {
+  cursor: default;
+  outline: none;
+  & rect {
+    fill: var(--bg);
+    stroke: var(--fg-2);
+    stroke-width: 1.1;
+  }
+  & text {
+    fill: var(--fg);
+    font-size: 11px;
+  }
+  &[data-role="class"] rect {
+    stroke: var(--sand);
+  }
+  &[data-role="class"] text {
+    fill: var(--sand);
+  }
+  &[data-role="escape"] rect,
+  &[data-role="any"] rect {
+    stroke: var(--sage);
+  }
+  &[data-role="escape"] text,
+  &[data-role="any"] text {
+    fill: var(--sage);
+  }
+  &[data-role="anchor"] rect {
+    stroke: var(--plum);
+    stroke-dasharray: 2 2;
+  }
+  &[data-role="anchor"] text {
+    fill: var(--plum);
+  }
+  &[data-role="ref"] rect {
+    stroke: var(--accent);
+  }
+  &[data-active] rect,
+  &:focus-visible rect {
+    fill: color-mix(in srgb, var(--tint) 18%, var(--bg));
+    stroke: var(--tint);
+  }
+}
+.railFrame {
+  outline: none;
+  & rect {
+    fill: none;
+    stroke: var(--fg-3);
+    stroke-dasharray: 3 3;
+  }
+  & text {
+    fill: var(--fg-3);
+    font-size: 8.5px;
+  }
+  &[data-active] rect,
+  &:focus-visible rect {
+    stroke: var(--tint);
+  }
+  &[data-active] text {
+    fill: var(--tint);
+  }
+}
+.railSays {
+  min-height: 1.5em;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+  & code {
+    color: var(--tint);
+    font: inherit;
+    margin-right: 1ch;
+  }
+  & span {
+    color: var(--fg-3);
+  }
+}
 .tokens {
   display: grid;
   gap: 0.1rem;
