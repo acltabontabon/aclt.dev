@@ -1,71 +1,189 @@
 import { describe, expect, it } from "vitest";
 import { fromDay, toDay } from "../lib/days";
-import { daysRecorded, journal, move, periods, previousWorkday, recap, record, search, standup, summary, tickets, timeline, type Entry, type Kind } from "./journal";
+import {
+  arrange, briefing, briefText, change, completion, CORRECTION_MS, journalText, leftOff, listItems, lookback, merge,
+  move, noEdits, page, pages, parse, periods, previousWorkday, recap, record, relative, reorder, reword, segments,
+  tickets, type Entry, type State,
+} from "./journal";
 
 const friday = "2027-01-01";
 const monday = "2027-01-04";
 const today = toDay(monday);
-const local = (date: string) => new Date(date + "T09:00:00");
-const note = (kind: Kind, text: string, date = friday): Entry => ({
-  id: crypto.randomUUID(), history: [record(kind, text, local(date))],
+const local = (date: string, time = "09:00") => new Date(`${date}T${time}:00`);
+const note = (state: State, text: string, date = friday, time = "09:00"): Entry => ({
+  id: crypto.randomUUID(), history: [record(state, text, local(date, time))],
 });
-const view = (...entries: Entry[]) => journal(timeline(entries), today);
+const brief = (entries: Entry[], quiet = new Set<string>()) => briefText(arrange(briefing(entries, today, quiet), noEdits));
 
-describe("the work journal", () => {
+describe("writing", () => {
+  it("reads shorthand only at the start, and only as shorthand", () => {
+    expect(parse("Fixed duplicate payment processing during retries")).toEqual({ kind: null, text: "Fixed duplicate payment processing during retries" });
+    expect(parse("! Waiting for infrastructure access")).toEqual({ kind: "blocked", text: "Waiting for infrastructure access" });
+    expect(parse("> Investigate duplicate Kafka events")).toEqual({ kind: "next", text: "Investigate duplicate Kafka events" });
+    expect(parse("+ Fixed transaction retry handling")).toEqual({ kind: "done", text: "Fixed transaction retry handling" });
+    expect(parse("todo: write the runbook").kind).toBe("next");
+    expect(parse("Blocked: no VPN").kind).toBe("blocked");
+    expect(parse("[ ] pair with Mika").kind).toBe("next");
+    expect(parse("[x] pair with Mika").kind).toBe("done");
+    // ordinary technical writing is left alone
+    for (const text of ["!important override removed", "->map() refactor", ">= 3 retries now", "+1 to the RFC", "Waiting room UI shipped", "if (!ok) return"]) {
+      expect(parse(text)).toEqual({ kind: null, text });
+    }
+    expect(parse("> first line\n> quoted").text).toBe("first line\n> quoted");
+  });
+
+  it("offers to split a pasted list, and nothing else", () => {
+    expect(listItems("- Reviewed PAY-2260\n- [ ] Pair with Mika\n  on the export\n- ! Sandbox down")).toEqual([
+      { kind: null, text: "Reviewed PAY-2260" },
+      { kind: "next", text: "Pair with Mika\non the export" },
+      { kind: "blocked", text: "Sandbox down" },
+    ]);
+    expect(listItems("1. one\n2) two")).toHaveLength(2);
+    expect(listItems("Fixed it\nand tested it")).toBeNull();
+    expect(listItems("- only one")).toBeNull();
+    expect(listItems("Summary:\n- one\n- two")).toBeNull();
+  });
+
+  it("completes an issue key being typed, once it is unambiguous enough", () => {
+    const known = ["PAY-2231", "OPS-4471"];
+    expect(completion("Look into PAY-22", known)).toBe("31");
+    expect(completion("look into pay-", known)).toBe("2231");
+    expect(completion("Talked to Pa", known)).toBe("");
+    expect(completion("OPS-4471", known)).toBe("");
+    expect(completion("", known)).toBe("");
+  });
+
+  it("corrects a fresh mislabel, but records later changes with their own time", () => {
+    const plan = note("next", "Deploy", monday, "09:00");
+    const fixed = change(plan, "done", new Date(plan.history[0].at + CORRECTION_MS - 1));
+    expect(fixed.history).toEqual([{ ...plan.history[0], state: "done" }]);
+    const later = change(plan, "done", local(monday, "15:20"));
+    expect(later.history.map(m => [m.state, m.time])).toEqual([["next", "09:00"], ["done", "15:20"]]);
+    expect(change(later, "done")).toBe(later);
+    // a correction can never make a first moment that isn't a kind
+    expect(change(note("blocked", "VPN", monday), "resolved", local(monday, "09:01")).history).toHaveLength(2);
+    expect(reword(later, " Deployed ").history.map(m => m.text)).toEqual(["Deployed", "Deployed"]);
+  });
+});
+
+describe("days", () => {
   it("keeps local dates around midnight, weekends and year boundaries", () => {
     expect(record("done", "late", new Date(2026, 11, 31, 23, 59)).day).toBe(toDay("2026-12-31"));
     expect(record("next", "early", new Date(2027, 0, 1, 0, 1)).time).toBe("00:01");
     expect(fromDay(previousWorkday(today))).toBe(friday);
-    expect(fromDay(previousWorkday(today - 1))).toBe(friday);
     expect(fromDay(previousWorkday(toDay(friday)))).toBe("2026-12-31");
-    expect(periods(today)).toEqual({
-      week: [today, today], last: [today - 7, today - 1], month: [today - 3, today],
-    });
+    expect(periods(today)).toEqual({ week: [today, today], last: [today - 7, today - 1], month: [today - 3, today] });
+    expect([today, today - 1, today - 3, today - 10].map(d => relative(d, today))).toEqual(["Today", "Yesterday", "Friday", "Fri 25 Dec"]);
   });
 
-  it("uses dated evidence after a gap, including weekend work when present", () => {
-    const gap = note("done", "Delivered", "2026-12-24");
-    expect(view(gap).last).toBe(toDay("2026-12-24"));
-    expect(summary(standup(view(gap)), new Set())).toBe("Thu 24 Dec 2026:\n- Delivered");
-    const weekend = view(gap, note("done", "Fixed"), note("done", "Tested", "2027-01-02"));
-    expect(summary(standup(weekend), new Set())).toBe("Fri 1 Jan 2027:\n- Fixed\n\nSat 2 Jan 2027:\n- Tested");
-    expect(standup(view())).toEqual([]);
+  it("sets each day's page in the order it was written, with where each entry came from and went", () => {
+    const plan = move(note("next", "Ship the flag", friday, "16:00"), "done", local(monday, "11:00"));
+    const morning = note("done", "Stand-up", monday, "09:30");
+    const all = pages([plan, morning]);
+    const fri = all.get(toDay(friday))!;
+    expect(fri.map(l => [l.state, l.later?.state])).toEqual([["next", "done"]]);
+    const mon = all.get(today)!;
+    expect(mon.map(l => l.text)).toEqual(["Stand-up", "Ship the flag"]);
+    expect(mon[1]).toMatchObject({ state: "done", since: toDay(friday) });
+    const sameDay = change(note("next", "Deploy", monday, "09:00"), "done", local(monday, "15:00"));
+    expect(page([sameDay], today)[0]).toMatchObject({ state: "done", then: { time: "15:00" } });
+  });
+});
+
+describe("where you left off", () => {
+  it("shows open things from the last day on record, blockers of any age, and older plans apart", () => {
+    const plan = note("next", "Investigate duplicates");
+    const old = note("next", "Write up the incident", "2026-12-20");
+    const blocker = note("blocked", "Compliance decision", "2026-12-10");
+    const done = note("done", "Delivered");
+    const left = leftOff([plan, old, blocker, done], today);
+    expect(left.day).toBe(toDay(friday));
+    expect(left.recent.map(e => e.history[0].text)).toEqual(["Investigate duplicates", "Compliance decision"]);
+    expect(left.earlier.map(e => e.history[0].text)).toEqual(["Write up the incident"]);
+    expect(leftOff([plan], today, new Set([plan.id])).recent).toEqual([]);
+    // picked up today, it's on today's page instead, and the original stays where it was
+    const carried = move(plan, "next", local(monday));
+    expect(leftOff([carried], today).recent).toEqual([]);
+    expect(carried.history[0]).toEqual(plan.history[0]);
+    expect(page([carried], toDay(friday))).toHaveLength(1);
+    expect(page([carried], today)).toHaveLength(1);
   });
 
-  it("never silently carries or completes plans, and keeps the original when continued", () => {
-    const plan = note("next", "Deploy");
-    expect(view(plan).carry).toHaveLength(1);
-    expect(standup(view(plan))).toEqual([]);
-    const continued = move(plan, "next", local(monday));
-    expect(move(continued, "next", local(monday))).toBe(continued);
-    expect(view(continued).next).toHaveLength(1);
-    const done = move(continued, "done", local(monday));
-    expect(view(done).carry).toHaveLength(0);
-    expect(view(done).next).toHaveLength(0);
-    expect(summary(standup(view(done)), new Set())).toBe("Today — completed:\n- Deploy");
-    expect(plan.history).toHaveLength(1);
-    expect(daysRecorded(timeline([done]))).toEqual([monday, friday]);
+  it("goes back to the last day on record after time off, and never past it", () => {
+    const gap = note("done", "Delivered", "2026-12-17");
+    expect(lookback([gap], today)).toEqual([toDay("2026-12-17")]);
+    const weekend = [gap, note("done", "Fixed"), note("done", "Tested", "2027-01-02")];
+    expect(lookback(weekend, today).map(fromDay)).toEqual([friday, "2027-01-02"]);
+    expect(lookback([], today)).toEqual([]);
   });
+});
 
-  it("keeps blockers until explicitly resolved or dismissed and excludes private lines", () => {
-    const block = note("blocked", "Waiting\nfor access", "2026-09-09");
-    const privateNote = note("done", "Sensitive", monday);
-    expect(summary(standup(view(block, privateNote)), new Set([privateNote.id]))).toBe("Blockers:\n- Waiting\n  for access");
-    const resolved = view(move(block, "resolved", local(monday)));
-    expect(resolved.blocked).toHaveLength(0);
-    expect(resolved.resolved).toHaveLength(1);
-    expect(standup(view(move(block, "dismissed", local(monday))))).toEqual([]);
-  });
-
-  it("filters the historical state by inclusive dates, text and ticket", () => {
+describe("the stand-up", () => {
+  it("assembles a plain briefing from the journal, dated honestly", () => {
     const entries = [
-      note("done", "SKU-54 SKU-54 and SKU-12"),
-      move(note("next", "SKU-12 Ship"), "done", local(monday)),
+      note("done", "Completed the payment inquiry integration"),
+      note("next", "Continue the migration review\n- check the rollback script"),
+      note("blocked", "Waiting for staging access", "2026-12-28"),
+      note("done", "Triage", monday),
+    ];
+    expect(brief(entries)).toBe([
+      "Friday", "- Completed the payment inquiry integration", "",
+      "Done today", "- Triage", "",
+      "Today", "- Continue the migration review\n  - check the rollback script", "",
+      "Blockers", "- Waiting for staging access",
+    ].join("\n"));
+    expect(brief([note("done", "Delivered", "2026-12-17")])).toBe("Thu 17 Dec\n- Delivered");
+    expect(briefing([], today)).toEqual([]);
+  });
+
+  it("never invents a day, and leaves out what was set aside", () => {
+    const plan = note("next", "Deploy");
+    expect(brief([plan])).toBe("Today\n- Deploy");
+    expect(brief([plan], new Set([plan.id]))).toBe("");
+    expect(brief([move(plan, "dismissed", local(monday))])).toBe("");
+    const resolved = move(note("blocked", "VPN"), "resolved", local(monday));
+    expect(brief([resolved])).toBe("Resolved\n- VPN");
+  });
+
+  it("keeps the briefing's own edits apart from the journal", () => {
+    const a = note("done", "A", friday, "09:00");
+    const b = note("done", "B", friday, "10:00");
+    const c = note("done", "C", friday, "11:00");
+    const groups = briefing([a, b, c], today);
+    let edits = { ...noEdits, off: [b.id], words: { [c.id]: "C, reworded" } };
+    edits = reorder(edits, arrange(groups, edits)[0], c.id, -1);
+    edits = reorder(edits, arrange(groups, edits)[0], c.id, -1);
+    expect(briefText(arrange(groups, edits))).toBe("Friday\n- C, reworded\n- A");
+    expect(reorder(edits, arrange(groups, edits)[0], c.id, -1)).toBe(edits);
+    expect(a.history[0].text).toBe("A");
+  });
+});
+
+describe("the archive", () => {
+  it("finds issue keys and words, and recaps a period in the person's own words", () => {
+    const entries = [
+      note("done", "SKU-54 SKU-54 and SKU-12", "2026-12-29"),
+      move(note("next", "SKU-12 Ship", "2026-12-29"), "done", local(monday)),
+      note("blocked", "Waiting on DBA", "2026-12-30"),
+      note("next", "Write it up", "2026-12-31"),
     ];
     expect(tickets(entries)).toEqual(["SKU-12", "SKU-54"]);
-    const rows = timeline(entries);
-    expect(search(rows, "ship sku-12", "next", periods(today).last)).toHaveLength(1);
-    expect(search(rows, "ship", "done", periods(today).last)).toHaveLength(0);
-    expect(recap(search(rows, "", "", [today, today]))).toBe("Mon 4 Jan 2027\n- Done · SKU-12 Ship");
+    expect(segments("Fix sku-12 in SKU-12", "fix")).toEqual([
+      { text: "Fix", kind: "match" }, { text: " sku-12 in " }, { text: "SKU-12", kind: "ticket" },
+    ]);
+    expect(recap(pages(entries), periods(today).last)).toBe([
+      "29–31 Dec 2026", "", "Done", "Tue 29 Dec", "- SKU-54 SKU-54 and SKU-12", "", "Still open", "- Write it up", "", "Blocked", "- Waiting on DBA",
+    ].join("\n"));
+    expect(recap(pages(entries), [today, today])).toBe("Mon 4 Jan 2027\n\nDone\n- SKU-12 Ship");
+    expect(recap(pages(entries), [today + 1, today + 9])).toBe("");
+    expect(journalText(entries.slice(0, 1))).toBe("Tue 29 Dec 2026\n- 09:00 done: SKU-54 SKU-54 and SKU-12");
+  });
+
+  it("restores by adding only what's missing, keeping this journal's own version", () => {
+    const mine = [note("done", "Mine")];
+    const theirs = [{ ...mine[0], history: [{ ...mine[0].history[0], text: "Old" }] }, note("done", "From backup")];
+    const merged = merge(mine, theirs);
+    expect(merged.added).toBe(1);
+    expect(merged.entries.map(e => e.history[0].text)).toEqual(["Mine", "From backup"]);
   });
 });

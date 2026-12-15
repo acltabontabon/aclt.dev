@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { TerminalContext } from "@/terminal/context";
 import View from "./View";
 import { transact } from "./store";
+import { record } from "./journal";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root;
@@ -14,6 +15,9 @@ let host: HTMLElement;
 beforeEach(() => {
   vi.stubGlobal("indexedDB", new IDBFactory());
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  sessionStorage.clear();
+  localStorage.clear();
   host = document.createElement("article");
   host.dataset.last = "true";
   document.body.append(host);
@@ -31,9 +35,9 @@ async function settle() {
   // A write commits, then the journal refreshes on its own notification.
   await act(async () => { await transact(); await transact(); });
 }
-async function mount() {
+async function mount(args: string[] = []) {
   await act(async () => root.render(
-    <TerminalContext.Provider value={{ hrefFor: () => "/privacy" } as never}><View /></TerminalContext.Provider>
+    <TerminalContext.Provider value={{ hrefFor: () => "/privacy" } as never}><View command="dsm" args={args} /></TerminalContext.Provider>
   ));
   await settle();
 }
@@ -43,20 +47,22 @@ function type(el: HTMLTextAreaElement | HTMLInputElement, value: string) {
     el.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
-const field = () => host.querySelector("textarea")!;
-function enter(options?: KeyboardEventInit) {
-  const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...options });
-  act(() => { field().dispatchEvent(event); });
+const field = () => host.querySelector<HTMLTextAreaElement>('textarea[aria-label="New journal entry"]')!;
+function press(el: Element, key: string, options?: KeyboardEventInit) {
+  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...options });
+  act(() => { el.dispatchEvent(event); });
   return event.defaultPrevented;
 }
-function click(text: string) {
-  const button = [...host.querySelectorAll("button")].find(el =>
-    !el.closest("[hidden]") && (el.textContent?.trim() === text || el.getAttribute("aria-label") === text));
-  expect(button, text).toBeDefined();
-  act(() => button!.click());
+const enter = (options?: KeyboardEventInit) => press(field(), "Enter", options);
+function click(text: string, index = 0) {
+  const buttons = [...host.querySelectorAll("button")].filter(el =>
+    el.textContent?.trim() === text || el.getAttribute("aria-label") === text);
+  expect(buttons[index], text).toBeDefined();
+  act(() => buttons[index].click());
 }
+const kept = async () => (await transact()).map(e => e.history.map(m => [m.state, m.text]));
 
-it("captures consecutive thoughts, leaves composition and newlines alone, and renders only plain text", async () => {
+it("keeps consecutive thoughts as done by default, reads shorthand, and renders only plain text", async () => {
   await mount();
   expect(document.activeElement).toBe(field());
   const text = '<img src="x">\n' + "a".repeat(10000);
@@ -65,51 +71,49 @@ it("captures consecutive thoughts, leaves composition and newlines alone, and re
   expect(enter({ isComposing: true })).toBe(false);
   expect(enter()).toBe(true);
   expect(field().value).toBe("");
+  type(field(), "! Waiting for infrastructure access");
+  enter();
   type(field(), "/clear");
   enter();
   await settle();
   expect(host.querySelector("img")).toBeNull();
   expect(host.textContent).toContain(text);
-  expect(host.textContent).toContain("/clear");
-  expect((await transact()).length).toBe(2);
+  expect((await kept()).sort()).toEqual([
+    [["blocked", "Waiting for infrastructure access"]], [["done", "/clear"]], [["done", text]],
+  ].sort());
   expect(window.location.href).not.toContain("clear");
-  await act(async () => root.render(null));
-  await mount();
-  expect(host.textContent).toContain(text);
 });
 
-it("completes, edits, excludes, searches and confirms deletion of the whole entry", async () => {
+it("keeps an unsaved draft across a remount, and a pasted list as separate entries when asked", async () => {
   await mount();
-  click("○ Next");
-  type(field(), "Test SKU-12");
+  type(field(), "Half a thought");
+  await act(async () => root.render(null));
+  await mount();
+  expect(field().value).toBe("Half a thought");
+  type(field(), "- Reviewed PAY-2260\n- > Pair with Mika");
+  click("keep as 2 entries ⌘↵");
+  await settle();
+  expect((await kept()).sort()).toEqual([[["done", "Reviewed PAY-2260"]], [["next", "Pair with Mika"]]].sort());
+  expect(sessionStorage.getItem("act.dsm.draft")).toBeNull();
+});
+
+it("finishes a plan, edits it, and deletes only after a second question", async () => {
+  await mount();
+  type(field(), "> Deploy SKU-12");
   enter();
   await settle();
-  click("Done");
+  click("done");
   await settle();
-  click("Entry options");
-  click("Edit");
-  type(host.querySelector('textarea[aria-label="Edit entry"]')!, "Tested SKU-12");
-  click("Save edit");
+  expect((await transact())[0].history.at(-1)?.state).toBe("done");
+  click("Edit “Deploy SKU-12”");
+  type(host.querySelector('textarea[aria-label="Edit entry"]')!, "Deployed SKU-12");
+  press(host.querySelector('textarea[aria-label="Edit entry"]')!, "Enter");
   await settle();
-  click("Standup");
-  await act(async () => click("Copy standup ⧉"));
-  expect(host.querySelector<HTMLTextAreaElement>('[aria-label="Copy manually"]')?.value).toBe("Today — completed:\n- Tested SKU-12");
-  act(() => host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
-  const copy = () => [...host.querySelectorAll("button")].find(b => b.textContent === "Copy standup ⧉")!;
-  expect(copy().disabled).toBe(true);
-  click("Today");
-  click("Standup");
-  expect(copy().disabled).toBe(true);
-  click("History");
-  const search = host.querySelector<HTMLInputElement>('input[type="search"]')!;
-  type(search, "missing");
-  expect(host.textContent).toContain("No matching entries");
-  type(search, "sku-12");
-  expect(host.querySelectorAll("li")).toHaveLength(2);
-  click("Entry options");
-  click("Delete");
+  expect((await transact())[0].history.at(-1)?.text).toBe("Deployed SKU-12");
+  click("Edit “Deployed SKU-12”");
+  click("delete…");
   expect(await transact()).toHaveLength(1);
-  click("Confirm delete");
+  click("delete");
   await settle();
   expect(await transact()).toHaveLength(0);
 });
@@ -121,42 +125,104 @@ it("keeps failed captures recoverable without overwriting the next draft", async
   enter();
   type(field(), "Next draft");
   await settle();
-  expect(host.textContent).toContain("Unsaved");
-  expect(host.textContent).toContain("Keep me");
-  click("Retry");
+  expect(host.textContent).toContain("not saved yet");
+  expect(host.querySelector("[role=alert]")?.textContent).toContain("Couldn’t save");
+  click("retry");
   await settle();
   expect(field().value).toBe("Next draft");
-  expect(await transact()).toHaveLength(1);
+  expect(await kept()).toEqual([[["done", "Keep me"]]]);
 });
 
-it("resolves blockers and requires confirmation to replace or erase the journal", async () => {
+it("remembers yesterday's plans without copying them, and briefs from them", async () => {
+  const yesterday = new Date(Date.now() - 86_400_000 * 3);
+  await transact({ add: { id: crypto.randomUUID(), history: [record("next", "Investigate duplicate events", yesterday)] } });
+  await transact({ add: { id: crypto.randomUUID(), history: [record("done", "Reviewed the migration", yesterday)] } });
   await mount();
-  click("! Blocked");
-  type(field(), "Awaiting access");
+  expect(host.querySelector("[aria-label='Where you left off']")?.textContent).toContain("Investigate duplicate events");
+  expect(await transact()).toHaveLength(2);
+  click("Stand-up");
+  const lines = [...host.querySelectorAll<HTMLTextAreaElement>('textarea[aria-label="Wording for the update"]')];
+  expect(lines.map(l => l.value)).toEqual(["Reviewed the migration", "Investigate duplicate events"]);
+  type(lines[1], "Look into the duplicate events");
+  click("In the update. Leave it out");
+  await act(async () => click("Copy the update"));
+  const copied = host.querySelector<HTMLTextAreaElement>('[aria-label="Copy manually"]')!.value;
+  // the first line was left out, the second reworded
+  expect(copied).toBe("Today\n- Look into the duplicate events");
+  expect((await transact()).map(e => e.history[0].text).sort()).toEqual(["Investigate duplicate events", "Reviewed the migration"]);
+  click("also fix the journal");
+  await settle();
+  expect((await transact()).map(e => e.history.at(-1)!.text)).toContain("Look into the duplicate events");
+  // picking it up writes it on today's page and leaves the original moment alone
+  click("Today");
+  click("on it today");
+  await settle();
+  const carried = (await transact()).find(e => e.history.length === 2)!;
+  expect(carried.history[0].day).not.toBe(carried.history[1].day);
+});
+
+it("searches the archive by issue key", async () => {
+  await mount(["archive"]);
+  expect(host.textContent).toContain("Nothing in the archive yet");
+  await transact({ add: { id: crypto.randomUUID(), history: [record("done", "Fixed PAY-1234 retries")] } });
+  await transact({ add: { id: crypto.randomUUID(), history: [record("done", "Lunch")] } });
+  await act(async () => window.dispatchEvent(new Event("focus")));
+  await settle();
+  const search = host.querySelector<HTMLInputElement>('input[type="search"]')!;
+  type(search, "pay-1234");
+  expect(host.querySelectorAll("li")).toHaveLength(1);
+  type(search, "kafka");
+  expect(host.textContent).toContain("Nothing on record matches");
+  click("clear all");
+  expect(host.querySelectorAll("li")).toHaveLength(2);
+});
+
+it("restores by adding what's missing or replacing, and erases only when asked twice", async () => {
+  await mount();
+  type(field(), "! Awaiting access");
   enter();
   await settle();
   const original = await transact();
-  click("Resolve");
+  click("resolved");
   await settle();
-  expect((await transact())[0].history.at(-1)?.state).toBe("resolved");
-  await act(async () => host.querySelector("summary")!.click());
   const upload = async (text: string) => {
     const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
     Object.defineProperty(input, "files", { configurable: true, value: [{ text: async () => text }] });
     await act(async () => { input.dispatchEvent(new Event("change", { bubbles: true })); });
   };
   await upload("{");
-  expect(host.textContent).toContain("Invalid, empty or unsupported backup");
+  expect(host.textContent).toContain("isn’t a journal backup");
+  const extra = { id: crypto.randomUUID(), history: [record("done", "From the backup")] };
+  await upload(JSON.stringify({ version: 1, entries: [...original, extra] }));
+  click("add what’s missing");
+  await settle();
+  const merged = await transact();
+  expect(merged).toHaveLength(2);
+  expect(merged.find(e => e.id === original[0].id)!.history).toHaveLength(2);
   await upload(JSON.stringify({ version: 1, entries: original }));
-  expect((await transact())[0].history).toHaveLength(2);
-  click("Replace journal");
+  click("replace everything (2 entries here now)");
   await settle();
   expect(await transact()).toEqual(original);
-  click("Delete journal");
-  click("Cancel");
+  click("erase…");
+  click("keep it");
   expect(await transact()).toEqual(original);
-  click("Delete journal");
-  click("Delete permanently");
+  click("erase…");
+  click("erase the journal");
   await settle();
   expect(await transact()).toEqual([]);
+});
+
+it("never keeps the same words twice from a doubled key or click", async () => {
+  await mount();
+  type(field(), "Fixed duplicate payment processing during retries");
+  act(() => {
+    for (let i = 0; i < 2; i++) field().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  });
+  await settle();
+  expect(await transact()).toHaveLength(1);
+  // a different entry right after is kept as usual
+  type(field(), "Reviewed PAY-2240");
+  enter();
+  await settle();
+  expect(await transact()).toHaveLength(2);
 });

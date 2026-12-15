@@ -1,44 +1,47 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { shortDate, todayLocal } from "../lib/days";
-import { Modes } from "../ui";
-import Capture from "./Capture";
-import Data from "./Data";
-import Entries from "./Entries";
-import { byDay, journal, standup, tickets, timeline, type Kind } from "./journal";
-import { History, Standup } from "./Review";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { modeOf, type SkillViewProps } from "../catalog";
+import { useNow } from "../hooks";
+import { todayLocal } from "../lib/days";
+import { Archive } from "./Archive";
+import { Briefing } from "./Briefing";
+import { Data } from "./Data";
+import { LeftOff } from "./LeftOff";
+import { Note } from "./Note";
+import { Signature } from "./Signature";
+import { Writer } from "./Writer";
+import {
+  briefing, change, current, leftOff, longDate, lookback, move, noEdits, pages, parse, record, reword, tickets, unword,
+  type Edits, type Entry, type Kind, type State,
+} from "./journal";
+import { loadDraft, loadQuiet, saveDraft, saveQuiet } from "./local";
+import { minuteOf } from "./signature-core";
 import { useJournal } from "./useJournal";
+import { daily, EMPTY_DAY, NEVER, PLACEHOLDERS, REMARKS, said, type Moment } from "./words";
 import s from "./journal.module.css";
 
-const modes = [
-  { value: "today", label: "Today" },
-  { value: "standup", label: "Standup" },
-  { value: "history", label: "History" },
+const PERSPECTIVES = [
+  { id: "today", label: "Today" },
+  { id: "standup", label: "Stand-up" },
+  { id: "archive", label: "Archive" },
 ] as const;
+type Perspective = typeof PERSPECTIVES[number]["id"];
 
-// A pen resting on the last stroke. The line draws in when the page opens.
-function Signature() {
-  return <svg className={s.ink} viewBox="0 0 210 96" fill="none" stroke="currentColor" aria-hidden="true">
-    <path opacity=".32" strokeDasharray="1 4" d="M4 82H204M4 60H204M4 38H204" />
-    <path className={s.stroke} strokeWidth="1.6" strokeLinecap="round" pathLength="1"
-      d="M5 75Q63 48 72 22C80 -2 42 21 37 63C35 90 71 44 71 52S55 76 80 60S71 80 98 63Q120 51 138 65" />
-    <g transform="translate(138 65) rotate(47)" strokeWidth="1.5" strokeLinejoin="round">
-      <path fill="var(--bg)" d="M0 0L-10 -21L-7 -31H7L10 -21Z" />
-      <path d="M0 0V-15M-9 -27H9M-8 -24H8" />
-      <circle cy="-17" r="2" fill="currentColor" />
-      <path fill="var(--bg)" d="M-8 -31L-10 -72Q0 -79 10 -72L8 -31Z" />
-      <path d="M-9 -37H9M-9 -40H9M-10 -68H10M-5 -66V-44M-2 -66V-44" />
-    </g>
-  </svg>;
-}
-
-export default function View() {
-  const [mode, setMode] = useState<typeof modes[number]["value"]>("today");
-  const [draft, update] = useState<{ kind: Kind; text: string }>({ kind: "done", text: "" });
-  const root = useRef<HTMLDivElement>(null);
+/**
+ * Proof of Employment: one journal, seen three ways. Today is a page with
+ * the day's signature at the top and the next empty line at the bottom;
+ * the stand-up is that journal already turned into a briefing; the archive
+ * is every day before it. Writing never waits for anything else.
+ */
+export default function View({ args }: SkillViewProps) {
+  const opening = modeOf(args, ["standup", "stand-up", "archive", "history", "today"]).mode;
+  const [view, setView] = useState<Perspective>(
+    opening === "standup" || opening === "stand-up" ? "standup" : opening === "archive" || opening === "history" ? "archive" : "today");
   const { entries, ready, save, error, refresh } = useJournal();
+  const root = useRef<HTMLDivElement>(null);
+
+  // the local date, rechecked after sleep or travel; only rerenders when it changes
   const [today, setToday] = useState(0);
   useEffect(() => {
-    // Recheck the local date after sleep or travel. Only rerender when it changes.
     const check = () => setToday(todayLocal());
     check();
     const timer = window.setInterval(check, 15000);
@@ -51,49 +54,198 @@ export default function View() {
     };
   }, []);
   useEffect(() => setToday(todayLocal()), [entries]);
-  const rows = useMemo(() => timeline(entries), [entries]);
-  const references = useMemo(() => tickets(entries), [entries]);
-  const day = useMemo(() => journal(rows, today), [rows, today]);
-  const actions = {
-    save,
-    reuse: (text: string) => {
-      update({ ...draft, text: [draft.text, text].filter(Boolean).join("\n") });
-      setMode("today");
-      requestAnimationFrame(() => root.current?.querySelector("textarea")?.focus());
-    },
+  const ticking = useNow(15000);
+  // never behind the last thing written, between ticks
+  const latest = useMemo(() => entries.reduce((max, e) => Math.max(max, current(e).at), 0), [entries]);
+  const clock = ticking === null ? null : Math.max(ticking, Math.min(latest, Date.now()));
+  const time = clock === null ? "--:--" : new Date(clock).toTimeString().slice(0, 5);
+
+  const [draft, setDraftState] = useState("");
+  const [chosen, setChosen] = useState<Kind | null>(null);
+  useEffect(() => setDraftState(loadDraft()), []);
+  const setDraft = (text: string) => {
+    setDraftState(text);
+    saveDraft(text);
   };
-  const common = { today, actions };
-  return <div className={s.page} ref={root} data-keys="">
-    <header className={s.header}>
-      <span className={s.date}>{today ? shortDate(today, true) : "Daily journal"}</span>
-      <p className={s.title} aria-hidden="true">Proof of Employment<span>.</span></p>
-      <p>Doing the work was only half the job. Now remember it.</p>
-      <Signature />
+  const [quiet, setQuiet] = useState<Set<string>>(new Set());
+  useEffect(() => { if (today) setQuiet(loadQuiet(today)); }, [today]);
+  const [brief, setBrief] = useState<{ day: number; edits: Edits }>({ day: 0, edits: noEdits });
+  const edits = brief.day === today ? brief.edits : noEdits;
+  const [hot, setHot] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ id: string; state: State } | null>(null);
+  const [fresh, setFresh] = useState<string>();
+  const [remark, setRemark] = useState<{ text: string; key: string }>();
+  const remarked = useRef(new Set<string>());
+  const [failed, setFailed] = useState<Entry[]>([]);
+  const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    if (!remark) return;
+    const timer = window.setTimeout(() => setRemark(undefined), 5200);
+    return () => window.clearTimeout(timer);
+  }, [remark]);
+
+  const days = useMemo(() => pages(entries), [entries]);
+  const todays = useMemo(() => days.get(today) ?? [], [days, today]);
+  const left = useMemo(() => leftOff(entries, today, quiet), [entries, today, quiet]);
+  const groups = useMemo(() => briefing(entries, today, quiet), [entries, today, quiet]);
+  const covered = useMemo(() => lookback(entries, today), [entries, today]);
+  const known = useMemo(() => tickets(entries), [entries]);
+
+  const say = (moment: Moment) => {
+    const key = today + moment;
+    if (remarked.current.has(key)) return;
+    remarked.current.add(key);
+    setRemark({ text: daily(REMARKS[moment], today, moment.length), key });
+  };
+
+  // a double click or a bounced key never keeps the same words twice
+  const last = useRef({ key: "", at: 0 });
+  // one change at a time per entry: a second click while the first is saving is ignored
+  const busy = useRef(new Set<string>());
+  const once = async <T,>(entry: Entry, work: () => Promise<T>) => {
+    if (busy.current.has(entry.id)) return undefined;
+    busy.current.add(entry.id);
+    try {
+      return await work();
+    } finally {
+      busy.current.delete(entry.id);
+    }
+  };
+
+  const keep = async (items: { kind: Kind; text: string }[]) => {
+    const now = Date.now();
+    const key = JSON.stringify(items);
+    if (key === last.current.key && now - last.current.at < 1000) return;
+    last.current = { key, at: now };
+    const created = items.map((item, i) => ({ id: crypto.randomUUID(), history: [record(item.kind, item.text, new Date(now + i))] }));
+    const first = todays.length === 0;
+    const blocker = items.some(i => i.kind === "blocked") && !todays.some(l => l.state === "blocked");
+    setDraft("");
+    setChosen(null);
+    let kept = 0;
+    for (const entry of created) {
+      if (await save({ add: entry })) {
+        kept++;
+        setFresh(entry.id);
+      } else setFailed(list => [...list, entry]);
+    }
+    if (!kept) return;
+    setStatus(kept === 1 ? "Kept." : `Kept ${kept} entries.`);
+    if (first) say("first");
+    else if (blocker) say("blocked");
+  };
+  const retry = async (entry: Entry) => {
+    setFailed(list => list.filter(e => e !== entry));
+    if (!(await save({ add: entry }))) setFailed(list => [...list, entry]);
+  };
+  const setState = (entry: Entry, state: State) => once(entry, async () => {
+    setPreview(null);
+    const before = current(entry).state;
+    const after = change(entry, state);
+    if (after === entry || !(await save({ before: entry, after }))) return;
+    setStatus(`Marked ${said[state]}.`);
+    if (before === "next" && state === "done" && after.history.length > 1) say("finished");
+    if (before === "blocked" && state === "resolved") say("resolved");
+  });
+  const edit = async (entry: Entry, text: string) => Boolean(await once(entry, () => save({ before: entry, after: reword(entry, text) })));
+  const remove = (entry: Entry) => once(entry, async () => {
+    if (await save({ before: entry, after: null })) setStatus("Deleted.");
+  });
+  const carry = (entry: Entry) => once(entry, async () => {
+    const after = move(entry, current(entry).state);
+    if (after !== entry && await save({ before: entry, after })) setStatus("On today’s page.");
+  });
+  const later = (entry: Entry) => {
+    const next = new Set(quiet).add(entry.id);
+    setQuiet(next);
+    saveQuiet(today, next);
+  };
+  const fix = async (id: string, text: string) => {
+    const entry = entries.find(e => e.id === id);
+    if (!entry || !(await edit(entry, text))) return;
+    setBrief({ day: today, edits: unword(edits, id) });
+    setStatus("Journal updated.");
+  };
+
+  const kind: Kind | undefined = draft.trim() ? parse(draft).kind ?? chosen ?? "done" : undefined;
+  const marks = useMemo(() => todays.map(l => ({
+    id: l.entry.id, minute: minuteOf(l.moment.time), state: preview?.id === l.entry.id ? preview.state : l.state,
+  })), [todays, preview]);
+  const actions = { state: setState, edit, remove };
+
+  // a key pressed anywhere on today's page that isn't a control starts writing
+  const onKey = (event: KeyboardEvent) => {
+    if (view !== "today" || event.metaKey || event.ctrlKey || event.altKey || event.key.length !== 1 || event.key === " ") return;
+    if ((event.target as HTMLElement).closest("input, textarea, select, [role=listbox], [contenteditable]")) return;
+    root.current?.querySelector<HTMLTextAreaElement>("[data-writing] textarea")?.focus();
+  };
+
+  return <div className={s.page} ref={root} data-keys="" data-journal="" data-view={view} onKeyDown={onKey}>
+    <header className={s.head}>
+      <p className={s.date}>{today ? longDate(today) : "Daily journal"}</p>
+      <div className={s.views} role="tablist" aria-label="The journal">
+        {PERSPECTIVES.map(p => <button key={p.id} type="button" role="tab" aria-selected={view === p.id}
+          tabIndex={view === p.id ? 0 : -1}
+          onClick={() => setView(p.id)}
+          onKeyDown={e => {
+            const i = PERSPECTIVES.findIndex(x => x.id === view);
+            const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : NaN;
+            if (Number.isNaN(to)) return;
+            e.preventDefault();
+            const next = PERSPECTIVES[(to + PERSPECTIVES.length) % PERSPECTIVES.length].id;
+            setView(next);
+            (e.currentTarget.parentElement?.querySelector(`[data-id="${next}"]`) as HTMLElement | null)?.focus();
+          }} data-id={p.id}>{p.label}</button>)}
+      </div>
+      <h2 className={s.title}>Proof of Employment<span>.</span></h2>
+      <p className={s.tagline}>Doing the work was only half the job. Now remember it.</p>
+      <Signature label="Today’s signature: one stroke for each entry, at the time it was written"
+        marks={marks} now={clock === null ? undefined : minuteOf(time)} ghost={view === "today" ? kind : undefined}
+        fresh={fresh} hot={hot} onHot={setHot} />
     </header>
+
     {ready === false && <p role="alert" className={s.warning}>
-      Journal unavailable. Check site storage permissions. New notes can’t be saved. <button onClick={refresh}>Retry</button>
+      The journal can’t be opened in this browser right now (site storage may be off or full), so nothing new can be kept.{" "}
+      <button type="button" onClick={refresh}>try again</button>
     </p>}
     {error && <p role="alert" className={s.warning}>{error}</p>}
-    <Modes label="Journal" options={modes} value={mode} onChange={setMode}>
-      <div hidden={mode !== "today"}>
-        <Capture active={mode === "today"} draft={draft} update={update} tickets={references} save={save} ready={!!ready} />
-      </div>
-      {mode === "today" && ready && <>
-        <Entries {...common} title="What happened" rows={day.done} empty="The record is open." />
-        <Entries {...common} title="What’s next" rows={day.next} empty={day.carry.length ? undefined : "No plans on file."} />
-        <Entries {...common} title="Still open · carry forward?" rows={day.carry} />
-        <Entries {...common} title="In the way" rows={day.blocked} empty={day.resolved.length ? undefined : "Suspiciously functional."} />
-        <Entries {...common} title="Resolved" rows={day.resolved} />
-        {Array.from(byDay(day.past), ([date, items]) =>
-          <Entries key={date} {...common} rows={items} history
-            title={(date < day.previous ? "Last recorded" : "Previously") + " · " + shortDate(date, true)} />)}
-        {!day.past.length && Number.isFinite(day.last) && <p className={s.empty}>
-          Last recorded · {shortDate(day.last, true)} · No completed work recorded.
-        </p>}
-      </>}
-      <Standup key={today} groups={mode === "standup" ? standup(day) : null} />
-      {mode === "history" && <History {...common} rows={rows} />}
-    </Modes>
-    <Data entries={entries} rows={rows} ready={!!ready} save={save} />
+
+    <div role="tabpanel" aria-label={PERSPECTIVES.find(p => p.id === view)!.label} className={s.panel}>
+      {view === "today" && <div className={s.today}>
+        <div className={s.sheet}>
+          {!todays.length && !failed.length && <p className={s.opening}>{ready && !entries.length ? NEVER : daily(EMPTY_DAY, today)}</p>}
+          {(todays.length > 0 || failed.length > 0) && <ol className={s.log} aria-label="Today’s entries">
+            {todays.map(line => <Note key={line.entry.id} line={line} today={today} hot={hot === line.entry.id}
+              fresh={fresh === line.entry.id} onHot={setHot} onState={setState} onEdit={edit} onDelete={remove}
+              onPreview={(id, state) => setPreview(state ? { id, state } : null)} />)}
+            {failed.map(entry => <li key={entry.id} className={s.note} data-state="unsaved">
+              <time className={s.time}>{entry.history[0].time}</time>
+              <span className={s.mark} aria-hidden="true">?</span>
+              <div className={s.body}>
+                <p className={s.text}>{entry.history[0].text}</p>
+                <p className={s.meta}><span className={s.danger}>not saved yet</span></p>
+              </div>
+              <span className={s.acts} data-shown="">
+                <button type="button" className={s.primary} disabled={!ready} onClick={() => retry(entry)}>retry</button>
+              </span>
+            </li>)}
+          </ol>}
+          <Writer draft={draft} setDraft={setDraft} chosen={chosen} setChosen={setChosen} time={time}
+            ready={Boolean(ready)} known={known} placeholder={daily(PLACEHOLDERS, today)} focus={view === "today"}
+            onKeep={keep} />
+          <p className={s.remark} aria-live="polite">{remark && <span key={remark.key}>{remark.text}</span>}</p>
+        </div>
+        <LeftOff {...left} today={today} onState={setState} onCarry={carry} onLater={later} hot={hot} onHot={setHot} />
+      </div>}
+
+      {view === "standup" && <Briefing groups={ready ? groups : []} edits={edits} covered={covered} today={today}
+        empty={!entries.length} setEdits={e => setBrief({ day: today, edits: e })} onFix={fix} onBack={() => setView("today")} />}
+
+      {view === "archive" && <Archive days={days} today={today} hot={hot} onHot={setHot} actions={actions} />}
+    </div>
+
+    <Data entries={entries} ready={Boolean(ready)} save={save} today={today} />
+    <p className="visually-hidden" role="status">{status}</p>
   </div>;
 }

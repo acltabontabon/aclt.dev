@@ -23,6 +23,7 @@ export const STORED: { key: string; label: string; what: string }[] = [
   },
   { key: "act.tz", label: "Meanwhile, Elsewhere", what: "The places you follow, and the working and waking hours they are judged by." },
   { key: "act.decide", label: "Delegated Accountability", what: "The last five groups of candidates you delegated, with their question, so a team can reuse its stand-up rota. Never the verdicts." },
+  { key: "act.dsm.quiet", label: "Proof of Employment", what: "Which open notes you set aside for today, by id. Never what they say. (The journal itself is in IndexedDB.)" },
   { key: "act.json", label: "JSON Rehabilitation Center", what: "How you like your JSON indented. Never a payload." },
   { key: "act.greet", label: "Human Connection Protocol", what: "Preferred language and tone. Never the names or the message." },
   { key: "act.noodles", label: "Just Noodles", what: "Bowl count, sound settings, last order and codes for jokes you’ve already endured." },

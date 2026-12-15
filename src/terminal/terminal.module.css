@@ -24,6 +24,11 @@
   --col: 118ch;
 }
 
+.terminal:has(.block[data-last] [data-journal]),
+.block:has([data-journal]) {
+  --col: 136ch;
+}
+
 .terminal:has(.block[data-last] :is([data-about], [data-contraband])),
 .block:has([data-about], [data-contraband]) {
   --col: 160ch;

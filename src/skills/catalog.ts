@@ -368,11 +368,19 @@ export const SKILLS: Skill[] = [
     command: "dsm",
     page: true,
     plain: true,
-    intents: [{ pattern: /\b(daily stand ?up|stand ?up notes|work journal|proof of employment)\b/ }],
+    wide: true,
+    args: () => [
+      { value: "standup", hint: "the morning briefing, already written" },
+      { value: "archive", hint: "every working day on record" },
+    ],
+    intents: [
+      { pattern: /\bwhat did i (do|work on) (yesterday|on friday|last week)\b|\bstand ?up (update|notes)\b/, args: () => ["standup"] },
+      { pattern: /\b(daily stand ?up|work journal|work log|proof of employment)\b/ },
+    ],
     cooking: [],
     seo: {
       title: "Proof of Employment",
-      description: "Remember what you did before someone asks. A daily work journal with standup notes, carryover and searchable recaps, saved in this browser.",
+      description: "Remember what you did before someone asks. A work journal that writes your stand-up for you, remembers where you left off and keeps a searchable archive, all in this browser.",
     },
     ...view("dsm/View"),
   },

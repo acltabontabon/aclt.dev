@@ -222,7 +222,7 @@ export default function PrivacyView() {
           </div>
           <div>
             <dt>Work journal</dt>
-            <dd><Cmd to="/dsm">/dsm</Cmd> saves entries and their history separately in this browser’s IndexedDB. They aren’t encrypted by the site or synced. Clearing site data, private browsing or storage limits can erase them. In /dsm, delete individual entries or open “Journal data” to delete everything, export text or back up and restore JSON. Copies and files are plain text and survive deletion.</dd>
+            <dd><Cmd to="/dsm">/dsm</Cmd> saves entries and their history separately in this browser’s IndexedDB. They aren’t encrypted by the site or synced. Clearing site data, private browsing or storage limits can erase them. A line you haven’t kept yet waits in this tab’s session storage and is gone when the tab closes. The fine print at the foot of /dsm backs up, restores, exports or erases the whole journal; an entry’s own “edit” deletes just that one. Copies and files are plain text and survive deletion.</dd>
           </div>
           <div>
             <dt>Greeting links</dt>
