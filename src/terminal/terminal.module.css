@@ -262,12 +262,9 @@
     animation-delay: calc(var(--i) * 300ms);
   }
 
-  /* extra spicy: the bowl is not entirely stable */
-  [data-effort="spicy"] .cooking[data-fresh="true"] .cookingBowl {
+  /* Unhinged: the bowl is not entirely stable while it cooks */
+  [data-model="unhinged"] .cooking[data-fresh="true"] .cookingBowl {
     animation: jitter 0.16s steps(2) infinite;
-  }
-  [data-effort="forbidden"] .cooking[data-fresh="true"] .cookingBowl {
-    animation: warp 0.9s ease-in-out infinite;
   }
 }
 
@@ -286,11 +283,6 @@
   100% { transform: translate(-0.5px, 0.5px); }
 }
 
-@keyframes warp {
-  0%, 100% { transform: skewX(0deg) scaleY(1); }
-  35% { transform: skewX(-9deg) scaleY(1.08); }
-  70% { transform: skewX(7deg) scaleY(0.94); }
-}
 
 /* decoration rests while nobody is looking */
 :global(:root[data-hidden]) * {
@@ -514,11 +506,20 @@
   flex: none;
   color: var(--tint);
   font-style: normal;
+}
 
-  &::before {
-    content: "※ ";
-    color: var(--hair);
-  }
+.asideMark {
+  color: var(--hair);
+}
+
+/* the Architect files its remarks: upright, referenced, a record rather than a mutter */
+.aside[data-voice="architect"] {
+  font-style: normal;
+}
+
+/* Unhinged doesn't whisper its intrusive thoughts */
+.aside[data-voice="unhinged"] .asideLabel {
+  color: var(--terra);
 }
 
 .kv {
@@ -737,6 +738,44 @@ ol.notesList {
 
 /* ───────── help, settings ───────── */
 
+/* a keycap, in running text */
+.key {
+  padding: 0 0.6ch;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--fg-2);
+  font: inherit;
+  font-style: normal;
+}
+
+/* a few plain choices, when a question could mean more than one thing */
+.choices {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 14ch minmax(0, 1fr);
+  gap: 0 2ch;
+  padding: 0.35rem 0;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+
+  &:hover .choiceCmd,
+  &:focus-visible .choiceCmd {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+}
+
+.choiceCmd {
+  color: var(--fg);
+  font-weight: 500;
+}
+
 .helpRow {
   display: grid;
   grid-template-columns: 22ch minmax(0, 1fr);
@@ -845,7 +884,8 @@ ol.notesList {
     grid-template-columns: 13ch minmax(0, 1fr);
   }
 
-  .helpRow {
+  .helpRow,
+  .choice {
     grid-template-columns: minmax(0, 1fr);
     padding: 0.45rem 0;
   }

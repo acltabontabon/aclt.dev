@@ -6,7 +6,7 @@ import { site } from "@/site";
 import { useBlock, useTerminal } from "../context";
 import { BY_DAY, projectOf } from "../content";
 import { Cmd, Ext } from "../present";
-import Portrait, { type Expression } from "./Portrait";
+import Portrait from "./Portrait";
 import Fingerprint from "./Fingerprint";
 import { ago, agoInWords, dateOf, languagesToSay, nameOf, percent, VERBS } from "./record";
 import s from "./about.module.css";
@@ -209,9 +209,8 @@ function Languages() {
 }
 
 export function AboutView() {
-  const { mood, prefs } = useTerminal();
+  const { mood: expression } = useTerminal();
   const { first } = useBlock();
-  const expression: Expression = mood !== "neutral" ? mood : prefs.effort === "forbidden" ? "wide" : "neutral";
   const now = useNow(60_000);
   const [held, setHeld] = useState<string | null>(null);
   const Heading = first ? "h1" : "h2";

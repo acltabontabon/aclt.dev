@@ -143,7 +143,9 @@
   }
 
   /* the second sentence arrives a moment after the page is live */
-  .mood {
+  .mood,
+  .voice,
+  .item {
     animation: fade 0.8s var(--ease) both;
   }
 }
@@ -216,16 +218,16 @@
   text-wrap: balance;
 }
 
-/* ───────── under the prompt: the menu ───────── */
+/* ───────── under the prompt: one suggestion ───────── */
 
-/* one column, like a menu card, centred under the prompt */
+/* one line, like a line on a noodle-shop menu card, centred under the prompt */
 .foot {
-  margin-top: clamp(1rem, 2.6vh, 1.75rem);
+  margin-top: clamp(0.5rem, 1.6vh, 1rem);
   padding-inline: calc(1.75ch + 1px);
 }
 
 .sos {
-  margin-top: clamp(1.25rem, 3vh, 2rem);
+  margin-top: clamp(1rem, 2.4vh, 1.5rem);
   color: var(--fg-3);
   font-size: var(--fs-s);
   text-align: left;
@@ -246,20 +248,8 @@
   white-space: nowrap;
 }
 
-.or {
-  margin-bottom: 0.4rem;
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  text-align: left;
-}
-
-.menu ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* a line on a noodle-shop menu: what you'd ask for, the dots, its command */
-.menu .item {
+/* what you'd ask for, the dots, its command */
+.item {
   display: flex;
   width: 100%;
   align-items: baseline;
@@ -289,7 +279,8 @@
   text-wrap: pretty;
 }
 
-.unsolicited {
+.kicker {
+  margin-right: 0.5ch;
   color: var(--accent);
   font-size: var(--fs-s);
 }
@@ -321,39 +312,24 @@
     padding-inline: 0;
   }
 
-  .or {
-    text-wrap: balance;
-  }
-
   .sos a {
     display: inline-block;
   }
 
-  /* a phone: no one types the command there, so the row is just what it does */
-  .leader,
-  .cmd {
+  /* a phone: the suggestion is its words; the leader would only squeeze them */
+  .leader {
     display: none;
   }
 
-  /* a long one wraps under its own words, not under the mark */
-  .say {
-    padding-left: 2ch;
-    text-indent: -2ch;
-  }
-
-  .say::before {
-    content: "›";
-    display: inline-block;
-    width: 2ch;
-    /* an inline block would indent its own line again */
-    text-indent: 0;
-    color: var(--fg-3);
+  .item {
+    flex-wrap: wrap;
+    column-gap: 1ch;
   }
 }
 
 /* fingers need more room than pointers */
 @media (pointer: coarse) {
-  .menu .item {
+  .item {
     padding-block: 0.55rem;
   }
 }

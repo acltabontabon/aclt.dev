@@ -52,7 +52,7 @@ function block(children: ReactNode, depth = 0) {
 describe("the workshop terminal", () => {
   it("restores focus and a draft, then gets out of the way of a new workshop", async () => {
     const render = (workshopId: string) => mount(
-      <Composer workshopId={workshopId} stage="session" prefs={DEFAULT_PREFS} history={[]} attention={0} noodles={0}
+      <Composer workshopId={workshopId} stage="session" prefs={DEFAULT_PREFS} history={[]} noodles={0} notice={null} onConfigure={vi.fn()}
         onRun={vi.fn()} onUnlock={vi.fn()} onPreviewTheme={vi.fn()} />,
     );
     const launcher = () => host.querySelector<HTMLButtonElement>('button[aria-controls="terminal-prompt"]')!;

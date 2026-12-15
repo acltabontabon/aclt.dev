@@ -1,19 +1,17 @@
-import { Art, Bowl } from "../art/Art";
+import { Art } from "../art/Art";
 import { KITCHEN } from "../art/kitchen";
 import { useFrames } from "../art/motion";
+import { clarificationOf } from "../clarify";
 import { profile, projects } from "../content";
-import { EFFORTS, effortOf } from "../flavor/efforts";
-import { MODELS, modelOf } from "../flavor/models";
-import { FALLBACKS, GREETINGS, THEMES } from "../flavor/runtime";
 import { pick } from "../lib/seed";
 import { Aside, Cmd, Depth, KV, Lead, Next, P, Quote, Section, Title } from "../present";
 import { VISIBLE } from "../registry";
-import { useBlock, useTerminal } from "../context";
-import type { EffortId, ModelId, ThemeId, ViewProps } from "../types";
+import { useBlock } from "../context";
+import type { EffortId, ViewProps } from "../types";
 import s from "../terminal.module.css";
 
 /** The visible half of the command list. Hidden commands are for the curious. */
-const HELP: { group: string; rows: [string, string][] }[] = [
+const HELP: { group: "explore" | "coping" | "session"; rows: [string, string][] }[] = [
   {
     group: "explore",
     rows: [
@@ -27,8 +25,8 @@ const HELP: { group: string; rows: [string, string][] }[] = [
     rows: [
       ["/escape", "Plan your leave to work fewer days, legally"],
       ["/focus", "Focus timer. Results not guaranteed"],
-      ["/capitalism", "Financial literacy, against your will"],
-      ["/underpaid", "Discover the cost of being a team player"],
+      ["/capitalism", "What survives tax and deductions"],
+      ["/underpaid", "Your pay against published statistics"],
       ["/meanwhile", "Time zones, and a meeting time nobody hates"],
       ["/dsm", "Remember what you did before someone asks"],
       ["/json", "Format, validate and diff that JSON mess"],
@@ -40,6 +38,8 @@ const HELP: { group: string; rows: [string, string][] }[] = [
   {
     group: "session",
     rows: [
+      ["/model", "Who answers: CrisGPT, Architect or Unhinged"],
+      ["/effort", "How much detail: Instant, Al dente or Slow-cooked"],
       ["/home", "Back to the beginning"],
       ["/clear", "Clear the session"],
       ["/privacy", "What this site keeps, and what it talks to"],
@@ -47,15 +47,37 @@ const HELP: { group: string; rows: [string, string][] }[] = [
   },
 ];
 
+/** Plain questions that work, so nobody has to learn a single command. */
+const ASK = ["got any free software?", "when is the next long weekend?", "am I underpaid?", "help me decide where to eat"];
+
+/**
+ * What there is, and how to ask for it. Instant: the commands. Al dente: and
+ * how to ask in plain words. Slow-cooked: and the keys, and how any of it works.
+ * The Architect puts the how-it-works first; it can't help it.
+ */
 export function HelpView() {
+  const { model } = useBlock();
+  const how = (
+    <Depth min={2} tech>
+      <Section label="how this works">
+        <P dim>
+          CrisGPT matches your words to this site’s content using hand-written rules. GitHub supplies the project versions.
+          The tools run in your browser. See <Cmd to="/privacy">/privacy</Cmd> for what stays on this device.
+          The personality changes the voice; noodle effort changes how much is shown. Neither changes a fact.
+        </P>
+      </Section>
+    </Depth>
+  );
   return (
     <>
-      <Title kicker="everything is also clickable">Help</Title>
+      <Title kicker={model.id === "architect" ? "system overview" : model.id === "unhinged" ? "a map of the chaos" : "everything is also clickable"}>Help</Title>
       <Lead>
-        Type a command, or just ask in plain words. <span className={s.soft}>Nobody is expected to memorise any of this.</span>
+        Ask in plain words, or type <kbd className={s.key}>/</kbd> for commands.{" "}
+        <span className={s.soft}>Nobody is expected to memorise any of this.</span>
       </Lead>
+      {model.techFirst && how}
       {HELP.map(({ group, rows }) => (
-        <Section key={group} label={group}>
+        <Section key={group} label={model.groups[group]}>
           <ul>
             {rows.map(([command, text]) => (
               <li key={command} className={s.helpRow}>
@@ -68,16 +90,18 @@ export function HelpView() {
           </ul>
         </Section>
       ))}
-      <Section label="try asking">
-        <ul className={s.plainList}>
-          {["got any free software?", "what's the latest version of Habi?", "when is the next long weekend?", "i need to focus for 25 minutes"].map((q) => (
-            <li key={q}>
-              <Cmd to={q}>{q}</Cmd>
-            </li>
-          ))}
-        </ul>
-      </Section>
       <Depth min={1}>
+        <Section label="or just ask">
+          <ul className={s.plainList}>
+            {ASK.map((q) => (
+              <li key={q}>
+                <Cmd to={q}>{q}</Cmd>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      </Depth>
+      <Depth min={2}>
         <Section label="keys">
           <KV
             rows={[
@@ -89,13 +113,8 @@ export function HelpView() {
           />
         </Section>
       </Depth>
-      <Section label="how this works">
-        <P dim>
-          CrisGPT matches your words to this site’s content using hand-written rules. GitHub supplies the project versions.
-          The tools run in your browser. See <Cmd to="/privacy">/privacy</Cmd> for what stays on this device.
-          Model and noodle effort change the voice and detail. A few commands prefer to stay off the menu.
-        </P>
-      </Section>
+      {!model.techFirst && how}
+      <Aside />
       <Next>
         <Cmd chip to="/contraband" />
         <Cmd chip to="/coping" />
@@ -123,6 +142,13 @@ export function MetaView() {
         ]}
       />
       <P dim>Powered by noodles. Not neural networks.</P>
+      <Depth min={1}>
+        <P dim>
+          The personalities are presentation, not models: the same lookup in three voices. Noodle effort decides how much of
+          what's here you see. Neither invents anything.
+        </P>
+      </Depth>
+      <Aside topic="architecture" />
       <Next>
         <Cmd chip to="/help" />
         <Cmd chip to="/model" />
@@ -155,21 +181,33 @@ export function TopicView({ args }: ViewProps) {
   );
 }
 
-/** A bowl on the counter, steaming while someone says hello. */
-function HelloBowl() {
-  const frames = KITCHEN.aldente;
+/** A bowl on the counter, steaming while someone says hello: as big as the effort it was asked with. */
+function HelloBowl({ effort }: { effort: EffortId }) {
+  const frames = KITCHEN[effort];
   const frame = useFrames(frames.length, 700, true);
   return <Art className={s.helloBowl} lines={frames[frame] ?? frames[0]} />;
 }
 
+/** Hello, back, in the personality's voice. More effort, more ways to carry on; never more words for their own sake. */
 export function GreetingView() {
-  const { block } = useBlock();
+  const { block, model, effort } = useBlock();
   return (
     <div className={s.hello}>
-      <HelloBowl />
+      <HelloBowl effort={effort.id} />
       <div className={s.helloText}>
-        <p className={s.helloLine}>{pick(GREETINGS, block.seed)}</p>
-        <p className={s.helloSub}>Take some contraband, borrow a coping mechanism, or just look around.</p>
+        <p className={s.helloLine}>{pick(model.greetings, block.seed)}</p>
+        <Depth min={1}>
+          <p className={s.helloSub}>{model.greetingNext}</p>
+        </Depth>
+        <Depth min={2}>
+          <ul className={s.plainList}>
+            {ASK.map((q) => (
+              <li key={q}>
+                <Cmd to={q}>{q}</Cmd>
+              </li>
+            ))}
+          </ul>
+        </Depth>
         <Next>
           <Cmd chip to="/contraband" />
           <Cmd chip to="/coping" />
@@ -181,9 +219,10 @@ export function GreetingView() {
 }
 
 export function ThanksView() {
+  const { block, model } = useBlock();
   return (
     <>
-      <Lead>You're welcome. Tips are accepted in noodles.</Lead>
+      <Lead>{pick(model.thanks, block.seed)}</Lead>
       <Next>
         <Cmd chip to="/contraband" />
         <Cmd chip to="/coping" />
@@ -192,11 +231,62 @@ export function ThanksView() {
   );
 }
 
+/** "Tell me a joke": the personality's own material, labelled as what it is. */
+export function JokeView() {
+  const { block, model } = useBlock();
+  const pool = Object.values(model.asides).flat();
+  return (
+    <>
+      <Lead>{pick(pool, block.seed)}</Lead>
+      <Depth min={1}>
+        <P dim>
+          {model.id === "architect"
+            ? "That was a joke. It has been documented as one, for the avoidance of doubt."
+            : model.id === "unhinged"
+              ? "I have more. They get worse. That's the point."
+              : "That's the whole act. The tools are better than the jokes."}
+        </P>
+      </Depth>
+      <Next>
+        <Cmd chip to="/model" />
+        <Cmd chip to="/coping" />
+      </Next>
+    </>
+  );
+}
+
+/** When a question could mean more than one thing here: ask, with a few choices. Never a guess. */
+export function ClarifyView({ args }: ViewProps) {
+  const { model } = useBlock();
+  const entry = clarificationOf(args[0] ?? "");
+  if (!entry) return <FallbackView args={[]} />;
+  return (
+    <>
+      <Lead>{entry.sincere ? entry.ask : model.clarify}</Lead>
+      <ul className={s.choices}>
+        {entry.options.map((option) => (
+          <li key={option.to}>
+            <Cmd to={option.to} className={s.choice}>
+              <span className={s.choiceCmd}>{option.to}</span>
+              <span className={s.dim}>{option.say}</span>
+            </Cmd>
+          </li>
+        ))}
+      </ul>
+      {!entry.sincere && <Aside />}
+    </>
+  );
+}
+
+const FILLER = new Set(["about", "after", "every", "their", "there", "these", "thing", "things", "those", "where", "which", "whats", "while"]);
+
 /** Commands whose name, aliases or summary share a word with what was asked. */
 function nearby(words: string[]): string[] {
   if (words.length === 0) return [];
   const scored = VISIBLE.map((def) => {
-    const vocabulary = [def.name, ...(def.aliases ?? []), ...def.summary.toLowerCase().split(/[^a-z0-9]+/)].filter((w) => w.length > 2);
+    // a summary's small words ("what", "that", "your") say nothing about what a command is for
+    const described = def.summary.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 4 && !FILLER.has(w));
+    const vocabulary = [def.name, ...(def.aliases ?? []), ...described].filter((w) => w.length > 2);
     const score = words.filter((word) => vocabulary.some((v) => v === word || (word.length > 3 && (v.startsWith(word) || word.startsWith(v))))).length;
     return { name: def.name, score };
   });
@@ -207,13 +297,20 @@ function nearby(words: string[]): string[] {
     .map((c) => `/${c.name}`);
 }
 
+/**
+ * Nothing on the site answers it: say so, in the personality's voice, and
+ * point at what might. Instant: that, and the way out. Al dente: why. Slow-
+ * cooked: and a few things that do work, so nobody leaves with nothing.
+ */
 export function FallbackView({ args }: ViewProps) {
-  const { block } = useBlock();
+  const { block, model } = useBlock();
   const related = nearby(args);
   return (
     <>
-      <Lead>{pick(FALLBACKS, block.seed)}</Lead>
-      <P dim>{related.length > 0 ? "These might be closer:" : "I only answer from what's on this site. These are safer ground:"}</P>
+      <Lead>{pick(model.fallback, block.seed)}</Lead>
+      <Depth min={1}>
+        <P dim>{related.length > 0 ? model.fallbackNear : model.fallbackNone}</P>
+      </Depth>
       <Next label="try">
         {related.map((command) => (
           <Cmd chip key={command} to={command} />
@@ -222,12 +319,24 @@ export function FallbackView({ args }: ViewProps) {
         {related.length < 2 && !related.includes("/coping") && <Cmd chip to="/coping" />}
         <Cmd chip to="/help" />
       </Next>
+      <Depth min={2}>
+        <Section label="questions that work">
+          <ul className={s.plainList}>
+            {ASK.map((q) => (
+              <li key={q}>
+                <Cmd to={q}>{q}</Cmd>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      </Depth>
     </>
   );
 }
 
 /** An unknown slash command or URL. `args[0]` is what was typed, `args[1]` the nearest command. */
 export function NotFoundView({ args }: ViewProps) {
+  const { model } = useBlock();
   const [typed, suggestion] = args;
   return (
     <>
@@ -237,7 +346,7 @@ export function NotFoundView({ args }: ViewProps) {
           Did you mean <Cmd to={suggestion}>{suggestion}</Cmd>?
         </P>
       ) : (
-        <P>Nothing on the workbench by that name. Maybe it never was.</P>
+        <P>{model.notFound}</P>
       )}
       <Next label="try">
         {suggestion && <Cmd chip to={suggestion} />}
@@ -246,108 +355,6 @@ export function NotFoundView({ args }: ViewProps) {
         <Cmd chip to="/home" />
       </Next>
     </>
-  );
-}
-
-/** Confirms a /model, /effort or /theme change. `args` = [kind, id]. */
-export function SetView({ args }: ViewProps) {
-  const { openPanel } = useTerminal();
-  const [kind, id] = args;
-  if (kind === "effort") {
-    const effort = effortOf(id as EffortId);
-    return (
-      <div className={s.setLine} data-effort={effort.id}>
-        <Bowl className={s.setBowl} steam={effort.steam} bowl={effort.bowl} active />
-        <div>
-          <P>
-            Noodle effort set to <strong className={s.tint}>{effort.label}</strong>.
-          </P>
-          <P dim>{effort.descriptions[0]}</P>
-          {effort.hidden && <P dim>You were not supposed to find this. Responses may break the fourth wall.</P>}
-        </div>
-      </div>
-    );
-  }
-  if (kind === "model") {
-    const model = modelOf(id as ModelId);
-    return (
-      <>
-        <P>
-          Model set to <strong>{model.label}</strong>.
-        </P>
-        <P dim>{model.tagline}</P>
-        {model.hidden && <P dim>Undocumented. It only comes out at night.</P>}
-      </>
-    );
-  }
-  if (kind === "theme") {
-    const theme = THEMES.find((t) => t.id === (id as ThemeId));
-    return (
-      <>
-        <P>
-          Theme set to <strong>{theme?.label ?? id}</strong>.
-        </P>
-        <P dim>{theme?.note}</P>
-      </>
-    );
-  }
-  return (
-    <>
-      <P>
-        No {kind?.replace("unknown-", "")} called “{id}”.
-      </P>
-      <div className={s.chips}>
-        <button type="button" className={s.chip} onClick={() => openPanel((kind?.replace("unknown-", "") as "effort") ?? "effort")}>
-          show the options
-        </button>
-      </div>
-    </>
-  );
-}
-
-/** For /effort, /model and /theme typed without JavaScript-free fallback: lists the options inline. */
-export function OptionsView({ args }: ViewProps) {
-  const { prefs } = useTerminal();
-  const kind = args[0];
-  if (kind === "effort") {
-    return (
-      <ul>
-        {EFFORTS.filter((e) => !e.hidden || prefs.unlocked.includes("forbidden")).map((effort) => (
-          <li key={effort.id} className={s.helpRow}>
-            <Cmd to={`/effort ${effort.id}`} className={s.helpCmd}>
-              {effort.label}
-            </Cmd>
-            <span className={s.dim}>{effort.descriptions[0]}</span>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-  if (kind === "model") {
-    return (
-      <ul>
-        {MODELS.filter((m) => !m.hidden || prefs.unlocked.includes("2am")).map((model) => (
-          <li key={model.id} className={s.helpRow}>
-            <Cmd to={`/model ${model.id}`} className={s.helpCmd}>
-              {model.label}
-            </Cmd>
-            <span className={s.dim}>{model.tagline}</span>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-  return (
-    <ul>
-      {THEMES.filter((t) => !t.hidden || prefs.unlocked.includes("broth")).map((theme) => (
-        <li key={theme.id} className={s.helpRow}>
-          <Cmd to={`/theme ${theme.id}`} className={s.helpCmd}>
-            {theme.label}
-          </Cmd>
-          <span className={s.dim}>{theme.note}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 

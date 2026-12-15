@@ -46,3 +46,34 @@ describe("complete: a complete command is what was meant", () => {
     expect(at("/cbd").picked).toBe("/contraband");
   });
 });
+
+describe("complete: the / menu", () => {
+  it("browses every listed command, by group, before anything is typed", () => {
+    const { items, initial, mode } = at("/");
+    expect(mode).toBe("command");
+    expect(initial).toBe(0);
+    for (const name of ["/contraband", "/coping", "/about", "/escape", "/sos", "/model", "/effort", "/help", "/clear"]) {
+      expect(items.map((item) => item.insert)).toContain(name);
+    }
+    // groups stay together, in reading order
+    const groups = items.map((item) => item.group).filter((group, i, all) => group !== all[i - 1]);
+    expect(groups).toEqual(["explore", "coping mechanisms", "preferences", "session"]);
+    // nothing hidden, and no shortcut, is listed
+    expect(items.some((item) => ["/noodles", "/holidays", "/sudo"].includes(item.insert))).toBe(false);
+  });
+
+  it("marks the preferences as pickers, not answers", () => {
+    const { items } = at("/");
+    expect(items.filter((item) => item.picker).map((item) => item.insert)).toEqual(["/model", "/effort", "/theme"]);
+  });
+
+  it("suggests the command being typed", () => {
+    expect(at("/esc").picked).toBe("/escape");
+    expect(at("/escape").picked).toBe("/escape");
+  });
+
+  it("offers the three personalities and the three efforts as arguments", () => {
+    expect(complete("/model ", DEFAULT_PREFS).items.map((item) => item.insert)).toEqual(["/model crisgpt", "/model architect", "/model unhinged"]);
+    expect(complete("/effort ", DEFAULT_PREFS).items.map((item) => item.insert)).toEqual(["/effort instant", "/effort aldente", "/effort slow"]);
+  });
+});

@@ -1,5 +1,5 @@
 import { projects } from "./content";
-import { FINDABLE_DEFS, findCommand, MENU, SHORTCUT_DEFS, VISIBLE } from "./registry";
+import { FINDABLE_DEFS, findCommand, SHORTCUT_DEFS, VISIBLE } from "./registry";
 import type { Prefs } from "./types";
 
 /** One row in the autocomplete menu. */
@@ -11,6 +11,27 @@ export interface Suggestion {
   group?: string;
   /** Shown after the label, dimmed: "[name]". */
   arg?: string;
+  /** Opens a picker rather than answering: a preference, not a question. */
+  picker?: boolean;
+}
+
+/** The group headings in the menu, said for people rather than for the code. */
+const GROUP_LABEL: Record<string, string> = {
+  explore: "explore",
+  coping: "coping mechanisms",
+  runtime: "preferences",
+  session: "session",
+};
+
+function row(def: (typeof VISIBLE)[number]): Suggestion {
+  return {
+    insert: `/${def.name}`,
+    label: `/${def.name}`,
+    hint: def.summary,
+    group: GROUP_LABEL[def.group] ?? def.group,
+    arg: def.pref ? undefined : def.argHint,
+    picker: Boolean(def.pref),
+  };
 }
 
 export interface Completion {
@@ -22,6 +43,7 @@ export interface Completion {
 
 /** Things worth asking, offered as ghost text once a few letters match. */
 const PROMPTS = [
+  "what can you do?",
   "what have you been building?",
   "what did you ship lately?",
   "what are you working on now?",
@@ -30,8 +52,11 @@ const PROMPTS = [
   "help me plan my vacation",
   "convert 9am manila to london",
   "i need to focus for 25 minutes",
-  "create a birthday greeting",
-  "format my json",
+  "make a birthday greeting",
+  "format this json",
+  "am i underpaid?",
+  "how much of my salary survives taxes?",
+  "help me decide where to eat",
   "what technologies do you use?",
   "what do you think about software architecture?",
   "what makes a good team?",
@@ -60,27 +85,18 @@ export function complete(input: string, prefs: Prefs): Completion {
     const space = input.indexOf(" ");
     if (space === -1) {
       const typed = input.slice(1).toLowerCase();
-      // nothing typed yet: a short, curated list rather than every command there is
-      if (!typed) {
-        const items = MENU.map((def) => ({ insert: `/${def.name}`, label: `/${def.name}`, hint: def.summary, group: def.group }));
-        return { mode: "command", items, initial: 0 };
-      }
+      // nothing typed yet: everything there is, by group, to browse
+      if (!typed) return { mode: "command", items: VISIBLE.map(row), initial: 0 };
       const starts = VISIBLE.filter((def) => def.name.startsWith(typed));
       const aliased = VISIBLE.filter((def) => !starts.includes(def) && def.aliases?.some((alias) => alias.startsWith(typed) && typed.length > 0));
       const loose = VISIBLE.filter((def) => !starts.includes(def) && !aliased.includes(def) && typed.length > 1 && subsequence(typed, def.name));
-      const items: Suggestion[] = [...starts, ...aliased, ...loose].map((def) => ({
-        insert: `/${def.name}`,
-        label: `/${def.name}`,
-        hint: def.summary,
-        group: def.group,
-        arg: def.argHint,
-      }));
+      const items: Suggestion[] = [...starts, ...aliased, ...loose].map(row);
       // A familiar name (`/holidays`, `/meeting`) still works: offer it once it's clearly what's being typed,
       // after the tools, and say which tool it opens.
       const shown = new Set([...starts, ...aliased, ...loose].map((def) => def.name));
       const shortcuts = typed.length >= 3 ? SHORTCUT_DEFS.filter((def) => def.name.startsWith(typed) && !shown.has(def.name)) : [];
       for (const def of shortcuts) {
-        items.splice(starts.length + aliased.length, 0, { insert: `/${def.name}`, label: `/${def.name}`, hint: `opens /${def.opens}`, group: "coping" });
+        items.splice(starts.length + aliased.length, 0, { insert: `/${def.name}`, label: `/${def.name}`, hint: `opens /${def.opens}`, group: GROUP_LABEL.coping });
       }
       // and the odd thing that isn't listed anywhere, for whoever goes looking
       if (typed.length >= 3) {

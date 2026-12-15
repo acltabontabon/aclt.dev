@@ -283,7 +283,7 @@ export const SKILLS: Skill[] = [
     intents: [
       {
         pattern:
-          /\b(take ?home( pay)?|net pay|salary (after tax|calculator|computation|breakdown)|after tax|withholding tax|income tax|tax refund|13th month|thirteenth month|(sss|philhealth|pag ?ibig) (contribution|deduction)s?|purchasing power|inflation|cost of living|can i afford|capitalism)\b/,
+          /\b(take ?home( pay)?|net pay|salary (after tax|calculator|computation|breakdown)|after tax|withholding tax|income tax|tax refund|tax|taxes|deductions|payslip|survives? (tax|taxes|deductions)|13th month|thirteenth month|(sss|philhealth|pag ?ibig) (contribution|deduction)s?|purchasing power|inflation|cost of living|can i afford|capitalism)\b/,
       },
     ],
     cooking: [
@@ -319,7 +319,7 @@ export const SKILLS: Skill[] = [
     intents: [
       {
         pattern:
-          /\b(am i underpaid|underpaid|salary (benchmark|comparison|range)s?|market (rate|value|salary)|how much (do|does|should) (a |an )?[a-z ]+ (make|earn|get paid)|average salary (of|for)|median salary|what (do|does) [a-z ]+ earn|pay (gap|benchmark))\b/,
+          /\b(am i underpaid|underpaid|is my (pay|salary) fair|paid fairly|fair (pay|salary)|salary (benchmark|comparison|range)s?|market (rate|value|salary)|how much (do|does|should) (a |an )?[a-z ]+ (make|earn|get paid)|average salary (of|for)|median salary|what (do|does) [a-z ]+ earn|pay (gap|benchmark))\b/,
         args: (text) => {
           const m = /\b(?:a|an)\s+([a-z ]+?)\s+(?:make|earn|get paid)\b/.exec(text) ?? /\bsalary (?:of|for) (?:a |an )?([a-z ]+)$/.exec(text);
           return m ? [m[1]] : [];
@@ -382,7 +382,7 @@ export const SKILLS: Skill[] = [
       { pattern: /\b(unix time|unix timestamp|epoch time|timestamp)\b/, args: (text) => ["timestamp", ...(/\b(\d{9,16})\b/.exec(text)?.slice(1) ?? [])] },
       { pattern: /\b(meeting time|schedule a meeting|find a time|time for a (call|meeting)|meeting (across|between))\b/, args: (text) => ["meeting", ...placesIn(text)] },
       {
-        pattern: /\b(time ?zones?|what time is it in|time difference|meanwhile|day and night|where is it (day|night|morning))\b|\bconvert\b.*\b(time|\d{1,2}(:\d\d)? ?(am|pm)|noon|midnight)\b/,
+        pattern: /\b(time ?zones?|what time is it in|time difference|meanwhile|day and night|where is it (day|night|morning))\b|(^|\b(whats the|what is the|current|local) )time (in|at) [a-z]{3,}|\bconvert\b.*\b(time|\d{1,2}(:\d\d)? ?(am|pm)|noon|midnight)\b/,
         args: placesIn,
       },
     ],

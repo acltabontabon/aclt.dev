@@ -1,22 +1,27 @@
 import type { ComponentType } from "react";
 
-export type EffortId = "instant" | "aldente" | "slow" | "spicy" | "forbidden";
-export type ModelId = "crisgpt" | "architect" | "overthinking" | "uncaffeinated" | "unhinged" | "2am";
+/** How much of what's there a response shows. Never anything that isn't there. */
+export type EffortId = "instant" | "aldente" | "slow";
+/** Who is talking: a voice and an order, never different facts. */
+export type ModelId = "crisgpt" | "architect" | "unhinged";
 export type ThemeId = "black" | "phosphor" | "midnight" | "paper" | "broth";
 
 /** What a response is about; picks the pool of cooking messages and asides. */
 export type Topic = "general" | "projects" | "architecture" | "personal" | "system";
 
-/** 0 instant · 1 al dente · 2 slow-cooked · 3 extra spicy and beyond. */
-export type Depth = 0 | 1 | 2 | 3;
+/** 0 instant · 1 al dente · 2 slow-cooked. */
+export type Depth = 0 | 1 | 2;
 
 export interface Prefs {
   theme: ThemeId;
   model: ModelId;
   effort: EffortId;
-  /** Hidden things the visitor has found: "forbidden", "2am", "broth". */
+  /** Hidden things the visitor has found: "forbidden" (the broth theme and noodles), "skill:…". */
   unlocked: string[];
 }
+
+/** The three preferences a visitor can change from the prompt. */
+export type PrefKind = "model" | "effort" | "theme";
 
 export interface Cooking {
   head: string;
@@ -34,6 +39,7 @@ export interface Block {
   /** The voice and depth this block was cooked with; it never changes after. */
   model: ModelId;
   effort: EffortId;
+  /** The line it was cooked with; none at Instant, which doesn't pretend to cook. */
   cooking?: Cooking;
   seed: number;
   /** True until its reveal has played (or been skipped). */
@@ -73,7 +79,10 @@ export interface CommandDef {
   path?: (args: string[]) => string | null;
   topic: Topic;
   seo?: (args: string[]) => SeoMeta;
-  View: ComponentType<ViewProps>;
+  /** None for a preference (/model, /effort, /theme): those change a setting, never the transcript. */
+  View?: ComponentType<ViewProps>;
+  /** Set for the commands that only change a preference. */
+  pref?: PrefKind;
   /** Remembered so "how does it work?" has something to refer to. */
   entity?: (args: string[]) => string | undefined;
   /** Set for the tools (src/skills): the invocation line and its status messages. */
@@ -82,8 +91,6 @@ export interface CommandDef {
   opens?: string;
   /** Arguments are passed through as one untouched string (JSON, regexes, tokens). */
   raw?: boolean;
-  /** Offered in the command menu before anything is typed. Everything visible is still found by typing. */
-  menu?: boolean;
   /** A workspace rather than a reading column: tables, calendars, editors. */
   wide?: boolean;
   /** Sincere (/sos): no cooking line, byline, noodle count, reveal or remarks around it; a workshop. */

@@ -87,7 +87,7 @@ function shortSpan(start: number, end: number): string {
 type Focus = { kind: "plan"; start: number } | { kind: "alt"; w: Window };
 
 export default function EscapeView({ args }: SkillViewProps) {
-  const { block, depth } = useBlock();
+  const { block, depth, model } = useBlock();
   const mounted = useMounted();
   const start = useMemo(() => opening(args), [args]);
   const parsed = useMemo(() => parseArgs(start.rest), [start.rest]);
@@ -394,7 +394,8 @@ export default function EscapeView({ args }: SkillViewProps) {
                 every holiday, with its proclamation
               </button>
             </p>
-            {depth >= 3 && <p className={s.flavor}>{pickOne(COMMENTARY, block.seed)}</p>}
+            {/* commentary is the personality's business: Unhinged can't keep it in */}
+            {model.commentary && depth >= 1 && <p className={s.flavor}>{pickOne(COMMENTARY, block.seed)}</p>}
           </div>
         </>
       )}

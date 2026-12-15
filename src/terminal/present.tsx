@@ -10,7 +10,7 @@ import s from "./terminal.module.css";
  */
 export function Depth({
   min = 0,
-  max = 3,
+  max = 2,
   tech = false,
   children,
 }: {
@@ -164,33 +164,30 @@ export function Next({ children, label = "next" }: { children: ReactNode; label?
   );
 }
 
-const FORBIDDEN_ASIDES = [
-  "You are still reading. The broth has noticed.",
-  "This aside was not written by anyone. It was already here.",
-  "The noodles have reviewed this answer and requested changes.",
-  "None of this is in production. All of this is in production.",
-  "The architecture diagram would like a word. It has several.",
-];
-
 /**
- * The model's commentary in the margin. Whether one appears depends on the
- * model and the effort; what it says is flavour, kept visibly apart from the
- * content so it can never be read as a fact about anyone.
+ * The personality's commentary in the margin. Whether one appears depends on
+ * the personality and the effort (Instant has none); what it says is flavour,
+ * kept visibly apart from the content so it can never be read as a fact
+ * about anyone. The Architect files its remarks as numbered decision records.
  */
 export function Aside({ topic = "general", salt = 0 }: { topic?: Topic; salt?: number }) {
-  const { block, depth, model, effort } = useBlock();
-  const forbidden = effort.id === "forbidden";
-  if (!forbidden && depth < model.asideFrom) return null;
+  const { block, depth, model } = useBlock();
+  if (depth < model.asideFrom) return null;
   // silence is part of it: a remark lands better when not every answer has one
-  if (!forbidden && depth < 3 && (block.seed + salt) % 5 >= 3) return null;
-  const pool = forbidden ? FORBIDDEN_ASIDES : (model.asides[topic] ?? model.asides.general);
+  if (((block.seed + salt * 31) % 100) / 100 >= model.asideRate) return null;
+  const pool = model.asides[topic] ?? model.asides.general;
   if (pool.length === 0) return null;
   const text = pick(pool, block.seed + salt * 7919 + 13);
+  const label = model.id === "architect" ? `adr-${String(((block.seed >>> 3) % 97) + 3).padStart(3, "0")}` : model.asideLabel;
   return (
-    <p className={s.aside}>
-      <span className={s.asideLabel}>{forbidden ? "broth" : model.asideLabel}</span>
+    <p className={s.aside} data-voice={model.id}>
+      <span className={s.asideLabel}>
+        <span className={s.asideMark} aria-hidden="true">
+          {model.mark}{" "}
+        </span>
+        {label}
+      </span>
       <span>{text}</span>
     </p>
   );
 }
-

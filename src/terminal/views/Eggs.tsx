@@ -157,20 +157,17 @@ function Forbidden() {
       />
       <Title kicker="not approved for production">Forbidden Broth</Title>
       <Lead>You weren't supposed to find this.</Lead>
-      <P>
-        Noodle effort is now set past the recommended dosage. The facts stay the same. The commentary no longer answers
-        to anyone.
-      </P>
-      <P dim>A theme came with it. Reasoning without adult supervision.</P>
+      <P>A theme the colour of broth left on the stove too long, and a bowl of it in /noodles. Neither is approved for production.</P>
+      <P dim>The facts stay the same. Everything else is a little warmer.</P>
       <Next label="proceed">
         <Cmd chip to="/theme broth">
           wear the theme
         </Cmd>
-        <Cmd chip to="/contraband">
-          ask it something
+        <Cmd chip to="/noodles">
+          taste it
         </Cmd>
-        <Cmd chip to="/effort al dente">
-          return to safety
+        <Cmd chip to="/model unhinged">
+          make it worse
         </Cmd>
       </Next>
     </>
@@ -205,7 +202,7 @@ const LINES: Record<string, string[][]> = {
     ["There is no process to exit. This is a web page. The tab has an ×."],
   ],
   "2am": [
-    ["It's that magical hour where you're too tired to code but too stubborn to stop.", "A model has been unlocked. It is not a good idea. It is 2 AM."],
+    ["It's that magical hour where you're too tired to code but too stubborn to stop.", "Nothing has been unlocked. It is 2 AM. Go to bed."],
   ],
   vim: [["You are now in vim.", "To exit, type /exit. It will not help."]],
   rm: [["Nice try.", "Everything here is static HTML. The only thing you can delete is your own cache."]],
@@ -225,7 +222,7 @@ const NEXT: Record<string, string[]> = {
   rust: ["/contraband", "/microservices"],
   kafka: ["/microservices", "/about"],
   exit: ["/home", "/contraband"],
-  "2am": ["/model 2am", "/contraband"],
+  "2am": ["/focus", "/touch-grass"],
   vim: ["/exit"],
   rm: ["/sudo"],
   git: ["/contraband"],

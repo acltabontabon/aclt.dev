@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createField, createSteam, HEATS, MAX_WISPS, puff, settle, simmer, splat, step, threshold, type Source } from "./steam";
+import { createField, createSteam, HEATS, heatFor, MAX_WISPS, puff, settle, simmer, splat, step, threshold, type Source } from "./steam";
 
 const source: Source = { x: 400, y: 300, spread: 120 };
 const heat = HEATS.aldente;
@@ -36,14 +36,21 @@ describe("steam", () => {
     expect(steam.wisps).toHaveLength(0);
   });
 
-  it("steams more at a higher effort", () => {
+  it("steams more at a higher effort, and more again in the hands of Unhinged", () => {
     const low = createSteam(1);
     const high = createSteam(1);
     for (let i = 0; i < 60; i++) {
       simmer(low, 1 / 30, source, HEATS.instant, 1);
-      simmer(high, 1 / 30, source, HEATS.spicy, 1);
+      simmer(high, 1 / 30, source, HEATS.slow, 1);
     }
     expect(high.wisps.length).toBeGreaterThan(low.wisps.length);
+    const calm = createSteam(1);
+    const wild = createSteam(1);
+    for (let i = 0; i < 60; i++) {
+      simmer(calm, 1 / 30, source, heatFor("aldente", "crisgpt"), 1);
+      simmer(wild, 1 / 30, source, heatFor("aldente", "unhinged"), 1);
+    }
+    expect(wild.wisps.length).toBeGreaterThan(calm.wisps.length);
   });
 
   it("parts around a hand moving through it", () => {

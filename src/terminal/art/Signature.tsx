@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import type { EffortId } from "../types";
-import { ASPECT, broth, COLS, DOT, GAP, H, ROLES, ROWS, SIMMERS, STEAM_SOURCE, steamMask, svgPaths, vessel, W, type Drawing, type Role } from "./bowl";
+import type { EffortId, ModelId } from "../types";
+import { ASPECT, broth, COLS, DOT, GAP, H, ROLES, ROWS, SIMMERS, simmerFor, STEAM_SOURCE, steamMask, svgPaths, vessel, W, type Drawing, type Role } from "./bowl";
 import { prefersReducedMotion } from "./motion";
-import { createField, createSteam, HEATS, puff, settle, simmer, splat, step, threshold, type Breath, type Source, type Steam } from "./steam";
+import { createField, createSteam, heatFor, puff, settle, simmer, splat, step, threshold, type Breath, type Source, type Steam } from "./steam";
 
 /**
  * After Hours' signature: a bowl of noodles in stipple, the steam rising off
@@ -11,7 +11,9 @@ import { createField, createSteam, HEATS, puff, settle, simmer, splat, step, thr
  * simmers: the steam rises and leans on the room's draught, the noodles
  * shift now and then, a bubble comes up. Typing in the prompt stirs the
  * noodles and lets off a puff, a hand moving through the steam parts it, and
- * each noodle effort is a different broth (its colour, its steam).
+ * each noodle effort is a different broth (its colour, its steam). The
+ * personality is the cook's temper: the Architect's pot is orderly,
+ * Unhinged's can't sit still. Choosing either gets a small reaction.
  *
  * Left alone it cools: the steam thins, then the canvas stops drawing until
  * someone comes back. Nothing runs off screen or in a hidden tab; under
@@ -56,17 +58,26 @@ function warmthAfter(idle: number): number {
   return (1 - (idle - COOLING) / (COLD - COOLING)) ** 2;
 }
 
-export default function Signature({ effort, className }: { effort: EffortId; className?: string }) {
+/** What a new setting does to the pot, the moment it's chosen. */
+type Kick = { effort: EffortId } | { model: ModelId };
+
+export default function Signature({ effort, model = "crisgpt", className }: { effort: EffortId; model?: ModelId; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  // the live effort, read by the loop; changing it stirs the pot
-  const heat = useRef(effort);
-  const kick = useRef<(() => void) | null>(null);
+  // the live settings, read by the loop; changing one gets a reaction
+  const cook = useRef({ effort, model });
+  const kick = useRef<((why: Kick) => void) | null>(null);
 
   useEffect(() => {
-    heat.current = effort;
-    kick.current?.();
+    if (cook.current.effort === effort) return;
+    cook.current = { ...cook.current, effort };
+    kick.current?.({ effort });
   }, [effort]);
+  useEffect(() => {
+    if (cook.current.model === model) return;
+    cook.current = { ...cook.current, model };
+    kick.current?.({ model });
+  }, [model]);
 
   useEffect(() => {
     const el = canvas.current;
@@ -75,6 +86,7 @@ export default function Signature({ effort, className }: { effort: EffortId; cla
     if (!el || !host || !ctx) return;
 
     const still = prefersReducedMotion();
+    const heat = () => heatFor(cook.current.effort, cook.current.model);
     const steam: Steam = createSteam(0x5eed);
     const mask = steamMask();
     let field = createField(COLS, ROWS, 1, 1);
@@ -187,7 +199,7 @@ export default function Signature({ effort, className }: { effort: EffortId; cla
         ctx.fill(puffs[p]);
       }
 
-      ink(inkOf(broth(t, SIMMERS[heat.current], stir)));
+      ink(inkOf(broth(t, simmerFor(cook.current.effort, cook.current.model), stir)));
       ink(fixed);
       ctx.globalAlpha = 1;
       host.dataset.live = "";
@@ -197,7 +209,7 @@ export default function Signature({ effort, className }: { effort: EffortId; cla
       measure();
       steam.wisps = [];
       steam.seed = 0x5eed;
-      settle(steam, 7, source, HEATS[heat.current]);
+      settle(steam, 7, source, heat());
       draw();
     };
 
@@ -215,8 +227,8 @@ export default function Signature({ effort, className }: { effort: EffortId; cla
       const warmth = warmthAfter((now - active) / 1000);
       t += dt * warmth;
       stir = Math.max(0, stir - dt * 0.9);
-      simmer(steam, dt, source, HEATS[heat.current], warmth);
-      step(steam, dt, HEATS[heat.current], breath);
+      simmer(steam, dt, source, heat(), warmth);
+      step(steam, dt, heat(), breath);
       draw();
       // cold and clear: rest until someone comes back
       if (warmth === 0 && steam.wisps.length === 0) return;
@@ -254,7 +266,7 @@ export default function Signature({ effort, className }: { effort: EffortId; cla
 
     measure();
     // it has been simmering a moment already when the page opens
-    settle(steam, 4, source, HEATS[heat.current]);
+    settle(steam, 4, source, heat());
     active = performance.now();
 
     const resize = new ResizeObserver(() => {
@@ -304,7 +316,7 @@ export default function Signature({ effort, className }: { effort: EffortId; cla
       const at = (input.selectionStart ?? input.value.length) * char - input.scrollLeft;
       const share = Math.max(0, Math.min(1, at / Math.max(1, line.width)));
       stir = Math.min(1, stir + 0.3);
-      puff(steam, source.x + (share * 2 - 1) * source.spread, source.y, input.value.length ? 2 : 1, HEATS[heat.current], 0.6);
+      puff(steam, source.x + (share * 2 - 1) * source.spread, source.y, input.value.length ? 2 : 1, heat(), 0.6);
     };
 
     const onTap = (event: PointerEvent) => {
@@ -313,14 +325,37 @@ export default function Signature({ effort, className }: { effort: EffortId; cla
       const y = event.clientY - rect.top;
       if (x < 0 || y < 0 || x > width || y > height) return;
       stir = 1;
-      puff(steam, Math.max(source.x - source.spread, Math.min(source.x + source.spread, x)), source.y, 5, HEATS[heat.current], 0.9);
+      puff(steam, Math.max(source.x - source.spread, Math.min(source.x + source.spread, x)), source.y, 5, heat(), 0.9);
       wake();
     };
 
-    kick.current = () => {
+    /** Along the broth, -1 (left) to 1 (right). */
+    const at = (share: number) => source.x + share * source.spread;
+    kick.current = (why) => {
       colours();
-      stir = 1;
-      puff(steam, source.x + source.spread * 0.3, source.y, 7, HEATS[heat.current], 0.8);
+      if ("effort" in why) {
+        // instant: one brief wisp; al dente: the usual puff; slow-cooked: the whole pot breathes out
+        if (why.effort === "instant") {
+          stir = Math.max(stir, 0.3);
+          puff(steam, at(0.1), source.y, 1, heat(), 0.4);
+        } else if (why.effort === "aldente") {
+          stir = 1;
+          puff(steam, at(0.3), source.y, 7, heat(), 0.8);
+        } else {
+          stir = 1;
+          for (const share of [-0.7, -0.1, 0.5, 0.95]) puff(steam, at(share), source.y, 4, heat(), 1);
+        }
+      } else if (why.model === "architect") {
+        // evenly spaced, evenly sized: someone has drawn a grid
+        stir = Math.max(stir, 0.2);
+        for (const share of [-0.8, -0.4, 0, 0.4, 0.8]) puff(steam, at(share), source.y, 2, heat(), 0.7);
+      } else if (why.model === "unhinged") {
+        stir = 1;
+        for (let i = 0; i < 18; i++) puff(steam, at(Math.sin(i * 2.4)), source.y, 1, heat(), 1);
+      } else {
+        stir = Math.max(stir, 0.6);
+        puff(steam, at(0.2), source.y, 6, heat(), 0.8);
+      }
       wake();
     };
 

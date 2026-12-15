@@ -84,6 +84,44 @@ describe("resolve", () => {
     expect(resolve("help me decide").name).toBe("decide");
   });
 
+  it("connects ordinary questions to the tool that answers them", () => {
+    expect(resolve("hello").name).toBe("greeting");
+    expect(resolve("What can you do?").name).toBe("help");
+    expect(resolve("When is the next long weekend?")).toEqual({ name: "escape", args: ["weekends"] });
+    expect(resolve("Help me decide where to eat.").name).toBe("decide");
+    expect(resolve("Am I being underpaid?").name).toBe("underpaid");
+    expect(resolve("is my pay fair?").name).toBe("underpaid");
+    expect(resolve("How much of my salary survives taxes?").name).toBe("capitalism");
+    expect(resolve("Format this JSON.").name).toBe("json");
+    expect(resolve("Make a birthday greeting.")).toEqual({ name: "greet", args: ["birthday"] });
+    expect(resolve("What have you built?").name).toBe("contraband");
+    expect(resolve("what time is it in tokyo").name).toBe("meanwhile");
+    expect(resolve("tell me a joke").name).toBe("joke");
+  });
+
+  it("asks when a question could mean more than one thing, and never guesses", () => {
+    for (const question of ["salary", "my salary", "money", "what about my pay?"]) expect(resolve(question), question).toEqual({ name: "clarify", args: ["money"] });
+    expect(resolve("i'm bored")).toEqual({ name: "clarify", args: ["bored"] });
+    expect(resolve("where do i start?")).toEqual({ name: "clarify", args: ["start"] });
+    // a bad day gets a sincere answer, and anything about crisis goes straight to /sos
+    expect(resolve("I'm stressed")).toEqual({ name: "clarify", args: ["rough"] });
+    expect(resolve("suicide hotline").name).toBe("sos");
+    // the explicit command still means what it always has
+    expect(resolve("/salary").name).toBe("payday");
+  });
+
+  it("is honest about what it can't answer", () => {
+    expect(resolve("what's the weather in paris").name).toBe("fallback");
+    expect(resolve("write me a poem about kubernetes").name).not.toBe("greet");
+  });
+
+  it("treats preferences as preferences, whatever they're called", () => {
+    expect(resolve("/model architect")).toEqual({ name: "model", args: ["architect"] });
+    expect(resolve("/model nonsense")).toEqual({ name: "model", args: ["?nonsense"] });
+    expect(resolve("/effort slow-cooked")).toEqual({ name: "effort", args: ["slow"] });
+    expect(resolve("/effort")).toEqual({ name: "effort", args: [] });
+  });
+
   it("keeps the familiar commands as shortcuts into one tool", () => {
     expect(resolve("/holidays 2027")).toEqual({ name: "holidays", args: ["2027"] });
     expect(resolve("/meeting Manila London")).toEqual({ name: "meeting", args: ["Manila London"] });
@@ -158,18 +196,15 @@ describe("resolve", () => {
 });
 
 describe("the command menu", () => {
-  it("starts short and curated", () => {
+  it("browses everything listed, and never what's hidden", () => {
     const items = complete("/", DEFAULT_PREFS).items.map((item) => item.label);
-    expect(items.slice(0, 4)).toEqual(["/contraband", "/about", "/coping", "/escape"]);
+    expect(items.slice(0, 3)).toEqual(["/contraband", "/about", "/contact"]);
     expect(items).not.toContain("/noodles");
     expect(items).not.toContain("/writing");
-    expect(items).not.toContain("/cron");
-    expect(items.length).toBeLessThanOrEqual(13);
+    expect(items).toContain("/cron");
   });
 
   it("offers one command per tool, and a shortcut only once it's typed", () => {
-    const tools = complete("/", DEFAULT_PREFS).items.filter((item) => item.group === "coping").map((item) => item.label);
-    expect(tools).toEqual(["/coping", "/escape", "/focus", "/json", "/greet"]);
     expect(complete("/no", DEFAULT_PREFS).items.map((i) => i.label)).not.toContain("/noodles");
     expect(complete("/noo", DEFAULT_PREFS).items.map((i) => i.label)).toContain("/noodles");
     const typed = complete("/me", DEFAULT_PREFS).items.map((item) => item.label);
@@ -179,6 +214,7 @@ describe("the command menu", () => {
     const holi = complete("/holi", DEFAULT_PREFS).items;
     expect(holi[0]).toMatchObject({ label: "/holidays", hint: "opens /escape" });
     for (const hidden of ["/http", "/deploy", "/touch-grass", "/wish"]) expect(complete(hidden.slice(0, 3), DEFAULT_PREFS).items.map((i) => i.label)).not.toContain(hidden);
+    for (const hidden of ["/holidays", "/meeting", "/pomodoro"]) expect(complete("/", DEFAULT_PREFS).items.map((i) => i.label)).not.toContain(hidden);
   });
 
   it("finds everything else by typing, without flags", () => {

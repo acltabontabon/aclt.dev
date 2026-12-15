@@ -1,4 +1,5 @@
-import { effortOf, TAILS } from "./flavor/efforts";
+import { effortOf } from "./flavor/efforts";
+import { modelOf } from "./flavor/models";
 import { rng } from "./lib/seed";
 import type { Block, Cooking, EffortId, ModelId, Topic } from "./types";
 
@@ -25,7 +26,7 @@ export type Action =
   | { type: "add"; block: Block; entity?: string }
   | { type: "reset"; blocks: Block[] }
   | { type: "settle"; id?: string }
-  | { type: "recook"; id: string; model: ModelId; effort: EffortId; cooking: Cooking }
+  | { type: "recook"; id: string; model: ModelId; effort: EffortId; cooking?: Cooking }
   | { type: "noodles"; id: string; count: number }
   | { type: "history"; input: string };
 
@@ -73,51 +74,39 @@ export function reducer(state: Session, action: Action): Session {
 }
 
 /**
- * Picks the line shown while a response "cooks": by effort and topic, seeded
- * so the server and the browser agree, and steering clear of recent ones.
+ * Picks the line shown while a response "cooks": in the personality's voice,
+ * by topic, seeded so the server and the browser agree, and steering clear of
+ * recent ones. One line and nothing more: it is a joke, not a progress report,
+ * and it never gets longer because more effort was asked for. Instant has none.
  */
 export function cook(
   effortId: EffortId,
+  modelId: ModelId,
   topic: Topic,
   seed: number,
   recent: readonly string[] = [],
   skill?: { id: string; cooking: string[] },
-): Cooking {
-  const effort = effortOf(effortId);
+): Cooking | undefined {
+  if (effortOf(effortId).depth === 0) return undefined;
+  const model = modelOf(modelId);
   const random = rng(seed);
-  // A skill announces itself; how much of its status it narrates grows with effort.
+  const fresh = (pool: readonly string[]) => {
+    const unused = pool.filter((line) => !recent.includes(line));
+    const from = unused.length > 0 ? unused : pool;
+    return from[Math.floor(random() * from.length) % from.length];
+  };
+  // a tool announces itself, with one of its own status lines
   if (skill) {
-    const count = Math.min(skill.cooking.length, [0, 1, 2, 3][effort.depth] ?? 1);
-    const pool = [...skill.cooking];
-    const tail: string[] = [];
-    while (tail.length < count && pool.length > 0) {
-      const fresh = pool.filter((line) => !recent.includes(line));
-      const from = fresh.length > 0 ? fresh : pool;
-      const line = from[Math.floor(random() * from.length) % from.length];
-      tail.push(line);
-      pool.splice(pool.indexOf(line), 1);
-    }
-    return { head: `Deploying coping mechanism: ${skill.id}`, tail };
+    const head = model.deploying.replace("{id}", skill.id);
+    return { head, tail: skill.cooking.length > 0 ? [fresh(skill.cooking)] : [] };
   }
   // half the time, prefer a line about the subject at hand
-  const specific = effort.messages[topic];
-  const pool = specific && specific.length > 0 && random() < 0.55 ? specific : effort.messages.general;
-  const unused = pool.filter((line) => !recent.includes(line));
-  const from = unused.length > 0 ? unused : pool;
-  const head = from[Math.floor(random() * from.length) % from.length];
-
-  const tails = TAILS[effortId];
-  const tail = tails.length > 0 && random() < effort.tailChance ? tails[Math.floor(random() * tails.length) % tails.length] : [];
-  return { head, tail };
+  const specific = model.cooking[topic];
+  const pool = specific && specific.length > 0 && random() < 0.55 ? specific : model.cooking.general;
+  return { head: fresh(pool), tail: [] };
 }
 
+/** Words read this session: the status line's "noodles". */
 export function totalNoodles(session: Session): number {
   return Object.values(session.noodles).reduce((sum, n) => sum + n, 0);
-}
-
-/** The "context window". A long session fills it; /clear empties it. */
-const ATTENTION_SPAN = 3200;
-
-export function attention(session: Session): number {
-  return Math.min(100, Math.round((totalNoodles(session) / ATTENTION_SPAN) * 100));
 }

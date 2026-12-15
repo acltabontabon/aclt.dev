@@ -63,7 +63,7 @@ function MeterRows({ meters }: { meters: Meters }) {
 }
 
 export default function DeployView() {
-  const { depth } = useBlock();
+  const { depth, model } = useBlock();
   const [sceneId, setSceneId] = useState(FIRST);
   const [meters, setMeters] = useState<Meters>(START);
   const [log, setLog] = useState<Step[]>([]);
@@ -183,7 +183,7 @@ export default function DeployView() {
           actually tried, flags that separate deploying from releasing, and the word no.
         </P>
       )}
-      {depth >= 3 && <Flavor lines={COMMENTARY} salt={5} />}
+      {model.commentary && depth >= 1 && <Flavor lines={COMMENTARY} salt={5} />}
 
       <Next>
         <Cmd chip to="/duck">debug it with a duck</Cmd>

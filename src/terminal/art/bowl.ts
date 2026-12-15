@@ -1,3 +1,5 @@
+import type { EffortId, ModelId } from "../types";
+
 /**
  * The bowl: After Hours' signature. A ceramic bowl seen from a little above,
  * a zigzag band round its belly, a tangle of noodles in a broth the colour
@@ -65,13 +67,27 @@ export interface Simmer {
   restless: number;
 }
 
-export const SIMMERS: Record<string, Simmer> = {
+export const SIMMERS: Record<EffortId, Simmer> = {
   instant: { bubbles: 0.25, restless: 0.6 },
   aldente: { bubbles: 0.5, restless: 1 },
   slow: { bubbles: 0.35, restless: 0.7 },
-  spicy: { bubbles: 1.3, restless: 1.4 },
-  forbidden: { bubbles: 1.6, restless: 2 },
 };
+
+/**
+ * The cook's temper, on top of the effort: the Architect keeps the pot
+ * orderly, Unhinged lets it boil a little. The same bowl, a different hand.
+ */
+const TEMPERS: Record<ModelId, Simmer> = {
+  crisgpt: { bubbles: 1, restless: 1 },
+  architect: { bubbles: 0.6, restless: 0.65 },
+  unhinged: { bubbles: 2.6, restless: 1.9 },
+};
+
+export function simmerFor(effort: EffortId, model: ModelId): Simmer {
+  const base = SIMMERS[effort] ?? SIMMERS.aldente;
+  const temper = TEMPERS[model] ?? TEMPERS.crisgpt;
+  return { bubbles: base.bubbles * temper.bubbles, restless: base.restless * temper.restless };
+}
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
 

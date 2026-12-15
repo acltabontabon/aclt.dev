@@ -1,46 +1,80 @@
-import { SKILLS } from "@/skills/catalog";
+import type { ModelId } from "../types";
 
 /*
- * What the welcome's menu offers (views/Welcome.tsx draws it). Kept apart
- * from the view so it can be checked: every command on it must exist.
+ * The welcome's one suggestion (views/Welcome.tsx draws it). Everything else
+ * is a / away, or a question in plain words. Kept apart from the view so it
+ * can be checked: every command on it must exist, and each personality must
+ * have its own way of saying what it does.
  */
 
 /**
- * The ways in, said as what a person wants rather than what the software
- * does, but never untrue about it. Everything on it exists; the rest is a /
- * away. /noodles isn't here on purpose: it's for whoever goes looking.
+ * What there is to try, as what a person wants rather than what the software
+ * does, but never untrue about it. One a day, the same all day.
+ * /sos is never on it: emergencies get their own plain line, not a rotation.
+ * /noodles isn't either: it's for whoever goes looking.
  */
-export const MENU: { to: string; say: string }[] = [
-  { to: "/contraband", say: "acquire perfectly legal contraband" },
-  { to: "/coping", say: "tools for problems you inherited" },
-  { to: "/escape", say: "work fewer days, legally" },
-  { to: "/decide", say: "delegate accountability to chance" },
-  { to: "/greet", say: "make someone’s day. disgusting." },
+export const SUGGESTIONS: { command: string; say: Record<ModelId, string> }[] = [
+  {
+    command: "escape",
+    say: { crisgpt: "work fewer days, legally", architect: "the most days off per day of leave", unhinged: "plan your disappearance around the holidays" },
+  },
+  {
+    command: "capitalism",
+    say: { crisgpt: "see what survives payday", architect: "your payslip, deduction by deduction", unhinged: "financial damage assessment" },
+  },
+  {
+    command: "contraband",
+    say: { crisgpt: "free software, no criminal record required", architect: "free software, with its source and release notes", unhinged: "acquire contraband. Legally. Disappointingly." },
+  },
+  {
+    command: "decide",
+    say: { crisgpt: "let chance decide, then blame it", architect: "hand a decision to a fair random draw", unhinged: "outsource accountability" },
+  },
+  {
+    command: "underpaid",
+    say: { crisgpt: "compare your pay with published statistics", architect: "your salary against official benchmarks", unhinged: "find out what loyalty costs" },
+  },
+  {
+    command: "focus",
+    say: { crisgpt: "pretend to have your life together", architect: "a focus timer: work, rest, repeat", unhinged: "productivity, allegedly" },
+  },
+  {
+    command: "greet",
+    say: { crisgpt: "make someone's day. disgusting, I know.", architect: "a greeting, delivered as a link", unhinged: "be unexpectedly wholesome" },
+  },
+  {
+    command: "meanwhile",
+    say: { crisgpt: "find a meeting time nobody resents", architect: "every time zone on one timeline", unhinged: "see who's asleep during your meeting" },
+  },
+  {
+    command: "coping",
+    say: { crisgpt: "tools for problems you didn't sign up for", architect: "small tools, one job each", unhinged: "technically not your problem. Help anyway." },
+  },
+  {
+    command: "dsm",
+    say: { crisgpt: "remember what you did before stand-up", architect: "a work journal that writes your stand-up", unhinged: "proof of employment, for the stand-up" },
+  },
+  {
+    command: "payday",
+    say: { crisgpt: "count down to payday", architect: "the pay cycle, and where you are in it", unhinged: "find out when life becomes affordable again" },
+  },
+  {
+    command: "json",
+    say: { crisgpt: "make sense of that JSON", architect: "parse, compare and repair JSON exactly", unhinged: "make sense of curly fucking brackets" },
+  },
+  {
+    command: "duck",
+    say: { crisgpt: "explain the bug to a duck", architect: "think out loud, then sort the notes", unhinged: "therapy for your code, from a duck" },
+  },
+  {
+    command: "cron",
+    say: { crisgpt: "find out when that cron job actually runs", architect: "a cron expression, read and scheduled", unhinged: "decode the cron job nobody remembers writing" },
+  },
+  {
+    command: "regex",
+    say: { crisgpt: "test a regex before it tests you", architect: "test a pattern against real text", unhinged: "test a regex before it ruins your weekend" },
+  },
 ];
-
-/** Never a joke, never "recommended": /sos has its own quiet line on the welcome instead. */
-const NOT_A_PICK = new Set(["sos"]);
-
-/** The unsolicited recommendation: one of the listed tools not already on the menu, a different one each day. */
-export const PICKS = SKILLS.filter((skill) => skill.category && !skill.hidden && !NOT_A_PICK.has(skill.command) && !MENU.some((m) => m.to === `/${skill.command}`));
-
-/** What each recommendation is for, in the menu's voice. Checked against what each tool actually does. */
-export const PICK_SAYS: Record<string, string> = {
-  focus: "pretend to have your life together",
-  payday: "calculate when life becomes affordable again",
-  capitalism: "see what survived payday",
-  underpaid: "find out what loyalty costs, in published statistics",
-  meanwhile: "find a meeting time nobody resents",
-  dsm: "remember what you did before standup",
-  json: "make sense of curly fucking brackets",
-  cron: "find out when that cron job actually runs",
-  regex: "test a regex before it tests you",
-  duck: "explain the bug to a duck",
-};
-
-export function pickSays(skill: { command: string; line: string }): string {
-  return PICK_SAYS[skill.command] ?? skill.line.charAt(0).toLowerCase() + skill.line.slice(1);
-}
 
 /** The visitor's own calendar day, as a number. */
 export function dayNumber(now: number): number {
@@ -48,7 +82,7 @@ export function dayNumber(now: number): number {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 }
 
-/** Today's pick; before the page is live (and so when prerendering), the first. */
-export function pickOf(now: number | null) {
-  return PICKS[now === null ? 0 : dayNumber(now) % PICKS.length];
+/** Today's suggestion; before the page is live (and so when prerendering), the first. */
+export function suggestionOf(now: number | null) {
+  return SUGGESTIONS[now === null ? 0 : dayNumber(now) % SUGGESTIONS.length];
 }

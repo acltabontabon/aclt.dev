@@ -6,7 +6,7 @@ import { modelOf } from "./flavor/models";
 import { REPEATS } from "./flavor/runtime";
 import { BlockContext, type BlockCtx } from "./context";
 import { COMMANDS } from "./registry";
-import type { Block as BlockData, Depth, Prefs } from "./types";
+import type { Block as BlockData, Prefs } from "./types";
 import s from "./terminal.module.css";
 
 // layout effects only mean something in the browser
@@ -24,11 +24,13 @@ interface BlockProps {
   /** Scroll to it when it appears. False for the block the page loaded with. */
   arrive: boolean;
   prefs: Prefs;
-  noodles?: number;
   onSettle: (id: string) => void;
   onNoodles: (id: string, count: number) => void;
   onRecook: (id: string) => void;
 }
+
+/** How long each line of a reveal takes to print. The same at every effort: more effort is never slower. */
+const STEP = 26;
 
 /** The line shown while a response cooks, and kept afterwards as its byline. */
 function Cooking({ block }: { block: BlockData }) {
@@ -71,7 +73,7 @@ class ResponseBoundary extends Component<{ children: ReactNode; emergency: boole
   }
 }
 
-function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoodles, onRecook }: BlockProps) {
+function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onRecook }: BlockProps) {
   const ref = useRef<HTMLElement>(null);
   const response = useRef<HTMLDivElement>(null);
   const def = COMMANDS[block.name] ?? COMMANDS.fallback;
@@ -84,7 +86,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
   const ctx = useMemo<BlockCtx>(
     () => ({
       block,
-      depth: Math.max(0, Math.min(3, effort.depth + model.depthShift)) as Depth,
+      depth: effort.depth,
       model,
       effort,
       first,
@@ -133,15 +135,16 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
   }, [arrive]);
 
   // The reveal is decoration: the content is already in the page. End it on a
-  // timer so a response is never left half-lit.
+  // timer so a response is never left half-lit. Instant has none at all.
+  const reveals = effort.depth > 0;
   useEffect(() => {
     if (!block.fresh) return;
     const lines = response.current?.childElementCount ?? 0;
     const tails = block.cooking?.tail.length ?? 0;
-    const ms = prefersReducedMotion() ? 0 : Math.min(1600, 420 + lines * effort.step + tails * 320);
+    const ms = prefersReducedMotion() || !reveals ? 0 : Math.min(1600, 420 + lines * STEP + tails * 320);
     const timer = window.setTimeout(() => onSettle(block.id), ms);
     return () => window.clearTimeout(timer);
-  }, [block.fresh, block.id, block.seed, block.cooking, effort.step, onSettle]);
+  }, [block.fresh, block.id, block.seed, block.cooking, reveals, onSettle]);
 
   // Noodles consumed: the words this response put on screen.
   useEffect(() => {
@@ -165,7 +168,8 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
   // The response, built once per block and cooking. Keeping the element the
   // same across the block's other re-renders (noodle counts, "last") means a
   // lazily loaded view that is still hydrating never receives an update.
-  const View = def.View;
+  // a preference command never makes a block; this is only a guard
+  const View = def.View ?? COMMANDS.fallback.View!;
   const content = useMemo(
     () => (
       <ResponseBoundary emergency={block.name === "sos"}>
@@ -187,6 +191,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
         id={`b-${block.id}`}
         className={s.block}
         data-effort={block.effort}
+        data-model={block.model}
         data-last={last || undefined}
         data-welcome={welcome || undefined}
         data-wide={def.wide || undefined}
@@ -206,7 +211,7 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
           ref={response}
           className={s.response}
           // Keep tools immediately visible and interactive.
-          data-fresh={!plain && !def.skill && block.fresh}
+          data-fresh={!plain && !def.skill && reveals && block.fresh}
         >
           {content}
           {repeat && !welcome && !plain && <p className={s.aside}>{repeat}</p>}
@@ -215,7 +220,6 @@ function BlockView({ block, first, last, arrive, prefs, noodles, onSettle, onNoo
           <footer className={s.cooked}>
             <span className={s.tint}>{effort.label.toLowerCase()}</span>
             <span> · {model.label}</span>
-            {noodles !== undefined && noodles > 0 && <span> · {noodles} noodles</span>}
             {stale && (
               <>
                 {" · "}

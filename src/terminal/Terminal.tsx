@@ -11,14 +11,18 @@ import { useFocusClock } from "@/skills/focus/clock";
 import { GithubProvider } from "@/github/provider";
 import { giftFragment, looksLikeGreeting } from "@/skills/greet/link";
 import { REPO_NAMES } from "./content";
+import { clarificationOf } from "./clarify";
 import type { Expression } from "./about/Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
 import { WelcomeMenu } from "./views/Welcome";
 import { COMMANDS, fromPath, SECRETS } from "./registry";
 import { canonical, hrefFor, resolve } from "./resolve";
 import { unlockSound } from "./noodles/unlock";
-import { attention, cook, EMPTY, reducer, totalNoodles, type Session } from "./session";
-import type { Block as BlockData, EffortId, ModelId, Prefs, ThemeId } from "./types";
+import { cook, EMPTY, reducer, totalNoodles, type Session } from "./session";
+import { effortOf, parseEffort } from "./flavor/efforts";
+import { modelOf, parseModel } from "./flavor/models";
+import { parseTheme, THEMES } from "./flavor/runtime";
+import type { Block as BlockData, EffortId, ModelId, PrefKind, Prefs, ThemeId } from "./types";
 import s from "./terminal.module.css";
 
 // The block the page was rendered with. The server and the browser must give
@@ -46,7 +50,7 @@ function routeBlock(location: PageLocation, prefs: Prefs, session: Session, id: 
     args,
     model: prefs.model,
     effort: prefs.effort,
-    cooking: name === "home" ? undefined : cook(prefs.effort, COMMANDS[name].topic, seed, session.recent, COMMANDS[name].skill),
+    cooking: name === "home" ? undefined : cook(prefs.effort, prefs.model, COMMANDS[name].topic, seed, session.recent, COMMANDS[name].skill),
     seed,
     fresh,
     repeat: fresh ? (session.counts[key] ?? 0) : 0,
@@ -74,13 +78,22 @@ const MOODS: Record<string, Expression> = {
   "touch-grass": "squint",
 };
 
-/** How the portrait takes a new noodle effort. */
+/** How the portrait on /about takes a new noodle effort or personality. */
 const EFFORT_MOODS: Partial<Record<EffortId, Expression>> = {
   instant: "drowsy",
   slow: "brow",
-  spicy: "squint",
-  forbidden: "wide",
 };
+const MODEL_MOODS: Partial<Record<ModelId, Expression>> = {
+  architect: "squint",
+  unhinged: "wide",
+};
+
+/** A quiet line by the prompt: a preference changed, or one couldn't be. Never a block. */
+export interface Notice {
+  id: number;
+  kind: PrefKind;
+  text: string;
+}
 
 export default function Terminal({ initialPath }: { initialPath: string }) {
   const [location, navigate] = usePageHistory(initialPath);
@@ -103,6 +116,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
     if (fromPath(window.location.pathname).name === "greet" && looksLikeGreeting(giftFragment())) setGift(true);
   }, []);
   const [announcement, setAnnouncement] = useState("");
+  const [notice, setNotice] = useState<Notice | null>(null);
   const composer = useRef<ComposerHandle>(null);
   const counter = useRef(0);
 
@@ -144,8 +158,8 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
           args,
           model: now.model,
           effort: now.effort,
-          // a settings change gets one line in the new voice, not the whole routine
-          cooking: { ...cook(now.effort, COMMANDS[finalName].topic, seed, current.recent, COMMANDS[finalName].skill), ...(finalName === "set" ? { tail: [] } : {}) },
+          // a sincere answer doesn't open with a joke
+          cooking: clarificationOf(args[0] ?? "")?.sincere && finalName === "clarify" ? undefined : cook(now.effort, now.model, COMMANDS[finalName].topic, seed, current.recent, COMMANDS[finalName].skill),
           seed,
           fresh: true,
           repeat: current.counts[key] ?? 0,
@@ -161,23 +175,69 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
     (secret: string) => {
       const { prefs: now } = live.current;
       if (now.unlocked.includes(secret)) return;
-      if (secret === "forbidden") {
-        // found by pressing down past Extra spicy: switch to it and say so
-        setPrefs({ unlocked: [...new Set([...now.unlocked, "forbidden", "broth"])], effort: "forbidden" });
-        live.current = { ...live.current, prefs: { ...now, effort: "forbidden" } };
-        addLocal("↓ ↓ ↓", "forbidden", []);
-        return;
-      }
       setPrefs({ unlocked: [...now.unlocked, secret] });
+      live.current = { ...live.current, prefs: { ...now, unlocked: [...now.unlocked, secret] } };
     },
-    [addLocal, setPrefs],
+    [setPrefs],
+  );
+
+  /**
+   * A preference: personality, effort or theme. This is configuration, not
+   * conversation, so it never reaches the transcript, the history of pages,
+   * the scroll position, the draft or the noodle count. The prompt says so
+   * quietly, the bowl reacts, and the next answer is cooked the new way.
+   * An unknown value opens the picker instead of guessing.
+   */
+  const configure = useCallback(
+    (kind: PrefKind, value: string) => {
+      const { prefs: now } = live.current;
+      const say = (text: string) => {
+        setNotice({ id: Date.now(), kind, text });
+        setAnnouncement(text);
+      };
+      if (kind === "model") {
+        const id = parseModel(value);
+        if (!id) {
+          composer.current?.open("model");
+          return say(`No personality called “${value}”. Pick one:`);
+        }
+        if (id !== now.model) {
+          setPrefs({ model: id });
+          react(MODEL_MOODS[id]);
+        }
+        const model = modelOf(id);
+        return say(`${model.label}. ${model.chosen}`);
+      }
+      if (kind === "effort") {
+        const id = parseEffort(value);
+        if (!id) {
+          composer.current?.open("effort");
+          return say(`No noodle effort called “${value}”. Pick one:`);
+        }
+        if (id !== now.effort) {
+          setPrefs({ effort: id });
+          react(EFFORT_MOODS[id]);
+        }
+        const effort = effortOf(id);
+        return say(`${effort.label}. ${effort.chosen}`);
+      }
+      const id = parseTheme(value);
+      const theme = THEMES.find((t) => t.id === id && (!t.hidden || now.unlocked.includes("forbidden")));
+      if (!theme) {
+        composer.current?.open("theme");
+        return say(`No theme called “${value}”. Pick one:`);
+      }
+      if (theme.id !== now.theme) setPrefs({ theme: theme.id as ThemeId });
+      say(`${theme.label}. ${theme.note}`);
+    },
+    [react, setPrefs],
   );
 
   const run = useCallback(
     (raw: string) => {
       const input = raw.trim();
       if (!input) return;
-      const { session: current, prefs: now, location: here } = live.current;
+      const { session: current, location: here } = live.current;
       dispatch({ type: "settle" });
       dispatch({ type: "history", input });
       const { name, args } = resolve(input, { entity: current.entity });
@@ -198,36 +258,17 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
         return;
       }
 
-      if (name === "effort" || name === "model" || name === "theme") {
-        const value = args[0];
-        if (!value) {
-          composer.current?.open(name);
-          return;
-        }
-        if (value.startsWith("?")) {
-          addLocal(input, "set", [`unknown-${name}`, value.slice(1)]);
-          return;
-        }
-        if (name === "effort") {
-          const unlocked = value === "forbidden" ? [...new Set([...now.unlocked, "forbidden", "broth"])] : now.unlocked;
-          setPrefs({ effort: value as EffortId, unlocked });
-          react(EFFORT_MOODS[value as EffortId]);
-        } else if (name === "model") {
-          setPrefs({ model: value as ModelId, unlocked: value === "2am" ? [...new Set([...now.unlocked, "2am"])] : now.unlocked });
-        } else {
-          setPrefs({ theme: value as ThemeId, unlocked: value === "broth" ? [...new Set([...now.unlocked, "broth"])] : now.unlocked });
-        }
-        // the confirmation is cooked with the new setting, which is the point
-        live.current = { ...live.current, prefs: { ...now, [name]: value } };
-        addLocal(input, "set", [name, value]);
+      // a preference is configuration, not conversation: no block, no page, no noodles
+      const pref = COMMANDS[name]?.pref;
+      if (pref) {
+        const value = args.join(" ").replace(/^\?/, "");
+        if (value) configure(pref, value);
+        else composer.current?.open(pref);
         return;
       }
 
-      if (name === "forbidden") {
-        setPrefs({ unlocked: [...new Set([...now.unlocked, "forbidden", "broth"])], effort: "forbidden" });
-        live.current = { ...live.current, prefs: { ...now, effort: "forbidden" } };
-      }
-      if (name === "2am") setPrefs({ unlocked: [...new Set([...now.unlocked, "2am"])] });
+      // the broth: a theme, and a variety in /noodles, for whoever finds it
+      if (name === "forbidden") unlock("forbidden");
 
       const path = COMMANDS[name]?.path?.(args);
       if (path) {
@@ -236,7 +277,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       }
       addLocal(input, name, args);
     },
-    [addLocal, navigate, react, setPrefs, unlock],
+    [addLocal, configure, navigate, unlock],
   );
 
   // A new history entry is a new block; an old one is a place to scroll back to.
@@ -283,12 +324,6 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       return () => window.clearTimeout(timer);
     }
   }, [run]);
-
-  // The undocumented model only exists in the small hours.
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour >= 1 && hour < 4) unlock("2am");
-  }, [unlock]);
 
   // Any key or tap ends a reveal; a printable key anywhere starts a prompt.
   useEffect(() => {
@@ -347,7 +382,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       id,
       model: now.model,
       effort: now.effort,
-      cooking: cook(now.effort, COMMANDS[block.name].topic, block.seed + 1, current.recent, COMMANDS[block.name].skill),
+      cooking: cook(now.effort, now.model, COMMANDS[block.name].topic, block.seed + 1, current.recent, COMMANDS[block.name].skill),
     });
   }, []);
 
@@ -361,10 +396,11 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       hrefFor,
       prefs,
       setPrefs,
+      configure,
       openPanel: (panel) => composer.current?.open(panel),
       mood,
     }),
-    [run, prefs, setPrefs, mood],
+    [run, prefs, setPrefs, configure, mood],
   );
 
   const route = fromPath(location.pathname);
@@ -408,7 +444,6 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
               last={index === session.blocks.length - 1}
               arrive={block.id !== INITIAL}
               prefs={prefs}
-              noodles={session.noodles[block.id]}
               onSettle={onSettle}
               onNoodles={onNoodles}
               onRecook={onRecook}
@@ -430,9 +465,10 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
           ref={composer}
           prefs={prefs}
           history={session.history}
-          attention={attention(session)}
           noodles={totalNoodles(session)}
+          notice={notice}
           onRun={run}
+          onConfigure={configure}
           onUnlock={unlock}
           onPreviewTheme={previewTheme}
           focus={focus}

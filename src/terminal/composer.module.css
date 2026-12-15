@@ -29,9 +29,14 @@
     padding-bottom: calc(clamp(1rem, 6vh, 4rem) + env(safe-area-inset-bottom));
   }
 
-  /* the session's jokes (attention, noodles) wait until there is a session */
-  &[data-stage="welcome"] .meter {
-    display: none;
+}
+
+/* what's under the prompt on the welcome steps back while something is being typed */
+.below {
+  transition: opacity 0.3s var(--ease);
+
+  .composer[data-typing] & {
+    opacity: 0.3;
   }
 }
 
@@ -453,11 +458,10 @@
   .pillBowl[data-heat="instant"] .wisps > span:not(:first-child) { display: none; }
   .pillBowl[data-heat="instant"] .wisps > span { animation-duration: 5.5s; }
   .pillBowl[data-heat="aldente"] .wisps > span:nth-child(3) { display: none; }
-  .pillBowl[data-heat="spicy"] .wisps > span { animation-duration: 2.4s; }
-  .pillBowl[data-heat="forbidden"] .wisps > span {
-    animation-duration: 2s;
-    color: var(--accent);
-  }
+  /* slow-cooked: all three, slower, rising further */
+  .pillBowl[data-heat="slow"] .wisps > span { animation-duration: 4.4s; }
+  /* Unhinged's bowl can't keep its steam to itself */
+  .composer[data-voice="unhinged"] .pillBowl .wisps > span { animation-duration: 2.2s; color: var(--terra); }
 
   .pillBowl {
     animation: serve 0.7s var(--ease) both;
@@ -531,20 +535,89 @@
   }
 }
 
+/* the personality on its control: a new one arrives with its own small reaction */
+.pillVoice {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pillVoice {
+    animation: fade 0.5s var(--ease) both;
+  }
+  .pillVoice[data-voice="architect"] {
+    /* squared up: it lands level */
+    animation: level 0.45s var(--ease) both;
+  }
+  .pillVoice[data-voice="unhinged"] {
+    animation: lurch 0.6s var(--ease) both;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes level {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes lurch {
+  0% { transform: rotate(-4deg) translateY(-2px); opacity: 0; }
+  40% { transform: rotate(3deg); opacity: 1; }
+  70% { transform: rotate(-1.5deg); }
+  100% { transform: none; }
+}
+
+/* a preference, said once by the controls, then let go */
+.notice {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: notice 3.6s var(--ease) both;
+
+  &[data-kind="effort"] {
+    color: var(--tint);
+  }
+}
+
+@keyframes notice {
+  0% { opacity: 0; transform: translateX(-0.5ch); }
+  10% { opacity: 1; transform: none; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
+}
+
 .meters {
-  display: inline-flex;
-  gap: 2ch;
-  margin-left: auto;
+  display: flex;
+  flex: 1 1 0;
+  justify-content: flex-end;
+  min-width: 0;
+  overflow: hidden;
   color: var(--fg-3);
+
+  & .notice {
+    margin-right: auto;
+  }
+}
+
+.meter {
   opacity: 0.85;
 }
 
 .meterLabel {
   color: var(--fg-3);
-}
-
-.meterFull {
-  color: var(--terra);
 }
 
 .pillMenu {
@@ -567,6 +640,7 @@
 
 .panel {
   position: absolute;
+  z-index: 20;
   left: 0;
   right: 0;
   bottom: calc(100% + 0.5rem);
@@ -584,28 +658,79 @@
   }
 }
 
-.panelHead {
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* under the welcome, menus open downward, over the suggestion, never over the bowl and its name */
+.composer[data-stage="welcome"] :is(.panel, .popover),
+.composer .popover[data-flip="down"] {
+  top: calc(100% + 0.4rem);
+  bottom: auto;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 45%);
+  animation-name: drop;
+}
+
+/* the menu takes the room it has, and scrolls inside it (2.6rem: its own foot) */
+.panel[style] .menu {
+  max-height: min(26rem, calc(var(--room) - 2.6rem));
+}
+
+/* …unless the screen is too short below, and there's more room above */
+.composer :is(.popover, .panel)[data-flip="up"] {
+  top: auto;
+  bottom: calc(100% + 0.5rem);
+  box-shadow: 0 -1.5rem 3rem rgb(0 0 0 / 45%);
+  animation-name: lift;
+}
+
+/* a picker: small, and hung off the control that opened it */
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.popover {
+  position: absolute;
+  z-index: 20;
+  left: -1.5ch;
+  bottom: calc(100% + 0.5rem);
+  width: min(60ch, calc(100vw - 2 * var(--pad)));
+  border: 1px solid var(--hair);
+  border-radius: 3px;
+  background: var(--bg-raise);
+  box-shadow: 0 -1.5rem 3rem rgb(0 0 0 / 45%);
+  white-space: normal;
+  animation: lift 0.18s var(--ease) both;
+
+  /* the theme's hangs off the prompt itself */
+  .dock > & {
+    left: 0;
+  }
+}
+
+.popTitle {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.15rem 2ch;
-  padding: 0.75rem 2ch 0.7rem;
+  gap: 0 1.5ch;
+  padding: 0.5rem 2ch 0.45rem;
   border-bottom: 1px solid var(--line);
-}
-
-.panelTitle {
   color: var(--fg);
-  font-weight: 500;
-}
-
-.panelNote {
-  color: var(--fg-3);
   font-size: var(--fs-s);
 }
 
-.panelBody {
-  display: flex;
+.popNote {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
 }
+
+
+
+
 
 .panelFoot {
   padding: 0.55rem 2ch;
@@ -632,9 +757,9 @@
 .option {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) 2ch;
-  align-items: center;
-  gap: 0 3ch;
-  padding: 0.5rem 2ch;
+  align-items: baseline;
+  gap: 0 1.5ch;
+  padding: 0.4rem 2ch 0.4rem 1.5ch;
   cursor: pointer;
   border-left: 2px solid transparent;
   transition: background-color 0.12s;
@@ -651,7 +776,7 @@
 }
 
 .optionBowl {
-  width: 6ch;
+  width: 5ch;
   color: var(--tint);
   font-size: var(--fs-s);
 }
@@ -673,39 +798,42 @@
   font-size: var(--fs-s);
 }
 
+.optionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.5ch;
+}
+
+/* how it sounds, what it shows: beside its name */
+.optionMore {
+  color: var(--fg-2);
+  font-size: var(--fs-xs);
+  font-style: italic;
+
+  .option[data-effort] & {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+}
+
+.optionMark {
+  width: 2ch;
+  color: var(--fg-3);
+  text-align: center;
+
+  .option[data-voice="unhinged"] & {
+    color: var(--terra);
+  }
+}
+
 .check {
   color: var(--sage);
 }
 
-/* the selected effort, drawn; the selected model, quoted */
-.preview {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.6rem;
-  width: 26ch;
-  padding: 1rem 2.5ch;
-  border-left: 1px solid var(--line);
-  color: var(--tint);
-}
 
-.kitchen {
-  font-size: var(--fs);
-  line-height: 1.2;
-}
 
-.previewQuote {
-  color: var(--fg-2);
-  font-size: var(--fs-s);
-  font-style: italic;
-}
 
-.previewText {
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-  white-space: normal;
-}
 
 /* a theme shows its own colours before it's chosen */
 .swatch {
@@ -765,7 +893,8 @@
   text-overflow: ellipsis;
 }
 
-.sugArg {
+.sugArg,
+.sugPick {
   color: var(--fg-3);
 }
 
@@ -779,12 +908,8 @@
 /* ───────── narrow and touch ───────── */
 
 @media (max-width: 54rem) {
-  .meters {
+  .meter {
     display: none;
-  }
-
-  .pillMenu {
-    margin-left: auto;
   }
 }
 
@@ -807,9 +932,28 @@
     column-gap: 1.5ch;
   }
 
-  .sendLabel,
-  .preview {
+  .sendLabel {
     display: none;
+  }
+
+  /* a phone: the keycap says it; the word would push the controls onto two lines */
+  .pillMenu .meterLabel {
+    display: none;
+  }
+
+  /* a phone: pickers span the row of controls instead of hanging off one */
+  .status {
+    position: relative;
+  }
+
+  .anchor {
+    position: static;
+  }
+
+  .popover {
+    left: 0;
+    right: 0;
+    width: auto;
   }
 
   .suggestion {

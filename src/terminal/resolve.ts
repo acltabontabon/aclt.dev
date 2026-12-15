@@ -4,6 +4,7 @@ import { parseModel } from "./flavor/models";
 import { parseTheme } from "./flavor/runtime";
 import { distance } from "./lib/seed";
 import { SKILLS } from "@/skills/catalog";
+import { clarify } from "./clarify";
 import { COMMANDS, findCommand, KNOWN_WORDS, SECRETS } from "./registry";
 
 /**
@@ -173,6 +174,8 @@ function shell(text: string): Resolved | undefined {
   }
   // a bare command word, with or without its argument: "contraband", "contraband habi", "help"
   const def = findCommand(head);
+  // …but a plain word that is only an alias ("salary") could mean several things: ask instead
+  if (def && def.name !== head && clarify(text)) return undefined;
   // the text has been normalised by now, which would mangle a raw argument
   if (def?.raw && rest.length > 0) return undefined;
   if (def && (rest.length === 0 || (def.args && rest.length <= 3 && !STOP.has(rest[0])))) {
@@ -199,6 +202,8 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
     return { name: "greeting", args: [] };
   }
   if (/^(thanks|thank you|thx|ty|salamat|cheers)\b/.test(text)) return { name: "thanks", args: [] };
+  // the personalities have plenty of jokes; this is the one thing they'll happily make up on request
+  if (/\b(tell me a joke|a joke|make me laugh|say something funny|be funny)\b/.test(text)) return { name: "joke", args: [] };
   if (/\b2\s?am\b/.test(text)) return { name: "2am", args: [] };
 
   // Things on the site, named outright.
@@ -217,6 +222,10 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
       if (intent.pattern.test(text)) return { name: skill.command, args: intent.args?.(text) ?? [] };
     }
   }
+
+  // Words that could mean more than one thing here: ask, don't guess.
+  const unclear = clarify(text);
+  if (unclear) return { name: "clarify", args: [unclear.id] };
 
   // "How does it work?" after looking at a project.
   if (context.entity && refersBack) {

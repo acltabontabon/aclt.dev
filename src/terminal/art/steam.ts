@@ -1,4 +1,4 @@
-import type { EffortId } from "../types";
+import type { EffortId, ModelId } from "../types";
 
 /**
  * The steam off the bowl on the welcome (bowl.ts): a few thin threads that
@@ -53,9 +53,20 @@ export const HEATS: Record<EffortId, Heat> = {
   instant: { rate: 20, rise: 0.9, sway: 0.75, life: 0.7 },
   aldente: { rate: 36, rise: 1, sway: 1, life: 1 },
   slow: { rate: 40, rise: 0.75, sway: 0.8, life: 1.3 },
-  spicy: { rate: 50, rise: 1.35, sway: 1.45, life: 0.9 },
-  forbidden: { rate: 54, rise: 1.05, sway: 2, life: 1.2 },
 };
+
+/** The cook's temper in the steam: the Architect's rises straight, Unhinged's can't sit still. */
+const TEMPERS: Record<ModelId, Heat> = {
+  crisgpt: { rate: 1, rise: 1, sway: 1, life: 1 },
+  architect: { rate: 0.85, rise: 1.05, sway: 0.45, life: 1 },
+  unhinged: { rate: 1.4, rise: 1.3, sway: 1.9, life: 0.9 },
+};
+
+export function heatFor(effort: EffortId, model: ModelId): Heat {
+  const base = HEATS[effort] ?? HEATS.aldente;
+  const temper = TEMPERS[model] ?? TEMPERS.crisgpt;
+  return { rate: base.rate * temper.rate, rise: base.rise * temper.rise, sway: base.sway * temper.sway, life: base.life * temper.life };
+}
 
 /**
  * Where along the source the steam comes from (a share of its spread) and

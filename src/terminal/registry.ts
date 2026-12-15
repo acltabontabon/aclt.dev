@@ -15,14 +15,14 @@ import { ContrabandView } from "./contraband/Catalogue";
 import { INTRO as CONTRABAND_INTRO } from "./contraband/words";
 import { HowView } from "./views/How";
 import {
+  ClarifyView,
   FallbackView,
   GreetingView,
   HelpView,
+  JokeView,
   LsView,
   MetaView,
   NotFoundView,
-  OptionsView,
-  SetView,
   ThanksView,
   TopicView,
 } from "./views/System";
@@ -31,6 +31,9 @@ import {
  * The command registry: every command the terminal understands, in one
  * place. Adding one is a matter of adding an entry here (and a row in HELP in
  * views/System.tsx if visitors should be told about it).
+ *
+ * A command with `pref` only changes a preference (/model, /effort, /theme):
+ * it never makes a block, so it has no view.
  *
  * A command with a `path` owns a URL. That URL is prerendered at build time
  * with the command already run, and running the command in the browser
@@ -98,9 +101,6 @@ function skillView(skill: Skill, name: string, mode?: string): ComponentType<Vie
   return View;
 }
 
-/** The tools offered before anything is typed; the rest are a few letters away, and in /coping. */
-const MENU_SKILLS = new Set(["escape", "focus", "json", "greet"]);
-
 const skillCommands: CommandDef[] = SKILLS.flatMap((skill): CommandDef[] => {
   const pages = (skill.shortcuts ?? []).filter((s) => s.seo);
   const own: CommandDef = {
@@ -112,7 +112,6 @@ const skillCommands: CommandDef[] = SKILLS.flatMap((skill): CommandDef[] => {
     args: skill.args,
     topic: "general",
     raw: skill.raw,
-    menu: MENU_SKILLS.has(skill.command),
     wide: skill.wide,
     plain: skill.plain,
     skill: { id: skill.id, cooking: skill.cooking },
@@ -171,7 +170,6 @@ const list: CommandDef[] = [
     name: "home",
     summary: "Back to the beginning",
     group: "session",
-    menu: true,
     topic: "general",
     path: () => "/",
     seo: () => ({ path: "/" }),
@@ -181,7 +179,6 @@ const list: CommandDef[] = [
     name: "contraband",
     summary: "Free software, no questions asked",
     group: "explore",
-    menu: true,
     wide: true,
     // an exhibition of its own: no cooking line, and the prompt waits at the end of the page instead of over the pieces
     plain: true,
@@ -211,7 +208,6 @@ const list: CommandDef[] = [
     aliases: ["bio", "me"],
     summary: "The human responsible for all this",
     group: "explore",
-    menu: true,
     topic: "personal",
     path: () => "/about",
     seo: () => ({
@@ -236,53 +232,39 @@ const list: CommandDef[] = [
   {
     name: "model",
     aliases: ["models"],
-    summary: "Change CrisGPT's personality",
+    summary: "Who answers: CrisGPT, Architect or Unhinged",
     group: "runtime",
-    argHint: "[name]",
+    pref: "model",
     topic: "system",
-    args: (prefs) =>
-      MODELS.filter((m) => !m.hidden || prefs.unlocked.includes(m.id)).map((m) => ({
-        value: m.id,
-        label: m.label,
-        hint: m.tagline,
-      })),
-    View: OptionsView,
+    args: () => MODELS.map((m) => ({ value: m.id, label: m.label, hint: m.tagline })),
   },
   {
     name: "effort",
     aliases: ["noodle", "reasoning"],
-    summary: "Change noodle effort",
+    summary: "How much detail: Instant, Al dente or Slow-cooked",
     group: "runtime",
-    argHint: "[level]",
+    pref: "effort",
     topic: "system",
-    args: (prefs) =>
-      EFFORTS.filter((e) => !e.hidden || prefs.unlocked.includes(e.id)).map((e) => ({
-        value: e.id,
-        label: e.label,
-        hint: e.descriptions[0],
-      })),
-    View: OptionsView,
+    args: () => EFFORTS.map((e) => ({ value: e.id, label: e.label, hint: e.note })),
   },
   {
     name: "theme",
     aliases: ["themes"],
-    summary: "Change the terminal theme",
+    summary: "How the terminal looks",
     group: "runtime",
-    argHint: "[name]",
+    pref: "theme",
     topic: "system",
     args: (prefs) =>
-      THEMES.filter((t) => !t.hidden || prefs.unlocked.includes(t.id)).map((t) => ({
+      THEMES.filter((t) => !t.hidden || prefs.unlocked.includes("forbidden")).map((t) => ({
         value: t.id,
         label: t.label,
         hint: t.note,
       })),
-    View: OptionsView,
   },
   {
     name: "coping",
     summary: "Every tool, for problems you didn't sign up for",
     group: "coping",
-    menu: true,
     topic: "general",
     path: () => "/coping",
     seo: () => ({
@@ -299,7 +281,6 @@ const list: CommandDef[] = [
     aliases: ["?", "commands", "man"],
     summary: "How this works",
     group: "session",
-    menu: true,
     topic: "system",
     View: HelpView,
   },
@@ -308,9 +289,7 @@ const list: CommandDef[] = [
     aliases: ["cls", "reset"],
     summary: "Clear the session",
     group: "session",
-    menu: true,
     topic: "system",
-    View: FallbackView,
   },
 
   // Reached by asking, not by name.
@@ -335,7 +314,8 @@ const list: CommandDef[] = [
     seo: () => ({ title: "Page not found", description: "Nothing here.", path: "/404", noindex: true }),
     View: NotFoundView,
   },
-  { name: "set", summary: "", group: "hidden", topic: "system", View: SetView },
+  { name: "clarify", summary: "", group: "hidden", topic: "general", View: ClarifyView },
+  { name: "joke", summary: "", group: "hidden", topic: "general", View: JokeView },
   { name: "ls", aliases: ["dir", "ll", "tree"], summary: "", group: "hidden", topic: "system", View: LsView },
   { name: "whoami", aliases: ["id"], summary: "", group: "hidden", topic: "personal", View: WhoamiView },
   {
@@ -377,23 +357,6 @@ export const VISIBLE = list
 export const SHORTCUT_DEFS = list.filter((def) => def.group === "shortcut");
 /** The findable hidden ones, the same way: `/noo` offers `/noodles`. */
 export const FINDABLE_DEFS = list.filter((def) => def.name in FINDABLE);
-/** The short list offered before anything is typed, in this order. */
-const MENU_ORDER = [
-  "contraband",
-  "about",
-  "coping",
-  "escape",
-  "focus",
-  "json",
-  "greet",
-  "help",
-  "home",
-  "clear",
-];
-export const MENU = MENU_ORDER.map((name) => list.find((def) => def.name === name)).filter(
-  (def): def is CommandDef => Boolean(def?.menu),
-);
-
 /** Every name and alias a visitor could have meant, for "did you mean". */
 export const KNOWN_WORDS = [...byAlias.entries()]
   .filter(

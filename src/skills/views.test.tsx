@@ -23,7 +23,7 @@ window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListene
 
 function wrap(View: ComponentType<SkillViewProps>, command: string, args: string[], depth: number) {
   const api = { run: () => {}, hrefFor: () => undefined, prefs: {}, setPrefs: () => {}, openPanel: () => {}, mood: "idle" };
-  const ctx = { block: { id: "b", input: "", name: command, args, model: "m", effort: "e", seed: 7, fresh: false }, depth, model: {}, effort: { id: "x" }, first: true };
+  const ctx = { block: { id: "b", input: "", name: command, args, model: "m", effort: "e", seed: 7, fresh: false }, depth, model: depth === 2 ? { id: "unhinged", commentary: true } : {}, effort: { id: "x" }, first: true };
   return createElement(TerminalContext.Provider, { value: api as never }, createElement(BlockContext.Provider, { value: ctx as never }, createElement(View, { command, args })));
 }
 
@@ -79,7 +79,7 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
 
 it("skill views prerender and hydrate without errors or mismatches", async () => {
   for (const [View, command, args] of cases) {
-    for (const depth of [0, 3]) {
+    for (const depth of [0, 2]) {
       const html = renderToString(wrap(View, command, args, depth));
       expect(html.length).toBeGreaterThan(100);
       const div = document.createElement("div");
@@ -94,7 +94,7 @@ it("skill views prerender and hydrate without errors or mismatches", async () =>
       });
       console.error = orig;
       expect(errors.filter((e) => /hydrat|did not match|Warning/i.test(e)), `${command} ${args.join(" ")}`).toEqual([]);
-      if (process.env.SMOKE_PRINT && depth === 3) console.log(`\n===== /${command} ${args.join(" ")}\n` + div.textContent?.replace(/\s{2,}/g, " ").slice(0, 2500));
+      if (process.env.SMOKE_PRINT && depth === 2) console.log(`\n===== /${command} ${args.join(" ")}\n` + div.textContent?.replace(/\s{2,}/g, " ").slice(0, 2500));
       await act(async () => root.unmount());
       div.remove();
     }

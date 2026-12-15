@@ -1,7 +1,7 @@
 import { startTransition, useCallback, useEffect, useState } from "react";
 import { write } from "@/skills/lib/storage";
-import { DEFAULT_EFFORT, EFFORTS } from "./flavor/efforts";
-import { DEFAULT_MODEL, MODELS } from "./flavor/models";
+import { DEFAULT_EFFORT, migrateEffort } from "./flavor/efforts";
+import { DEFAULT_MODEL, migrateModel } from "./flavor/models";
 import { DEFAULT_THEME, THEMES } from "./flavor/runtime";
 import type { Prefs } from "./types";
 
@@ -16,15 +16,33 @@ export const DEFAULT_PREFS: Prefs = {
   unlocked: [],
 };
 
+/** Secrets that once meant something and no longer do. */
+const RETIRED = new Set(["2am", "broth"]);
+
+/**
+ * Whatever an earlier visit stored, as today's preferences: retired
+ * personalities and efforts land on their nearest neighbour, anything
+ * unrecognisable on the default. Pure, so it can be tested.
+ */
+export function cleanPrefs(saved: unknown): Prefs {
+  const raw = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
+  const unlocked = Array.isArray(raw.unlocked) ? raw.unlocked.filter((x): x is string => typeof x === "string") : [];
+  return {
+    theme: THEMES.some((t) => t.id === raw.theme) ? (raw.theme as Prefs["theme"]) : DEFAULT_PREFS.theme,
+    model: migrateModel(raw.model) ?? DEFAULT_PREFS.model,
+    effort: migrateEffort(raw.effort) ?? DEFAULT_PREFS.effort,
+    // the broth used to be two secrets (an effort and a theme); it's one now
+    unlocked: [...new Set(unlocked.map((x) => (x === "broth" ? "forbidden" : x)).filter((x) => !RETIRED.has(x)))],
+  };
+}
+
 function read(): Prefs {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Prefs>;
-    return {
-      theme: THEMES.some((t) => t.id === saved.theme) ? saved.theme! : DEFAULT_PREFS.theme,
-      model: MODELS.some((m) => m.id === saved.model) ? saved.model! : DEFAULT_PREFS.model,
-      effort: EFFORTS.some((e) => e.id === saved.effort) ? saved.effort! : DEFAULT_PREFS.effort,
-      unlocked: Array.isArray(saved.unlocked) ? saved.unlocked.filter((x) => typeof x === "string") : [],
-    };
+    const stored = localStorage.getItem(KEY);
+    const prefs = cleanPrefs(JSON.parse(stored ?? "{}"));
+    // write the cleaned shape back, so a retired id doesn't outlive this visit
+    if (stored !== null && stored !== JSON.stringify(prefs)) write(KEY, prefs);
+    return prefs;
   } catch {
     return DEFAULT_PREFS;
   }
@@ -38,7 +56,8 @@ function applyTheme(prefs: Prefs) {
 }
 
 /**
- * Theme, model and effort, remembered locally. The server (and the first
+ * Theme, personality and effort, remembered locally. Changing one is a
+ * preference, never a command: nothing here touches the transcript. The server (and the first
  * client render) always use the defaults so hydration matches; the saved
  * values arrive in an effect.
  */

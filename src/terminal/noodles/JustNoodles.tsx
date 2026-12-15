@@ -4,13 +4,12 @@ import { isRecord, read, write } from "../../skills/lib/storage";
 import { prefersReducedMotion } from "../art/motion";
 import { useBlock, useTerminal } from "../context";
 import { P } from "../present";
-import type { EffortId } from "../types";
 import { createAir, draw, layout, palette, project, unproject, type Hand, type View } from "./draw";
 import { createRemarks, type Moment } from "./remarks";
 import { add, createBowl, grab, heart, moveHold, refill, release, ripple, step, type Event } from "./sim";
 import { startSound, type Sound } from "./sound";
 import { takeSound, unlockSound } from "./unlock";
-import { variety, VARIETIES, type Kind } from "./varieties";
+import { variety, VARIETIES, type Kind, type VarietyId } from "./varieties";
 import n from "./noodles.module.css";
 import s from "../terminal.module.css";
 
@@ -29,7 +28,7 @@ interface Kept {
   visits: number;
   muted: boolean;
   volume: number;
-  variety: EffortId | null;
+  variety: VarietyId | null;
   heard: string[];
 }
 
@@ -41,7 +40,7 @@ function clean(raw: unknown): Kept | undefined {
     visits: typeof raw.visits === "number" && raw.visits >= 0 ? Math.floor(raw.visits) : 0,
     muted: raw.muted === true,
     volume: typeof raw.volume === "number" && raw.volume >= 0 && raw.volume <= 1 ? raw.volume : FRESH.volume,
-    variety: VARIETIES.some((v) => v.id === raw.variety) ? (raw.variety as EffortId) : null,
+    variety: VARIETIES.some((v) => v.id === raw.variety) ? (raw.variety as VarietyId) : null,
     heard: Array.isArray(raw.heard) ? raw.heard.filter((x): x is string => typeof x === "string").slice(-160) : [],
   };
 }
@@ -56,11 +55,11 @@ const TOPPINGS: [Kind, string][] = [
 ];
 const WORDS = ["∞", "?", "zZ", "act.", "♡", "ok", "~", ":)", "hm"];
 
-function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; start: EffortId; open: boolean }) {
+function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; start: VarietyId; open: boolean }) {
   const calm = useMemo(prefersReducedMotion, []);
   const kept = useMemo(() => read(KEY, FRESH, clean), []);
   const remarks = useMemo(() => createRemarks(kept.heard), [kept]);
-  const [kind, setKind] = useState<EffortId>(() => {
+  const [kind, setKind] = useState<VarietyId>(() => {
     const first = kept.variety ?? start;
     return first === "forbidden" && !open ? "aldente" : first;
   });
@@ -219,7 +218,7 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
     for (const [run, w] of options) if ((roll -= w) <= 0 && w > 0) return run();
   };
 
-  const changeTo = (next: EffortId) => {
+  const changeTo = (next: VarietyId) => {
     const b = bowl.current;
     blend.current = { from: variety(live.current.kind), since: b.time };
     setKind(next);
@@ -546,7 +545,7 @@ const REMNANT = ["  )  (  ) ", " .______. ", " \\ ≋≋≋≋ / ", "  `----'  "
 
 /** What /noodles leaves in the transcript: the bowl while you're at it, a note after. */
 export default function JustNoodles() {
-  const { effort } = useBlock();
+  const { effort, model } = useBlock();
   const { prefs } = useTerminal();
   const [open, setOpen] = useState(true);
   const [visit, setVisit] = useState<{ minutes: number; parting: string } | null>(null);
@@ -563,7 +562,9 @@ export default function JustNoodles() {
     [since],
   );
 
-  const forbiddenOpen = prefs.unlocked.includes("forbidden") || prefs.unlocked.includes("broth");
+  const forbiddenOpen = prefs.unlocked.includes("forbidden");
+  // the bowl is served in the block's effort; Unhinged doesn't do mild
+  const start: VarietyId = model.id === "unhinged" ? "spicy" : effort.id;
   return (
     <>
       <div className={n.remnant}>
@@ -596,7 +597,7 @@ export default function JustNoodles() {
           )}
         </div>
       </div>
-      {open && mounted && createPortal(<Bowl onLeave={leave} start={effort.id} open={forbiddenOpen} />, document.body)}
+      {open && mounted && createPortal(<Bowl onLeave={leave} start={start} open={forbiddenOpen} />, document.body)}
     </>
   );
 }

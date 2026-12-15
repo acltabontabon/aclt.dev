@@ -6,26 +6,26 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
-import { Art, Bowl } from "./art/Art";
-import { KITCHEN } from "./art/kitchen";
-import { prefersReducedMotion, useFrames } from "./art/motion";
+import { prefersReducedMotion } from "./art/motion";
 import { complete, ghostOf, type Suggestion } from "./complete";
 import { EFFORTS, effortOf } from "./flavor/efforts";
 import { MODELS, modelOf } from "./flavor/models";
-import { IDLE_PLACEHOLDER, PLACEHOLDERS, THEMES } from "./flavor/runtime";
+import { THEMES } from "./flavor/runtime";
 import { findCommand } from "./registry";
 import { shortClock, spokenLeft } from "@/skills/focus/engine";
 import type { FocusClock } from "@/skills/focus/clock";
-import type { EffortId, Prefs } from "./types";
+import type { Notice } from "./Terminal";
+import type { PrefKind, Prefs } from "./types";
 import s from "./composer.module.css";
 
-type Panel = "effort" | "model" | "theme" | null;
+type Panel = PrefKind | null;
 
 export interface ComposerHandle {
   focus: () => void;
@@ -35,9 +35,13 @@ export interface ComposerHandle {
 interface ComposerProps {
   prefs: Prefs;
   history: string[];
-  attention: number;
+  /** Words read this session. Shown once there is a session, never on the welcome. */
   noodles: number;
+  /** The last preference change, said quietly by the prompt. */
+  notice: Notice | null;
   onRun: (input: string) => void;
+  /** A preference, chosen in a picker: never a command, never a block. */
+  onConfigure: (kind: PrefKind, value: string) => void;
   onUnlock: (secret: string) => void;
   /** Lets the theme picker preview a theme without committing to it. */
   onPreviewTheme: (theme: string | null) => void;
@@ -53,7 +57,8 @@ interface ComposerProps {
   settled?: boolean;
 }
 
-const WELCOME_PLACEHOLDER = "What are we cooking today?";
+/** A long silence at the prompt, in ms, before the placeholder drifts off. */
+const IDLE_AFTER = 120_000;
 // layout effects only mean something in the browser
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -64,49 +69,43 @@ interface Option {
   id: string;
   label: string;
   note: string;
-  hidden?: boolean;
+  /** A second line: how a personality sounds, what an effort shows. */
+  more?: string;
 }
 
-function optionsFor(panel: Exclude<Panel, null>, prefs: Prefs): Option[] {
-  const seen = (id: string) => prefs.unlocked.includes(id);
-  if (panel === "effort") {
-    return EFFORTS.filter((e) => !e.hidden || seen(e.id)).map((e) => ({ id: e.id, label: e.label, note: e.descriptions[0], hidden: e.hidden }));
-  }
-  if (panel === "model") {
-    return MODELS.filter((m) => !m.hidden || seen(m.id)).map((m) => ({ id: m.id, label: m.label, note: m.tagline, hidden: m.hidden }));
-  }
-  return THEMES.filter((t) => !t.hidden || seen(t.id)).map((t) => ({ id: t.id, label: t.label, note: t.note, hidden: t.hidden }));
+function optionsFor(panel: PrefKind, prefs: Prefs): Option[] {
+  if (panel === "effort") return EFFORTS.map((e) => ({ id: e.id, label: e.label, note: e.note, more: `shows ${e.shows}` }));
+  if (panel === "model") return MODELS.map((m) => ({ id: m.id, label: m.label, note: m.tagline, more: `“${m.sample}”` }));
+  return THEMES.filter((t) => !t.hidden || prefs.unlocked.includes("forbidden")).map((t) => ({ id: t.id, label: t.label, note: t.note }));
 }
 
-const PANEL_TITLE = { effort: "Noodle effort", model: "Model", theme: "Theme" };
-const PANEL_NOTE = {
-  effort: "How long CrisGPT cooks. More effort shows more of what's there, never anything new.",
-  model: "Who answers. A voice and an order, never different facts.",
+const PANEL_TITLE: Record<PrefKind, string> = { effort: "Noodle effort", model: "Personality", theme: "Theme" };
+/** One line under the title, only where the choice needs explaining. */
+const PANEL_NOTE: Record<PrefKind, string> = {
+  effort: "How much is shown. Never different facts.",
+  model: "Who answers. Same facts, different voice.",
   theme: "How the terminal looks.",
 };
 
-/** The selected effort, drawn: the steam moves while you look at it. */
-function KitchenPreview({ effort }: { effort: EffortId }) {
-  const frames = KITCHEN[effort];
-  const frame = useFrames(frames.length, 520, true);
-  return <Art className={s.kitchen} lines={frames[frame] ?? frames[0]} />;
-}
-const PANEL_VERB = { effort: "cook", model: "switch", theme: "apply" };
-
-/** The model, effort and theme pickers: one listbox, three subjects. */
+/**
+ * The personality, effort and theme pickers: one small listbox, anchored to
+ * what opened it. Choosing is a preference, so it closes, keeps everything
+ * else where it was, and hands focus back.
+ */
 function Selector({
   panel,
   prefs,
   onChoose,
   onClose,
-  onUnlock,
+  onOvershoot,
   onPreviewTheme,
 }: {
-  panel: Exclude<Panel, null>;
+  panel: PrefKind;
   prefs: Prefs;
   onChoose: (id: string) => void;
   onClose: () => void;
-  onUnlock: (secret: string) => void;
+  /** Pressing on past the last effort. Something answers, eventually. */
+  onOvershoot: () => void;
   onPreviewTheme: (theme: string | null) => void;
 }) {
   const options = optionsFor(panel, prefs);
@@ -114,6 +113,19 @@ function Selector({
   const [active, setActive] = useState(() => Math.max(0, options.findIndex((o) => o.id === current)));
   const overshoot = useRef(0);
   const list = useRef<HTMLUListElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // it opens where the composer says (down under the welcome, up from the dock), unless that side is too short
+  const [flip, setFlip] = useState<"up" | "down">();
+  useClientLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const anchor = el.parentElement!.getBoundingClientRect();
+    const below = window.innerHeight - anchor.bottom;
+    const above = anchor.top;
+    if (rect.bottom > window.innerHeight && above > below) setFlip("up");
+    else if (rect.top < 0 && below > above) setFlip("down");
+  }, []);
 
   useEffect(() => {
     list.current?.focus({ preventScroll: true });
@@ -128,16 +140,10 @@ function Selector({
   useEffect(() => () => onPreviewTheme(null), [onPreviewTheme]);
 
   const move = (delta: number) => {
-    setActive((index) => {
-      const next = index + delta;
-      if (next >= options.length) {
-        // Keep pressing down past the hottest setting and something answers.
-        if (panel === "effort" && !prefs.unlocked.includes("forbidden") && ++overshoot.current >= 3) onUnlock("forbidden");
-        return options.length - 1;
-      }
-      overshoot.current = 0;
-      return Math.max(0, next);
-    });
+    const next = active + delta;
+    if (next >= options.length && panel === "effort" && !prefs.unlocked.includes("forbidden") && ++overshoot.current >= 3) onOvershoot();
+    if (next < options.length) overshoot.current = 0;
+    setActive(Math.max(0, Math.min(options.length - 1, next)));
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -152,24 +158,22 @@ function Selector({
   };
 
   return (
-    <div className={s.panel} data-panel={panel}>
-      <div className={s.panelHead}>
-        <span id="selector-title" className={s.panelTitle}>
-          {PANEL_TITLE[panel]}
-        </span>
-        <span className={s.panelNote}>{PANEL_NOTE[panel]}</span>
-      </div>
-      <div className={s.panelBody}>
+    <div ref={box} className={s.popover} data-panel={panel} data-flip={flip}>
+      <p className={s.popTitle}>
+        <span id={`${panel}-title`}>{PANEL_TITLE[panel]}</span>
+        <span className={s.popNote}>{PANEL_NOTE[panel]}</span>
+      </p>
       <ul
         ref={list}
         className={s.options}
         role="listbox"
         tabIndex={0}
-        aria-labelledby="selector-title"
+        aria-labelledby={`${panel}-title`}
         aria-activedescendant={`opt-${options[active]?.id}`}
         onKeyDown={onKeyDown}
         onBlur={(event) => {
-          if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) onClose();
+          // a click on the control that opened it toggles it; anywhere else closes it
+          if (!event.currentTarget.closest("[data-anchor]")?.contains(event.relatedTarget as Node | null)) onClose();
         }}
       >
         {options.map((option, index) => {
@@ -183,14 +187,28 @@ function Selector({
               className={s.option}
               data-active={index === active || undefined}
               data-effort={effort?.id}
+              data-voice={panel === "model" ? option.id : undefined}
               data-theme-swatch={panel === "theme" ? option.id : undefined}
               onPointerMove={() => setActive(index)}
+              onPointerDown={(event) => event.preventDefault()}
               onClick={() => onChoose(option.id)}
             >
-              {effort && <Bowl className={s.optionBowl} steam={effort.steam} bowl={effort.bowl} active={index === active} />}
+              {effort && (
+                <span className={s.optionBowl} aria-hidden="true">
+                  {effort.bowl.trim()}
+                </span>
+              )}
               {panel === "theme" && <span className={s.swatch} aria-hidden="true" />}
+              {panel === "model" && (
+                <span className={s.optionMark} aria-hidden="true">
+                  {modelOf(option.id as Prefs["model"]).mark}
+                </span>
+              )}
               <span className={s.optionText}>
-                <span className={s.optionLabel}>{option.label}</span>
+                <span className={s.optionHead}>
+                  <span className={s.optionLabel}>{option.label}</span>
+                  {option.more && <span className={s.optionMore}>{option.more}</span>}
+                </span>
                 <span className={s.optionNote}>{option.note}</span>
               </span>
               <span className={s.check} aria-hidden="true">
@@ -200,23 +218,6 @@ function Selector({
           );
         })}
       </ul>
-      {panel === "effort" && options[active] && (
-        <div className={s.preview} data-effort={options[active].id} aria-hidden="true">
-          <KitchenPreview effort={options[active].id as EffortId} />
-          <p className={s.previewText}>{effortOf(options[active].id as EffortId).descriptions[1] ?? ""}</p>
-        </div>
-      )}
-      {panel === "model" && options[active] && (
-        <div className={s.preview} aria-hidden="true">
-          <p className={s.previewQuote}>“{modelOf(options[active].id as Prefs["model"]).asides.general[0] ?? options[active].note}”</p>
-          <p className={s.previewText}>a typical aside</p>
-        </div>
-      )}
-      </div>
-      <p className={s.panelFoot}>
-        <span className={s.keysOnly}>↑↓ to select · Enter to {PANEL_VERB[panel]} · Esc to cancel</span>
-        <span className={s.touchOnly}>Tap to {PANEL_VERB[panel]}</span>
-      </p>
     </div>
   );
 }
@@ -285,7 +286,7 @@ function Typed({ value, head, known, caret, ghost }: { value: string; head: stri
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { prefs, history, attention, noodles, onRun, onUnlock, onPreviewTheme, focus, stage, below, workshopId, settled = false },
+  { prefs, history, noodles, notice, onRun, onConfigure, onUnlock, onPreviewTheme, focus, stage, below, workshopId, settled = false },
   ref,
 ) {
   // collapsed until the visitor asks for the prompt; a new workshop collapses it again
@@ -301,12 +302,17 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   const [cursor, setCursor] = useState<number | null>(null); // position in history, null = not browsing
   // where the drawn cursor sits; null while the input doesn't have focus
   const [caret, setCaret] = useState<number | null>(null);
-  const [placeholder, setPlaceholder] = useState(PLACEHOLDERS[0]);
+  const [idle, setIdle] = useState(false);
+  // what to hand focus back to when a picker closes: the control that opened it, or the prompt
+  const opener = useRef<HTMLElement | null>(null);
   const draft = useRef("");
   const beforeMenu = useRef("");
   const input = useRef<HTMLInputElement>(null);
   const mirror = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLUListElement>(null);
+  const palette = useRef<HTMLDivElement>(null);
+  // Under the welcome the menu opens downward, as long as the screen has room for it there.
+  const [room, setRoom] = useState<{ px: number; flip?: "up" } | null>(null);
 
   const completion = useMemo(() => complete(value, prefs), [value, prefs]);
   const menuOpen = !panel && !dismissed && value.startsWith("/") && completion.items.length > 0;
@@ -316,15 +322,13 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     setActive(completion.initial);
   }, [completion]);
 
-  // One placeholder per visit, chosen after the page is live; a long silence gets its own.
+  // The placeholder is the personality's; a long silence gets its own line.
   useEffect(() => {
-    const chosen = PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)];
-    setPlaceholder(chosen);
     let timer = 0;
     const restart = () => {
       window.clearTimeout(timer);
-      setPlaceholder((current) => (current === IDLE_PLACEHOLDER ? chosen : current));
-      timer = window.setTimeout(() => setPlaceholder(IDLE_PLACEHOLDER), 120_000);
+      setIdle(false);
+      timer = window.setTimeout(() => setIdle(true), IDLE_AFTER);
     };
     restart();
     window.addEventListener("keydown", restart);
@@ -358,6 +362,30 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     launcher.current?.focus({ preventScroll: true });
   };
 
+  /** A picker closes and hands focus back to what opened it; the draft and the page stay as they were. */
+  const closePanel = () => {
+    setPanel(null);
+    const back = opener.current;
+    opener.current = null;
+    if (back?.isConnected) back.focus({ preventScroll: true });
+    else if (finePointer()) input.current?.focus({ preventScroll: true });
+  };
+  const togglePanel = (which: PrefKind, from: HTMLElement) => {
+    if (panel === which) return closePanel();
+    opener.current = from;
+    setDismissed(true);
+    setPanel(which);
+  };
+
+  // The last preference change, said for a moment by the controls, then gone.
+  const [shown, setShown] = useState<Notice | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    setShown(notice);
+    const timer = window.setTimeout(() => setShown(null), 3600);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
   useImperativeHandle(ref, () => ({
     focus: showPrompt,
     open: (which) => {
@@ -370,10 +398,20 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
         // the menu is a list of buttons: no need to summon a keyboard on touch
         if (finePointer()) input.current?.focus({ preventScroll: true });
       } else {
+        // asked for by name (/model): focus comes back to the prompt
+        opener.current = finePointer() ? input.current : null;
         setPanel(which);
       }
     },
   }));
+
+  useClientLayoutEffect(() => {
+    if (!menuOpen || stage !== "welcome") return setRoom(null);
+    const dock = palette.current?.parentElement?.getBoundingClientRect();
+    if (!dock) return;
+    const below = window.innerHeight - dock.bottom - 16;
+    setRoom(below >= 180 || below >= dock.top ? { px: Math.round(below) } : { px: Math.round(dock.top - 16), flip: "up" });
+  }, [menuOpen, stage]);
 
   // Keep the highlighted mirror scrolled with the real input on long lines.
   useEffect(() => {
@@ -522,10 +560,40 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   const known = head ? Boolean(findCommand(head.slice(1))) || (space === -1 && completion.items.length > 0) : false;
   const effort = effortOf(prefs.effort);
   const model = modelOf(prefs.model);
+  const words = workshopId ? "Type a command" : idle ? model.placeholder.idle : stage === "welcome" ? model.placeholder.welcome : model.placeholder.session;
   let lastGroup = "";
 
+  const selector = (which: PrefKind) =>
+    panel === which && (
+      <Selector
+        panel={which}
+        prefs={prefs}
+        onPreviewTheme={onPreviewTheme}
+        onOvershoot={() => {
+          // pressing on past Slow-cooked: there is no more effort, but there is a broth
+          onUnlock("forbidden");
+          closePanel();
+          onConfigure("theme", "broth");
+        }}
+        onClose={closePanel}
+        onChoose={(id) => {
+          closePanel();
+          onConfigure(which, id);
+        }}
+      />
+    );
+
   return (
-    <div ref={root} className={s.composer} data-effort={prefs.effort} data-stage={stage} data-tucked={tucked || undefined} data-settled={(tucked && settled) || undefined}>
+    <div
+      ref={root}
+      className={s.composer}
+      data-effort={prefs.effort}
+      data-voice={prefs.model}
+      data-stage={stage}
+      data-typing={(value && !menuOpen) || undefined}
+      data-tucked={tucked || undefined}
+      data-settled={(tucked && settled) || undefined}
+    >
       {tucked && (
         <button
           type="button"
@@ -545,27 +613,12 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
         </button>
       )}
       <div className={s.inner} id="terminal-prompt" hidden={tucked}>
-        <div className={s.dock}>
-        {panel && (
-          <Selector
-            panel={panel}
-            prefs={prefs}
-            onUnlock={onUnlock}
-            onPreviewTheme={onPreviewTheme}
-            onClose={() => {
-              setPanel(null);
-              if (finePointer()) input.current?.focus({ preventScroll: true });
-            }}
-            onChoose={(id) => {
-              setPanel(null);
-              if (finePointer()) input.current?.focus({ preventScroll: true });
-              onRun(`/${panel} ${id}`);
-            }}
-          />
-        )}
+        <div className={s.dock} data-anchor>
+        {/* the theme has no control of its own: its picker hangs off the prompt */}
+        {selector("theme")}
 
         {menuOpen && (
-          <div className={s.panel} data-panel="commands">
+          <div ref={palette} className={s.panel} data-panel="commands" data-flip={room?.flip} style={room ? ({ "--room": `${room.px}px` } as CSSProperties) : undefined}>
             <ul ref={menu} id="command-menu" className={s.menu} role="listbox" aria-label="Commands">
               {completion.items.map((item, index) => {
                 const heading = item.group && item.group !== lastGroup ? item.group : "";
@@ -586,6 +639,11 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
                     <span className={s.sugLabel}>
                       {item.label}
                       {item.arg && <span className={s.sugArg}> {item.arg}</span>}
+                      {item.picker && (
+                        <span className={s.sugPick}>
+                          {" "}▾<span className="visually-hidden"> (opens a picker)</span>
+                        </span>
+                      )}
                     </span>
                     <span className={s.sugHint}>{item.hint}</span>
                   </li>
@@ -593,7 +651,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               })}
             </ul>
             <p className={s.panelFoot}>
-              <span className={s.keysOnly}>↑↓ to select · Tab to complete · Enter to run · Esc to dismiss</span>
+              <span className={s.keysOnly}>↑↓ select · Tab complete · ↵ run · Esc close</span>
               <span className={s.touchOnly}>Tap a command to run it</span>
             </p>
           </div>
@@ -609,16 +667,15 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               {/* an empty prompt's cursor is drawn by its placeholder, so there is only ever one */}
               <Typed value={value} head={head} known={known} caret={value ? caret : null} ghost={ghost} />
               {!value && (
-                <span className={s.placeholder} data-idle={placeholder === IDLE_PLACEHOLDER || undefined}>
-                  <span className={s.fullHint}>
-                    {workshopId ? "Type a command" : stage === "welcome" && placeholder !== IDLE_PLACEHOLDER ? WELCOME_PLACEHOLDER : placeholder}
-                  </span>
-                  <span className={s.shortHint}>{stage === "welcome" ? "What’s cooking?" : "Type a command"}</span>
+                // keyed by voice: a new personality's words arrive with a short fade
+                <span key={`${model.id}-${idle}`} className={s.placeholder} data-idle={idle || undefined}>
+                  <span className={s.fullHint}>{words}</span>
+                  <span className={s.shortHint}>{workshopId ? "Type a command" : idle ? model.placeholder.idle : model.placeholder.short}</span>
                 </span>
               )}
             </div>
             <label htmlFor="prompt" className="visually-hidden">
-              Ask CrisGPT a question or type a command
+              Ask CrisGPT in plain words, or type / for commands
             </label>
             <input
               ref={input}
@@ -675,52 +732,65 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               {shortClock(focus.left, focus.countdown) && <> {shortClock(focus.left, focus.countdown)}</>}
             </button>
           )}
-          <button
-            type="button"
-            className={s.pill}
-            aria-haspopup="listbox"
-            aria-expanded={panel === "model"}
-            onClick={() => setPanel(panel === "model" ? null : "model")}
-          >
-            <span className="visually-hidden">Model: </span>
-            {model.label}
-          </button>
-          <button
-            type="button"
-            className={`${s.pill} ${s.pillEffort}`}
-            aria-haspopup="listbox"
-            aria-expanded={panel === "effort"}
-            onClick={() => setPanel(panel === "effort" ? null : "effort")}
-          >
-            <span className="visually-hidden">Noodle effort: </span>
-            {/* keyed by effort: a new one bobs once and lets off a puff */}
-            <span key={effort.id} className={s.pillBowl} data-heat={effort.id} aria-hidden="true">
-              {effort.bowl.trim()}
-              <span className={s.wisps}>
-                <span>~</span>
-                <span>~</span>
-                <span>~</span>
+          <span className={s.anchor} data-anchor>
+            <button
+              type="button"
+              className={`${s.pill} ${s.pillModel}`}
+              aria-haspopup="listbox"
+              aria-expanded={panel === "model"}
+              onClick={(event) => togglePanel("model", event.currentTarget)}
+            >
+              <span className="visually-hidden">Personality: </span>
+              {/* keyed by personality: a new one arrives with its own small reaction */}
+              <span key={model.id} className={s.pillVoice} data-voice={model.id}>
+                {model.label}
               </span>
-            </span>{" "}
-            {effort.label}
-          </button>
-          <span className={s.meters} role="group" aria-label={`Fictional metrics: attention span ${attention}%, ${noodles} noodles consumed`}>
-            {/* a focus session has the stage: the jokes step aside */}
-            {!focus?.state && (
-              <>
-                <span className={s.meter} title="Attention span: how full this session's context window is. Fictional.">
-                  attention {attention}%{attention >= 100 && <span className={s.meterFull}> · go outside</span>}
+            </button>
+            {selector("model")}
+          </span>
+          <span className={s.anchor} data-anchor>
+            <button
+              type="button"
+              className={`${s.pill} ${s.pillEffort}`}
+              aria-haspopup="listbox"
+              aria-expanded={panel === "effort"}
+              onClick={(event) => togglePanel("effort", event.currentTarget)}
+            >
+              <span className="visually-hidden">Noodle effort: </span>
+              {/* keyed by effort: a new one bobs once and lets off its own steam */}
+              <span key={effort.id} className={s.pillBowl} data-heat={effort.id} aria-hidden="true">
+                {effort.bowl.trim()}
+                <span className={s.wisps}>
+                  <span>~</span>
+                  <span>~</span>
+                  <span>~</span>
                 </span>
-                <span className={s.meter} title="Words read this session. Also fictional, nutritionally.">
+              </span>{" "}
+              {effort.label}
+            </button>
+            {selector("effort")}
+          </span>
+          {/* the room between the controls: a preference said once and let go (the live region in
+              Terminal reads it out), else the session's noodles. It never pushes anything onto a new line. */}
+          <span className={s.meters}>
+            {shown ? (
+              <span key={shown.id} className={s.notice} data-kind={shown.kind} aria-hidden="true">
+                {shown.text}
+              </span>
+            ) : (
+              !focus?.state &&
+              stage === "session" &&
+              noodles > 0 && (
+                <span className={s.meter} title="Words read this session. Fictional, nutritionally.">
                   {noodles} noodles
                 </span>
-              </>
+              )
             )}
           </span>
           <button
             type="button"
             className={`${s.pill} ${s.pillMenu}`}
-            aria-label="/ commands" aria-expanded={menuOpen} aria-controls={menuOpen ? "command-menu" : undefined}
+            aria-label="Browse commands" aria-expanded={menuOpen} aria-controls={menuOpen ? "command-menu" : undefined}
             onClick={() => {
               setPanel(null);
               if (menuOpen && value === "/") change(beforeMenu.current);
@@ -736,7 +806,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
             <kbd>/</kbd> <span className={s.meterLabel}>commands</span>
           </button>
         </div>
-        {below}
+        {below && <div className={s.below}>{below}</div>}
       </div>
     </div>
   );

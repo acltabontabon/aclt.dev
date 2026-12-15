@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { broth, COLS, H, rimFront, ROWS, ASPECT, SIMMERS, steamMask, STEAM_SOURCE, svgPaths, vessel, W } from "./bowl";
+import { broth, COLS, H, rimFront, ROWS, ASPECT, SIMMERS, simmerFor, steamMask, STEAM_SOURCE, svgPaths, vessel, W } from "./bowl";
 
 const all = (d: ReturnType<typeof broth>) => [...d.strokes.flatMap((s) => s.points.filter((_, k) => k % 2 === 0).map((x, k) => [x, s.points[k * 2 + 1]])), ...d.specks.map((p) => [p.x, p.y])];
 
@@ -11,7 +11,7 @@ describe("the bowl", () => {
   });
 
   it("stays inside its frame", () => {
-    for (const [x, y] of [...all(vessel()), ...all(broth(40, SIMMERS.spicy, 1))]) {
+    for (const [x, y] of [...all(vessel()), ...all(broth(40, simmerFor("slow", "unhinged"), 1))]) {
       expect(x).toBeGreaterThanOrEqual(0);
       expect(x).toBeLessThanOrEqual(W);
       expect(y).toBeGreaterThanOrEqual(0);
@@ -21,7 +21,7 @@ describe("the bowl", () => {
 
   it("keeps the noodles in the broth", () => {
     for (const t of [0, 7, 61, 300]) {
-      const noodles = broth(t, SIMMERS.forbidden, 1).strokes.filter((s) => s.role === "noodle");
+      const noodles = broth(t, simmerFor("aldente", "unhinged"), 1).strokes.filter((s) => s.role === "noodle");
       expect(noodles.length).toBeGreaterThan(3);
       for (const { points } of noodles) {
         for (let k = 0; k < points.length; k += 2) {

@@ -40,7 +40,7 @@ topics:
 
   - id: site
     title: What aclt.dev is
-    match: [aclt, aclt.dev, crisgpt, website, corner, internet, language model, llm, ai, chatbot, generated]
+    match: [aclt, aclt.dev, crisgpt, site, this site, website, corner, internet, language model, llm, ai, chatbot, generated]
     lines:
       - aclt.dev is a small corner of the internet for the things I make after hours.
       - CrisGPT, the thing answering you, isn't a language model. It looks things up on this site, and says so when they aren't here.

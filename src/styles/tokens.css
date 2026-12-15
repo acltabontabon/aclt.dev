@@ -138,9 +138,3 @@
 [data-effort="slow"] {
   --tint: var(--sand);
 }
-[data-effort="spicy"] {
-  --tint: var(--terra);
-}
-[data-effort="forbidden"] {
-  --tint: var(--plum);
-}

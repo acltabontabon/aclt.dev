@@ -1,15 +1,15 @@
-import type { EffortId } from "../types";
-
 /**
- * The noodles come in the terminal's noodle efforts. A variety is only a
- * palette and a few numbers: the same bowl, the same noodles, the same
- * hands, cooked differently.
+ * The noodles come in the terminal's noodle efforts, plus extra spicy (how
+ * Unhinged serves them) and the Forbidden Broth, for whoever finds it. A
+ * variety is only a palette and a few numbers: the same bowl, the same
+ * noodles, the same hands, cooked differently.
  */
+export type VarietyId = "instant" | "aldente" | "slow" | "spicy" | "forbidden";
 
 export type Kind = "egg" | "nori" | "negi" | "chashu" | "naruto" | "chili" | "duck";
 
 export interface Variety {
-  id: EffortId;
+  id: VarietyId;
   name: string;
   /** Broth: deep and surface colours, and what floats in it. */
   broth: [string, string];
@@ -116,4 +116,4 @@ export const VARIETIES: Variety[] = [
   },
 ];
 
-export const variety = (id: EffortId) => VARIETIES.find((v) => v.id === id) ?? VARIETIES[1];
+export const variety = (id: VarietyId) => VARIETIES.find((v) => v.id === id) ?? VARIETIES[1];
