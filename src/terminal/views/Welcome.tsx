@@ -5,6 +5,7 @@ import { useBlock, useTerminal } from "../context";
 import { modelOf } from "../flavor/models";
 import { BOOT_LINES, moodLine, readyLine } from "../flavor/runtime";
 import { Cmd } from "../present";
+import { Specimen } from "@/skills/Specimen";
 import { suggestionOf } from "./welcome-menu";
 import w from "./welcome.module.css";
 
@@ -93,6 +94,7 @@ export function WelcomeMenu() {
             {today.say[model.id]}
           </span>
           <span className={w.leader} aria-hidden="true" />{" "}
+          <Specimen command={today.command} className={w.specimen} />
           <span className={w.cmd}>/{today.command}</span>
         </Cmd>
       </p>

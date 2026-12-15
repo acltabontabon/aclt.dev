@@ -278,6 +278,18 @@
   }
 }
 
+.specimen {
+  flex: none;
+  align-self: center;
+  width: 2.6ch;
+  height: auto;
+  color: var(--fg-3);
+  transition: color 0.2s;
+  .item:hover & {
+    color: var(--tint);
+  }
+}
+
 .cmd {
   flex: none;
   color: var(--fg-3);

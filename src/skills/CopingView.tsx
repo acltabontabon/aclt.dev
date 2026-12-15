@@ -2,11 +2,13 @@ import { useId } from "react";
 import { useBlock } from "@/terminal/context";
 import { Cmd, Title } from "@/terminal/present";
 import { CATEGORIES, LISTED } from "./catalog";
+import { Specimen } from "./Specimen";
 import k from "./skills.module.css";
 
 /**
  * /coping: a short, quiet index of coping mechanisms. One row per tool, the whole row a link:
- * glyph, command, name, one line. Nothing hidden is hinted at.
+ * its specimen (a small drawing of the tool's own picture; /sos keeps a plain glyph), command,
+ * name, one line. Nothing hidden is hinted at.
  */
 export default function CopingView() {
   const { first } = useBlock();
@@ -30,7 +32,7 @@ export default function CopingView() {
                 <li key={skill.id}>
                   <Cmd to={`/${skill.command}`} className={k.skill}>
                     <span className={k.glyph} aria-hidden="true">
-                      {skill.glyph}
+                      {skill.command === "sos" ? skill.glyph : <Specimen command={skill.command} className={k.specimen} />}
                     </span>
                     <span className={k.command}>/{skill.command}</span>
                     <span className={k.name}>{skill.name}</span>

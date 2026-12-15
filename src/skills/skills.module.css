@@ -456,7 +456,7 @@ textarea.input {
 /* one row: glyph · command · name · line · arrow, aligned down the list */
 .skill {
   display: grid;
-  grid-template-columns: 2ch 11ch 29ch minmax(0, 1fr) 2ch;
+  grid-template-columns: 4.2ch 11ch 29ch minmax(0, 1fr) 2ch;
   gap: 0 2ch;
   align-items: baseline;
   width: 100%;
@@ -528,7 +528,7 @@ textarea.input {
 
 @container (max-width: 92ch) {
   .skill {
-    grid-template-columns: 2ch 11ch minmax(0, 1fr);
+    grid-template-columns: 4.2ch 11ch minmax(0, 1fr);
     row-gap: 0.15rem;
 
     & .line {
@@ -563,4 +563,12 @@ textarea.input {
       flex-basis: 100%;
     }
   }
+}
+
+/* a tool's specimen in /coping's index */
+.specimen {
+  display: block;
+  width: 4ch;
+  height: auto;
+  transform: translateY(0.2em);
 }
