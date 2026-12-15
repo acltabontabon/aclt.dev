@@ -30,10 +30,10 @@ import { discoveries, ledger as ledgerOf, shift, shiftText, type DiscoveryId } f
 import { Ledger } from "./Ledger";
 import { Ribbon } from "./Ribbon";
 import { Strategies } from "./Strategies";
-import { CATEGORIES, CATEGORY, cleanArsenal, conditionalPools, defaultArsenal, isConditional, MODES, plannedPools, poolsFor, type Arsenal as ArsenalValue, type Category, type Mode } from "./leave";
+import { CATEGORIES, CATEGORY, cleanArsenal, conditionalPools, defaultArsenal, isConditional, plannedPools, poolsFor, type Arsenal as ArsenalValue, type Category, type Mode } from "./leave";
 import { Lens } from "./Lens";
 import { markOf, mondayIndex, type Mark } from "./marks";
-import { ModeLine } from "./ModeLine";
+import { Brief } from "./Brief";
 import { betterWindows, curve, explore, extend, leftoverPools, opportunity, parseStrategy, planOf, replanScenario, scenario, setup, solve, STRATEGIES, strategyInfo, tradeOffs, type Plan, type StrategyId, type WeatherInput } from "./optimize";
 import { classify, returnDay, type CalendarRules, type Window } from "./plan";
 import { rangeChoices, rangeFor } from "./range";
@@ -41,7 +41,7 @@ import { review } from "./review";
 import { Ruler } from "./Ruler";
 import { Scenario } from "./Scenario";
 import { Settings as CalendarPanel, type CalendarSettings } from "./Settings";
-import { Choices, SetupLine, type SetupItem } from "./Setup";
+import { Choices, type SetupItem } from "./Setup";
 import { Workplace } from "./Workplace";
 import { Insights } from "./Insights";
 import { Sources } from "./Sources";
@@ -62,7 +62,6 @@ import s from "./escape.module.css";
 
 interface Stored extends CalendarSettings {
   arsenal: ArsenalValue;
-  mode: Mode;
   /** Where to and what for: never coordinates, only the choice. */
   weather: WeatherChoice;
   /** Where you work, for its local days off (holidays/local.json): an id, never a position. */
@@ -73,7 +72,7 @@ interface Stored extends CalendarSettings {
   pay: PayChoice;
 }
 
-const DEFAULTS: Stored = { arsenal: defaultArsenal(5), mode: "model", weather: NO_WEATHER, workplace: null, localOff: [], pay: "auto", workdays: [1, 2, 3, 4, 5], blocked: "", companyOff: "", companyWork: "", tentative: false };
+const DEFAULTS: Stored = { arsenal: defaultArsenal(5), weather: NO_WEATHER, workplace: null, localOff: [], pay: "auto", workdays: [1, 2, 3, 4, 5], blocked: "", companyOff: "", companyWork: "", tentative: false };
 
 /** Whatever is stored, as valid settings: older visits stored only `budget` and the calendar. */
 function clean(raw: unknown): Stored | undefined {
@@ -82,7 +81,6 @@ function clean(raw: unknown): Stored | undefined {
   const workdays = Array.isArray(raw.workdays) ? raw.workdays.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6) : DEFAULTS.workdays;
   return {
     arsenal: cleanArsenal(raw.arsenal, raw.budget),
-    mode: MODES.some((m) => m.id === raw.mode) ? (raw.mode as Mode) : "model",
     workdays: workdays.length > 0 ? [...new Set(workdays)].sort() : DEFAULTS.workdays,
     blocked: text(raw.blocked),
     companyOff: text(raw.companyOff),
@@ -152,7 +150,12 @@ export default function EscapeView({ args }: SkillViewProps) {
     setStored((current) => ({ ...current, ...patch }));
   };
   const arsenal = settings.arsenal;
-  const mode = settings.mode;
+  /*
+   * No modes to choose any more: whatever leave you add is used. Leave you can
+   * file in advance is planned; sick and emergency leave never are, and only
+   * show up as "if you need it" days next to the breaks.
+   */
+  const mode: Mode = CATEGORIES.some((c) => arsenal.leave[c].on && isConditional(c, arsenal.leave[c])) ? "boss" : "quiet";
 
   const [rangeWord, setRangeWord] = useState<string | null>(null);
   /** Which word of the settings line is open. */
@@ -391,7 +394,6 @@ export default function EscapeView({ args }: SkillViewProps) {
   const ratio = plan?.ratio ? plan.ratio.num / plan.ratio.den : null;
   const kindsSpent = plan ? CATEGORIES.filter((c) => (plan.byCategory[c] ?? 0) > 0).map((c) => [c, plan.byCategory[c]!] as [Category, number]) : [];
   const composition = kindsSpent.length > 1 ? kindsSpent.map(([c, n]) => `${n} ${CATEGORY[c].short}`).join(" + ") : undefined;
-  const sameAsModel = mode !== "model" && otherPlanned === 0 && conditionalKinds.length === 0;
 
   // the month rows: the range, stretched to include any break that runs past it
   const rows = useMemo(() => {
@@ -601,33 +603,22 @@ export default function EscapeView({ args }: SkillViewProps) {
     </div>
   );
   const setupItems = (r: NonNullable<typeof range>): SetupItem[] => {
-    const creditWords = otherPlanned > 0 ? `${k} vacation + ${otherPlanned} other credits` : plural(k, "vacation credit");
-    const holidayWords = workplace ? `${workplace.name}: national + local holidays` : "national holidays";
+    const holidayWords = workplace ? `${workplace.name}'s holidays too` : "Philippine holidays";
+    const others = CATEGORIES.filter((c) => c !== "vacation" && arsenal.leave[c].on);
+    const otherWords = others.length === 0 ? "other leave (birthday, sick…): none" : `other leave: ${others.map((c) => CATEGORY[c].short).join(", ")}`;
     const items: SetupItem[] = [
       {
         id: "leave",
-        label: creditWords,
-        name: `Leave credits: ${creditWords}`,
+        label: otherWords,
+        name: `Other leave you get: ${others.length === 0 ? "none" : others.map((c) => CATEGORY[c].name).join(", ")}`,
         panel: <Arsenal bare value={arsenal} onChange={(a) => update({ arsenal: a })} used={plan?.byCategory ?? {}} mode={mode} notes={pools?.notes ?? []} />,
-      },
-      {
-        id: "mode",
-        label: MODES.find((m) => m.id === mode)!.name,
-        name: `Planning mode: ${MODES.find((m) => m.id === mode)!.name}`,
-        panel: (
-          <>
-            <ModeLine value={mode} onChange={(m) => update({ mode: m })} model={model.id} seed={block.seed} />
-            {sameAsModel && <p className={s.footnote}>Same plan as a Model Employee for now: vacation leave is all there is in your arsenal. Add what your employer gives you under the credits.</p>}
-          </>
-        ),
       },
       {
         id: "calendar",
         label: (
           <>
-            {workweekLabel(settings.workdays)} · {holidayWords}
+            I work {workweekLabel(settings.workdays)} · {holidayWords}
             {exceptions ? " · your exceptions" : ""}
-            {!workplace && <span className={s.dim}> + workplace</span>}
           </>
         ),
         name: `Work week and holidays: ${workweekLabel(settings.workdays)}, ${holidayWords}`,
@@ -678,7 +669,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     if (!weatherShown || !basis)
       items.push({
         id: "more",
-        label: "fine-tune my disappearance",
+        label: "weather & payday",
         name: "Fine-tune: weather and paydays",
         quiet: true,
         panel: (
@@ -692,7 +683,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   };
 
   return (
-    <div className={s.escape} data-escape data-mode={perspective === "plan" ? mode : undefined}>
+    <div className={s.escape} data-escape>
       <Top name="Strategic Disappearance Plan">{TAGLINE}</Top>
 
       {perspective === "holidays" ? (
@@ -716,14 +707,71 @@ export default function EscapeView({ args }: SkillViewProps) {
         </div>
       ) : (
         <>
+          <Brief
+            days={k}
+            onDays={changeBudget}
+            max={60}
+            want={effective}
+            onWant={changeStrategy}
+            available={options.map((o) => o.id)}
+            options={setupItems(range)}
+            open={panel}
+            onOpen={setPanel}
+            compare={
+              <button type="button" className={s.quietAction} aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
+                {choosing ? "hide the comparison" : "compare them"}
+              </button>
+            }
+            note={
+              conditionalKinds.length > 0 ? (
+                <>
+                  {conditionalKinds.map((c) => CATEGORY[c].name).join(" and ")} {conditionalKinds.length === 1 ? "is" : "are"} never scheduled: nobody can plan being sick.{" "}
+                  {extension && extension.days > 0
+                    ? `The +${extension.days} below is what ${conditionalKinds.length === 1 ? "it" : "they"} could add next to these breaks if you ever need ${conditionalKinds.length === 1 ? "it" : "them"}. Not counted in the plan.`
+                    : "Nothing to add next to these breaks right now."}
+                </>
+              ) : undefined
+            }
+          />
+
+          {choosing && (
+            <section className={s.chooser} aria-label="Ways to disappear">
+              <Strategies options={options} value={effective} onChange={changeStrategy} weeks={weeks} />
+              {trade.length === 1 && activity && (
+                <p className={s.footnote}>
+                  No trade-off here: the plan with the most days away is also the one with the most days in historically favorable months for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName}.
+                </p>
+              )}
+              {trade.length > 1 && activity && (
+                <div className={s.trade}>
+                  <p className={s.dim}>Days away against days in historically favorable months for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName}, same leave budget. None of these is better at both.</p>
+                  <table className={s.tradeTable}>
+                    <thead>
+                      <tr>
+                        <th scope="col">plan</th>
+                        <th scope="col">days away</th>
+                        <th scope="col">in fair weather</th>
+                        <th scope="col">leave</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {trade.map((t) => (
+                        <tr key={t.id} data-on={t.id === "weather" || undefined}>
+                          <th scope="row">{t.id === "calendar" ? "The Annual Vanishing" : t.id === "weather" ? "Fair Weather Fugitive" : "Half and half"}</th>
+                          <td>{t.plan.days}</td>
+                          <td>{t.plan.fair}</td>
+                          <td>{t.plan.credits}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
           <div className={s.top}>
             <Ledger
-              kicker={
-                <button type="button" className={s.strategyWord} aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
-                  {info.name}
-                  <span className={s.dim}> · {options.length - 1} other ways to disappear</span> <span aria-hidden="true">{choosing ? "▴" : "▾"}</span>
-                </button>
-              }
+              kicker={info.name}
               data={ledgerData!}
               spent={plan.credits}
               available={plannable}
@@ -825,47 +873,12 @@ export default function EscapeView({ args }: SkillViewProps) {
               budget={k}
               onChange={changeBudget}
               idle={effective === "government" && k > 0}
-              label={otherPlanned > 0 ? `vacation credits, with ${plural(otherPlanned, "other credit")}` : "vacation credits"}
+              label={`What ${k === 0 ? "a few" : "more or fewer"} vacation days would get you${otherPlanned > 0 ? `, with your ${plural(otherPlanned, "other leave day")}` : ""}`}
               maybe={mode === "boss" ? (extension?.days ?? 0) : 0}
               describe={describe}
             />
           </div>
 
-          {choosing && (
-            <section className={s.chooser} aria-label="Ways to disappear">
-              <Strategies options={options} value={effective} onChange={changeStrategy} weeks={weeks} />
-              {trade.length === 1 && activity && (
-                <p className={s.footnote}>
-                  No trade-off here: the plan with the most days away is also the one with the most days in historically favorable months for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName}.
-                </p>
-              )}
-              {trade.length > 1 && activity && (
-                <div className={s.trade}>
-                  <p className={s.dim}>Days away against days in historically favorable months for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName}, same leave budget. None of these is better at both.</p>
-                  <table className={s.tradeTable}>
-                    <thead>
-                      <tr>
-                        <th scope="col">plan</th>
-                        <th scope="col">days away</th>
-                        <th scope="col">in fair weather</th>
-                        <th scope="col">leave</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {trade.map((t) => (
-                        <tr key={t.id} data-on={t.id === "weather" || undefined}>
-                          <th scope="row">{t.id === "calendar" ? "The Annual Vanishing" : t.id === "weather" ? "Fair Weather Fugitive" : "Half and half"}</th>
-                          <td>{t.plan.days}</td>
-                          <td>{t.plan.fair}</td>
-                          <td>{t.plan.credits}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
           {(shiftNote || (depth >= 1 && plan.breaks.length > 0)) && (
             <p className={s.shift} aria-live="polite">
               {shiftNote && <span>{shiftNote} </span>}
@@ -873,7 +886,6 @@ export default function EscapeView({ args }: SkillViewProps) {
             </p>
           )}
 
-          <SetupLine items={setupItems(range)} open={panel} onOpen={setPanel} />
 
           <div ref={lensRef} className={s.lensWrap}>
             {focused ? (
@@ -1029,7 +1041,7 @@ export default function EscapeView({ args }: SkillViewProps) {
             />
           )}
 
-          {mode === "boss" && (
+          {mode === "boss" && depth >= 2 && (
             <Scenario
               kinds={conditionalKinds}
               kind={kind}

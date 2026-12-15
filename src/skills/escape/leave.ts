@@ -301,20 +301,8 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
   return { pools, notes, shared };
 }
 
+/** What may be spent: vacation only, every kind filed in advance, or that plus sick and emergency leave as what-ifs. */
 export type Mode = "model" | "quiet" | "boss";
-
-export interface ModeInfo {
-  id: Mode;
-  name: string;
-  /** What it plans with, plainly. */
-  plain: string;
-}
-
-export const MODES: ModeInfo[] = [
-  { id: "model", name: "Model Employee", plain: "vacation leave, weekends and holidays" },
-  { id: "quiet", name: "Quiet Quitting", plain: "every kind of leave that can be filed in advance" },
-  { id: "boss", name: "HR's Final Boss", plain: "everything, plus sick and emergency leave as what-ifs" },
-];
 
 /** The planned pools a mode may spend: Model Employee only vacation leave. */
 export function plannedPools(pools: readonly Pool[], mode: Mode): Pool[] {

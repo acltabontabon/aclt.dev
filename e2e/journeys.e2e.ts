@@ -101,7 +101,9 @@ test.describe("/escape", () => {
   test("a plan at once, then a workplace's local days change it, offline-safe", async ({ page }) => {
     await open(page, "/escape");
     const settings = page.getByRole("button", { name: /^Work week and holidays/ });
-    await expect(settings).toContainText("national holidays");
+    await expect(settings).toContainText("Philippine holidays");
+    // one thing to answer, already answered
+    await expect(page.getByRole("textbox", { name: "Vacation days you have left" })).toHaveValue(/\d+/);
     // nothing to set up first: the plan is there
     await expect(page.getByText(/days away\./).first()).toBeVisible();
     // and the next escape is the one up front: what to file, in plain words
@@ -110,7 +112,7 @@ test.describe("/escape", () => {
     const search = page.getByRole("combobox", { name: /workplace/i });
     await search.fill("pasi");
     await search.press("Enter");
-    await expect(settings).toContainText("Pasig: national + local holidays");
+    await expect(settings).toContainText("Pasig's holidays too");
     await expect(page.getByText(/Araw ng Pasig/).first()).toBeVisible();
     // what it's worth is measured, not counted
     await expect(page.locator("section[aria-label='What else the plan turned up']")).toContainText(/Pasig adds/);

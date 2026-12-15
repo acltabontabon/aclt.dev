@@ -1,4 +1,5 @@
 import { dateOf, MONTHS, monthOf, WEEKDAYS, weekday, yearOf } from "../lib/days";
+import type { StrategyId } from "./optimize";
 
 /**
  * The few sentences and labels the escape view writes, kept apart from the
@@ -64,22 +65,34 @@ export function insight(points: readonly { days: number; spent: number }[], budg
   const workdays = (k: number, gain: number) => (gain > k ? ` (${WORDS[k].toLowerCase()} of them ${k === 1 ? "a working day" : "working days"}; the rest were already off)` : "");
   if (budget > 0 && here.spent < budget) {
     const spare = budget - here.spent;
-    lines.push(`${here.spent === 0 ? "None" : `Only ${here.spent}`} of your ${plural(budget, "credit")} ${here.spent === 1 ? "is" : "are"} needed; ${spare === 1 ? "the other one buys" : `the other ${spare} buy`} nothing more here.`);
+    lines.push(`${here.spent === 0 ? "None" : `Only ${here.spent}`} of your ${plural(budget, "vacation day")} ${here.spent === 1 ? "is" : "are"} needed; ${spare === 1 ? "the other one buys" : `the other ${spare} buy`} nothing more here.`);
   } else if (budget > 1 && points[budget - 1].days === here.days) {
     const keep = budget > 2 && points[budget - 2].days === here.days ? 2 : 1;
-    lines.push(keep === 2 ? `Keeping two credits back gets the same ${here.days} days.` : `One fewer credit gets the same ${here.days} days.`);
+    lines.push(keep === 2 ? `Keeping two vacation days back gets the same ${here.days} days.` : `One vacation day fewer gets the same ${here.days} days.`);
   }
   for (let k = 1; k <= 4 && budget + k < points.length; k++) {
     const gain = points[budget + k].days - here.days;
     if (gain >= 2 * k + 1) {
-      lines.push(`${WORDS[k]} more credit${k > 1 ? "s" : ""} would buy ${gain} more days away${workdays(k, gain)}.`);
+      lines.push(`${WORDS[k]} more vacation day${k > 1 ? "s" : ""} would get you ${gain} more days away${workdays(k, gain)}.`);
       return lines;
     }
   }
   const next = points[budget + 1];
   if (next && lines.length === 0) {
     const gain = next.days - here.days;
-    lines.push(gain === 0 ? "One more credit buys nothing more here. Keep it." : `One more credit buys ${plural(gain, "more day")} away${workdays(1, gain)}.`);
+    lines.push(gain === 0 ? "One more vacation day gets you nothing more here. Keep it." : `One more vacation day gets you ${plural(gain, "more day")} away${workdays(1, gain)}.`);
   }
   return lines;
 }
+
+/** What each strategy is for, as a choice a person would make. */
+export const WANTS: Record<StrategyId, string> = {
+  annual: "the most days off",
+  witness: "one long break",
+  return: "the most days per leave day",
+  intermittent: "a break every month",
+  fourday: "shorter work weeks",
+  government: "no leave at all",
+  fugitive: "the best weather",
+};
+

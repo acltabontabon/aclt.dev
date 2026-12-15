@@ -114,7 +114,7 @@ export function Ledger({
     <div className={s.ledger}>
       <div className={s.kicker}>{kicker}</div>
       <div className={s.figures} aria-live="polite" aria-atomic="true">
-        <Figure value={spent} kind="leave" unit={<>{spent < available ? `of ${available} leave credits.` : spent === 1 ? "leave credit." : "leave credits."}</>} />
+        <Figure value={spent} kind="leave" unit={<>{spent < available ? `of ${available} leave days.` : spent === 1 ? "leave day." : "leave days."}</>} />
         <Figure
           value={total}
           kind="free"
@@ -155,7 +155,7 @@ export function Ledger({
       )}
       {data.ratio !== null && paid.breaks > 0 && (
         <p className={s.ratio}>
-          <b>{data.ratio.toFixed(1)}</b> days away for every credit
+          <b>{data.ratio.toFixed(1)}</b> days away for every leave day
           <span className={s.dim}>
             {" "}
             ({paid.days} ÷ {spent}, over the {paid.breaks === 1 ? "break" : `${paid.breaks} breaks`} you file for{free.breaks > 0 ? "; the free long weekends aren't in it" : ""})

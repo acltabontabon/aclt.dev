@@ -28,33 +28,6 @@ export function voice(lines: Voiced, model: ModelId, seed: number | string): str
   return choose(lines[model] ?? lines.crisgpt, seed);
 }
 
-/* ------------------------------------------------------------- modes */
-
-export const MODE_LINES: Record<Mode, Voiced> = {
-  model: {
-    crisgpt: ["Your manager has approved this simulation.", "An admirable commitment to remaining employable.", "Vacation leave only. HR would frame this."],
-    architect: ["Scope: vacation leave. Risk: none. Approved by: everyone.", "ADR-001: use only the leave everyone expects you to use. Status: accepted."],
-    unhinged: ["Vacation leave only. How very employable of you.", "Playing it straight. For now. I can wait."],
-  },
-  quiet: {
-    crisgpt: ["Reviewing the employee handbook with unusual enthusiasm.", "Your benefits package has been successfully monetized into personal time.", "Every benefit you're owed, used. Nothing you aren't."],
-    architect: ["Scope widened to every benefit that can be filed in advance. Each one is in the contract.", "ADR-002: treat the benefits package as infrastructure. Provision all of it."],
-    unhinged: ["Reading the handbook like it owes you money. It does.", "Every benefit, spent. They offered. You accepted. That's how contracts work."],
-  },
-  boss: {
-    crisgpt: ["Your absence has been strategically diversified.", "The plan only spends what can be filed. The rest is a forecast."],
-    architect: ["Planned leave and conditional scenarios are now separate systems. Only one of them is scheduled.", "ADR-003: model contingencies without committing to them."],
-    unhinged: ["Your absence has been strategically diversified. Shareholders, brace.", "Sick and emergency leave stay hypothetical. I'm unhinged, not a fraud."],
-  },
-};
-
-/** The Final Boss arrives in a few lines; any key or tap skips them. */
-export const BOSS_SEQUENCE: Voiced = {
-  crisgpt: ["Reading the employee handbook.", "Reading it again, but maliciously.", "Consulting the Department of Convenient Circumstances.", "Optimizing shareholder disappointment.", "Your absence has been strategically diversified."],
-  architect: ["Parsing employee handbook (v3, unabridged).", "Second pass: adversarial review.", "Querying the Department of Convenient Circumstances.", "Minimizing shareholder satisfaction subject to the labor code.", "Absence portfolio diversified. Conditional scenarios isolated."],
-  unhinged: ["Reading the employee handbook.", "Reading it again, out loud, in a menacing voice.", "Calling the Department of Convenient Circumstances. They picked up.", "Optimizing shareholder disappointment. It's going great.", "Your absence has been strategically diversified. Good luck, HR."],
-};
-
 /* --------------------------------------------------------- strategies */
 
 export const STRATEGY_LINES: Record<StrategyId, Voiced> = {

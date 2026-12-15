@@ -952,106 +952,6 @@
 
 /* ── the setup: mode and arsenal ──────────────────────────────────────── */
 
-.setup {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.1rem;
-  margin-top: -1.25rem;
-}
-
-.modes {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.modeRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 2ch;
-  font-size: var(--fs-s);
-}
-
-.modeChoices {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 2.5ch;
-}
-
-.mode {
-  min-height: 1.9rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg-3);
-  font: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.45em;
-  transition: color 0.15s, text-decoration-color 0.15s;
-
-  &:hover {
-    color: var(--fg-2);
-  }
-
-  &[aria-checked="true"] {
-    color: var(--fg);
-    text-decoration-color: var(--leave);
-  }
-
-  &[data-mode="boss"][aria-checked="true"] {
-    text-decoration-color: var(--terra);
-  }
-
-  &:focus-visible {
-    outline: 1px solid var(--fg-3);
-    outline-offset: 3px;
-  }
-}
-
-.modeLine {
-  min-height: 1.7em;
-  margin: 0;
-  color: var(--fg-2);
-  font-size: var(--fs-s);
-}
-
-.sequence {
-  min-height: 1.7em;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-
-  & li {
-    animation: settle 0.18s var(--ease) both;
-  }
-
-  & li[data-last] {
-    color: var(--terra);
-  }
-}
-
-.seqMark {
-  display: inline-block;
-  width: 2ch;
-  color: var(--terra);
-}
-
-/* HR's Final Boss: the same page, with the heat turned up a little */
-.escape[data-mode="boss"] {
-  & .kicker,
-  & .lensKicker {
-    color: var(--terra);
-  }
-
-  & .sectionHead {
-    border-bottom-color: color-mix(in srgb, var(--terra) 30%, var(--line));
-  }
-}
-
 .arsenal {
   display: grid;
   gap: 0.6rem;
@@ -3372,5 +3272,132 @@
 @container (max-width: 52rem) {
   .ruler {
     padding-top: 0;
+  }
+}
+
+/* ── the brief: everything the page asks, in one place ────────────────── */
+
+.brief {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.3rem clamp(1rem, 2.5cqi, 1.8rem);
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  background: var(--bg-raise);
+}
+
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 2.5ch;
+}
+
+.askQ {
+  margin: 0;
+  color: var(--fg);
+  font-size: clamp(0.95rem, 1.8cqi, 1.1rem);
+}
+
+.askN {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  margin-right: 1.2ch;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  vertical-align: 0.1em;
+}
+
+.days {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8ch;
+}
+
+.daysInput {
+  width: 3.2ch;
+  padding: 0 0 0.05rem;
+  border: 0;
+  border-bottom: 2px solid var(--leave);
+  background: none;
+  color: var(--leave);
+  font: inherit;
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  text-align: center;
+
+  &:focus {
+    outline: none;
+    background: color-mix(in srgb, var(--leave) 10%, transparent);
+  }
+}
+
+.wants {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  margin: 0;
+}
+
+.want {
+  padding: 0.3rem 1.1ch;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--fs-s);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+
+  &:hover {
+    border-color: var(--fg-3);
+    color: var(--fg);
+  }
+
+  &[aria-checked="true"] {
+    border-color: var(--leave);
+    background: color-mix(in srgb, var(--leave) 16%, transparent);
+    color: var(--fg);
+  }
+}
+
+.optional {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 2ch;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--line);
+
+  & > div {
+    flex: 1 1 40ch;
+    min-width: 0;
+  }
+}
+
+.optLabel {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.briefNote {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+}
+
+@container (max-width: 44rem) {
+  .ask {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

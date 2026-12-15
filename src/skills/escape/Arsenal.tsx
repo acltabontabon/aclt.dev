@@ -93,11 +93,8 @@ function statusOf(category: Category, config: CategoryConfig, used: number, mode
   const conditional = isConditional(category, config);
   const note = notes.find((n) => n.category === category);
   if (category === "birthday" && note) return note.text;
-  if (conditional) {
-    if (config.shared) return "comes out of vacation leave";
-    return mode === "boss" ? "what-ifs only, never planned" : "never planned";
-  }
-  if (mode === "model" && category !== "vacation") return "not used by a Model Employee";
+  if (conditional) return config.shared ? "never scheduled · comes out of your vacation days" : "never scheduled · shown as “if you need it” days";
+  if (mode === "model" && category !== "vacation") return "not used";
   const available = Math.max(0, config.credits - config.reserved) + (config.renews > 0 ? config.renews : 0);
   const left = Math.max(0, config.credits - config.reserved - used);
   if (available === 0) return config.reserved > 0 ? "all kept back" : "none to plan";
@@ -211,7 +208,7 @@ function Advanced({ category, config, onChange }: { category: Category; config: 
           <span>Comes out of vacation leave's balance (one shared count)</span>
         </label>
       )}
-      {conditional && <span className={s.dim}>Conditional leave is never scheduled. HR's Final Boss shows what it could do, as a what-if.</span>}
+      {conditional && <span className={s.dim}>Never scheduled. Shown only as what it could add next to your breaks, if you ever need it.</span>}
     </div>
   );
 }
@@ -290,6 +287,8 @@ export function Arsenal({
                     </label>
                   ) : config.shared ? (
                     <span className={s.dim}>shared</span>
+                  ) : category === "vacation" && bare ? (
+                    <span className={s.dim}>{config.credits} · set above</span>
                   ) : (
                     <Count
                       value={config.credits}
@@ -323,7 +322,7 @@ export function Arsenal({
           </ul>
           {off.length > 0 && (
             <p className={s.addLine}>
-              <span className={s.dim}>Only if your employer actually gives it:</span>
+              <span className={s.dim}>Add what your employer gives you:</span>
               {off.map((category) => (
                 <button key={category} type="button" className={s.add} onClick={() => add(category)}>
                   + {CATEGORY[category].short}
@@ -332,7 +331,7 @@ export function Arsenal({
             </p>
           )}
           <p className={s.footnote}>
-            Whole days only. Sick and emergency leave are never scheduled: they happen, or they don't. Nothing here leaves this device.
+            Birthday, wellness, compensatory and other leave are planned like vacation days. Sick and emergency leave are never scheduled (nobody plans being sick); the page shows what they could add next to your breaks, and never counts it. Whole days only. Nothing here leaves this device.
           </p>
         </>
       )}
