@@ -704,6 +704,14 @@
   & .remark {
     margin-top: 0.15rem;
   }
+  & .factLead {
+    margin: 0.3rem 0 0;
+    font-size: 1.15rem;
+  }
+  & .factLead strong {
+    color: var(--tone, var(--brass));
+    font-weight: 560;
+  }
 }
 .line {
   display: flex;

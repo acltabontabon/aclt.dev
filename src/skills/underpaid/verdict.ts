@@ -1,4 +1,5 @@
 import type { Comparison } from "./compare";
+import { TINY } from "./whatif-core";
 import { REMARKS, pick, type Moment } from "./words";
 
 /**
@@ -29,7 +30,8 @@ export function moment(actual: Comparison | null, offer: Comparison | null, stal
   if (offer && offer.salary !== actual.salary) {
     if (offer.salary < actual.salary) return "offer-cut";
     if (actual.difference <= 0) return "offer-beyond";
-    return offer.difference > 0 ? "offer-short" : "offer-reached";
+    if (offer.difference > 0) return offer.salary / actual.salary - 1 < TINY ? "offer-tiny" : "offer-short";
+    return "offer-reached";
   }
   const d = direction(actual);
   if (d === "exact" || d === "near") return "level";

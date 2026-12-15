@@ -9,6 +9,7 @@ import { DATA, RATES } from "./data-files";
 import { ago, cash, money, pct, short, trio } from "./format";
 import { OCCUPATIONS } from "./occupations";
 import { realities } from "./realities";
+import { outcome } from "./whatif-core";
 import { niceStep, placeTags } from "./scale";
 import { scaleFor, stack } from "./ruler-core";
 import { direction, moment, remark } from "./verdict";
@@ -289,6 +290,25 @@ describe("realities", () => {
   });
 });
 
+describe("what a raise comes to", () => {
+  const bench = record({ mean: 50_000 });
+  it("says how far it still falls short, by when the benchmark has made the new year, and what prices make of it", () => {
+    const o = outcome(compare(40_000, "month", bench)!, compare(44_000, "month", bench)!, { rise: 0.04, to: "November 2026" });
+    expect(o).toMatchObject({ change: 4_000, gap: 6_000, yearly: 48_000, day: 322 });
+    expect(o.share).toBeCloseTo(0.1, 10);
+    expect(o.rest).toBeCloseTo(6_000 / 44_000, 10);
+    expect(o.needed).toBeCloseTo(0.25, 10);
+    expect(o.perDay).toBeCloseTo(48_000 / 261, 10);
+    expect(o.prices!.real).toBeCloseTo(1.1 / 1.04 - 1, 10);
+    const behind = outcome(compare(40_000, "month", bench)!, compare(40_800, "month", bench)!, { rise: 0.04, to: "November 2026" });
+    expect(behind.prices!.real).toBeLessThan(0);
+    const past = outcome(compare(40_000, "month", bench)!, compare(55_000, "month", bench)!, null);
+    expect(past).toMatchObject({ gap: -5_000, day: null, prices: null });
+    // a cut says nothing about prices
+    expect(outcome(compare(40_000, "month", bench)!, compare(36_000, "month", bench)!, { rise: 0.04, to: "x" }).prices).toBeNull();
+  });
+});
+
 describe("a salary among industries or regions", () => {
   const rows = [{ value: 60 }, { value: 50 }, { value: 40 }, { value: 30 }];
   it("counts the published figures above it and picks the remark that fits", () => {
@@ -338,6 +358,7 @@ describe("what the page says first", () => {
     expect(moment(compare(30_000, "month", bench), null, false)).toBe("far-below");
     expect(moment(compare(60_000, "month", bench), null, true)).toBe("caught-up");
     expect(moment(actual, compare(49_500, "month", bench), false)).toBe("offer-short");
+    expect(moment(actual, compare(46_000, "month", bench), false)).toBe("offer-tiny");
     expect(moment(actual, compare(54_000, "month", bench), false)).toBe("offer-reached");
     expect(moment(actual, compare(40_000, "month", bench), false)).toBe("offer-cut");
     expect(moment(compare(60_000, "month", bench), compare(70_000, "month", bench), false)).toBe("offer-beyond");

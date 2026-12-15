@@ -392,6 +392,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                     scenario={scenario}
                     setScenario={setScenario}
                     offered={offered}
+                    actual={actual}
                     benchmark={target.value}
                     name={measure}
                     remark={offered ? said : null}

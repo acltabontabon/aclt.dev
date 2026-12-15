@@ -82,11 +82,11 @@ it("follows a raise without touching the real salary, the saved one or the URL",
   type("45000");
   click("+10%");
   expect(field("Proposed").value).toBe("49,500");
-  expect(host.textContent).toContain("Still ₱3,481 below the average");
+  expect(host.textContent).toContain("Still ₱3,481 a month below the average.");
   expect(host.textContent).toContain("What actually survives?");
   type("20", "Percentage");
   expect(field("Proposed").value).toBe("54,000");
-  expect(host.textContent).toContain("₱1,019 above the average");
+  expect(host.textContent).toContain("₱1,019 a month past the average.");
   expect(result()).toContain("₱7,981");
   click("a year");
   expect(field().value).toBe("540,000");

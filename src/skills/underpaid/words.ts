@@ -91,19 +91,32 @@ export const REMARKS = {
     "A rare moment of statistical peace.",
   ],
   "caught-up": ["Congratulations. You have caught up with {year}.", "Ahead of {year}. The present has not reported back yet."],
+  "offer-tiny": [
+    "A raise, technically.",
+    "Your appreciation has been rounded down.",
+    "Visible under a microscope. Barely.",
+    "Congratulations on your new rounding error.",
+  ],
   "offer-short": [
     "Thank you for your continued commitment to the organization.",
     "A meaningful increase in morale has been scheduled.",
     "The pizza party remains financially insufficient.",
     "Progress. Of a kind.",
+    "Closer. The published figure remains unbothered.",
+    "A step in the right direction. The direction is very long.",
   ],
   "offer-reached": [
     "The budget has mysteriously materialized.",
     "A historic breakthrough in employee appreciation.",
     "Apparently, it was within range after all.",
+    "Typical, at last. Try not to let it go to your head.",
   ],
-  "offer-cut": ["A bold counteroffer. In the wrong direction.", "Negotiating against yourself is still negotiating, technically."],
-  "offer-beyond": ["Now you’re just showing off.", "Ambition, quantified."],
+  "offer-cut": [
+    "A bold counteroffer. In the wrong direction.",
+    "Negotiating against yourself is still negotiating, technically.",
+    "Exposure is not legal tender.",
+  ],
+  "offer-beyond": ["Now you’re just showing off.", "Ambition, quantified.", "Already past it. The spreadsheet is impressed and slightly concerned."],
 } as const;
 
 export type Moment = keyof typeof REMARKS;
