@@ -8,7 +8,7 @@ date: 2026-10-04
 platform: "macOS, Windows"
 tech: [Tauri, Rust, React, TypeScript]
 github: https://github.com/acltabontabon/habi
-liveUrl: https://aclt.dev/habi/
+actionUrl: https://github.com/acltabontabon/habi/releases
 actionLabel: "Get the app"
 socialImage: /images/contraband/habi-og.webp
 accentDark: "#d9913f"

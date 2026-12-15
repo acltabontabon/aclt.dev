@@ -8,8 +8,6 @@ date: 2026-09-01
 platform: "Runs locally, with Java 25 and k6"
 tech: [Java, Spring Boot, k6]
 github: https://github.com/acltabontabon/vortex
-liveUrl: https://aclt.dev/vortex/
-actionLabel: "Visit the site"
 accentDark: "#5fd6c9"
 shots:
   - src: /images/contraband/vortex/evidence.webp

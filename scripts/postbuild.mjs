@@ -52,6 +52,9 @@ if (Object.keys(manifest).some((key) => key.includes("sos/places/areas/") && man
   throw new Error("SOS requests must not identify individual areas");
 }
 
+// A project website may move off this domain. Catch stale same-site buttons
+// in the rendered markup before shipping a link to the terminal’s 404 page.
+const routes = new Set(paths);
 const urls = [];
 for (const route of paths) {
   const { html, entry } = await render(route);
@@ -65,6 +68,15 @@ for (const route of paths) {
   if (head.split("<title>").length !== 2 || head.split('name="description"').length !== 2 ||
       (!noindex && !head.includes(`rel="canonical" href="${canonical}"`)) || (route === "/404" && !noindex)) {
     throw new Error("Invalid metadata for " + route);
+  }
+  if (route.startsWith("/contraband/")) {
+    for (const [, href] of body.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+      const url = new URL(href, canonical);
+      if (url.origin !== "https://aclt.dev") continue;
+      if (!routes.has(url.pathname.replace(/\/$/, "") || "/") && !fs.existsSync(path.join("dist", url.pathname))) {
+        throw new Error(`Broken project link on ${route}: ${href}`);
+      }
+    }
   }
   if (!noindex) urls.push(canonical);
   const page = template.replace("</head>", () => head + assets(entry) + "</head>").replace(root, () => body);

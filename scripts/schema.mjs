@@ -9,6 +9,12 @@ const isoDate = z
   .transform((value) => (typeof value === "string" ? value : value.toISOString().slice(0, 10)))
   .refine((value) => /^\d{4}-\d{2}-\d{2}$/.test(value), "date must be YYYY-MM-DD");
 
+// Project actions become navigable links in the static HTML.
+const projectLink = z.url({ protocol: /^https$/ }).refine((s) => {
+  const url = new URL(s);
+  return !url.username && !url.password;
+}, "Project links must not contain credentials");
+
 // stable = a release is confirmed · beta/alpha = explicitly labelled so ·
 // wip = ongoing development is documented · paused/archived = explicitly so.
 // Leave `status` out when the project's own docs don't establish one.
@@ -47,13 +53,13 @@ export const contrabandEntry = z.strictObject({
   platform: z.string().optional(),
   // No `version`: releases are read from GitHub (scripts/github.mjs and
   // src/github/), never typed by hand.
-  github: z.url().optional(),
+  github: projectLink.optional(),
   /** A repository somewhere other than GitHub. */
-  sourceUrl: z.url().optional(),
+  sourceUrl: projectLink.optional(),
   /** Its own website. */
-  liveUrl: z.url().optional(),
+  liveUrl: projectLink.optional(),
   /** Where the primary action goes when it isn't the website (the web app itself). */
-  actionUrl: z.url().optional(),
+  actionUrl: projectLink.optional(),
   /** What the primary action says, true to where it goes ("Get the app", "Open the app"). */
   actionLabel: z.string().optional(),
   /** Real screenshots, the first one leading. */

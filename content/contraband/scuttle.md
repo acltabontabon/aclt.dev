@@ -8,7 +8,7 @@ date: 2026-09-21
 platform: "macOS, Windows"
 tech: [Tauri, Rust, React, TypeScript]
 github: https://github.com/acltabontabon/scuttle
-liveUrl: https://aclt.dev/scuttle/
+actionUrl: https://github.com/acltabontabon/scuttle/releases
 actionLabel: "Get the app"
 accentDark: "#f0b35a"
 shots:
