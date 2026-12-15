@@ -128,6 +128,65 @@ export const STALE = [
   "Your salary is being compared with a previous season of the economy.",
 ];
 
+/**
+ * One line under each uncomfortable fact, by kind and by which way the
+ * difference runs. The fact itself is plain; this is the face the page makes
+ * at it. About the situation only: never what an employer thinks, what anyone
+ * deserves, or what to do about it.
+ */
+export const FACT_LINES = {
+  clock: {
+    below: [
+      "Same afternoon. Different invoice.",
+      "The afternoon slump now has a timestamp.",
+      "Somewhere, a median is billing the same 4 pm at a better rate.",
+      "Coffee break taken. Difference still there.",
+    ],
+    above: ["The rest of the day is a victory lap. A quiet one.", "After that, it’s all bonus round.", "Clocking out early, financially speaking."],
+  },
+  calendar: {
+    below: [
+      "The calendar has been informed. It did not care.",
+      "Their year ends in December too. Financially, it ended sooner.",
+      "Merry Christmas, statistically. Early.",
+      "Happy New Year, statistically.",
+    ],
+    above: ["The rest of the year is, statistically, a flex.", "Ahead of schedule. The schedule has not been informed."],
+  },
+  rice: {
+    below: ["Not a metaphor. Actual rice.", "Unli-rice, but in reverse.", "Sinangag for weeks. Someone else’s weeks.", "Measured in the only unit that matters."],
+    above: ["Unli-rice, technically.", "Extra rice. Every month. Officially sourced."],
+  },
+  rank: {
+    below: [
+      "The bell curve has located you. It’s near the edge.",
+      "Somebody has to make the median look good.",
+      "Statistically, the lunch table is out-earning you.",
+      "You are doing important work holding the average down.",
+    ],
+    above: ["The bell curve has located you. Favourably.", "Most of the people with your job title would like a word.", "Officially part of the upper tail."],
+  },
+  spread: {
+    industries: [
+      "Same spreadsheets. Different corporate overlord.",
+      "Your skills didn’t change. The industry’s mood did.",
+      "Loyalty to an industry is a surprisingly expensive hobby.",
+    ],
+    regions: ["Same job. Different postcode.", "Geography: the raise nobody puts in the job ad.", "Your commute has opinions about this."],
+  },
+  percentiles: ["Same title. Very different landlords.", "One job title, several economic classes.", "The job title is doing a lot of unpaid work."],
+  crowd: {
+    employment: ["Your career, summarised by a very large spreadsheet.", "One number. A lot of different employers.", "You are one row. Statistically, a small one."],
+    sample: ["A few strangers with clipboards are setting your expectations.", "Small sample. Large feelings."],
+  },
+  abroad: ["Same job. Different spawn point.", "Your passport has requested a performance review.", "The exchange rate tells a story. Prices tell the sequel."],
+  countries: {
+    most: ["Even after adjusting for prices, the map is unkind.", "Adjusting for rent helped. Not that much.", "Geography has entered the compensation discussion."],
+    some: ["Rent has entered the chat.", "Prices did most of the heavy lifting here."],
+    none: ["Even adjusted for prices, the map is on your side.", "Every border crossing would be a pay cut. Congratulations, or condolences."],
+  },
+} as const;
+
 /** FNV-1a: a stable choice from a seed. */
 export function pick<T>(list: readonly T[], seed: string): T {
   let h = 2166136261;

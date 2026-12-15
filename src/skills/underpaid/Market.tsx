@@ -27,6 +27,7 @@ export function Market({
   per,
   today,
   hypothetical,
+  seed,
 }: {
   target: Reference;
   comparison: Comparison | null;
@@ -37,6 +38,8 @@ export function Market({
   per: Period;
   today: string;
   hypothetical: boolean;
+  /** What is being compared, so each fact's remark stays put while the amount changes. */
+  seed: string;
 }) {
   const { record, located, measure, value } = target;
   const v = record.values;
@@ -101,7 +104,7 @@ export function Market({
             {hypothetical && <small> · about your current pay</small>}
           </h3>
           <div aria-live="polite">
-            <Fact fact={fact} currency={currency} per={per} />
+            <Fact fact={fact} currency={currency} per={per} seed={seed} />
           </div>
           {facts.length > 1 && (
             <button className={u.action} onClick={next}>

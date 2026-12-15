@@ -130,6 +130,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
     industries,
     regions,
     world: pppRaw,
+    fx: fxRaw,
     market,
     salaryYear: salary ? yearly(salary, per) : null,
   });
@@ -426,6 +427,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
               per={per}
               today={today}
               hypothetical={offer !== null}
+              seed={seed}
             />
           ) : view === "world" ? (
             <World

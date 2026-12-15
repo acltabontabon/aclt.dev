@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { international, simulate } from "./instrument";
 import { MARKETS as SCHEMA_MARKETS, problems } from "../../../scripts/underpaid/schema.mjs";
 import { OFFERED, readArgs } from "./args";
-import { between, central, compare, convert, convertPer, elsewhere, evidence, rank, rateIn, recordsFor, spread, type Located } from "./compare";
+import { between, central, compare, convert, convertPer, elsewhere, evidence, rank, rateIn, recordsFor, spread, type Elsewhere, type Located, type Row } from "./compare";
 import { MARKETS, type MarketData, type Rates, type SalaryRecord, type Source } from "./data";
 import { compact } from "./compact";
 import { DATA, RATES } from "./data-files";
@@ -237,23 +237,55 @@ describe("spreads", () => {
 });
 
 describe("realities", () => {
-  it("measures, never calls a gap money owed, and leaves out what isn't published", () => {
+  const none = { located: null, industries: [] as Row[], regions: [] as Row[], world: [] as Elsewhere[] };
+
+  it("restates the difference as a time of day, a date and rice, never as money owed", () => {
     const comparison = compare(30_000, "month", record({ median: 40_000 }));
-    const facts = realities({ comparison, located: null, industries: [], regions: [], world: [], market: "PH", salaryYear: 360_000 });
-    expect(facts).toHaveLength(1);
-    expect(facts[0]).toMatchObject({ kind: "months", yearly: 120_000, above: false });
-    expect(facts[0].kind === "months" && facts[0].months).toBeCloseTo(4, 10);
-    const above = realities({ comparison: compare(50_000, "month", record({ median: 40_000 })), located: null, industries: [], regions: [], world: [], market: "PH", salaryYear: 600_000 });
-    expect(above[0]).toMatchObject({ kind: "months", above: true, yearly: 120_000 });
+    const facts = realities({ comparison, ...none, market: "PH", salaryYear: 360_000 });
+    expect(facts.map((f) => f.kind)).toEqual(["clock", "calendar", "rice"]);
+    // three quarters of an eight-hour day from 9: 3 pm
+    expect(facts[0]).toMatchObject({ kind: "clock", side: "below", at: 15 * 60 });
+    // three quarters of 365 days, rounded up: day 274
+    expect(facts[1]).toMatchObject({ kind: "calendar", side: "below", day: 274, yearly: 120_000 });
+    expect(facts[1].kind === "calendar" && facts[1].times).toBeCloseTo(4 / 3, 10);
+    expect(facts[2].kind === "rice" && facts[2].kg).toBeCloseTo(10_000 / 55.61, 6);
     expect(JSON.stringify(facts)).not.toMatch(/owed|withheld|stolen/);
+
+    const above = realities({ comparison: compare(50_000, "month", record({ median: 40_000 })), ...none, market: "US", salaryYear: 600_000 });
+    expect(above[0]).toMatchObject({ kind: "clock", side: "above", at: 9 * 60 + 384 });
+    expect(above.some((f) => f.kind === "rice")).toBe(false);
   });
 
-  it("reports a spread of percentiles only when the source published both ends", () => {
-    const wide = compare(30_000, "month", record({ p10: 20_000, p25: 25_000, median: 30_000, p75: 40_000, p90: 60_000 }));
-    const f = realities({ comparison: wide, located: null, industries: [], regions: [], world: [], market: "US", salaryYear: 360_000 });
+  it("says nothing about a difference too small to feel", () => {
+    const close = realities({ comparison: compare(39_800, "month", record({ mean: 40_000 })), ...none, market: "PH", salaryYear: 477_600 });
+    expect(close).toEqual([]);
+  });
+
+  it("ranks a salary only against percentiles the source published", () => {
+    const wide = compare(22_000, "month", record({ p10: 20_000, p25: 25_000, median: 30_000, p75: 40_000, p90: 60_000 }));
+    const located = { record: record({ p10: 20_000, p25: 25_000, median: 30_000, p75: 40_000, p90: 60_000 }, { count: { n: 1_000_000, of: "employment" } }) } as never;
+    const f = realities({ comparison: wide, ...none, located, market: "US", salaryYear: 264_000 });
+    expect(f.find((x) => x.kind === "rank")).toMatchObject({ side: "below", share: 0.75, boundary: "p25", jobs: 750_000 });
     expect(f.find((x) => x.kind === "percentiles")).toMatchObject({ ratio: 3, low: "p10", high: "p90" });
-    const lone = compare(30_000, "month", record({ mean: 30_000 }));
-    expect(realities({ comparison: lone, located: null, industries: [], regions: [], world: [], market: "PH", salaryYear: 360_000 }).some((x) => x.kind === "percentiles")).toBe(false);
+    const top = compare(70_000, "month", record({ p10: 20_000, median: 30_000, p90: 60_000 }));
+    expect(realities({ comparison: top, ...none, market: "US", salaryYear: 840_000 }).find((x) => x.kind === "rank")).toMatchObject({ side: "above", share: 0.9 });
+    const lone = compare(30_000, "month", record({ mean: 40_000 }));
+    const plain = realities({ comparison: lone, ...none, market: "US", salaryYear: 360_000 });
+    expect(plain.some((x) => x.kind === "percentiles" || x.kind === "rank")).toBe(false);
+  });
+
+  it("compares with other countries at exchange rates and at purchasing power", () => {
+    const at = (market: string, home: number) => ({ market, home, rateYear: 2024 }) as never;
+    const f = realities({
+      comparison: null,
+      ...none,
+      world: [at("PH", 500_000), at("US", 1_500_000), at("JP", 700_000), at("SG", 450_000)],
+      fx: [at("PH", 500_000), at("US", 4_000_000), at("JP", 900_000), at("SG", 1_200_000)],
+      market: "PH",
+      salaryYear: 500_000,
+    });
+    expect(f.find((x) => x.kind === "abroad")).toMatchObject({ market: "US", years: 8, ppp: 3 });
+    expect(f.find((x) => x.kind === "countries")).toMatchObject({ more: 2, of: 3, closest: { market: "SG" } });
   });
 });
 

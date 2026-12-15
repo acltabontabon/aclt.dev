@@ -980,28 +980,106 @@
     color: var(--muted);
   }
 }
-.months {
+.factLead {
+  max-width: 46ch;
+  margin-top: -0.2rem;
+  color: var(--fg);
+  font-size: 1.05rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+/* the working day: paid up to a time, the rest hatched */
+.day {
+  --hatch: var(--copper);
+  position: relative;
+  padding-bottom: 1.2rem;
+  &[data-side="above"] {
+    --hatch: var(--sage);
+  }
+  & div {
+    display: flex;
+    height: 1.4rem;
+  }
+  & i:first-child {
+    flex: 0 0 calc(var(--at) * 100%);
+    background: color-mix(in srgb, var(--ivory) 75%, transparent);
+  }
+  & i:last-child {
+    flex: 1;
+    background: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 4px);
+    outline: 1px solid color-mix(in srgb, var(--hatch) 60%, transparent);
+    outline-offset: -1px;
+  }
+  & small {
+    position: absolute;
+    bottom: 0;
+    font-size: 0.6875rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  & small:nth-of-type(1) {
+    left: 0;
+  }
+  & small:nth-of-type(2) {
+    color: var(--fg-2);
+    transform: translateX(-50%);
+  }
+  & small:nth-of-type(3) {
+    right: 0;
+  }
+}
+/* the year: twelve months, filled up to a day */
+.year {
+  --hatch: var(--copper);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.25rem;
+  max-width: 30rem;
+  padding-bottom: 1rem;
+  &[data-side="above"] {
+    --hatch: var(--sage);
+  }
+  & i {
+    position: relative;
+    height: 1.6rem;
+    background:
+      linear-gradient(to right, color-mix(in srgb, var(--ivory) 75%, transparent) 0 calc(var(--part) * 100%), transparent 0),
+      repeating-linear-gradient(135deg, color-mix(in srgb, var(--hatch) 80%, transparent) 0 1px, transparent 1px 4px);
+  }
+  & small {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 0.2rem;
+    text-align: center;
+    font-size: 0.625rem;
+    color: var(--muted);
+  }
+}
+/* years of pay, sacks of rice */
+.tally {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;
   & i {
-    width: 0.55rem;
+    width: calc(0.7rem * var(--part));
     height: 1.6rem;
     background: color-mix(in srgb, var(--ivory) 75%, transparent);
   }
-  & i[data-extra] {
-    width: calc(0.55rem * var(--part));
-    background: repeating-linear-gradient(135deg, var(--copper) 0 1px, transparent 1px 4px);
-    outline: 1px solid color-mix(in srgb, var(--copper) 60%, transparent);
+  & i:first-child {
+    background: var(--brass);
   }
-  & i[data-cut] {
-    background: repeating-linear-gradient(135deg, var(--sage) 0 1px, transparent 1px 4px);
-    outline: 1px solid color-mix(in srgb, var(--sage) 60%, transparent);
+  &[data-more]::after {
+    content: "…";
+    align-self: end;
+    color: var(--muted);
   }
 }
 .strip {
   position: relative;
   height: 2.2rem;
+  margin-bottom: 1rem;
   border-bottom: 1px solid var(--fg-3);
   & i {
     position: absolute;
@@ -1028,6 +1106,17 @@
     width: 2px;
     background: var(--ivory);
     transform: translateX(-50%);
+  }
+  & b small {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 0.15rem;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: var(--fg-2);
+    white-space: nowrap;
   }
 }
 .stripLine {
