@@ -33,6 +33,8 @@ import { Rows, type RowView } from "./Rows";
 import { sunNear } from "./sun";
 import { caption, fromNow, offsetFrom, sayNever, sayNudge, sayVerdict, sunLine } from "./words";
 import { Dials } from "./Dials";
+
+const hourOf = (w: { hour: number; minute: number }) => w.hour + w.minute / 60;
 import c from "./meanwhile.module.css";
 
 /**
@@ -266,6 +268,14 @@ export default function MeanwhileView({ args }: SkillViewProps) {
         time: hhmm(w),
         caption: say(caption({ key: s.place.key, wall: w, delta: wallDay(w) - wallDay(home), first: i === 0, sun, ms: instant, taken: said })),
         facts,
+        sky: sun
+          ? {
+              rise: sun.today.rise === undefined ? undefined : hourOf(wallTime(zone, sun.today.rise)),
+              set: sun.today.set === undefined ? undefined : hourOf(wallTime(zone, sun.today.set)),
+              now: hourOf(w),
+              polar: sun.polar,
+            }
+          : undefined,
         here: Boolean(s.here),
       };
     });

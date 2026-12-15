@@ -29,3 +29,21 @@ export function wedge(from: number, hours: number, c: number, r: number): string
   const b = at(from + span, c, r);
   return `M${c} ${c}L${a.x} ${a.y}A${r} ${r} 0 ${span > 12 ? 1 : 0} 1 ${b.x} ${b.y}Z`;
 }
+
+/**
+ * A day's sky on a 24-hour horizon `w` wide: the arc from sunrise to sunset
+ * (hours, local) `h` high, and where the sun is at `now` (below the line
+ * while it's down).
+ */
+export function skyArc(rise: number, set: number, now: number, w: number, h: number, base: number): { d: string; sun: { x: number; y: number }; up: boolean } {
+  const x = (hour: number) => Math.round((hour / 24) * w * 100) / 100;
+  const span = (((set - rise) % 24) + 24) % 24 || 24;
+  const into = (((now - rise) % 24) + 24) % 24;
+  const up = into <= span;
+  const t = up ? into / span : 0;
+  const sunX = x(now);
+  const sunY = up ? Math.round((base - Math.sin(Math.PI * t) * h) * 100) / 100 : base + 2.5;
+  const a = x(rise);
+  const b = x(rise + span > 24 ? set + 24 : set);
+  return { d: `M${a} ${base}Q${(a + b) / 2} ${base - h * 2} ${b} ${base}`, sun: { x: sunX, y: sunY }, up };
+}

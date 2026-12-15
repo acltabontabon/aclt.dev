@@ -848,3 +848,28 @@
   stroke: var(--m);
   stroke-width: 1;
 }
+
+/* today's sky over a 24-hour horizon, before the sunrise and sunset */
+.sky {
+  width: 3.4rem;
+  height: auto;
+  margin-right: 0.6ch;
+  vertical-align: -0.2em;
+  overflow: visible;
+}
+.skyLine {
+  stroke: var(--fg-3);
+  stroke-width: 0.6;
+}
+.skyArc {
+  fill: none;
+  stroke: var(--sand);
+  stroke-width: 0.7;
+  stroke-dasharray: 1 1;
+}
+.skySun {
+  fill: var(--sand);
+}
+.skyDown {
+  fill: var(--fg-3);
+}

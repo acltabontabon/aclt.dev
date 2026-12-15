@@ -1,4 +1,4 @@
-import { arc as dialArc, at as dialAt, wedge as dialWedge } from "./dials-core";
+import { arc as dialArc, at as dialAt, skyArc, wedge as dialWedge } from "./dials-core";
 import { describe, expect, it } from "vitest";
 import { CITIES, findPlace } from "../timezone/cities";
 import { sameZone, wallTime, type Wall } from "../timezone/zones";
@@ -292,5 +292,17 @@ describe("the meeting's clocks", () => {
     expect(dialArc(7, 23, 30, 26)).toContain("A26 26 0 1 1");
     expect(dialArc(0, 24, 30, 26)).toBe("M30 4A26 26 0 1 1 29.99 4");
     expect(dialWedge(18.5, 1, 30, 23)).toMatch(/^M30 30L/);
+  });
+});
+
+describe("each place's sky", () => {
+  it("puts the sun at the top of the arc at midday and under the horizon at night", () => {
+    const noon = skyArc(6, 18, 12, 48, 4.5, 11);
+    expect(noon.up).toBe(true);
+    expect(noon.sun).toEqual({ x: 24, y: 6.5 });
+    const night = skyArc(6, 18, 22, 48, 4.5, 11);
+    expect(night.up).toBe(false);
+    expect(night.sun.y).toBeGreaterThan(11);
+    expect(noon.d).toBe("M12 11Q24 2 36 11");
   });
 });

@@ -3,6 +3,7 @@ import { normalize, PLACE_NAMES, findPlace } from "../timezone/cities";
 import { DAY } from "../timezone/zones";
 import { Ledger } from "./threads";
 import type { Clockwork, Spot } from "./moment";
+import { skyArc } from "./dials-core";
 import c from "./meanwhile.module.css";
 
 /** Measured before paint in the browser; nothing to measure while prerendering. */
@@ -25,6 +26,8 @@ export interface RowView {
   time: string;
   caption: string;
   facts: string;
+  /** Today's sunrise, sunset and now, in local hours, for the little horizon. */
+  sky?: { rise?: number; set?: number; now: number; polar?: "night" | "day" };
   here: boolean;
 }
 
@@ -137,6 +140,7 @@ export function Rows({ spots, rows, instant, clock, depth, pointed, onPoint, onS
                 <span className={c.caption}>{row.caption}</span>
                 {depth >= 1 && row.facts && (
                   <span className={c.facts}>
+                    {row.sky && <Sky sky={row.sky} />}
                     {row.facts.split(" · ").map((fact) => (
                       <span key={fact}>{fact}</span>
                     ))}
@@ -330,5 +334,35 @@ function PlaceAdder({ onAdd, taken }: { onAdd: (text: string) => string | null; 
         </span>
       )}
     </span>
+  );
+}
+
+/** Today's sky over a 24-hour horizon: the arc from sunrise to sunset and where the sun is now. */
+function Sky({ sky }: { sky: NonNullable<RowView["sky"]> }) {
+  const W = 48;
+  const base = 11;
+  const x = (hour: number) => (hour / 24) * W;
+  return (
+    <svg className={c.sky} viewBox={`0 0 ${W} 14`} aria-hidden="true">
+      <line className={c.skyLine} x1="0" x2={W} y1={base} y2={base} />
+      {sky.polar === "day" ? (
+        <>
+          <path className={c.skyArc} d={`M0 ${base - 6}H${W}`} />
+          <circle className={c.skySun} cx={x(sky.now)} cy={base - 6} r="1.6" />
+        </>
+      ) : sky.polar === "night" || sky.rise === undefined || sky.set === undefined ? (
+        <circle className={c.skyDown} cx={x(sky.now)} cy={base + 2.5} r="1.4" />
+      ) : (
+        (() => {
+          const a = skyArc(sky.rise, sky.set, sky.now, W, 4.5, base);
+          return (
+            <>
+              <path className={c.skyArc} d={a.d} />
+              <circle className={a.up ? c.skySun : c.skyDown} cx={a.sun.x} cy={a.sun.y} r={a.up ? 1.6 : 1.4} />
+            </>
+          );
+        })()
+      )}
+    </svg>
   );
 }
