@@ -1,3 +1,4 @@
+import { current, round } from "./stones-core";
 import { describe, expect, it } from "vitest";
 import { abandon, clock, days, DEFAULT_PREFS, ending, face, lastSeed, next, pause, progress, record, remaining, resume, runOf, settle, shortClock, skip, start, type HistoryEntry } from "./engine";
 
@@ -178,5 +179,21 @@ describe("the face", () => {
     expect(progress(s, T0 + 5 * MIN)).toBeCloseTo(0.2);
     expect(progress(pause(s, T0 + 10 * MIN), T0 + 99 * MIN)).toBeCloseTo(0.4);
     expect(progress(s, T0 + 99 * MIN)).toBe(1);
+  });
+});
+
+describe("one round as stepping stones", () => {
+  it("lays the round out by minutes and ends in the long rest", () => {
+    const pieces = round({ focus: 25, short: 5, long: 15, longEvery: 4 });
+    expect(pieces.map((p) => p.kind).join(" ")).toBe("focus short focus short focus short focus long");
+    expect(pieces[0]).toEqual({ kind: "focus", n: 0, from: 0, to: 25 / 130 });
+    expect(pieces[pieces.length - 1].to).toBe(1);
+  });
+
+  it("knows which piece the timer is on", () => {
+    expect(current("focus", 0, 4)).toEqual({ kind: "focus", n: 0 });
+    expect(current("focus", 5, 4)).toEqual({ kind: "focus", n: 1 });
+    expect(current("short", 1, 4)).toEqual({ kind: "short", n: 0 });
+    expect(current("long", 4, 4)).toEqual({ kind: "long", n: 3 });
   });
 });

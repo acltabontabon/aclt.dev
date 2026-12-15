@@ -610,3 +610,48 @@
     gap: 1ch;
   }
 }
+
+/* one round as stepping stones */
+.stones {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  margin: 0 0 0.4rem;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-3);
+    font-size: 6.5px;
+  }
+}
+.stream {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 0.6;
+  opacity: 0.6;
+}
+.stone {
+  fill: var(--bg);
+  stroke: var(--fg-3);
+  stroke-width: 0.9;
+  &[data-done] {
+    fill: color-mix(in srgb, var(--fg-2) 45%, var(--bg));
+    stroke: var(--fg-2);
+  }
+  &[data-on] {
+    stroke: var(--sage);
+    stroke-width: 1.2;
+  }
+}
+.pool {
+  fill: color-mix(in srgb, var(--sage) 10%, transparent);
+  stroke: var(--fg-3);
+  stroke-width: 0.7;
+  stroke-dasharray: 1.5 1.5;
+  &[data-on] {
+    stroke: var(--sage);
+  }
+}
+.lightOnStone {
+  fill: var(--sage);
+}

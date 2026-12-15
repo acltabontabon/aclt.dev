@@ -29,6 +29,7 @@ import type { Mood } from "./scene";
 import { Sentence } from "./Sentence";
 import { addHistory, clearHistory, INTENT_MAX, loadHistory, loadIntent, loadPrefs, loadState, saveIntent, savePrefs, saveState, subscribe } from "./store";
 import { lineFor, PHASE_NAME, PLACEHOLDER } from "./words";
+import { Stones } from "./Stones";
 import f from "./focus.module.css";
 
 /**
@@ -446,6 +447,7 @@ export default function FocusView({ args }: SkillViewProps) {
               }}
             />
           )}
+          <Stones prefs={prefs} phase={state?.phase ?? null} streak={state?.streak ?? 0} />
           <Sentence prefs={prefs} setPrefs={setPrefs} running={running} />
           <p className={f.note}>
             It keeps time while you use the rest of the terminal, and through a refresh or a sleeping laptop. Everything stays in this browser.{" "}
