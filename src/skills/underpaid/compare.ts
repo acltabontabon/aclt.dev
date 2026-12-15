@@ -45,12 +45,30 @@ function locate(data: MarketData, record: SalaryRecord): Located | null {
   return source && definition ? { record, source, definition } : null;
 }
 
+// The bundled market snapshots are immutable. Resolve sources and group
+// rows once, so sorting the picker never rescans a whole survey per comparison.
+const byOccupation = new WeakMap<MarketData, Map<string, Located[]>>();
+
+function locatedFor(data: MarketData | undefined, occupation: string): Located[] {
+  if (!data) return [];
+  let index = byOccupation.get(data);
+  if (!index) {
+    index = new Map();
+    for (const record of data.records) {
+      const item = locate(data, record);
+      if (!item) continue;
+      const list = index.get(record.occupation);
+      if (list) list.push(item);
+      else index.set(record.occupation, [item]);
+    }
+    byOccupation.set(data, index);
+  }
+  return index.get(occupation) ?? [];
+}
+
 /** An occupation's records in a market under its primary definition, split by what they cover. */
 export function recordsFor(data: MarketData | undefined, occupation: string) {
-  const all = (data?.records ?? [])
-    .filter((r) => r.occupation === occupation)
-    .map((r) => locate(data!, r))
-    .filter((x): x is Located => x !== null && x.definition.id === primary(x.source).id);
+  const all = locatedFor(data, occupation).filter((x) => x.definition.id === primary(x.source).id);
   return {
     // across all industries; else the one industry a source's figure stands in for it (the Philippines)
     national: all.find((x) => x.record.area.level === "national" && x.record.industry === null) ?? all.find((x) => x.record.benchmark) ?? null,
@@ -61,10 +79,8 @@ export function recordsFor(data: MarketData | undefined, occupation: string) {
 
 /** Records of the same occupation under the market's other definitions (Japan's bonus, Singapore's basic wage). */
 export function extrasFor(data: MarketData | undefined, occupation: string): Located[] {
-  return (data?.records ?? [])
-    .filter((r) => r.occupation === occupation && r.area.level === "national" && r.industry === null)
-    .map((r) => locate(data!, r))
-    .filter((x): x is Located => x !== null && x.definition.id !== primary(x.source).id);
+  return locatedFor(data, occupation).filter(({ record, definition, source }) =>
+    record.area.level === "national" && record.industry === null && definition.id !== primary(source).id);
 }
 
 /** The figure a comparison is made against: the median when published, else the mean. */
@@ -82,7 +98,7 @@ export function between(salary: number, values: SalaryRecord["values"]): { over:
   for (const m of ORDER) {
     const v = values[m];
     if (v === undefined) continue;
-    if (v <= salary) over = m;
+    if (delta(v, salary) <= 0) over = m;
     else if (under === null) under = m;
   }
   return { over, under };
@@ -136,9 +152,9 @@ export function compare(salary: number, per: Per, record: SalaryRecord): Compari
   const range = low && high ? { low: values[low]!, high: values[high]!, lowMeasure: low, highMeasure: high } : null;
   let standing: Standing;
   if (values.p25 !== undefined && values.p75 !== undefined) {
-    if (salary < values.p25) standing = "well-below";
-    else if (salary <= values.p75) standing = "within";
-    else standing = values.p90 !== undefined && salary > values.p90 ? "well-above" : "above";
+    if (delta(salary, values.p25) < 0) standing = "well-below";
+    else if (delta(salary, values.p75) <= 0) standing = "within";
+    else standing = values.p90 !== undefined && delta(salary, values.p90) > 0 ? "well-above" : "above";
   } else if (Math.abs(difference) <= benchmark * LEVEL) standing = "level";
   else standing = difference > 0 ? "below" : "above";
   return {
@@ -314,14 +330,14 @@ export function spread(rows: Row[]): number | null {
  */
 export function among<T extends { value: number }>(rows: T[], amount: number | null): { of: number; more: number | null; best: T; worst: T } | null {
   if (rows.length < 2) return null;
-  return { of: rows.length, more: amount === null ? null : rows.filter((r) => r.value > amount).length, best: rows[0], worst: rows[rows.length - 1] };
+  return { of: rows.length, more: amount === null ? null : rows.filter((r) => delta(r.value, amount) > 0).length, best: rows[0], worst: rows[rows.length - 1] };
 }
 
 /** Which remark an `among` calls for. */
 export function amongMood(a: { of: number; more: number | null }): "unknown" | "none" | "most" | "some" {
   if (a.more === null) return "unknown";
   if (a.more === 0) return "none";
-  return a.more / a.of >= 0.5 ? "most" : "some";
+  return a.more / a.of > 0.5 ? "most" : "some";
 }
 
 // --- the salary someone types ------------------------------------------------

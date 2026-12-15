@@ -101,7 +101,7 @@ export function World({
             </p>
             <p>
               Highest: {standing.best.name}, {cash(standing.best.value, currency)} a {per}
-              {amount !== null && standing.best.value > amount && `, ${cash(standing.best.value - amount, currency)} more than ${them}`}. Lowest: {standing.worst.name},{" "}
+              {amount !== null && delta(standing.best.value, amount) > 0 && `, ${cash(standing.best.value - amount, currency)} more than ${them}`}. Lowest: {standing.worst.name},{" "}
               {cash(standing.worst.value, currency)}
               {amount !== null && standing.worst.value < amount && `, ${cash(amount - standing.worst.value, currency)} less`}.
               {place > 0 && !named(market) && ` ${homeOwn} own figure ranks ${ORDINAL[place] ?? place + "th"} of ${rows.length}.`}

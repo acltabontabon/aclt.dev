@@ -75,6 +75,7 @@ export function Ruler({
     texts.current = trying
       ? `What if ${cash(offer, currency)} (${offer > salary ? "+" : "−"}${pct(Math.abs(offer - salary) / salary)})`
       : `You ${cash(current, currency)}`;
+    if (trying && texts.current.length * CH.label > width) texts.current = `What if ${cash(current, currency)}`;
     mine.push({ id: "current", at: px(current), width: texts.current.length * CH.label, rank: 0 });
   }
   if (trying) {

@@ -19,7 +19,7 @@ export function reading(entry: Entry, per: Period, market: MarketId) {
   };
 }
 
-export type Scenario = Entry | { percent: string; unit: Period };
+export type Scenario = Entry | { percent: string; unit: Period } | { matched: number; unit: Period };
 
 /** A bid always derives from the real pay. A period flip never changes either input. */
 export function simulate(base: number, per: Period, market: MarketId, scenario: Scenario) {
@@ -27,8 +27,15 @@ export function simulate(base: number, per: Period, market: MarketId, scenario: 
   const rate = byRate ? scenario.percent.trim() : "";
   const valid = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(rate) && Number(rate) > -100;
   const original = convertPer(base, per, scenario.unit);
-  const entry = byRate ? { text: valid ? numerals.format(r2(original * (1 + Number(rate) / 100))) : "", unit: scenario.unit } : scenario;
-  const offer = reading(entry, per, market);
+  // A published annual figure may have no exact two-decimal monthly equivalent.
+  // Retain the original comparison value across unit changes until the user edits it.
+  const matched = "matched" in scenario ? convertPer(scenario.matched, scenario.unit, per) : null;
+  const offer = matched !== null
+    ? { value: matched, text: numerals.format(matched), converted: delta(matched, r2(matched)) !== 0, error: "" }
+    : reading("text" in scenario ? scenario : {
+        text: valid ? numerals.format(r2(original * (1 + Number(rate) / 100))) : "",
+        unit: scenario.unit,
+      }, per, market);
   const change = offer.value === null ? null : delta(offer.value, base);
   return {
     ...offer,

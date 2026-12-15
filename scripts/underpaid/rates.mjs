@@ -23,7 +23,7 @@ const INDICATORS = [
   {
     key: "ppp",
     id: "PA.NUS.PRVT.PP",
-    title: "PPP conversion factor, private consumption (LCU per international $)",
+    title: "PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $)",
     says: "How many units of local currency buy what one US dollar buys in the United States, for household consumption as a whole. A country average, not anyone's cost of living.",
   },
 ];

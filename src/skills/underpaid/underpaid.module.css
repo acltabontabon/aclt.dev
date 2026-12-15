@@ -447,6 +447,7 @@
   background: var(--ivory);
 }
 .gap {
+  overflow: clip;
   inset-block: 18% 0;
   display: flex;
   align-items: center;
@@ -594,15 +595,13 @@
     padding-top: 2.05rem;
     white-space: nowrap;
     color: var(--fg-2);
-    transition: left 0.45s var(--ease);
+    /* Width changes immediately when switching from “You” to “What if”.
+       Move the label with it, without tweening through the edge of the page. */
   }
   & span[data-id="current"] {
     color: var(--fg);
     font-weight: 500;
   }
-}
-.ruler[data-dragging] .under span {
-  transition: none;
 }
 .ghost {
   left: 0;

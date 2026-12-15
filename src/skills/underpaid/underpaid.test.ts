@@ -313,7 +313,8 @@ describe("a salary among industries or regions", () => {
   const rows = [{ value: 60 }, { value: 50 }, { value: 40 }, { value: 30 }];
   it("counts the published figures above it and picks the remark that fits", () => {
     expect(among(rows, 45)).toMatchObject({ of: 4, more: 2, best: { value: 60 }, worst: { value: 30 } });
-    expect(amongMood(among(rows, 45)!)).toBe("most");
+    expect(amongMood(among(rows, 35)!)).toBe("most");
+    expect(amongMood(among(rows, 45)!)).toBe("some");
     expect(amongMood(among(rows, 55)!)).toBe("some");
     expect(amongMood(among(rows, 60)!)).toBe("none");
     expect(amongMood(among(rows, null)!)).toBe("unknown");
@@ -633,9 +634,14 @@ describe("scenario and normalization safeguards", () => {
   });
   it("does not reinterpret another market's currency or lose a twelve-billion year", () => {
     expect(readAmount("USD 10,000", "month", "PH").kind).toBe("invalid");
+    for (const bad of ["$45k PHP", "USD ₱45000", "P45000", "45000 pesos", "$50k CAD", "USD", "1".repeat(65)])
+      expect(readAmount(bad, "month", "US").kind, bad).toBe("invalid");
+    expect(readAmount("$45k USD", "month", "US")).toEqual({ kind: "ok", value: 45000 });
+    expect(readAmount("45k pesos", "month", "PH")).toEqual({ kind: "ok", value: 45000 });
     expect(readAmount("12,000,000,000", "year", "JP")).toEqual({ kind: "ok", value: 12e9 });
     expect(readAmount("12,000,000,001", "year", "JP").kind).toBe("invalid");
     expect(money(-0.001, "GBP")).toBe("−<£0.01");
+    expect(trio(11331.67, 135980 / 12, "USD").difference).toBe("<$0.01");
   });
   it("keeps a proposed salary separate and stable over a period flip", () => {
     const rate = { percent: "12.5", unit: "year" } as const;

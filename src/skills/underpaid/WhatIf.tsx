@@ -10,7 +10,7 @@ import { outcome, WORKDAYS } from "./whatif-core";
 import { convertPer, delta } from "./compare";
 import { marketInfo, type MarketId } from "./data";
 import { cash, pct, trio } from "./format";
-import { simulate, type Scenario } from "./instrument";
+import type { simulate, Scenario } from "./instrument";
 import { readAmount, type Period } from "./state";
 import u from "./underpaid.module.css";
 
@@ -25,6 +25,7 @@ export function WhatIf({
   per,
   salary,
   scenario,
+  bid,
   setScenario,
   offered,
   actual,
@@ -36,6 +37,7 @@ export function WhatIf({
   per: Period;
   salary: number;
   scenario: Scenario | null;
+  bid: ReturnType<typeof simulate> | null;
   setScenario: (s: Scenario | null) => void;
   /** The offer against the benchmark, when there is one. */
   offered: Comparison | null;
@@ -48,8 +50,7 @@ export function WhatIf({
 }) {
   const mounted = useMounted();
   const { sign, currency } = marketInfo(market);
-  const bid = scenario ? simulate(salary, per, market, scenario) : null;
-  const below = benchmark !== null && benchmark > salary;
+  const below = benchmark !== null && delta(benchmark, salary) > 0;
   const active = bid !== null && bid.value !== null && bid.change !== 0;
   const takeHome = (() => {
     if (!active || market !== "PH" || !mounted) return null;
@@ -110,8 +111,8 @@ export function WhatIf({
               +10%
             </button>
           )}
-          {below && benchmark !== null && (!active || bid!.value !== benchmark) && (
-            <button className={u.chip} onClick={() => setScenario({ unit: per, text: String(Math.round(benchmark * 100) / 100) })}>
+          {below && benchmark !== null && (!active || offered?.difference !== 0) && (
+            <button className={u.chip} onClick={() => setScenario({ unit: per, matched: benchmark })}>
               Match the {name}
             </button>
           )}
@@ -122,6 +123,7 @@ export function WhatIf({
           )}
         </span>
       </div>
+      {bid?.converted && <p className={u.small}>Offer rounded for display. Comparisons use the unrounded amount.</p>}
       {bid?.error && (
         <p role="alert" className={u.warning}>
           {bid.error}
@@ -165,14 +167,16 @@ export function WhatIf({
                 {result.change < 0
                   ? result.gap > 0
                     ? `${pct(-result.share)} less than now, and ${figures.difference} below the ${name}.`
-                    : `${pct(-result.share)} less than now. Still ${figures.difference} past the ${name}, for now.`
+                    : result.gap === 0
+                      ? `${pct(-result.share)} less than now. Exactly the ${name}.`
+                      : `${pct(-result.share)} less than now. Still ${figures.difference} past the ${name}, for now.`
                   : result.gap > 0
                     ? `Another ${pct(result.rest)} on top would close it. Even with this, someone on the ${name} has made your whole year by ${date(result.day!)}.`
                     : result.needed > 0
                       ? result.share - result.needed >= 0.001
                         ? `${pct(result.needed)} would have just reached it. This is ${pct(result.share)}.`
-                        : "Just enough. Not a peso of it to spare, give or take."
-                      : "You were already past it. This is just more."}
+                        : "Just enough. Payroll can put the confetti away."
+                      : "You were already at or above it. This is just more."}
               </p>
             </>
           )}

@@ -169,8 +169,8 @@ export function Fact({ fact, currency, per, seed }: { fact: FactData; currency: 
           detail={
             <>
               {fact.side === "below"
-                ? `The other ${rest} days of their year are the difference: ${cash(fact.yearly, currency)} before deductions.`
-                : `Your other ${rest} days are the difference, in your favour: ${cash(fact.yearly, currency)} before deductions.`}
+                ? `Spread evenly over 365 days, that leaves about ${rest} days of their pay, or ${cash(fact.yearly, currency)} before deductions.`
+                : `Spread evenly over 365 days, that leaves about ${rest} days in your favour, or ${cash(fact.yearly, currency)} before deductions.`}
               {fact.times >= 2 && ` By December 31, ${fact.side === "below" ? "they’ve made your year" : "you’ve made theirs"} ${times(fact.times)} over.`}
             </>
           }
@@ -199,13 +199,13 @@ export function Fact({ fact, currency, per, seed }: { fact: FactData; currency: 
           kind="rank"
           tone={tone(fact.side)}
           figure={SHARE[fact.share]}
-          lead={fact.side === "below" ? "people with this job are paid more than you. At least." : "people with this job are paid less than you. At least."}
+          lead={fact.side === "below" ? "jobs in this survey are estimated to pay more than yours, at minimum." : "jobs in this survey are estimated to pay less than yours, at minimum."}
           picture={<Strip points={fact.points.map((p) => p.value)} salary={fact.salary} labels={fact.points.map((p) => (p.measure === "median" ? "M" : NAME[p.measure].replace("th", "")))} />}
           detail={
             <>
               You’re {fact.side} the published {NAME[fact.boundary]}
               {fact.boundary === "median" ? "" : " percentile"} ({cash(fact.value, currency)} a {per}).
-              {fact.jobs !== null && ` Of the jobs behind this figure, that’s at least ${count(fact.jobs)}.`}
+              {fact.jobs !== null && ` That share represents roughly ${count(fact.jobs)} jobs.`}
             </>
           }
           line={say(FACT_LINES.rank[fact.side])}

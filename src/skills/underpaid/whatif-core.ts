@@ -6,7 +6,7 @@ import { convertPer, type Comparison } from "./compare";
  * underpaid.test.ts. Words are WhatIf.tsx's.
  */
 
-/** Working days in a year on a five-day week (DOLE's factor, also /capitalism's). */
+/** Estimated days on a five-day week before holidays, as in /capitalism. */
 export const WORKDAYS = 261;
 
 /** Under this, a raise that still falls short is "tiny". */

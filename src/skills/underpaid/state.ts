@@ -1,5 +1,5 @@
 import { cleanInputs, STORE_KEY as CAPITALISM_KEY } from "../capitalism/state";
-import { parseAmount } from "../capitalism/money";
+import { MAX_AMOUNT_LENGTH, parseAmount } from "../capitalism/money";
 import { grossFor } from "../capitalism/pay";
 import { rulesOn } from "../capitalism/rules";
 import { isRecord } from "../lib/storage";
@@ -65,7 +65,7 @@ export function borrow(raw: unknown, today: string): Borrowed | null {
   if (parsed.kind !== "ok" || !(parsed.value > 0)) return null;
   if (inputs.mode === "gross") return { kind: "gross", amount: parsed.value };
   const gross = grossFor(parsed.value, rulesOn(today));
-  return { kind: "net", amount: parsed.value, gross: gross === null ? null : Math.round(gross / 10) * 10 };
+  return { kind: "net", amount: parsed.value, gross };
 }
 
 export { CAPITALISM_KEY };
@@ -107,22 +107,24 @@ export function guessMarket(hints: { capitalism: boolean; sos: boolean; timeZone
 export type Period = "month" | "year";
 
 export function readAmount(text: string, per: Period = "month", market?: MarketId): ReturnType<typeof parseAmount> {
+  if (text.length > MAX_AMOUNT_LENGTH) return parseAmount(text, per);
+  const raw = text.trim();
+  if (!raw) return { kind: "empty" };
+  // Check BOTH ends before stripping labels. The peso parser also accepts
+  // “P” and “pesos”, which must never turn a peso amount into dollars.
+  const prefix = /^(?:[sac]\$|us\$|\$|£|¥|₱|php|sgd|usd|gbp|aud|cad|jpy|yen|p)/i.exec(raw)?.[0] ?? "";
+  const rest = raw.slice(prefix.length).trim();
+  const suffix = /(?:php|sgd|usd|gbp|aud|cad|jpy|yen|pesos?)$/i.exec(rest)?.[0] ?? "";
+  const digits = rest.slice(0, rest.length - suffix.length).trim();
   if (market) {
     const { currency, sign } = marketInfo(market);
-    const token = /^(?:[sac]\$|us\$|\$|£|¥|₱|php|sgd|usd|gbp|aud|cad|jpy|yen)|(?:php|sgd|usd|gbp|aud|cad|jpy|yen)$/i.exec(text.trim())?.[0].toUpperCase();
-    if (
-      token &&
-      token !== currency &&
-      token !== sign &&
-      !(token === "$" && sign.endsWith("$")) &&
-      !(token === "US$" && currency === "USD") &&
-      !(token === "YEN" && currency === "JPY")
-    )
+    const accepts = (token: string) =>
+      !token || token === currency || token === sign || (token === "$" && sign.endsWith("$")) ||
+      (token === "US$" && currency === "USD") || (token === "YEN" && currency === "JPY") ||
+      (currency === "PHP" && /^(?:P|PESOS?)$/.test(token));
+    if (!accepts(prefix.toUpperCase()) || !accepts(suffix.toUpperCase()))
       return { kind: "invalid", reason: "Enter pay in " + currency + " or change your country." };
   }
-  const s = text
-    .trim()
-    .replace(/^(?:[SAC]\$|US\$|\$|£|¥|₱|php|sgd|usd|gbp|aud|cad|jpy|yen)\s*/i, "")
-    .replace(/\s*(?:php|sgd|usd|gbp|aud|cad|jpy|yen)$/i, "");
-  return parseAmount(s, per);
+  if (!digits || /[₱p]/i.test(digits)) return { kind: "invalid", reason: "Enter one amount in the selected currency." };
+  return parseAmount(digits, per);
 }

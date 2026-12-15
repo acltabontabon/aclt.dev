@@ -1,5 +1,5 @@
 import { RICE } from "../capitalism/prices";
-import { ORDER, spread, type Comparison, type Elsewhere, type Located, type Row } from "./compare";
+import { ORDER, delta, spread, type Comparison, type Elsewhere, type Located, type Row } from "./compare";
 import type { MarketId, Measure } from "./data";
 
 /**
@@ -47,13 +47,13 @@ function rankOf(salary: number, v: Partial<Record<Measure, number>>): { side: Si
     ["p25", 0.75],
     ["median", 0.5],
   ];
-  for (const [m, share] of below) if (v[m] !== undefined && salary < v[m]!) return { side: "below", share, boundary: m };
+  for (const [m, share] of below) if (v[m] !== undefined && delta(salary, v[m]!) < 0) return { side: "below", share, boundary: m };
   const above: [Measure, 0.5 | 0.75 | 0.9][] = [
     ["p90", 0.9],
     ["p75", 0.75],
     ["median", 0.5],
   ];
-  for (const [m, share] of above) if (v[m] !== undefined && salary > v[m]!) return { side: "above", share, boundary: m };
+  for (const [m, share] of above) if (v[m] !== undefined && delta(salary, v[m]!) > 0) return { side: "above", share, boundary: m };
   return null;
 }
 
@@ -107,7 +107,7 @@ export function realities(c: {
     const ratio = spread(rows);
     if (ratio && ratio >= 1.05) {
       const salary = gap?.salary ?? null;
-      const more = salary !== null && rows[0].value > salary ? rows[0].value - salary : null;
+      const more = salary !== null && delta(rows[0].value, salary) > 0 ? rows[0].value - salary : null;
       out.push({ kind: "spread", of, ratio, high: rows[0], low: rows[rows.length - 1], points: rows.map((r) => r.value), salary, more });
     }
   }
@@ -128,7 +128,7 @@ export function realities(c: {
     const closest = others.reduce((a, b) => (Math.abs(a.home - salary) <= Math.abs(b.home - salary) ? a : b));
     out.push({
       kind: "countries",
-      more: others.filter((w) => w.home > salary).length,
+      more: others.filter((w) => delta(w.home, salary) > 0).length,
       of: others.length,
       closest: { market: closest.market, home: closest.home },
       points: others.map((w) => ({ market: w.market, home: w.home })),

@@ -111,6 +111,31 @@ it("follows a raise without touching the real salary, the saved one or the URL",
   expect(localStorage.getItem(STORE_KEY)).toBeNull();
 });
 
+it("matches an annual median exactly even when a month has fractional cents", () => {
+  mount("software engineer us");
+  type("120000");
+  click("a month");
+  click("Match the median");
+  expect(field("Proposed").value).toBe("11,331.67");
+  expect(host.textContent).toContain("Exactly the median");
+  expect(host.textContent).not.toContain("Match the median");
+  click("a year");
+  expect(field("Proposed").value).toBe("135,980");
+  expect(host.textContent).toContain("Exactly the median");
+});
+
+it("keeps conflicting currency labels and malformed separators out of calculations", () => {
+  mount("software engineer us");
+  for (const value of ["₱45000", "45,", "45,0", "45,00"]) {
+    type(value);
+    expect(field().getAttribute("aria-invalid")).toBe("true");
+    expect(host.textContent).not.toContain("Remember on this device");
+  }
+  type("45000");
+  type("45,0000");
+  expect(field().value).toBe("450,000");
+});
+
 it("matches the published figure in one step", () => {
   mount();
   type("45000");

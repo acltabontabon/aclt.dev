@@ -1,3 +1,4 @@
+import { delta } from "./compare";
 import { MARKETS, type Measure } from "./data";
 
 const SIGNS: Record<string, string> = Object.fromEntries(MARKETS.map((m) => [m.currency, m.sign]));
@@ -76,7 +77,7 @@ export function cash(value: number, currency: string, opts: { sign?: boolean; di
  * currency with cents, or under one of anything), then cents for all three.
  */
 export function trio(salary: number, benchmark: number, currency: string) {
-  const exact = Math.abs(benchmark - salary);
+  const exact = Math.abs(delta(benchmark, salary));
   const rounded = Math.abs(Math.round(benchmark) - Math.round(salary));
   const digits: 0 | 2 = exact > 0 && (rounded === 0 || (currency !== "JPY" && exact < 100)) ? 2 : 0;
   const difference = digits ? Math.abs(Math.round(benchmark * 100) - Math.round(salary * 100)) / 100 : rounded;
@@ -84,8 +85,8 @@ export function trio(salary: number, benchmark: number, currency: string) {
     digits,
     salary: cash(salary, currency, { digits }),
     benchmark: cash(benchmark, currency, { digits }),
-    difference: cash(difference, currency, { digits }),
-    value: difference,
+    difference: digits && difference === 0 && exact > 0 ? `<${signOf(currency)}0.01` : cash(difference, currency, { digits }),
+    value: difference || exact,
   };
 }
 

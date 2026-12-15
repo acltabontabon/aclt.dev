@@ -121,7 +121,8 @@ export default function UnderpaidView({ args }: SkillViewProps) {
   const suggestions = (related[job] ?? []).filter((s) => coverage(s).rank > 0);
   const today = mounted ? payrollDate(Date.now()) : (target?.located.source.retrieved ?? "2026-01-01");
   const stale = target ? ageOf(target.located.source.period, today) >= 1.5 : false;
-  const offer = salary && scenario && target ? simulate(salary, per, market, scenario).value : null;
+  const bid = salary && scenario && target ? simulate(salary, per, market, scenario) : null;
+  const offer = bid?.value ?? null;
   const actual = target && salary ? compare(salary, per, target.record) : null;
   const offered = target && offer ? compare(offer, per, target.record) : null;
   const facts = realities({
@@ -241,7 +242,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                       /capitalism has a take-home pay, not a gross one.{" "}
                       {net.gross !== null && (
                         <button className={u.action} onClick={() => pay.edit(numerals.format(net.gross!), "month", "Estimated basic pay from /capitalism.")}>
-                          Use its estimated gross of {cash(net.gross, currency)}/mo
+                          Use its estimated gross of {cash(net.gross, currency, { digits: 2 })}/mo
                         </button>
                       )}
                     </>
@@ -279,7 +280,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                     <>
                       <p className={u.figure}>{cash(target.value, currency)}</p>
                       <p className={u.meaning}>
-                        a {per}: {name} for {job$.name.toLowerCase()}s{foreignTarget && target.world ? `, ${lensPhrase(lens, target.world.rateYear)}` : ""}.
+                        a {per}: {name} for “{job$.name}”{foreignTarget && target.world ? `, ${lensPhrase(lens, target.world.rateYear)}` : ""}.
                       </p>
                       <p className={u.small}>Type your pay to see where you stand. Nothing is sent anywhere.</p>
                     </>
@@ -381,7 +382,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                   offer={offer}
                   currency={currency}
                   per={per}
-                  onOffer={(amount) => setScenario({ text: numerals.format(Math.round(amount * 100) / 100), unit: per })}
+                  onOffer={(amount) => setScenario(amount === target.value ? { matched: amount, unit: per } : { text: numerals.format(amount), unit: per })}
                   onReset={() => setScenario(null)}
                 />
                 {salary !== null && (
@@ -389,6 +390,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                     market={market}
                     per={per}
                     salary={salary}
+                    bid={bid}
                     scenario={scenario}
                     setScenario={setScenario}
                     offered={offered}

@@ -1,5 +1,5 @@
 import { CPI, periodLabel, restate } from "../capitalism/inflation";
-import { ageOf, ORDER, type Comparison } from "./compare";
+import { ageOf, delta, ORDER, type Comparison } from "./compare";
 import type { Measure } from "./data";
 import { Fact } from "./Fact";
 import { ago, cash, pct } from "./format";
@@ -67,8 +67,8 @@ export function Market({
                 <dt>{LABEL[m]}</dt>
                 <dd>{cash(v[m]!, currency)}</dd>
                 {comparison && (
-                  <dd data-tone={Math.sign(comparison.salary - v[m]!)}>
-                    {comparison.salary === v[m] ? "you" : comparison.salary > v[m]! ? "you’re above" : "you’re below"}
+                  <dd data-tone={Math.sign(delta(comparison.salary, v[m]!))}>
+                    {delta(comparison.salary, v[m]!) === 0 ? "you" : comparison.salary > v[m]! ? "you’re above" : "you’re below"}
                   </dd>
                 )}
               </div>
@@ -77,21 +77,19 @@ export function Market({
         )}
         {meanOverMedian !== null && Math.abs(meanOverMedian) >= 0.02 && (
           <p>
-            The average sits {pct(Math.abs(meanOverMedian))} {meanOverMedian > 0 ? "above" : "below"} the median
-            {meanOverMedian > 0 ? ": a few high earners pull it up." : "."} The median is the one compared.
+            The average sits {pct(Math.abs(meanOverMedian))} {meanOverMedian > 0 ? "above" : "below"} the median. We use the median for this comparison.
           </p>
         )}
         {!lone && v.median === undefined && <p>No median was published, so the average is compared.</p>}
         <p>
-          Observed {periodLabel(period).replace(" (average)", "")}, {ago(years)} ago. All experience levels together: no source here publishes pay by seniority.
+          Observed {periodLabel(period).replace(" (average)", "")}, {ago(years)} ago. The figures here combine experience levels.
         </p>
         {restated !== null && (
           <div className={u.today}>
-            <span>In today’s prices</span>
+            <span>In {periodLabel(CPI.latest)} prices</span>
             <strong>{cash(restated, currency)}</strong>
             <p>
-              What {cash(value, currency)} bought in {periodLabel(period)} costs about this in {periodLabel(CPI.latest)} (PSA consumer price index). That’s prices,
-              not pay: nobody has published what this job pays now, and wages don’t follow prices.
+              What {cash(value, currency)} bought in {periodLabel(period)} costs about this in {periodLabel(CPI.latest)} (PSA consumer price index). This estimates purchasing power. The survey doesn’t measure today’s pay.
             </p>
           </div>
         )}
