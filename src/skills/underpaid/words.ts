@@ -151,11 +151,37 @@ export const WORLD = {
   },
 } as const;
 
-/** For a benchmark older than a year and a half. */
-export const STALE = [
-  "The latest available evidence has a complicated relationship with the present.",
-  "Your salary is being compared with a previous season of the economy.",
-];
+/**
+ * Under My market's published figure: one remark, by what matters most about
+ * the figure itself (`marketNote`): its age, a lone number, an average pulled
+ * up by the top end, or none of those.
+ */
+export const MARKET = {
+  stale: [
+    "The latest available evidence has a complicated relationship with the present.",
+    "Your salary is being compared with a previous season of the economy.",
+    "Your rent is from this year. The benchmark is not.",
+    "Statistics take their time. Prices don’t.",
+    "Official, sourced, and slightly vintage.",
+  ],
+  lone: [
+    "One number, doing the job of a whole bell curve.",
+    "Everyone in this job, blended into one figure. You included.",
+    "No range, no percentiles. Just one average and a lot of trust.",
+    "The whole job, summarised in a single digit string.",
+  ],
+  skewed: [
+    "A few big salaries are doing a lot of work for that average.",
+    "The average has been hanging out with the top earners.",
+    "Averages are easily impressed.",
+    "A very large salary can move an average. It can’t move a median.",
+  ],
+  fresh: [
+    "Recent, official and unbothered.",
+    "Fresh numbers. Same feelings.",
+    "As current as official statistics get.",
+  ],
+} as const;
 
 /**
  * One line under each uncomfortable fact, by kind and by which way the

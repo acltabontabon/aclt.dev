@@ -1,12 +1,15 @@
-import { CPI, periodLabel, restate } from "../capitalism/inflation";
-import { ageOf, delta, ORDER, type Comparison } from "./compare";
+import { CPI, periodLabel, restate, shortPeriod } from "../capitalism/inflation";
+import { ageOf, ORDER, type Comparison } from "./compare";
 import type { Measure } from "./data";
 import { Fact } from "./Fact";
-import { ago, cash, pct } from "./format";
+import { ago, cash, pct, short } from "./format";
+import { Lineup } from "./Lineup";
+import type { Suspect } from "./lineup-core";
 import type { Reference } from "./instrument";
 import type { Fact as FactData } from "./realities";
 import type { Period } from "./state";
-import { pick, scopeOf, STALE } from "./words";
+import { marketNote } from "./verdict";
+import { agency, MARKET, MEASURE_WORD, pick, scopeOf } from "./words";
 import u from "./underpaid.module.css";
 
 const LABEL: Record<Measure, string> = { p10: "10th percentile", p25: "25th percentile", median: "Median", p75: "75th percentile", p90: "90th percentile", mean: "Average" };
@@ -50,50 +53,36 @@ export function Market({
   const monthly = /^\d{4}-\d{2}$/.test(period);
   const restated = target.market === "PH" && monthly && years >= 0.5 ? restate(value, period, CPI.latest) : null;
   const meanOverMedian = v.mean !== undefined && v.median !== undefined && v.median > 0 ? v.mean / v.median - 1 : null;
+  const rise = restated !== null ? restated / value - 1 : null;
+  const old = years >= 1.5;
+  const note = marketNote(years, lone, meanOverMedian);
+  const people: Suspect[] = published.map((m) => ({ id: m, value: v[m]!, main: m === measure, ghost: lone && comparison !== null }));
+  if (comparison) people.push({ id: "you", value: comparison.salary, you: true });
   const fact = facts.length ? facts[index % facts.length] : null;
   return (
     <div className={u.market}>
       <section className={u.evidence} aria-label="The published figure">
-        <h3>What was actually published</h3>
-        {lone ? (
-          <p>
-            One figure: the {scopeOf(record, measure)}, {cash(value, currency)} a {per}. No median, no percentiles, no range. The ruler shows only what exists, so
-            it’s a needle, not a bell curve.
-          </p>
-        ) : (
-          <dl className={u.boundaries}>
-            {published.map((m) => (
-              <div key={m} data-main={m === measure || undefined}>
-                <dt>{LABEL[m]}</dt>
-                <dd>{cash(v[m]!, currency)}</dd>
-                {comparison && (
-                  <dd data-tone={Math.sign(delta(comparison.salary, v[m]!))}>
-                    {delta(comparison.salary, v[m]!) === 0 ? "you" : comparison.salary > v[m]! ? "you’re above" : "you’re below"}
-                  </dd>
-                )}
-              </div>
-            ))}
-          </dl>
-        )}
-        {meanOverMedian !== null && Math.abs(meanOverMedian) >= 0.02 && (
-          <p>
-            The average sits {pct(Math.abs(meanOverMedian))} {meanOverMedian > 0 ? "above" : "below"} the median. We use the median for this comparison.
-          </p>
-        )}
-        {!lone && v.median === undefined && <p>No median was published, so the average is compared.</p>}
-        <p>
-          Observed {periodLabel(period).replace(" (average)", "")}, {ago(years)} ago. The figures here combine experience levels.
+        <h3>
+          The line-up <small>· height is pay a {per}</small>
+        </h3>
+        <Lineup
+          people={people}
+          currency={currency}
+          word={MEASURE_WORD[measure]}
+          stamp={{ period: shortPeriod(period), years }}
+          old={old}
+          today={restated !== null && rise !== null && rise >= 0.005 ? { value: restated, label: `${short(restated, currency)}: ${shortPeriod(period)}’s ${short(value, currency)} in ${shortPeriod(CPI.latest)} prices` } : null}
+          difference={comparison ? comparison.difference : null}
+          label={`A line-up where height is pay a ${per}: ${people.map((p) => `${p.you ? "you" : (LABEL[p.id as Measure] ?? p.id)} ${cash(p.value, currency)}`).join(", ")}. Observed ${periodLabel(period)}, ${ago(years)} ago.`}
+        />
+        <p className={u.caption}>
+          {lone
+            ? `Only one figure was published: the ${scopeOf(record, measure)}. Nobody can say how many in this job earn more than you, or less.`
+            : `What ${agency[target.market]} published for everyone in this job, juniors and veterans together.`}
+          {!lone && v.median === undefined && " No median was published, so the average is compared."}
+          {restated !== null && rise !== null && rise >= 0.005 && ` The dashed line is prices (PSA CPI, +${pct(rise)} since), not what the job pays today.`}
         </p>
-        {restated !== null && (
-          <div className={u.today}>
-            <span>In {periodLabel(CPI.latest)} prices</span>
-            <strong>{cash(restated, currency)}</strong>
-            <p>
-              What {cash(value, currency)} bought in {periodLabel(period)} costs about this in {periodLabel(CPI.latest)} (PSA consumer price index). This estimates purchasing power. The survey doesn’t measure today’s pay.
-            </p>
-          </div>
-        )}
-        {years >= 1.5 && <p className={u.remark}>{pick(STALE, record.occupation + target.market)}</p>}
+        <p className={u.remark}>{pick(MARKET[note], record.occupation + target.market + note)}</p>
       </section>
       {fact && (
         <section className={u.fact} aria-label="Things HR didn’t mention">

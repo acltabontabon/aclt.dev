@@ -12,7 +12,8 @@ import { realities } from "./realities";
 import { outcome } from "./whatif-core";
 import { niceStep, placeTags } from "./scale";
 import { scaleFor, stack } from "./ruler-core";
-import { direction, moment, remark } from "./verdict";
+import { direction, marketNote, moment, remark } from "./verdict";
+import { heightOf, lineup, silhouette, stampAge, VIEW } from "./lineup-core";
 import { shift } from "./atlas";
 import { REMARKS, benchmarkName, pick } from "./words";
 import { search } from "./search";
@@ -365,6 +366,14 @@ describe("what the page says first", () => {
     expect(moment(compare(60_000, "month", bench), compare(70_000, "month", bench), false)).toBe("offer-beyond");
   });
 
+  it("says what matters most about the published figure itself, never the salary", () => {
+    expect(marketNote(2, false, 0.3)).toBe("stale");
+    expect(marketNote(1, true, null)).toBe("lone");
+    expect(marketNote(1, false, 0.18)).toBe("skewed");
+    expect(marketNote(1, false, -0.18)).toBe("fresh");
+    expect(marketNote(0.5, false, 0.04)).toBe("fresh");
+  });
+
   it("keeps a remark still while the situation is the same, and true to it", () => {
     expect(remark("below", "seed", "2024")).toBe(remark("below", "seed", "2024"));
     expect(REMARKS.below).toContain(remark("below", "a", "2024") as never);
@@ -671,5 +680,39 @@ describe("scenario and normalization safeguards", () => {
     expect(row.definition.bonuses).toBe(false);
     expect(compare(30_000, "month", row.record)?.yearly).toBeCloseTo(275_766.12, 2);
     expect(compare(635_766.12, "year", row.record)?.difference).toBe(0);
+  });
+});
+
+describe("the line-up", () => {
+  it("lines people up by pay, you before anyone paid the same, with heights linear from the floor", () => {
+    const view = lineup([
+      { id: "median", value: 50_000, main: true },
+      { id: "p25", value: 40_000 },
+      { id: "you", value: 40_000, you: true },
+      { id: "p75", value: 60_000 },
+    ])!;
+    expect(view.figures.map((f) => f.id)).toEqual(["you", "p25", "median", "p75"]);
+    expect(view.max).toBeGreaterThanOrEqual(60_000);
+    const drop = (f: { top: number }) => VIEW.floor - f.top;
+    expect(drop(view.figures[2]) / drop(view.figures[0])).toBeCloseTo(50_000 / 40_000, 6);
+    expect(view.wall[0]).toEqual({ value: 0, y: VIEW.floor });
+    expect(new Set(view.figures.map((f) => f.x)).size).toBe(4);
+  });
+
+  it("keeps a line on the wall in frame, ignores what can't be drawn, and stamps ages short", () => {
+    const view = lineup([{ id: "mean", value: 50_000 }], [80_000])!;
+    expect(view.max).toBeGreaterThanOrEqual(80_000);
+    expect(heightOf(80_000, view.max)).toBeGreaterThanOrEqual(VIEW.top);
+    expect(lineup([{ id: "mean", value: Number.NaN }])).toBeNull();
+    expect(stampAge(0.4)).toBe("5 MO");
+    expect(stampAge(1)).toBe("1 YR");
+    expect(stampAge(1.5)).toBe("1½ YRS");
+    expect(stampAge(2.1)).toBe("2 YRS");
+  });
+
+  it("draws a person who ends exactly at their height", () => {
+    const s = silhouette(100, 80, 26);
+    expect(s.head.cy - s.head.r).toBeCloseTo(80, 1);
+    expect(s.body).toMatch(/^M.*Z$/);
   });
 });

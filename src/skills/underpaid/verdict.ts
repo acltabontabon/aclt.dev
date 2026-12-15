@@ -39,6 +39,23 @@ export function moment(actual: Comparison | null, offer: Comparison | null, stal
   return actual.below >= 0.25 ? "far-below" : "below";
 }
 
+/** An average this far above the median is called pulled up. */
+export const SKEWED = 0.1;
+
+export type MarketNote = "stale" | "lone" | "skewed" | "fresh";
+
+/**
+ * What My market's one remark is about: the benchmark's age first, then what
+ * a lone figure can't say, then an average pulled up by the top end.
+ * Never the salary, so the remark stays put while an amount is typed.
+ */
+export function marketNote(years: number, lone: boolean, meanOverMedian: number | null): MarketNote {
+  if (years >= 1.5) return "stale";
+  if (lone) return "lone";
+  if (meanOverMedian !== null && meanOverMedian >= SKEWED) return "skewed";
+  return "fresh";
+}
+
 export function remark(m: Moment, seed: string, year: string): string {
   return pick(REMARKS[m], seed + "|" + m).replace("{year}", year);
 }
