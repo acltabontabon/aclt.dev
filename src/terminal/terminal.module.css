@@ -29,8 +29,8 @@
   --col: 136ch;
 }
 
-.terminal:has(.block[data-last] [data-underpaid]),
-.block:has([data-underpaid]) {
+.terminal:has(.block[data-last] :is([data-underpaid], [data-escape])),
+.block:has([data-underpaid], [data-escape]) {
   --col: 148ch;
 }
 

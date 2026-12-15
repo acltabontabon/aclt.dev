@@ -95,6 +95,50 @@ export const STRATEGY_LINES: Record<StrategyId, Voiced> = {
   },
 };
 
+/* ------------------------------------------------------------- the ledger */
+
+type LedgerMood = "none" | "free" | "one" | "efficient" | "many" | "plain";
+
+/** One remark under the opening numbers, chosen by what the plan is. */
+export const LEDGER_LINES: Record<LedgerMood, Voiced> = {
+  none: {
+    crisgpt: ["The calendar has been unkind. One credit usually fixes that."],
+    architect: ["No feasible break in this range. Increase the budget or widen the range."],
+    unhinged: ["Nothing. Not one long weekend. Who designed this year."],
+  },
+  free: {
+    crisgpt: ["Not a single credit spent. The Republic sponsors these.", "A national hero has contributed to your long weekend."],
+    architect: ["Zero spend. All capacity provisioned by proclamation."],
+    unhinged: ["Free days. Libre. Sulitin.", "The government is paying for your nap. Respect."],
+  },
+  one: {
+    crisgpt: ["Your absence has been mathematically justified.", "The fiscal year will have to continue without you."],
+    architect: ["One long outage. Easy to plan around, impossible to reach."],
+    unhinged: ["Long enough for your Slack status to become a legend.", "May trabaho ka pa pagbalik. Probably."],
+  },
+  efficient: {
+    crisgpt: ["An unusually efficient use of contractual benefits.", "Human Resources has requested access to this algorithm."],
+    architect: ["Yield per credit well above the median. Auditable. Concerning."],
+    unhinged: ["Isang leave. Apat na araw. Diskarte.", "This is the closest thing to a cheat code HR hasn't patched."],
+  },
+  many: {
+    crisgpt: ["Your calendar has successfully unionized.", "A remarkable commitment to work-life imbalance, in your favor."],
+    architect: ["Absence distributed across the year. Availability: eventually consistent."],
+    unhinged: ["Hindi ka absent. Strategically unavailable ka.", "Your manager is typing. Your manager will keep typing."],
+  },
+  plain: {
+    crisgpt: ["Your absence has been mathematically justified.", "Out of office. Still collecting experience."],
+    architect: ["Plan valid. Risk: low. Morale: projected to improve."],
+    unhinged: ["Sulitin ang leave. Hindi naman convertible sa youth.", "The backlog will still be there. It always is."],
+  },
+};
+
+export function ledgerLine(f: { days: number; credits: number; breaks: number; ratio: number | null; longest: number }, model: ModelId): string {
+  const mood: LedgerMood =
+    f.days === 0 ? "none" : f.credits === 0 ? "free" : f.breaks === 1 && f.longest >= 9 ? "one" : f.ratio !== null && f.ratio >= 3.5 ? "efficient" : f.breaks >= 10 ? "many" : "plain";
+  return voice(LEDGER_LINES[mood], model, `${f.days}:${f.credits}:${f.breaks}`);
+}
+
 /* --------------------------------------------------------- break names */
 
 export interface BreakFacts {
@@ -259,32 +303,52 @@ export interface ReviewFacts {
   drought: number;
   birthday: boolean;
   mode: Mode;
+  strategy: StrategyId;
+  /** Months with a long weekend or better starting in them. */
+  months: number;
 }
 
+/** The overall rating: what kind of absence this plan is, never a judgement of a person. */
 export function rating(f: ReviewFacts): string {
-  if (f.credits === 0 && f.days === 0) return "Meets Expectations";
+  if (f.days === 0) return "Suspiciously Available";
   if (f.mode === "boss" && f.days >= 30) return "Human Resources' Final Boss";
-  if (f.longest >= 14) return "Beyond the Reach of Management";
-  if (f.ratio !== null && f.ratio >= 4) return "Distinguished Non-Attendance";
+  if (f.credits === 0) return "Meets Minimum Presence";
+  if (f.longest >= 21) return "Operationally Missing";
+  if (f.longest >= 14) return "Calendar Fugitive";
+  if (f.strategy === "fourday" && f.weeksAdded >= 6) return "Technically Still Employed";
+  if (f.strategy === "intermittent") return f.breaks >= 10 ? "Professionally Intermittent" : "Exceptionally Unavailable";
+  if (f.ratio !== null && f.ratio >= 4) return "An Out-of-Office Visionary";
+  if (f.birthday) return "Employee of the Month, Pending Location";
   if (f.breaks >= 10) return "Exceptionally Unavailable";
-  if (f.birthday) return "Employee of the Month, Somehow";
-  if (f.days >= 40) return "Strategically Absent";
-  if (f.credits === 0) return "Meets Expectations";
-  if (f.available > f.credits) return "A Loss to the Organization";
-  return "Exceeds Expectations";
+  if (f.days >= 40) return "Exceeds Absence Expectations";
+  if (f.available > f.credits) return "A Strategic Liability to Attendance";
+  return "Exceeds Absence Expectations";
 }
+
+/** The stamp across the review: the strategy, as a filing clerk would mark it. */
+export const STAMPS: Record<StrategyId, string> = {
+  witness: "Presumed missing",
+  return: "Audited · efficient",
+  annual: "Out of office",
+  intermittent: "Intermittent",
+  fourday: "Part-time energy",
+  government: "State sponsored",
+  fugitive: "Weather permitting",
+};
 
 /** The made-up ones, from the real ones. Labelled as such on the page. */
 export function satire(f: ReviewFacts): [string, string][] {
   return [
-    ["Shareholder sentiment", f.ratio === null ? "Indifferent" : f.ratio >= 4 ? "Hostile" : f.ratio >= 3 ? "Concerned" : "Cautiously optimistic"],
-    ["Flight risk", f.longest >= 14 ? "International" : f.longest >= 9 ? "Regional" : f.longest >= 5 ? "Domestic" : "Grounded"],
+    ["Shareholder sentiment", f.ratio === null ? "Indifferent" : f.ratio >= 4 ? "Hostile" : f.ratio >= 3 ? "Deeply concerned" : "Cautiously optimistic"],
     ["Corporate loyalty", f.available > f.credits ? "Under review" : "Pending investigation"],
     ["Calendar visibility", f.breaks >= 10 ? "Intermittent" : f.breaks >= 4 ? "Partly cloudy" : "Mostly visible"],
+    ["Flight risk", f.longest >= 14 ? "International" : f.longest >= 9 ? "Regional" : f.longest >= 5 ? "Domestic" : "Grounded"],
+    ["Succession planning", f.longest >= 14 ? "Accelerated" : f.days >= 40 ? "Quietly underway" : "Not yet necessary"],
+    ["Managerial confidence", f.days >= 30 ? "Last seen typing" : "Stable"],
+    ["Meeting attendance", f.weeksAdded >= 8 ? "An unfortunate casualty" : f.breaks >= 6 ? "Selective" : "Regrettably high"],
+    ["Knowledge transfer", f.longest >= 9 ? "Strongly recommended" : "Optional, for now"],
+    ["Availability forecast", f.strategy === "fourday" ? "Four days out of five" : f.breaks >= 10 ? "Partly employed" : "Mostly present"],
     ["Outlook status", f.days >= 40 ? "Permanently yellow" : f.days >= 15 ? "Frequently yellow" : "Green, suspiciously"],
-    ["Return-to-office compliance", f.weeksAdded >= 8 ? "Under review" : "Technically compliant"],
-    ["Team availability", f.breaks >= 6 ? "Theoretical" : "Adequate"],
-    ["Managerial confidence", f.days >= 30 ? "Declining" : "Stable"],
   ];
 }
 
@@ -391,19 +455,24 @@ export const BETTER_LINES: Voiced = {
 
 /* ------------------------------------------------------------ insights */
 
-export type InsightId = "local" | "one-credit" | "rescue" | "sentence" | "collision" | "reentry" | "payday" | "crowd" | "disruption";
+export type InsightId = "local" | "one-credit" | "rescue" | "sentence" | "collision" | "reentry" | "payday" | "crowd" | "disruption" | "government" | "parttimer" | "month" | "incident" | "sabbatical";
 
 /** Each insight's heading: the label on the fact, never the fact. */
 export const INSIGHT_HEADS: Record<InsightId, readonly string[]> = {
   local: ["Unclaimed freedom detected", "Jurisdictional advantage", "Local government assistance", "Bonus disappearance unlocked"],
-  "one-credit": ["The one-credit opportunity"],
+  "one-credit": ["The one-credit miracle"],
   rescue: ["Leave credit rescue"],
   sentence: ["The longest sentence"],
   collision: ["Holiday collision report"],
   reentry: ["Soft re-entry"],
-  payday: ["Liquidity window detected"],
+  payday: ["The payroll alignment"],
   crowd: ["Peak exodus"],
   disruption: ["Civilization advisory"],
+  government: ["The government contribution"],
+  parttimer: ["The accidental part-timer"],
+  month: ["The month management will remember"],
+  incident: ["The productivity incident"],
+  sabbatical: ["The almost sabbatical"],
 };
 
 export const heading = (id: InsightId, seed: number) => choose(INSIGHT_HEADS[id], seed);
@@ -449,6 +518,31 @@ export const INSIGHT_LINES: Record<InsightId, Voiced> = {
     crisgpt: ["Everyone else had the same idea. Bring snacks for the queue.", "You will not be alone out there."],
     architect: ["Shared capacity window: expect contention.", "Peak demand, by calendar alone."],
     unhinged: ["The entire country is escaping with you. Good luck at the terminal.", "Bring patience. And a folding chair."],
+  },
+  government: {
+    crisgpt: ["A national hero has contributed to your long weekend.", "Funded entirely by proclamations and the passage of time."],
+    architect: ["Zero-cost capacity, provisioned by the Office of the President.", "Free tier. No credit card required."],
+    unhinged: ["The Republic is paying for your nap. Salute.", "Libre 'to. Sulitin."],
+  },
+  parttimer: {
+    crisgpt: ["Management has described this as an emerging pattern.", "You have optimized yourself out of several meetings."],
+    architect: ["Four-day weeks, piloted without a steering committee.", "Throughput per week reduced. By design."],
+    unhinged: ["Part-time energy, full-time salary. Diskarte.", "Somewhere, a recurring meeting has lost an attendee. Several times."],
+  },
+  month: {
+    crisgpt: ["The department has been advised to develop independence.", "Please ensure that somebody knows how production works."],
+    architect: ["Peak absence concentrated in one month. Plan the handover.", "Knowledge transfer: strongly recommended."],
+    unhinged: ["That month, you are a rumor.", "Hindi ka absent. Strategically unavailable ka."],
+  },
+  incident: {
+    crisgpt: ["Operations will resume when morale improves.", "The fiscal year will have to continue without you."],
+    architect: ["Lowest scheduled availability of the year. Incident ticket pre-filed.", "Capacity dip detected. Root cause: you."],
+    unhinged: ["The quarterly report will mention this month in a whisper.", "The backlog will still be there. It always is."],
+  },
+  sabbatical: {
+    crisgpt: ["Your manager is typing.", "An unusually efficient use of contractual benefits."],
+    architect: ["Single long outage available on request. Same budget.", "Alternative topology: one long break instead of many short ones."],
+    unhinged: ["Long enough for a reorg to happen without you.", "Sulitin ang leave. Hindi naman convertible sa youth."],
   },
   disruption: {
     crisgpt: ["Your physical presence in the office has become an increasingly expensive philosophical question.", "Your commute has acquired a side quest.", "Your employer remains optimistic about your arrival."],

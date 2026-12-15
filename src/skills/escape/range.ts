@@ -38,9 +38,15 @@ export function rangeFor(words: readonly string[], flags: Readonly<Record<string
   let to: number;
   let label: string;
   let wholeYear: number | undefined;
-  if (typeof flags.from === "string" && isISODate(flags.from) && typeof flags.to === "string" && isISODate(flags.to) && toDay(flags.to) >= toDay(flags.from)) {
-    from = toDay(flags.from);
-    to = Math.min(toDay(flags.to), from + 400);
+  const start = typeof flags.from === "string" && isISODate(flags.from) ? toDay(flags.from) : undefined;
+  const end = typeof flags.to === "string" && isISODate(flags.to) ? toDay(flags.to) : undefined;
+  const custom = start !== undefined && end !== undefined && end >= start;
+  if (!custom && (flags.from !== undefined || flags.to !== undefined))
+    caveats.push("I ignored the custom dates. Give both --from and --to as YYYY-MM-DD, with the earlier date first.");
+  if (custom) {
+    from = start;
+    to = Math.min(end, from + 400);
+    if (to < end) caveats.push("The planner covers up to 401 days. I shortened the range.");
     label = rangeLabel(from, to);
   } else if (month) {
     const y = year ?? (month >= Number(fromDay(today).slice(5, 7)) ? thisYear : thisYear + 1);
@@ -57,8 +63,11 @@ export function rangeFor(words: readonly string[], flags: Readonly<Record<string
     to = today + 364;
     label = "the next 12 months";
   }
-  if (to < today) caveats.push("That's in the past. The plan is still correct; it's just too late to file it.");
-  else if (from < today) from = today;
+  if (to < today) caveats.push("That's in the past. It's too late to file it.");
+  else if (from < today) {
+    from = today;
+    if (custom) label = rangeLabel(from, to);
+  }
 
   const covered = coveredYears();
   const last = dayOf(covered[covered.length - 1], 12, 31);
@@ -66,14 +75,14 @@ export function rangeFor(words: readonly string[], flags: Readonly<Record<string
   let unproclaimed = false;
   if (from > last || to < first) {
     unproclaimed = true;
-    caveats.push(
-      `No holidays have been proclaimed for ${yearOf(from)}${yearOf(to) !== yearOf(from) ? `–${yearOf(to)}` : ""} yet, so this counts weekends only. It gets better once the proclamation is out.`,
-    );
-  } else if (to > last && !year) {
+    const span = yearOf(from) === yearOf(to) ? yearOf(from) : `${yearOf(from)}–${yearOf(to)}`;
+    caveats.push(`I have no national holiday data for ${span}. The plan uses your regular days off and calendar exceptions.`);
+  } else if (to > last) {
     to = last;
     label = label === "the next 12 months" ? `now until ${shortDate(last, true)}` : rangeLabel(from, last);
-    notes.push(`Holidays for ${yearOf(last) + 1} aren't proclaimed yet, so I stop at the end of ${yearOf(last)} rather than guess.`);
+    notes.push(`My national holiday data ends in ${yearOf(last)}, so the plan stops there.`);
   }
+  if (from < first && to >= first) caveats.push(`I have no national holiday data before ${yearOf(first)}. Earlier dates use your regular days off and calendar exceptions.`);
   for (let y = yearOf(from); y <= yearOf(to); y++) {
     const info = yearInfo(y);
     const pending = holidaysIn(y).filter((h) => h.status === "pending");

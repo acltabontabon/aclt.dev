@@ -103,7 +103,9 @@ test.describe("/escape", () => {
     const settings = page.getByRole("button", { name: /^Work week and holidays/ });
     await expect(settings).toContainText("national holidays");
     // nothing to set up first: the plan is there
-    await expect(page.getByText(/days of freedom/).first()).toBeVisible();
+    await expect(page.getByText(/days away\./).first()).toBeVisible();
+    // and the next escape is the one up front: what to file, in plain words
+    await expect(page.getByRole("heading", { name: /^(File |Nothing to file)/ })).toBeVisible();
     await settings.click();
     const search = page.getByRole("combobox", { name: /workplace/i });
     await search.fill("pasi");

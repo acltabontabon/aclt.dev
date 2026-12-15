@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HOLIDAYS, type Holiday } from "../holidays/data";
 import { dayOf, fromDay, isLeapYear, todayIn, toDay, weekday } from "../lib/days";
 import { calendar } from "../lib/ics";
-import { datesText, icsFor, leaveRuns, leaveText, summaryText } from "./export";
+import { icsFor, leaveRuns, requestText } from "./export";
 import { setup, solve } from "./optimize";
 import { rangeFor } from "./range";
 import { breakdown, breaksOf, classify, efficiency, MON_TO_FRI, returnDay, windows, type CalendarRules, type Window } from "./plan";
@@ -163,7 +163,7 @@ describe("tentative holidays", () => {
     const leaning = windows(days, d("2027-12-27"), d("2028-01-10"), { maxCost: 0 }).find((w) => w.start <= d("2028-01-03") && w.end >= d("2028-01-03"))!;
     expect(leaning.tentative).toBe(true);
     expect(breakdown(leaning, days).tentative).toBe(1);
-    expect(datesText([leaning], [])).toMatch(/isn't proclaimed yet/);
+    expect(requestText([leaning], [], () => undefined)).toMatch(/isn't proclaimed yet/);
   });
 });
 
@@ -200,12 +200,11 @@ describe("exports", () => {
   });
 
   it("copies the same leave dates the plan files, and nothing satirical", () => {
-    const text = datesText(plan.breaks, plan.leave);
-    expect(text.split("\n")).toHaveLength(plan.breaks.length);
-    for (const w of plan.breaks.filter((b) => b.leave.length > 0)) expect(text).toContain(`(${w.leave.length} day${w.leave.length === 1 ? "" : "s"} of leave)`);
-    const all = leaveText(plan.leave);
-    expect(all).toMatch(/^Vacation leave \(5 days\): /);
-    expect(summaryText(plan.leave, plan.breaks, "The most days, all year")).toMatch(/Leave: 5 days of vacation leave\. Time away: \d+ days in \d+ breaks\./);
+    const text = requestText(plan.breaks, [...plan.leave, birthday].sort((a, b) => a.day - b.day), () => undefined);
+    const paid = plan.breaks.filter((b) => b.leave.length > 0);
+    expect(text.split("\n\n")).toHaveLength(paid.length);
+    expect(text).toMatch(/^Vacation leave request\n(Monday|Tuesday|Wednesday|Thursday|Friday), /);
+    expect(text).not.toMatch(/Disappear|Witness|Respawn|Heist|weather|sick/i);
   });
 
   it("escapes, folds and ends lines the way calendars expect", () => {
@@ -222,7 +221,7 @@ describe("the range", () => {
     const r = rangeFor([], {}, d("2027-06-01"));
     expect(fromDay(r.from)).toBe("2027-06-01");
     expect(fromDay(r.to)).toBe("2027-12-31");
-    expect(r.notes.join(" ")).toMatch(/2028 aren't proclaimed/);
+    expect(r.notes.join(" ")).toMatch(/ends in 2027/);
   });
 
   it("starts today, never in the past, and flags the unproclaimed years", () => {
@@ -231,8 +230,19 @@ describe("the range", () => {
     expect(r.year).toBe(2027);
     const later = rangeFor(["2030"], {}, d("2027-03-10"));
     expect(later.unproclaimed).toBe(true);
-    expect(later.caveats.join(" ")).toMatch(/weekends only/);
+    expect(later.caveats.join(" ")).toMatch(/regular days off/);
     expect(rangeFor(["2026"], {}, d("2027-03-10")).caveats.join(" ")).toMatch(/in the past/);
+  });
+
+  it("explains invalid and truncated ranges and reports the dates actually planned", () => {
+    const today = d("2026-12-15");
+    expect(rangeFor([], { from: "2027-02-29" }, today).caveats.join(" ")).toContain("ignored");
+    expect(rangeFor([], { from: "2027-03-10", to: "2027-03-01" }, today).caveats.join(" ")).toContain("ignored");
+    const clipped = rangeFor([], { from: "2026-11-01", to: "2026-12-30" }, today);
+    expect(clipped.label).toContain("15");
+    const old = rangeFor(["2020"], {}, today);
+    expect(old.caveats.join(" ")).toContain("no national holiday data");
+    expect(old.caveats.join(" ")).not.toContain("yet");
   });
 
   it("mentions the holidays still waiting for their own proclamation", () => {

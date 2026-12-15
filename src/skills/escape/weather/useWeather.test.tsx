@@ -3,7 +3,8 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanWeather } from "./choice";
-import { useHere, type HereState } from "./useWeather";
+import { CACHE_KEY } from "./forecast";
+import { useForecast, useHere, type HereState } from "./useWeather";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -71,5 +72,37 @@ describe("the stored weather choice", () => {
     expect(cleanWeather({ where: "atlantis", activity: "scuba" })).toEqual({ where: "none", activity: "none" });
     expect(cleanWeather("garbage")).toEqual({ where: "none", activity: "none" });
     expect(cleanWeather({ where: "here", activity: "bedrot" })).toEqual({ where: "here", activity: "bedrot" });
+  });
+});
+
+describe("forecast storage", () => {
+  function Probe({ personal }: { personal: boolean }) {
+    const state = useForecast({ lat: 14.6, lon: 121 }, true, !personal);
+    return <span>{state.status}</span>;
+  }
+
+  it.each(["personal", "destination", "blocked"])("handles %s forecasts without persisting a personal location", async (mode) => {
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    const storage = window.localStorage;
+    const descriptor = Object.getOwnPropertyDescriptor(window, "localStorage")!;
+    const fetcher = vi.fn(async () => Response.json({ daily: { time: ["2026-12-15"], precipitation_sum: [1] } }));
+    vi.stubGlobal("fetch", fetcher);
+    try {
+      if (mode === "blocked") {
+        Object.defineProperty(window, "localStorage", { configurable: true, get() { throw new DOMException("blocked", "SecurityError"); } });
+      } else storage.setItem(CACHE_KEY, JSON.stringify({ entries: [{ key: "old personal point" }] }));
+      await act(async () => root.render(<Probe personal={mode === "personal"} />));
+      expect(host.textContent).toBe("ready");
+      expect(fetcher).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^https:\/\/api\.open-meteo\.com\/v1\/forecast\?/),
+        expect.objectContaining({ credentials: "omit", referrerPolicy: "no-referrer", redirect: "error" }));
+      if (mode === "destination") expect(storage.getItem(CACHE_KEY)).toContain("14.60,121.00");
+      else expect(storage.getItem(CACHE_KEY)).toBeNull();
+    } finally {
+      act(() => root.unmount());
+      vi.unstubAllGlobals();
+      Object.defineProperty(window, "localStorage", descriptor);
+      storage.clear();
+    }
   });
 });

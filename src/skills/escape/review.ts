@@ -1,7 +1,7 @@
 import type { Mode } from "./leave";
 import { monthsWithBreaks, type Plan, type Setup } from "./optimize";
 import { breaksOf, LONG } from "./plan";
-import type { ReviewFacts } from "./flavor";
+import { rating, type ReviewFacts } from "./flavor";
 
 /**
  * The Annual Performance Review's real half: facts about a plan, read off
@@ -51,5 +51,23 @@ export function review(st: Setup, plan: Plan, mode: Mode, available: number, con
     months: monthsWithBreaks(plan),
     conditional,
     mode,
+    strategy: plan.strategy,
   };
 }
+
+/** The review as plain text: the measured lines, the made-up ones labelled, no dates and no workplace. */
+export function reviewText(data: Review, real: [string, string][], made: [string, string][], comment: string): string {
+  return [
+    "ANNUAL PERFORMANCE REVIEW (satire)",
+    `Overall rating: ${rating(data)}`,
+    "",
+    "Measured",
+    ...real.map(([k, v]) => `  ${k}: ${v}`),
+    "",
+    "Observed (made up)",
+    ...made.map(([k, v]) => `  ${k}: ${v}`),
+    "",
+    `Reviewer's comment: "${comment}"`,
+  ].join("\n");
+}
+

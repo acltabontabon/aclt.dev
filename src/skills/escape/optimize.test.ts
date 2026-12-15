@@ -5,7 +5,7 @@ import { rng } from "@/terminal/lib/seed";
 import { birthdayIn, birthdayWindow, cleanArsenal, defaultArsenal, plannedPools, poolsFor, wholeCredits, type BirthdayConfig, type Pool } from "./leave";
 import { breaksOf, classify, LONG, MON_TO_FRI, type CalendarRules, type DayInfo } from "./plan";
 import { drought } from "./review";
-import { curve, extend, leftoverPools, scenario, setup, solve, STRATEGIES, weeksOf, type Plan, type StrategyId } from "./optimize";
+import { curve, extend, leftoverPools, replanScenario, scenario, setup, solve, STRATEGIES, weeksOf, type Plan, type StrategyId } from "./optimize";
 
 const d = (iso: string) => toDay(iso);
 const iso = (day: number) => fromDay(day);
@@ -457,6 +457,7 @@ describe("invariants on the real calendar", () => {
 });
 
 describe("conditional leave", () => {
+  const sick = (count: number, first = st.from, last = st.to): Pool => ({ category: "sick", count, first, last, conditional: true });
   const st = realSetup(15);
   const plan = solve(st, "annual", 15);
 
@@ -482,7 +483,7 @@ describe("conditional leave", () => {
 
   it("keeps the vacation credit when a planned day turns into a sick day, and the days away don't change", () => {
     const day = plan.leave[0].day;
-    const result = scenario(st, plan, [{ day, category: "sick" }], { sick: 5 }, []);
+    const result = scenario(st, plan, [{ day, category: "sick" }], [sick(5)], []);
     expect(result.days.after).toBe(result.days.before);
     expect(result.after.vacation).toBe((plan.byCategory.vacation ?? 0) - 1);
     expect(result.after.sick).toBe(1);
@@ -491,7 +492,7 @@ describe("conditional leave", () => {
 
   it("never stretches a break with a sick day that is already a day off", () => {
     const saturday = plan.breaks.flatMap((b) => Array.from({ length: b.length }, (_, i) => b.start + i)).find((x) => weekday(x) === 6)!;
-    const result = scenario(st, plan, [{ day: saturday, category: "sick" }], { sick: 5 }, []);
+    const result = scenario(st, plan, [{ day: saturday, category: "sick" }], [sick(5)], []);
     expect(result.alreadyOff).toHaveLength(1);
     expect(result.days.after).toBe(result.days.before);
   });
@@ -499,19 +500,44 @@ describe("conditional leave", () => {
   it("counts a sick day next to a break as one more day away, within its balance", () => {
     const b = plan.breaks.find((x) => x.leave.length > 0)!;
     const next = b.end + 1;
-    const result = scenario(st, plan, [{ day: next, category: "sick" }, { day: next + 1, category: "sick" }], { sick: 1 }, []);
+    const result = scenario(st, plan, [{ day: next, category: "sick" }, { day: next + 1, category: "sick" }], [sick(1)], []);
     expect(result.counted).toHaveLength(1);
     expect(result.over).toHaveLength(1);
     expect(result.days.after).toBeGreaterThan(result.days.before);
   });
 
+  it("honors expiry, renewal and one claim per date without changing the grants", () => {
+    const dates = st.days.filter((x) => !x.off && x.day >= st.from).slice(0, 4).map((x) => x.day);
+    const grants = [sick(2, st.from, dates[0]), sick(1, dates[2])];
+    const picks = [...dates, dates[0]].map((day) => ({ day, category: "sick" as const }));
+    const result = scenario(st, plan, picks, grants, []);
+    expect(result.counted.map((p) => p.day)).toEqual([dates[0], dates[2]]);
+    expect(result.over.map((p) => p.day)).toEqual([dates[1], dates[3]]);
+    expect(grants.map((p) => p.count)).toEqual([2, 1]);
+  });
+
+  it("reserves the right shared grant and counts isolated conditional days in a re-plan", () => {
+    const from = d("2027-03-01");
+    const to = d("2027-03-12");
+    const renewed: Pool = { category: "vacation", count: 1, first: from + 7, last: to, conditional: false };
+    const { st, plan } = planOn([], iso(from), iso(to), [vac(1, from, from + 1), renewed], "government");
+    const result = scenario(st, plan, [{ day: from + 2, category: "sick" }, { day: from + 9, category: "emergency" }], [], ["sick", "emergency"]);
+    expect(result.over).toHaveLength(1);
+    expect(result.remaining.map((p) => p.count)).toEqual([1, 0]);
+    expect(replanScenario(st, "government", result)).toEqual({ days: 1, credits: 0 });
+    expect(renewed.count).toBe(1);
+  });
+
   it("draws shared sick leave from what vacation leave has left, never twice", () => {
     const day = plan.leave[0].day;
-    const shared = scenario(st, plan, [{ day, category: "sick" }, { day: plan.leave[1].day, category: "sick" }], { vacation: 0 }, ["sick"]);
+    const shared = scenario(st, plan, [{ day, category: "sick" }, { day: plan.leave[1].day, category: "sick" }], [], ["sick"]);
     // each pick hands back the vacation credit it lands on, so both fit
     expect(shared.counted).toHaveLength(2);
+    expect(shared.released).toBe(0);
+    expect(shared.remaining[0].count).toBe(13);
+    expect(replanScenario(st, "annual", shared).credits).toBeLessThanOrEqual(13);
     const away = st.days.find((x) => !x.off && x.day > st.from + 30 && !plan.leave.some((l) => l.day === x.day))!.day;
-    expect(scenario(st, plan, [{ day: away, category: "sick" }], { vacation: 0 }, ["sick"]).over).toHaveLength(1);
+    expect(scenario(st, plan, [{ day: away, category: "sick" }], [], ["sick"]).over).toHaveLength(1);
   });
 });
 
@@ -661,5 +687,39 @@ describe("weather in the optimizer", () => {
     expect(planOf(st, "annual", 2, [d("2027-01-04"), d("2027-01-05"), d("2027-01-06")])).toBeNull();
     expect(planOf(st, "annual", 2, [d("2027-01-02")])).toBeNull(); // a Saturday
     expect(planOf(st, "annual", 2, [d("2027-01-04")])?.credits).toBe(1);
+  });
+});
+
+describe("spreading equally good plans", () => {
+  const from = d("2026-12-15");
+  const to = d("2027-12-14");
+  const st = setup(PH, from, to, [vac(15, from, to)], 15);
+  const longest = (plan: Plan) => {
+    const long = breaksOf(st.days, new Set(plan.leave.map((l) => l.day)), from, to, true).filter((b) => b.full >= LONG);
+    let at = from;
+    let max = 0;
+    for (const b of long) {
+      max = Math.max(max, b.start - at);
+      at = b.end + 1;
+    }
+    return Math.max(max, to - at + 1);
+  };
+
+  it("keeps every exact objective and shortens the longest stretch without a break", () => {
+    const plan = solve(st, "annual", 15);
+    expect([plan.days, plan.credits, plan.breaks.length]).toEqual([69, 15, 21]);
+    expect(longest(plan)).toBeLessThanOrEqual(30);
+    // never more than two credits in any one month
+    const perMonth = new Map<string, number>();
+    for (const l of plan.leave) perMonth.set(fromDay(l.day).slice(0, 7), (perMonth.get(fromDay(l.day).slice(0, 7)) ?? 0) + 1);
+    expect(Math.max(...perMonth.values())).toBeLessThanOrEqual(2);
+  });
+
+  it("spreads small budgets too, and stays deterministic", () => {
+    for (const k of [3, 5, 10]) {
+      const a = solve(setup(PH, from, to, [vac(15, from, to)], 15), "annual", k);
+      expect(a.leave).toEqual(solve(st, "annual", k).leave);
+      expect(new Set(a.leave.map((l) => fromDay(l.day).slice(0, 7))).size).toBeGreaterThanOrEqual(k - 1);
+    }
   });
 });

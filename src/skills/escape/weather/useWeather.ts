@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { removeStored, STORED_CHANGE } from "../../lib/storage";
 import { label } from "../../sos/places/places";
 import { nearestDestination, type Destination } from "./climate";
-import { loadForecast, rounded, type Failure, type Forecast, type Point } from "./forecast";
+import { CACHE_KEY, keyOf, loadForecast, rounded, type Failure, type Forecast, type Point } from "./forecast";
 
 /**
  * The forecast for where someone is disappearing to, fetched only when it is
@@ -15,32 +16,46 @@ export type ForecastState = { status: "idle" } | { status: "loading" } | { statu
  * answer is ignored even if it arrives. Never blocks the plan: the page is
  * whole without it.
  */
-export function useForecast(point: Point | null, needed: boolean): ForecastState {
+export function useForecast(point: Point | null, needed: boolean, publicDestination: boolean): ForecastState {
   const [state, setState] = useState<ForecastState>({ status: "idle" });
-  const key = point ? `${point.lat},${point.lon}` : "";
+  const key = point && needed ? keyOf(point) : "";
   useEffect(() => {
-    if (!point || !needed) {
+    // The old cache didn't distinguish public destinations from personal locations.
+    try {
+      const raw = window.localStorage.getItem(CACHE_KEY);
+      if (raw && (raw.length > 65_536 || JSON.parse(raw)?.version !== 2)) removeStored(CACHE_KEY);
+    } catch {
+      // Storage can be unavailable even when the network works.
+    }
+  }, []);
+  useEffect(() => {
+    if (!point || !key) {
       setState({ status: "idle" });
       return;
     }
     const controller = new AbortController();
-    let live = true;
+    let storage: Storage | undefined;
+    try {
+      if (publicDestination) storage = window.localStorage;
+    } catch {
+      // Still fetch a forecast, without a persistent cache.
+    }
     setState({ status: "loading" });
-    loadForecast(point, Date.now(), { fetch: window.fetch.bind(window), storage: window.localStorage }, controller.signal)
+    loadForecast(point, Date.now(), { fetch: window.fetch.bind(window), storage }, controller.signal)
       .then((result) => {
-        if (!live) return;
+        if (controller.signal.aborted) return;
+        if (storage && result.forecast) window.dispatchEvent(new Event(STORED_CHANGE));
         setState(result.forecast ? { status: "ready", forecast: result.forecast, stale: result.stale, failure: result.failure } : { status: "failed", failure: result.failure });
       })
       .catch(() => {
-        if (live) setState({ status: "failed", failure: "offline" });
+        if (!controller.signal.aborted) setState({ status: "failed", failure: "offline" });
       });
-    return () => {
-      live = false;
-      controller.abort();
-    };
-    // the point is compared by value
+    return () => controller.abort();
+    // The rounded point is compared by value.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, needed]);
+  }, [key, publicDestination]);
+  if (!key) return { status: "idle" };
+  if (state.status === "ready" && state.forecast.key !== key) return { status: "loading" };
   return state;
 }
 

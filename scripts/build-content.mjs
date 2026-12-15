@@ -33,6 +33,21 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CONTENT_DIR = path.join(ROOT, "content");
 const OUT_DIR = path.join(ROOT, "generated");
 
+// A running Vite server imports these files. Never remove the directory
+// during a rebuild or expose a partially written response to a reader.
+function writeJson(file, value) {
+  const target = path.join(OUT_DIR, file);
+  const content = JSON.stringify(value);
+  if (fs.existsSync(target) && fs.readFileSync(target, "utf8") === content) return;
+  const temp = `${target}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(temp, content);
+    fs.renameSync(temp, target);
+  } finally {
+    fs.rmSync(temp, { force: true });
+  }
+}
+
 function check(schema, data, file) {
   const result = schema.safeParse(data);
   if (!result.success)
@@ -107,7 +122,7 @@ async function buildContraband() {
   if (featured.length > 2)
     throw new Error(`At most two things can be featured; ${featured.map((e) => e.slug).join(", ")} are`);
   entries.sort((a, b) => b.meta.date.localeCompare(a.meta.date));
-  fs.writeFileSync(path.join(OUT_DIR, "contraband.json"), JSON.stringify(entries));
+  writeJson("contraband.json", entries);
   console.log(`Built ${entries.length} contraband entries`);
   return entries;
 }
@@ -118,7 +133,7 @@ function buildProfile() {
     parse(fs.readFileSync(path.join(CONTENT_DIR, "profile.yml"), "utf-8")),
     "content/profile.yml",
   );
-  fs.writeFileSync(path.join(OUT_DIR, "profile.json"), JSON.stringify(profile));
+  writeJson("profile.json", profile);
   console.log(`Built profile (${profile.topics.length} topics)`);
 }
 
@@ -139,7 +154,6 @@ if (previous?.repos) {
   }
 }
 
-fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 // /underpaid: the committed market files, cut down to what the page draws.
@@ -149,7 +163,7 @@ const markets = fs
   .filter((f) => /^[a-z]{2}\.json$/.test(f))
   .sort()
   .map((f) => JSON.parse(fs.readFileSync(path.join(SALARIES, f), "utf-8")));
-fs.writeFileSync(path.join(OUT_DIR, "underpaid.json"), JSON.stringify(compact(markets)));
+writeJson("underpaid.json", compact(markets));
 console.log(`Built /underpaid data (${markets.map((m) => m.market).join(", ")})`);
 
 const contraband = await buildContraband();
@@ -166,11 +180,11 @@ for (const [key, entry] of Object.entries(facts.repos)) {
     delete release.notes;
   }
 }
-fs.writeFileSync(path.join(OUT_DIR, "github.json"), JSON.stringify(facts));
-fs.writeFileSync(path.join(OUT_DIR, "github-notes.json"), JSON.stringify(notes));
+writeJson("github.json", facts);
+writeJson("github-notes.json", notes);
 
 // /about's public record: every public repository I own, not only /contraband's.
 const login = repoOf(`${site.social.github}/x`)?.split("/")[0];
 const record = await footprint(login, previousFootprint);
-fs.writeFileSync(path.join(OUT_DIR, "footprint.json"), JSON.stringify(record));
-fs.writeFileSync(path.join(OUT_DIR, "footprint-summary.json"), JSON.stringify(summarize(record)));
+writeJson("footprint.json", record);
+writeJson("footprint-summary.json", summarize(record));

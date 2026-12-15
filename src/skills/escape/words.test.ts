@@ -10,12 +10,12 @@ const pts = (...days: number[]) => days.map((n, b) => ({ days: n, spent: b }));
 
 describe("the credit ruler's one sentence", () => {
   it("points at the next big step, however many credits away", () => {
-    expect(insight(pts(0, 6, 11, 12, 13, 16), 1)).toEqual(["One more credit would buy 5 more days."]);
-    expect(insight(pts(0, 6, 11, 12, 13, 20), 3)).toEqual(["Two more credits would buy 8 more days."]);
+    expect(insight(pts(0, 6, 11, 12, 13, 16), 1)).toEqual(["One more credit would buy 5 more days away (one of them a working day; the rest were already off)."]);
+    expect(insight(pts(0, 6, 11, 12, 13, 20), 3)).toEqual(["Two more credits would buy 8 more days away (two of them working days; the rest were already off)."]);
   });
 
   it("says plainly when the next credit buys little or nothing", () => {
-    expect(insight(pts(0, 6, 7), 1)).toEqual(["One more credit buys 1 more day."]);
+    expect(insight(pts(0, 6, 7), 1)).toEqual(["One more credit buys 1 more day away."]);
     expect(insight(pts(0, 6, 6), 1)).toEqual(["One more credit buys nothing more here. Keep it."]);
   });
 

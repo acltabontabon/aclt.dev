@@ -56,13 +56,14 @@ export function Settings({
       <div className={s.fields}>
         <TextField
           label="Can't file leave on"
+          maxLength={2000}
           value={value.blocked}
           onChange={(v) => onChange({ blocked: v })}
           placeholder="2027-04-01..2027-04-05, 2027-06-30"
           hint="Release weeks, audits, a wedding you're in."
         />
-        <TextField label="Your company gives off" value={value.companyOff} onChange={(v) => onChange({ companyOff: v })} placeholder="2027-12-29" hint="Counted as days off." />
-        <TextField label="You work these holidays" value={value.companyWork} onChange={(v) => onChange({ companyWork: v })} placeholder="2027-08-21" hint="Counted as working days." />
+        <TextField maxLength={2000} label="Your company gives off" value={value.companyOff} onChange={(v) => onChange({ companyOff: v })} placeholder="2027-12-29" hint="Counted as days off." />
+        <TextField maxLength={2000} label="You work these holidays" value={value.companyWork} onChange={(v) => onChange({ companyWork: v })} placeholder="2027-08-21" hint="Counted as working days." />
       </div>
       {hasTentative && (
         <Toggle checked={value.tentative} onChange={(v) => onChange({ tentative: v })}>

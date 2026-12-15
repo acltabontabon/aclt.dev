@@ -52,7 +52,6 @@ export function Destination({
   const choosePlace = (where: Where) => {
     const activity = value.activity === "none" ? (where === "home" ? "bedrot" : "grass") : value.activity;
     onChange({ where, activity: where === "none" ? value.activity : activity });
-    if (where === "here" || where === "home") onAsk();
   };
   const onKeyDown = (event: KeyboardEvent, index: number) => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
@@ -109,9 +108,10 @@ export function Destination({
           {(value.where === "here" || value.where === "home") && here.status !== "found" && here.status !== "idle" && <span>{HERE_WORDS[here.status]} </span>}
           {(value.where === "here" || value.where === "home") && (here.status === "idle" || here.status === "denied" || here.status === "timeout" || here.status === "unavailable") && (
             <button type="button" className={s.action} onClick={onAsk}>
-              {here.status === "idle" ? "share my location" : "try again"}
+              {here.status === "idle" ? "share my approximate location" : "try again"}
             </button>
           )}
+          {(value.where === "here" || value.where === "home") && !located && <span> Open-Meteo receives coordinates rounded to about 11 km for nearby forecasts. </span>}
           {located && (
             <span>
               {value.where === "home" ? "Home: " : ""}
@@ -132,7 +132,7 @@ export function Destination({
             </span>
           )}
           <span className={s.dim}>
-            It only breaks ties: never a day or a credit less. Your holidays stay your employer's.{" "}
+            Weather breaks ties unless you choose Fair Weather Fugitive. Your holidays stay your employer's.{" "}
             <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
               Weather data by Open-Meteo.com
             </a>{" "}

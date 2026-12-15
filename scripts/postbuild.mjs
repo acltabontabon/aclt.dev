@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { FORECAST_URL, RAIL_FEEDS } from "../src/skills/escape/endpoints.ts";
 import { paths, render } from "../generated/renderer/prerender.js";
 
 // GitHub Pages serves static HTML. Install the policy before any resource
@@ -18,7 +19,7 @@ const policy = [
   `script-src 'self' 'sha256-${digest}'`,
   "style-src 'self'",
   "style-src-attr 'unsafe-inline'", // prerendered theme variables and layout
-  "connect-src 'self' https://api.github.com",
+  `connect-src 'self' https://api.github.com ${FORECAST_URL} ${RAIL_FEEDS.map((feed) => feed.url).join(" ")}`,
   "img-src 'self' data: blob:",
   "media-src 'self' data:",
   "font-src 'self'",

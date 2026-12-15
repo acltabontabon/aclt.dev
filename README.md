@@ -47,7 +47,7 @@ The tools process inputs in the browser. [`/privacy`](https://aclt.dev/privacy/)
 
 GitHub Pages serves the site. Project views may refresh public release data from the GitHub API without credentials or a referrer. The emergency directory loads a shared map bundle so the requested filename doesn't identify the visitor's area.
 
-The production build adds a Content Security Policy before the first resource and hashes the inline startup script. The policy allows local scripts, styles, fonts and workers, inline style attributes for layout, and connections to this site and the GitHub API. To block other sites from framing these pages, set `Content-Security-Policy: frame-ancestors 'none'` as an HTTP response header at the serving edge. HTML meta policies cannot enforce that directive.
+The production build adds a Content Security Policy before the first resource and hashes the inline startup script. The policy allows local scripts, styles, fonts and workers, inline style attributes for layout, and connections to this site, the GitHub API, and the specific Open-Meteo forecast and LRT-1 and LRT-2 notice endpoints used by `/escape`. To block other sites from framing these pages, set `Content-Security-Policy: frame-ancestors 'none'` as an HTTP response header at the serving edge. HTML meta policies cannot enforce that directive.
 
 Run `npm audit` with registry access to check the locked dependency tree. The separate dependency audit workflow checks weekly and on dependency changes.
 

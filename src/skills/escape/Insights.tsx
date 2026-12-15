@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { ModelId } from "@/terminal/types";
-import { rangeLabel, shortDate } from "../lib/days";
+import { MONTH_NAMES, rangeLabel, shortDate } from "../lib/days";
 import { CATEGORY } from "./leave";
 import type { Insight } from "./intel";
 import type { Disruption } from "./disruptions";
@@ -79,7 +79,7 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
       return {
         text: (
           <>
-            Your longest stretch without a break of three days or more is {i.days} days, {rangeLabel(i.from, i.to)}.
+            Your longest stretch without a break of three days or more is {i.days} days, {rangeLabel(i.from, i.to)}. {restWord === "weekend" ? "Ordinary weekends" : "Ordinary rest days"} still happen in it, just none that make three days in a row.
             {b && ` Moving ${plural(b.moved.leave.length, "credit")} from ${span(b.moved)} to ${span(b.into)} cuts it to ${b.days} days (${trade!.join(", ")}).`}
           </>
         ),
@@ -113,6 +113,27 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
       };
     case "crowd":
       return { text: `${plural(i.breaks.length, "break")} ${i.breaks.length === 1 ? "overlaps" : "overlap"} a long weekend most Monday–Friday workers get too: ${some(i.breaks.map(span))}. No data on crowds; just the calendar.` };
+    case "government":
+      return {
+        text: `Without spending a credit, the calendar already gives you ${plural(i.days, "day")} in ${plural(i.breaks, "long weekend")}. Of this plan's ${i.total} days away, ${i.given} aren't leave at all: weekends and holidays doing the heavy lifting.`,
+      };
+    case "parttimer":
+      return {
+        text: `${plural(i.total, "whole week")} with a working day fewer than usual: ${i.base} already shortened by holidays, ${i.total - i.base} shortened by this plan's leave.`,
+      };
+    case "month":
+      return { text: `${MONTH_NAMES[i.month - 1]} ${i.year} has the most leave in it: ${plural(i.leave, "day")} filed.` };
+    case "incident":
+      return { text: `${MONTH_NAMES[i.month - 1]} ${i.year} is the month with the fewest working days left: ${i.workdays} of its ${i.usual} scheduled working days, once this plan's leave is taken.` };
+    case "sabbatical":
+      return {
+        text: `Spent all in one place, the same credits buy ${i.w.length} days in a row, ${span(i.w)}. This plan's longest break is ${plural(i.longest, "day")}.`,
+        action: (
+          <button type="button" className={s.action} onClick={() => act.onWindow(i.w)}>
+            show me
+          </button>
+        ),
+      };
     case "disruption":
       return {
         text: (
@@ -128,16 +149,16 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
 }
 
 export function Insights({ lead, more, restWord, model, seed, actions }: { lead: Said[]; more: Said[]; restWord: string; model: ModelId; seed: number; actions: InsightActions }) {
-  const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(0);
   if (lead.length === 0 && more.length === 0) return null;
-  const item = (i: Said) => {
+  const item = (i: Said, fresh = false) => {
     const { text, action } = facts(i, restWord, actions);
     // serious advisories carry no jokes
     // a workplace that gains nothing is said plainly: no congratulations for nothing
     const flat = i.id === "local" && i.days <= 0 && i.credits <= 0;
     const remark = (i.id === "disruption" && i.serious) || flat ? null : voice(INSIGHT_LINES[i.id], model, seed + i.weight);
     return (
-      <li key={`${i.id}-${"key" in i ? i.key : ""}`} className={s.insight} data-id={i.id}>
+      <li key={`${i.id}-${"key" in i ? i.key : ""}`} className={s.insight} data-id={i.id} data-fresh={fresh || undefined}>
         <p className={s.insightHead}>{flat ? "Local calendar applied" : heading(i.id, seed)}</p>
         <p className={s.insightText}>
           {text} {action}
@@ -146,18 +167,24 @@ export function Insights({ lead, more, restWord, model, seed, actions }: { lead:
       </li>
     );
   };
+  // one more at a time, never a wall of them; the latest one replaces nothing
+  const extra = more.slice(0, shown);
+  const left = more.length - shown;
   return (
     <section className={s.insights} aria-label="What else the plan turned up">
-      {lead.length > 0 && <ul className={s.insightList}>{lead.map(item)}</ul>}
-      {more.length > 0 && (
-        <details className={s.unsolicited} open={open} onToggle={(event) => setOpen((event.target as HTMLDetailsElement).open)}>
-          <summary>
-            unsolicited intelligence <span className={s.dim}>({more.length})</span>
-          </summary>
-          <ul className={s.insightList} data-more>
-            {more.map(item)}
-          </ul>
-        </details>
+      <p className={s.sectionHead}>
+        <span>unsolicited intelligence</span>
+      </p>
+      <ul className={s.insightList} aria-live="polite">
+        {lead.map((i) => item(i))}
+        {extra.map((i, n) => item(i, n === extra.length - 1))}
+      </ul>
+      {left > 0 && (
+        <p className={s.footnote}>
+          <button type="button" className={s.action} onClick={() => setShown(shown + 1)}>
+            {shown === 0 ? "Tell me something else HR wouldn't." : left === 1 ? "One more. The last one." : "Another."}
+          </button>
+        </p>
       )}
     </section>
   );

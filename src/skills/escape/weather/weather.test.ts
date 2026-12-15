@@ -167,6 +167,17 @@ describe("the forecast", () => {
     await expect(pending).rejects.toThrow();
   });
 
+  it("rejects forecasts from the future, empty measurements and requests cancelled before starting", async () => {
+    const p = { lat: 16.42, lon: 120.59 };
+    const storage = memoryStorage();
+    expect(parseForecast({ daily: { time: ["2026-12-15"] } }, "k", 0)).toBeNull();
+    await loadForecast(p, 1000, { fetch: fakeFetch([json(answer(TODAY, 16))]).fn, storage });
+    const offline = fakeFetch([]);
+    expect((await loadForecast(p, 500, { fetch: offline.fn, storage })).forecast).toBeNull();
+    await expect(loadForecast(p, 1200, { fetch: offline.fn, storage }, AbortSignal.abort())).rejects.toThrow();
+    expect(offline.calls).toHaveLength(1);
+  });
+
   it("survives a corrupted cache", () => {
     const storage = memoryStorage();
     storage.setItem(CACHE_KEY, "{not json");

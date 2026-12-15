@@ -1,4 +1,5 @@
 import { toDay, isISODate } from "../../lib/days";
+import { FORECAST_URL } from "../endpoints";
 import type { DayWeather } from "./suitability";
 
 /**
@@ -12,12 +13,11 @@ import type { DayWeather } from "./suitability";
  * 11 km), and the list of variables. Nothing else: no leave, no birthday, no
  * employer, no cookies, no referrer.
  *
- * Kept on this device (act.escape.weather): the last few places' forecasts,
+ * Kept on this device (act.escape.weather): only public destinations’ forecasts,
  * for three hours, so a refresh doesn't ask again. A stale copy (up to 12
  * hours) is shown, labelled, only when the service can't be reached.
  */
 
-export const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 export const FORECAST_DAYS = 16;
 /** Days 0–6 are the forecast; 7–15 the extended outlook, less certain. */
 export const NEAR_DAYS = 7;
@@ -83,7 +83,7 @@ export function parseForecast(raw: unknown, key: string, at: number): Forecast |
   if (typeof daily !== "object" || daily === null) return null;
   const d = daily as Record<string, unknown>;
   const time = d.time;
-  if (!Array.isArray(time) || time.length === 0 || time.length > 31 || !time.every((t) => typeof t === "string" && isISODate(t))) return null;
+  if (!Array.isArray(time) || time.length === 0 || time.length > FORECAST_DAYS || !time.every((t) => typeof t === "string" && isISODate(t))) return null;
   const col = (name: string) => {
     const values = d[name];
     return Array.isArray(values) && values.length === time.length ? values : null;
@@ -106,25 +106,26 @@ export function parseForecast(raw: unknown, key: string, at: number): Forecast |
     wind: get("wind_speed_10m_max", i),
     gusts: get("wind_gusts_10m_max", i),
   }));
+  if (days.every((d) => d.rain === null && d.tmax === null && d.code === null)) return null;
   for (let i = 1; i < days.length; i++) if (days[i].day !== days[i - 1].day + 1) return null;
   return { key, at, days };
 }
 
 interface Cache {
+  version: 2;
   entries: Forecast[];
 }
 
 export function readCache(storage: Pick<Storage, "getItem"> | undefined): Forecast[] {
   try {
     const raw = storage?.getItem(CACHE_KEY);
-    if (!raw) return [];
+    if (!raw || raw.length > 65_536) return [];
     const parsed = JSON.parse(raw) as Cache;
-    if (!Array.isArray(parsed?.entries)) return [];
-    return parsed.entries
-      .filter((e) => typeof e?.key === "string" && typeof e.at === "number" && Array.isArray(e.days))
+    if (parsed?.version !== 2 || !Array.isArray(parsed.entries)) return [];
+    return parsed.entries.slice(0, MAX_ENTRIES)
+      .filter((e) => typeof e?.key === "string" && Number.isFinite(e.at) && Array.isArray(e.days) && e.days.length <= FORECAST_DAYS)
       .map((e) => parseForecast({ daily: toDaily(e.days) }, e.key, e.at))
-      .filter((e): e is Forecast => e !== null)
-      .slice(0, MAX_ENTRIES);
+      .filter((e): e is Forecast => e !== null);
   } catch {
     return [];
   }
@@ -150,8 +151,8 @@ function toDaily(days: DayWeather[]) {
 
 export function writeCache(storage: Pick<Storage, "setItem"> | undefined, entry: Forecast, existing: Forecast[]): void {
   try {
-    const entries = [entry, ...existing.filter((e) => e.key !== entry.key)].slice(0, MAX_ENTRIES);
-    storage?.setItem(CACHE_KEY, JSON.stringify({ entries } satisfies Cache));
+    const entries = [entry, ...existing.filter((e) => e.key !== entry.key && e.at <= entry.at && entry.at - e.at < STALE_MS)].slice(0, MAX_ENTRIES);
+    storage?.setItem(CACHE_KEY, JSON.stringify({ version: 2, entries } satisfies Cache));
   } catch {
     // full or blocked storage: the forecast still shows, it just isn't kept
   }
@@ -170,22 +171,24 @@ export async function loadForecast(
   deps: { fetch: typeof fetch; storage?: Pick<Storage, "getItem" | "setItem"> },
   signal?: AbortSignal,
 ): Promise<Loaded> {
+  signal?.throwIfAborted();
   const key = keyOf(point);
   const cached = readCache(deps.storage);
-  const hit = cached.find((e) => e.key === key);
-  if (hit && now - hit.at >= 0 && now - hit.at < FRESH_MS) return { forecast: hit, stale: false };
+  const hit = cached.find((e) => e.key === key && e.at <= now);
+  if (hit && now - hit.at < FRESH_MS) return { forecast: hit, stale: false };
   const fallback = (failure: Failure): Loaded => (hit && now - hit.at < STALE_MS ? { forecast: hit, stale: true, failure } : { forecast: null, failure });
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
   const abort = () => timeout.abort();
   signal?.addEventListener("abort", abort, { once: true });
   try {
-    const response = await deps.fetch(forecastUrl(point), { signal: timeout.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+    const response = await deps.fetch(forecastUrl(point), { signal: timeout.signal, redirect: "error", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
     if (response.status === 429) return fallback("busy");
     if (!response.ok) return fallback("unavailable");
     const forecast = parseForecast(await response.json(), key, now);
     if (!forecast) return fallback("malformed");
-    writeCache(deps.storage, forecast, cached);
+    timeout.signal.throwIfAborted();
+    writeCache(deps.storage, forecast, readCache(deps.storage));
     return { forecast, stale: false };
   } catch (error) {
     if (signal?.aborted) throw error;

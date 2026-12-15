@@ -26,6 +26,7 @@ export function Scenario({
   onReplan,
   onReset,
   balance,
+  shared,
 }: {
   /** The conditional kinds the visitor has. */
   kinds: Category[];
@@ -37,9 +38,10 @@ export function Scenario({
   /** The automatic what-if: conditional days next to the plan's breaks. */
   extension: Extension | null;
   /** The plan made again around the picked days, if asked for. */
-  replanned: Plan | null;
+  replanned: Pick<Plan, "credits" | "days"> | null;
   onReplan: () => void;
   onReset: () => void;
+  shared: Category[];
   balance: Partial<Record<Category, number>>;
 }) {
   if (kinds.length === 0) {
@@ -78,7 +80,7 @@ export function Scenario({
             </button>
           </Fragment>
         ))}
-        <span className={s.dim}> · {kinds.map((k) => `${balance[k] ?? 0} ${CATEGORY[k].short}`).join(", ")} available</span>
+        <span className={s.dim}> · {kinds.filter((k) => !shared.includes(k)).map((k) => `${balance[k] ?? 0} ${CATEGORY[k].short}`).concat(shared.length ? [`${balance[shared[0]] ?? 0} shared with vacation`] : []).join(", ")} available across the plan, subject to grant dates</span>
       </p>
       {result && (counted.length > 0 || result.alreadyOff.length > 0 || result.over.length > 0 || result.outside.length > 0) && (
         <div className={s.whatResult} aria-live="polite">
@@ -98,16 +100,17 @@ export function Scenario({
               {result.replaced.length > 0 && (
                 <span className={s.dim}>
                   {" "}
-                  {result.replaced.length === 1 ? "That day was" : "Those days were"} already planned as leave, so {result.replaced.length === 1 ? "that credit would be" : "those credits would be"} kept.
+                  {result.released > 0 && `${result.released} planned credit${result.released === 1 ? "" : "s"} freed up. `}
+                  {result.replaced.length > result.released && "Switching a vacation day to shared leave still uses the same credit."}
                 </span>
               )}
             </p>
           )}
           {result.alreadyOff.length > 0 && <p className={s.dim}>{list(result.alreadyOff)}: already a day off. No credit needed, and the break gets no longer.</p>}
-          {result.over.length > 0 && <p className={s.dim}>{list(result.over)}: no balance left for that kind, so not counted.</p>}
+          {result.over.length > 0 && <p className={s.dim}>{list(result.over)}: no credit available for that kind on that date.</p>}
           {result.outside.length > 0 && <p className={s.dim}>{list(result.outside)}: outside the plan's dates.</p>}
           <p className={s.actions}>
-            {result.replaced.length > 0 && !replanned && (
+            {result.released > 0 && !replanned && (
               <button type="button" className={s.action} onClick={onReplan}>
                 re-plan with the kept credits
               </button>
@@ -118,7 +121,7 @@ export function Scenario({
           </p>
           {replanned && (
             <p>
-              <span className={s.dim}>Re-planned around those days, spending the kept credits elsewhere (a new plan, not the one above):</span> {replanned.days} days away, sick days included, for {replanned.credits} planned credit{replanned.credits === 1 ? "" : "s"}. Without re-planning: {result.days.after}.
+              <span className={s.dim}>Re-planned around those days, spending the kept credits elsewhere (a new plan, not the one above):</span> {replanned.days} days away, conditional days included, for {replanned.credits} planned credit{replanned.credits === 1 ? "" : "s"}. Without re-planning: {result.days.after}.
             </p>
           )}
         </div>

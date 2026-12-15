@@ -1,3 +1,4 @@
+import { fromDay } from "../lib/days";
 import { PRIORITY, type Category, type Pool } from "./leave";
 import { isFair, SCORE, type Level } from "./weather/suitability";
 import { breaksOf, classify, LONG, windows, type CalendarRules, type DayInfo, type Window } from "./plan";
@@ -31,12 +32,16 @@ import { breaksOf, classify, LONG, windows, type CalendarRules, type DayInfo, ty
  *                 then the most days; then fewer credits; then earlier.
  *   annual        the most days away in long weekends or longer, free ones
  *                 included; then fewer credits; then a break starting in
- *                 the most months (so ties don't all go to January); then
- *                 earlier. Counting free breaks too is what stops a credit
- *                 on a free four-day weekend from looking like five days.
+ *                 the most months; then the most evenly spread (the
+ *                 shortest longest stretch without a break, then the
+ *                 smallest sum of squared stretches: `spread`, a local
+ *                 search, so this last tie-breaker is a heuristic while
+ *                 everything before it stays exact). Counting free breaks
+ *                 too is what stops a credit on a free four-day weekend
+ *                 from looking like five days.
  *   intermittent  the most calendar months in which a long weekend or
  *                 longer starts (free ones count); then the most days away;
- *                 then fewer credits.
+ *                 then fewer credits; then the most evenly spread, as above.
  *   fourday       the most whole Monday–Sunday weeks inside the plan with at
  *                 least one scheduled working day fewer than usual; then
  *                 fewer credits. Within a week, leave goes on the day that
@@ -74,7 +79,7 @@ export type StrategyId = "witness" | "return" | "annual" | "intermittent" | "fou
 export interface StrategyInfo {
   id: StrategyId;
   name: string;
-  /** What it optimises, plainly, for the comparison. */
+  /** What it promises, as the visitor would ask for it. */
   label: string;
   objective: string;
   /** Breaks that need no leave are part of what it lists. */
@@ -84,16 +89,16 @@ export interface StrategyInfo {
 }
 
 export const STRATEGIES: StrategyInfo[] = [
-  { id: "witness", name: "Witness Protection", label: "One long disappearance", objective: "The longest single break your credits can buy.", free: false },
-  { id: "return", name: "Return on Absence", label: "Most days per credit", objective: "Only the breaks that return the most days per credit, as many as fit.", free: false },
-  { id: "annual", name: "The Annual Vanishing", label: "The most days, all year", objective: "The most days away in breaks of three days or more, free ones included.", free: true },
-  { id: "intermittent", name: "Intermittent Employment", label: "A break every month", objective: "A break of three days or more starting in as many months as possible, then the most days.", free: true },
-  { id: "fourday", name: "Four-Day Workweek", label: "Shorter weeks", objective: "As many weeks with a working day fewer as possible, for the fewest credits.", free: false },
-  { id: "government", name: "Government Sponsored", label: "Free days only", objective: "Breaks of three days or more that cost no leave at all.", free: true },
+  { id: "witness", name: "Witness Protection", label: "Give me the longest uninterrupted vacation.", objective: "The longest single break your credits can buy.", free: false },
+  { id: "return", name: "Return on Absence", label: "Get the most days away per leave credit.", objective: "Only the breaks that return the most days per credit, as many as fit.", free: false },
+  { id: "annual", name: "The Annual Vanishing", label: "Maximize total days across long breaks, all year.", objective: "The most days away in breaks of three days or more, free ones included.", free: true },
+  { id: "intermittent", name: "Intermittent Employment", label: "Spread my breaks through as many months as possible.", objective: "A break of three days or more starting in as many months as possible, then the most days.", free: true },
+  { id: "fourday", name: "Four-Day Workweek", label: "Make as many shorter working weeks as possible.", objective: "As many weeks with a working day fewer as possible, for the fewest credits.", free: false },
+  { id: "government", name: "Government Sponsored", label: "Show me what I get without spending leave.", objective: "Breaks of three days or more that cost no leave at all.", free: true },
   {
     id: "fugitive",
     name: "Fair Weather Fugitive",
-    label: "The most days in good weather",
+    label: "The most days away in weather I like.",
     objective: "The most days away in seasonally favorable conditions for what you want to do, then the most days, then the fewest credits.",
     free: true,
     weather: true,
@@ -360,6 +365,7 @@ const table = (st: Setup, n: number): Table => (st.weather ? new Float64Array(n)
 interface Chain {
   items: number[];
   nxt: Int32Array;
+  rows: Int32Array;
   g: Table;
 }
 
@@ -376,6 +382,23 @@ function lowerBound(st: Setup, items: readonly number[], day: number): number {
 }
 
 /**
+ * Windows starting on the same date compete for the same row. A jump
+ * always lands on the first window of a later date, so no intermediate
+ * value for that date is needed. Keep item order for tie-breaking.
+ */
+function layout(st: Setup, items: number[], width: number): Chain {
+  const n = items.length;
+  const nxt = new Int32Array(n);
+  const rows = new Int32Array(n + 1);
+  for (let i = 0; i < n; i++) {
+    const w = st.windows[items[i]];
+    nxt[i] = lowerBound(st, items, w.end + 2);
+    rows[i + 1] = rows[i] + (i + 1 < n && w.start === st.windows[items[i + 1]].start ? 0 : st.size * width);
+  }
+  return { items, nxt, rows, g: table(st, rows[n] + st.size * width) };
+}
+
+/**
  * Weighted interval scheduling over `items` (window indexes, sorted by start),
  * for every state at once. Two chosen windows have at least one unfilled
  * working day between them, which maximal windows always have.
@@ -383,16 +406,15 @@ function lowerBound(st: Setup, items: readonly number[], day: number): number {
 function chain(st: Setup, items: number[], value: (w: Window) => number): Chain {
   const n = items.length;
   const S = st.size;
-  const nxt = new Int32Array(n);
-  for (let i = 0; i < n; i++) nxt[i] = lowerBound(st, items, st.windows[items[i]].end + 2);
-  const g = table(st, (n + 1) * S);
+  const result = layout(st, items, 1);
+  const { nxt, rows, g } = result;
   for (let i = n - 1; i >= 0; i--) {
     const w = st.windows[items[i]];
     const v = value(w);
     const splits = st.splits[items[i]];
-    const row = i * S;
-    const skip = (i + 1) * S;
-    const jump = nxt[i] * S;
+    const row = rows[i];
+    const skip = rows[i + 1];
+    const jump = rows[nxt[i]];
     for (let s = 0; s < S; s++) {
       let best = g[skip + s];
       for (const sp of splits) {
@@ -403,20 +425,19 @@ function chain(st: Setup, items: number[], value: (w: Window) => number): Chain 
       g[row + s] = best;
     }
   }
-  return { items, nxt, g };
+  return result;
 }
 
 /** The chosen windows and splits for one starting state: earliest optimal, deterministically. */
 function walkChain(st: Setup, c: Chain, s0: number, value: (w: Window) => number): { i: number; split: Split }[] {
   const out: { i: number; split: Split }[] = [];
-  const S = st.size;
   let i = 0;
   let s = s0;
   while (i < c.items.length) {
-    const here = c.g[i * S + s];
+    const here = c.g[c.rows[i] + s];
     const w = st.windows[c.items[i]];
     const v = value(w);
-    const taken = st.splits[c.items[i]].find((sp) => fits(st, s, sp) && v + c.g[c.nxt[i] * S + s - sp.delta] === here);
+    const taken = st.splits[c.items[i]].find((sp) => fits(st, s, sp) && v + c.g[c.rows[c.nxt[i]] + s - sp.delta] === here);
     if (taken) {
       out.push({ i: c.items[i], split: taken });
       s -= taken.delta;
@@ -455,10 +476,7 @@ const monthKey = (day: number) => {
   return date.getUTCFullYear() * 12 + date.getUTCMonth();
 };
 
-interface MonthChain {
-  items: number[];
-  nxt: Int32Array;
-  g: Table;
+interface MonthChain extends Chain {
   value: (w: Window) => number;
   /** What one more month with a break is worth. */
   month: number;
@@ -482,30 +500,33 @@ function monthChain(st: Setup, key: string, cap: number, value: (w: Window) => n
   const items = st.windows.map((_, i) => i).filter((i) => st.windows[i].full >= LONG && st.windows[i].leave.length <= cap && st.splits[i].length > 0);
   const n = items.length;
   const S = st.size;
-  const nxt = new Int32Array(n);
-  for (let i = 0; i < n; i++) nxt[i] = lowerBound(st, items, st.windows[items[i]].end + 2);
+  const result = { ...layout(st, items, 2), value, month: monthWeight };
+  const { nxt, rows, g } = result;
   const month = items.map((i) => monthKey(st.windows[i].start));
-  // g[(i * S + s) * 2 + u]
-  const g = table(st, (n + 1) * S * 2);
   for (let i = n - 1; i >= 0; i--) {
     const v = value(st.windows[items[i]]);
     const splits = st.splits[items[i]];
-    const sameNext = i + 1 < n && month[i + 1] === month[i];
+    const row = rows[i];
+    const skip = rows[i + 1];
+    const sameNext = month[i + 1] === month[i] ? 1 : 0;
     const j = nxt[i];
-    const sameJump = j < n && month[j] === month[i];
+    const jump = rows[j] + (month[j] === month[i] ? 1 : 0);
     for (let s = 0; s < S; s++) {
-      for (let u = 0; u < 2; u++) {
-        let best = g[((i + 1) * S + s) * 2 + (sameNext ? u : 0)];
-        for (const sp of splits) {
-          if (!fits(st, s, sp)) continue;
-          const t = (u === 0 ? monthWeight : 0) + v + g[(j * S + s - sp.delta) * 2 + (sameJump ? 1 : 0)];
-          if (t > best) best = t;
-        }
-        g[(i * S + s) * 2 + u] = best;
+      // Taking this window marks its month as used either way. Only
+      // the bonus for starting a new month depends on the incoming bit.
+      let take = -Infinity;
+      for (const sp of splits) {
+        if (!fits(st, s, sp)) continue;
+        const t = v + g[jump + (s - sp.delta) * 2];
+        if (t > take) take = t;
       }
+      const a = skip + s * 2;
+      const b = row + s * 2;
+      const used = g[a + sameNext];
+      g[b] = Math.max(g[a], take + monthWeight);
+      g[b + 1] = Math.max(used, take);
     }
   }
-  const result = { items, nxt, g, value, month: monthWeight };
   st.cache.set(key, result);
   return result;
 }
@@ -535,17 +556,16 @@ function longChain(st: Setup, key: string, value: (w: Window) => number): Chain 
 
 function walkMonths(st: Setup, c: MonthChain, s0: number): { i: number; split: Split }[] {
   const out: { i: number; split: Split }[] = [];
-  const S = st.size;
   const month = (i: number) => monthKey(st.windows[c.items[i]].start);
   let i = 0;
   let s = s0;
   let u = 0;
   while (i < c.items.length) {
-    const here = c.g[(i * S + s) * 2 + u];
+    const here = c.g[c.rows[i] + s * 2 + u];
     const v = c.value(st.windows[c.items[i]]);
     const j = c.nxt[i];
     const sameJump = j < c.items.length && month(j) === month(i);
-    const taken = st.splits[c.items[i]].find((sp) => fits(st, s, sp) && (u === 0 ? c.month : 0) + v + c.g[(j * S + s - sp.delta) * 2 + (sameJump ? 1 : 0)] === here);
+    const taken = st.splits[c.items[i]].find((sp) => fits(st, s, sp) && (u === 0 ? c.month : 0) + v + c.g[c.rows[j] + (s - sp.delta) * 2 + (sameJump ? 1 : 0)] === here);
     if (taken) {
       out.push({ i: c.items[i], split: taken });
       s -= taken.delta;
@@ -557,6 +577,91 @@ function walkMonths(st: Setup, c: MonthChain, s0: number): { i: number; split: S
     }
   }
   return out;
+}
+
+/* ---------------------------------------------------------------- spread */
+
+/** The longest stretch without a chosen break, then the sum of squared stretches: smaller is more evenly spread. */
+function gapScore(st: Setup, chosen: readonly Window[]): [number, number] {
+  const sorted = [...chosen].sort((a, b) => a.start - b.start);
+  const gaps: number[] = [];
+  let at = st.from;
+  for (const w of sorted) {
+    gaps.push(Math.max(0, w.start - at));
+    at = w.end + 1;
+  }
+  gaps.push(Math.max(0, st.to - at + 1));
+  return [Math.max(...gaps), gaps.reduce((sum, g) => sum + g * g, 0)];
+}
+
+const SPREAD_ROUNDS = 40;
+
+/**
+ * The Annual Vanishing's (and Intermittent Employment's) last tie-breaker:
+ * among plans with the same days away, the same credits, the same seasonal
+ * score and the same months with a break, the one whose breaks are spread
+ * most evenly. Without it every remaining tie went to the earliest dates,
+ * which piled the leave into January and left the middle of the year bare.
+ *
+ * A deterministic local search on the DP's own answer: repeatedly move one
+ * break to another window of the same length and leave, never touching
+ * another break, as long as every exact objective above stays the same and
+ * (longest stretch without a break, sum of squared stretches) gets smaller.
+ * The objectives above it remain exact; the spread is a heuristic, a local
+ * optimum. Every move is checked against the credits' own windows (`cover`).
+ */
+function spread(st: Setup, k: number, picks: { i: number; split: Split }[]): { days: readonly number[]; split: Split }[] {
+  const original = picks.map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
+  if (picks.length < 2 || !picks.some((p) => st.windows[p.i].leave.length > 0)) return original;
+  const months = (ws: readonly Window[]) => new Set(ws.map((w) => monthKey(w.start))).size;
+  let chosen = picks.map((p) => p.i);
+  const windowsOf = (ids: readonly number[]) => ids.map((i) => st.windows[i]);
+  const monthsNeeded = months(windowsOf(chosen));
+  let score = gapScore(st, windowsOf(chosen));
+  // candidates by shape: same length and same leave, so days and credits can't change
+  const byShape = new Map<string, number[]>();
+  st.windows.forEach((w, i) => {
+    if (w.full < LONG || w.leave.length === 0 || w.leave.length > CAP.annual || st.splits[i].length === 0) return;
+    const key = `${w.length}:${w.leave.length}`;
+    if (!byShape.has(key)) byShape.set(key, []);
+    byShape.get(key)!.push(i);
+  });
+  let moved = false;
+  for (let round = 0; round < SPREAD_ROUNDS; round++) {
+    let best: { ids: number[]; score: [number, number] } | undefined;
+    for (let p = 0; p < chosen.length; p++) {
+      const old = st.windows[chosen[p]];
+      if (old.leave.length === 0) continue;
+      const others = chosen.filter((_, j) => j !== p).map((i) => st.windows[i]);
+      for (const c of byShape.get(`${old.length}:${old.leave.length}`) ?? []) {
+        if (c === chosen[p]) continue;
+        const w = st.windows[c];
+        if (st.weather && weatherOf(st, w.start, w.end) !== weatherOf(st, old.start, old.end)) continue;
+        if (others.some((o) => !(w.end + 2 <= o.start || o.end + 2 <= w.start))) continue;
+        const next = [...others, w];
+        const sc = gapScore(st, next);
+        if (sc[0] > score[0] || (sc[0] === score[0] && sc[1] >= score[1])) continue;
+        if (best && (sc[0] > best.score[0] || (sc[0] === best.score[0] && sc[1] >= best.score[1]))) continue;
+        if (months(next) < monthsNeeded) continue;
+        const ids = chosen.slice();
+        ids[p] = c;
+        if (!cover(st, k, ids.flatMap((i) => st.windows[i].leave))) continue;
+        best = { ids, score: sc };
+      }
+    }
+    if (!best) break;
+    chosen = best.ids;
+    score = best.score;
+    moved = true;
+  }
+  if (!moved) return original;
+  const days = chosen.flatMap((i) => st.windows[i].leave);
+  const set = new Set(days);
+  // the calendar has the last word: the same days away as the DP's own plan, or no move at all
+  const before = breaksOf(st.days, new Set(original.flatMap((p) => p.days)), st.from, st.to, true).reduce((sum, b) => sum + (b.full >= LONG ? b.length : 0), 0);
+  const after = breaksOf(st.days, set, st.from, st.to, true).reduce((sum, b) => sum + (b.full >= LONG ? b.length : 0), 0);
+  const split = cover(st, k, days);
+  return after === before && split ? [{ days, split }] : original;
 }
 
 /** Exact comparison of two ratios a/b and c/d (b, d > 0). */
@@ -881,10 +986,10 @@ export function solve(st: Setup, strategy: StrategyId, k: number): Plan {
       picks = returnPicks(st, s0).map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
       break;
     case "annual":
-      picks = walkMonths(st, annualMonths(st), s0).map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
+      picks = spread(st, k, walkMonths(st, annualMonths(st), s0));
       break;
     case "intermittent":
-      picks = walkMonths(st, intermittentMonths(st), s0).map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
+      picks = spread(st, k, walkMonths(st, intermittentMonths(st), s0));
       break;
     case "fourday":
       picks = fourdayPicks(st, s0);
@@ -894,10 +999,9 @@ export function solve(st: Setup, strategy: StrategyId, k: number): Plan {
       break;
     case "fugitive":
       // without weather there is nothing to be fair about: it is the Annual Vanishing
-      picks = (st.weather ? walkChain(st, longChain(st, "fugitive", fugitiveValue(st)), s0, fugitiveValue(st)) : walkMonths(st, annualMonths(st), s0)).map((p) => ({
-        days: st.windows[p.i].leave,
-        split: p.split,
-      }));
+      picks = st.weather
+        ? walkChain(st, longChain(st, "fugitive", fugitiveValue(st)), s0, fugitiveValue(st)).map((p) => ({ days: st.windows[p.i].leave, split: p.split }))
+        : spread(st, k, walkMonths(st, annualMonths(st), s0));
       break;
   }
   const { leave, used } = label(st, k, picks);
@@ -1188,8 +1292,12 @@ export interface ScenarioResult {
   outside: ScenarioPick[];
   /** Picks with no balance left for their kind. */
   over: ScenarioPick[];
-  /** Planned leave days a pick lands on: that credit would be kept. */
+  /** Planned leave displaced by a pick, including switches within the same balance. */
   replaced: LeaveDay[];
+  /** How many of those credits are actually available to spend again. */
+  released: number;
+  /** Planned pools left for the separate re-plan, net of shared withdrawals. */
+  remaining: Pool[];
   days: { before: number; after: number };
   /** Credits by kind, before and after. */
   before: Partial<Record<Category, number>>;
@@ -1197,53 +1305,70 @@ export interface ScenarioResult {
   breaks: Window[];
 }
 
-/**
- * A what-if: these days turn out to be sick or emergency days. Compared
- * directly against the unchanged plan: the plan's leave stays put except on
- * the picked days, where the conditional kind takes over (so a planned
- * vacation credit there is kept). Days away are the difference between the
- * two sets of dates, nothing else. The baseline is never modified.
- */
-export function scenario(st: Setup, plan: Plan, picks: readonly ScenarioPick[], balance: Partial<Record<Category, number>>, shared: readonly Category[]): ScenarioResult {
-  const index = (day: number) => day - st.days[0].day;
+/** Assign each day to the earliest-expiring eligible grant, preserving future grants. */
+function allocate(days: number[], pools: readonly Pool[]): Map<number, Pool> | null {
+  const left = pools.map((p) => p.count);
+  const used = new Map<number, Pool>();
+  for (const day of days.sort((a, b) => a - b)) {
+    const i = pools.findIndex((p, i) => left[i] > 0 && p.first <= day && day <= p.last);
+    if (i < 0) return null;
+    left[i]--;
+    used.set(day, pools[i]);
+  }
+  return used;
+}
+
+/** Conditional dates can replace booked leave. A switch within a shared
+ * balance changes the label, but never frees a credit for a second use. */
+export function scenario(st: Setup, plan: Plan, picks: readonly ScenarioPick[], conditional: readonly Pool[], shared: readonly Category[]): ScenarioResult {
   const planned = new Map(plan.leave.map((l) => [l.day, l.category]));
   const counted: ScenarioPick[] = [];
   const alreadyOff: ScenarioPick[] = [];
   const outside: ScenarioPick[] = [];
   const over: ScenarioPick[] = [];
   const replaced: LeaveDay[] = [];
-  const spent: Partial<Record<Category, number>> = {};
-  const sorted = [...picks].sort((a, b) => a.day - b.day);
-  // with a shared balance, sick and emergency leave draw on what vacation leave has left, plus what a pick hands back
-  let sharedLeft = shared.length > 0 ? (balance.vacation ?? 0) : 0;
+  const remaining = st.classes.flatMap((c) => c.pools.map((p) => ({ ...p, count: p.primary ? Math.min(plan.k, st.top) : p.count })));
+  const vacation = remaining.filter((p) => p.category === "vacation").sort((a, b) => a.last - b.last);
+  const reserved = new Set(plan.leave.filter((l) => l.category === "vacation").map((l) => l.day));
+  const grants = conditional.filter((p) => p.conditional).map((p) => ({ ...p })).sort((a, b) => a.last - b.last);
+  const pending: ScenarioPick[] = [];
+  const sorted = [...new Map(picks.map((p) => [p.day, p])).values()].sort((a, b) => a.day - b.day);
   for (const pick of sorted) {
-    const i = index(pick.day);
-    if (pick.day < st.from || pick.day > st.to || i < 0 || i >= st.days.length) {
-      outside.push(pick);
-      continue;
-    }
-    if (st.days[i].off) {
-      alreadyOff.push(pick);
-      continue;
-    }
-    const isShared = shared.includes(pick.category);
-    const onPlanned = planned.get(pick.day);
-    if (isShared) {
-      const refund = onPlanned === "vacation" ? 1 : 0;
-      if (sharedLeft + refund < 1) {
-        over.push(pick);
-        continue;
-      }
-      sharedLeft += refund - 1;
-    } else {
-      if ((spent[pick.category] ?? 0) + 1 > (balance[pick.category] ?? 0)) {
-        over.push(pick);
-        continue;
+    const day = pick.day;
+    if (day < st.from || day > st.to) outside.push(pick);
+    else if (st.days[day - st.days[0].day].off) alreadyOff.push(pick);
+    else if (shared.includes(pick.category)) pending.push(pick);
+    else {
+      const grant = grants.find((p) => p.category === pick.category && p.count > 0 && p.first <= day && day <= p.last);
+      if (!grant) over.push(pick);
+      else {
+        grant.count--;
+        reserved.delete(day);
+        counted.push(pick);
       }
     }
-    spent[pick.category] = (spent[pick.category] ?? 0) + 1;
-    counted.push(pick);
-    if (onPlanned) replaced.push({ day: pick.day, category: onPlanned });
+  }
+  // Keep all other vacation bookings viable even when a later date needs
+  // a different grant. Only debit shared dates from the re-plan.
+  let allocation: Map<number, Pool> | null = null;
+  for (const pick of pending) {
+    const trial = allocate([...new Set([...reserved, pick.day])], vacation);
+    if (!trial) over.push(pick);
+    else {
+      reserved.add(pick.day);
+      allocation = trial;
+      counted.push(pick);
+    }
+  }
+  counted.sort((a, b) => a.day - b.day);
+  let released = 0;
+  for (const { day, category } of counted) {
+    const sharedDay = shared.includes(category);
+    if (sharedDay) allocation!.get(day)!.count--;
+    const booked = planned.get(day);
+    if (!booked) continue;
+    replaced.push({ day, category: booked });
+    if (!sharedDay || booked !== "vacation") released++;
   }
   const before: Partial<Record<Category, number>> = { ...plan.byCategory };
   const after: Partial<Record<Category, number>> = { ...plan.byCategory };
@@ -1257,9 +1382,24 @@ export function scenario(st: Setup, plan: Plan, picks: readonly ScenarioPick[], 
     outside,
     over,
     replaced,
+    released,
+    remaining,
     days: { before: plan.days, after: breaks.reduce((sum, b) => sum + b.length, 0) },
     before,
     after,
     breaks,
   };
+}
+
+/** Keep isolated conditional days in the total even for strategies excluding free breaks. */
+export function replanScenario(st: Setup, strategy: StrategyId, what: ScenarioResult, weather?: WeatherInput) {
+  const overrides = { ...st.rules.overrides };
+  const leave = new Set(what.counted.map((p) => p.day));
+  for (const d of leave) overrides[fromDay(d)] = "off";
+  const k = what.remaining.find((p) => p.primary)?.count ?? 0;
+  const next = setup({ ...st.rules, overrides }, st.from, st.to, what.remaining, k, weather);
+  const plan = solve(next, strategy, k);
+  for (const l of plan.leave) leave.add(l.day);
+  const breaks = breaksOf(st.days, leave, st.from, st.to, strategyInfo(strategy).free);
+  return { days: breaks.reduce((sum, b) => sum + b.length, 0), credits: plan.credits };
 }

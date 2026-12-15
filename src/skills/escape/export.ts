@@ -1,4 +1,4 @@
-import { rangeLabel, shortDate, yearOf } from "../lib/days";
+import { yearOf } from "../lib/days";
 import { calendar, type AllDayEvent } from "../lib/ics";
 import { CATEGORY, type Category } from "./leave";
 import type { LeaveDay } from "./optimize";
@@ -33,44 +33,42 @@ export function leaveRuns(leave: readonly LeaveDay[]): { start: number; end: num
   return runs;
 }
 
-const runText = (r: { start: number; end: number }) => (r.start === r.end ? shortDate(r.start, true) : `${shortDate(r.start)} – ${shortDate(r.end, true)}`);
 const credits = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 
-/** One line per break: when, how long, and what to file. Ready for a leave form or a message. */
-export function datesText(breaks: readonly Window[], leave: readonly LeaveDay[]): string {
-  return breaks
-    .map((w) => {
-      const inside = leave.filter((l) => l.day >= w.start && l.day <= w.end);
-      const filing = leaveRuns(inside).map((r) => `${CATEGORY[r.category].short} leave ${runText(r)}`);
-      return `${rangeLabel(w.start, w.end)}: ${credits(w.length)} away. ${filing.length ? `File ${filing.join("; ")} (${credits(inside.length)} of leave)` : "No leave needed"}${w.tentative ? ". Depends on a holiday that isn't proclaimed yet" : ""}.`;
-    })
-    .join("\n");
-}
+const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "Monday, 29 November 2027": the way a leave form spells a date. */
+export const formalDate = (day: number) => {
+  const iso = new Date(day * 86_400_000);
+  return `${WEEKDAY_NAMES[iso.getUTCDay()]}, ${iso.getUTCDate()} ${MONTH_FULL[iso.getUTCMonth()]} ${iso.getUTCFullYear()}`;
+};
+const formalRun = (r: { start: number; end: number }) => (r.start === r.end ? formalDate(r.start) : `${formalDate(r.start)} to ${formalDate(r.end)}`);
 
-/** Every leave day of the plan, grouped by kind. */
-export function leaveText(leave: readonly LeaveDay[]): string {
-  const kinds = [...new Set(leave.map((l) => l.category))];
-  return kinds
-    .map((category) => {
-      const days = leave.filter((l) => l.category === category);
-      return `${CATEGORY[category].name} (${credits(days.length)}): ${leaveRuns(days).map(runText).join(", ")}`;
-    })
-    .join("\n");
-}
-
-/** The plan in one paragraph: credits by kind, days away, breaks. No names, no jokes. */
-export function summaryText(leave: readonly LeaveDay[], breaks: readonly Window[], label: string): string {
-  const byKind = new Map<Category, number>();
-  for (const l of leave) byKind.set(l.category, (byKind.get(l.category) ?? 0) + 1);
-  const parts = [...byKind].map(([category, n]) => `${n} ${CATEGORY[category].short}`);
-  const days = breaks.reduce((sum, b) => sum + b.length, 0);
-  const first = breaks[0];
-  const last = breaks[breaks.length - 1];
-  return [
-    `Leave plan (${label})${first ? `, ${rangeLabel(first.start, last.end)}` : ""}.`,
-    leave.length > 0 ? `Leave: ${credits(leave.length)}${parts.length > 1 ? ` (${parts.join(", ")})` : ` of ${CATEGORY[leave[0].category].short} leave`}.` : "No leave needed.",
-    `Time away: ${credits(days)} in ${breaks.length} break${breaks.length === 1 ? "" : "s"}.`,
-  ].join(" ");
+/**
+ * Ready to paste into a leave request or a message to a manager: what to
+ * file, by kind, and the expected return. One block per break; breaks that
+ * need no leave are left out (there is nothing to request), unless there is
+ * nothing else. Plain words, no names, no jokes, nothing hypothetical.
+ */
+export function requestText(breaks: readonly Window[], leave: readonly LeaveDay[], backOf: (w: Window) => number | undefined): string {
+  const blocks = breaks.map((w) => {
+    const inside = leave.filter((l) => l.day >= w.start && l.day <= w.end);
+    const back = backOf(w);
+    const runs = leaveRuns(inside);
+    const kinds = [...new Set(runs.map((r) => r.category))];
+    const lines: string[] = [];
+    if (runs.length === 0) lines.push(`No leave needed: ${formalRun(w)} is already a day off.`.replace("is already a day off", w.start === w.end ? "is already a day off" : "are already days off"));
+    else {
+      lines.push(kinds.length === 1 ? `${CATEGORY[kinds[0]].name.replace(/^./, (c) => c.toUpperCase())} request` : "Leave request");
+      for (const r of runs) lines.push(`${kinds.length > 1 ? `${CATEGORY[r.category].name}: ` : ""}${formalRun(r)}${r.end > r.start ? ` (${credits(r.end - r.start + 1)})` : ""}`);
+      if (runs.length > 1) lines.push(`Away: ${formalRun(w)}`);
+    }
+    if (back !== undefined) lines.push(`Expected return: ${formalDate(back)}`);
+    if (w.tentative) lines.push("Depends on a holiday that isn't proclaimed yet.");
+    return { paid: runs.length > 0, text: lines.join("\n") };
+  });
+  const paid = blocks.filter((b) => b.paid);
+  return (paid.length > 0 ? paid : blocks).map((b) => b.text).join("\n\n");
 }
 
 /**
@@ -81,14 +79,15 @@ export function summaryText(leave: readonly LeaveDay[], breaks: readonly Window[
 export function icsFor(mode: "leave" | "breaks", breaks: readonly Window[], leave: readonly LeaveDay[], style: TitleStyle, now: number): string {
   const events: AllDayEvent[] =
     mode === "leave"
-      ? leaveRuns(leave).map((r) => ({ start: r.start, end: r.end, summary: title(r.category, style), description: `${CATEGORY[r.category].name}: ${credits(r.end - r.start + 1)}.` }))
+      ? leaveRuns(leave).map((r) => ({ start: r.start, end: r.end, summary: title(r.category, style), description: `${CATEGORY[r.category].name}: ${credits(r.end - r.start + 1)}. Planned, not yet approved.`, status: "TENTATIVE" as const }))
       : breaks.map((w) => {
           const inside = leave.filter((l) => l.day >= w.start && l.day <= w.end);
           return {
             start: w.start,
             end: w.end,
             summary: style === "kind" ? "Away" : title("vacation", style),
-            description: `${credits(w.length)} away${inside.length ? `, ${credits(inside.length)} of leave` : ", no leave needed"}.${w.tentative ? " Depends on a holiday that isn't proclaimed yet." : ""}`,
+            description: `${credits(w.length)} away${inside.length ? `, ${credits(inside.length)} of leave (planned, not yet approved)` : ", no leave needed"}.${w.tentative ? " Depends on a holiday that isn't proclaimed yet." : ""}`,
+            status: inside.length > 0 || w.tentative ? ("TENTATIVE" as const) : undefined,
           };
         });
   return calendar("Leave", events, now);

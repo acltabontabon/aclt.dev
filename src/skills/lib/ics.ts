@@ -13,6 +13,8 @@ export interface AllDayEvent {
   end: number;
   summary: string;
   description?: string;
+  /** RFC 5545 STATUS: TENTATIVE for a plan nobody has approved yet. */
+  status?: "TENTATIVE" | "CONFIRMED";
 }
 
 export interface TimedEvent {
@@ -69,6 +71,7 @@ export function calendar(name: string, events: (AllDayEvent | TimedEvent)[], sta
     } else {
       lines.push(`DTSTART;VALUE=DATE:${compactDate(event.start)}`, `DTEND;VALUE=DATE:${compactDate(event.end + 1)}`, "TRANSP:TRANSPARENT");
     }
+    if (!timed && event.status) lines.push(`STATUS:${event.status}`);
     lines.push(`SUMMARY:${escapeText(event.summary)}`);
     if (event.description) lines.push(`DESCRIPTION:${escapeText(event.description)}`);
     lines.push("END:VEVENT");

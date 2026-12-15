@@ -45,7 +45,7 @@ export function monthsBetween(from: number, to: number): MonthRow[] {
   return rows;
 }
 
-export function nextHoliday(today: number): (Holiday & { day: number }) | undefined {
-  return datedHolidays().find((h) => h.day >= today && isDayOff(h));
+export function nextHoliday(today: number, through = Infinity): (Holiday & { day: number }) | undefined {
+  return datedHolidays().find((h) => h.day >= today && h.day <= through && h.status === "confirmed" && isDayOff(h));
 }
 

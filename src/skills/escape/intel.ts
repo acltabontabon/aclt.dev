@@ -1,3 +1,4 @@
+import { daysInMonth, fromDay } from "../lib/days";
 import type { Payday } from "../payday/schedule";
 import type { Category, Pool } from "./leave";
 import { planOf, type Plan, type Setup } from "./optimize";
@@ -84,7 +85,53 @@ export interface CrowdFact {
   breaks: Window[];
 }
 
-export type Insight = LocalFact | OneCreditFact | RescueFact | SentenceFact | CollisionFact | ReentryFact | PaydayFact | CrowdFact;
+export interface GovernmentFact {
+  id: "government";
+  weight: number;
+  /** Days away in long weekends that need no leave at all, and how many. */
+  days: number;
+  breaks: number;
+  /** Of the plan's days away, those that aren't leave: what the calendar contributes. */
+  given: number;
+  total: number;
+}
+
+export interface PartTimerFact {
+  id: "parttimer";
+  weight: number;
+  /** Whole weeks with a working day fewer: already, and with this plan. */
+  base: number;
+  total: number;
+}
+
+export interface MonthFact {
+  id: "month";
+  weight: number;
+  year: number;
+  month: number;
+  leave: number;
+}
+
+export interface IncidentFact {
+  id: "incident";
+  weight: number;
+  year: number;
+  month: number;
+  /** Scheduled working days left in that month after the plan's leave. */
+  workdays: number;
+  usual: number;
+}
+
+export interface SabbaticalFact {
+  id: "sabbatical";
+  weight: number;
+  /** The longest single break the same credits can buy. */
+  w: Window;
+  /** The plan's own longest break. */
+  longest: number;
+}
+
+export type Insight = LocalFact | OneCreditFact | RescueFact | SentenceFact | CollisionFact | ReentryFact | PaydayFact | CrowdFact | GovernmentFact | PartTimerFact | MonthFact | IncidentFact | SabbaticalFact;
 
 /* ----------------------------------------------------------- local days */
 
@@ -274,6 +321,73 @@ export function paydayAligned(plan: Plan, paydays: readonly Payday[]): PaydayFac
 export function crowded(plan: Plan, common: readonly Window[]): CrowdFact | null {
   const breaks = plan.breaks.filter((b) => common.some((c) => c.full >= LONG + 1 && b.start <= c.end && b.end >= c.start));
   return breaks.length === 0 ? null : { id: "crowd", weight: 6, breaks };
+}
+
+/* ------------------------------------------------- more of what HR won't say */
+
+/** What the calendar gives for free: long weekends with no leave, and the share of the plan that isn't leave. */
+export function government(free: Pick<Plan, "days" | "breaks">, plan: Pick<Plan, "days" | "credits">): GovernmentFact | null {
+  if (free.days === 0) return null;
+  return { id: "government", weight: 18, days: free.days, breaks: free.breaks.length, given: plan.days - plan.credits, total: plan.days };
+}
+
+/** Weeks with a working day fewer, told apart: the ones holidays made and the ones the plan made. */
+export function partTimer(plan: Pick<Plan, "weeks">): PartTimerFact | null {
+  const made = plan.weeks.total - plan.weeks.base;
+  if (plan.weeks.total < 3 || made <= 0) return null;
+  return { id: "parttimer", weight: 14 + Math.min(10, made), base: plan.weeks.base, total: plan.weeks.total };
+}
+
+/** The calendar month with the most leave in it, when that is three days or more. Ties go to the earlier month. */
+export function managementMonth(plan: Pick<Plan, "leave">): MonthFact | null {
+  const counts = new Map<string, number>();
+  for (const l of plan.leave) {
+    const k = fromDay(l.day).slice(0, 7);
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  let best: [string, number] | undefined;
+  for (const entry of [...counts].sort()) if (!best || entry[1] > best[1]) best = entry;
+  if (!best || best[1] < 3) return null;
+  return { id: "month", weight: 12 + best[1], year: Number(best[0].slice(0, 4)), month: Number(best[0].slice(5, 7)), leave: best[1] };
+}
+
+/**
+ * The whole calendar month, inside the plan, with the fewest scheduled
+ * working days once the plan's leave is taken. Partial months at the edges
+ * of the range are left out: they'd win by being short, not by being good.
+ */
+export function incident(st: Pick<Setup, "days" | "from" | "to">, plan: Pick<Plan, "leave">): IncidentFact | null {
+  const leave = new Set(plan.leave.map((l) => l.day));
+  const months = new Map<string, { work: number; usual: number; days: number }>();
+  for (const d of st.days) {
+    if (d.day < st.from || d.day > st.to) continue;
+    const k = fromDay(d.day).slice(0, 7);
+    const m = months.get(k) ?? { work: 0, usual: 0, days: 0 };
+    m.days++;
+    if (!d.off) {
+      m.usual++;
+      if (!leave.has(d.day)) m.work++;
+    }
+    months.set(k, m);
+  }
+  let best: { key: string; work: number; usual: number } | undefined;
+  for (const [key, m] of [...months].sort()) {
+    const year = Number(key.slice(0, 4));
+    const month = Number(key.slice(5, 7));
+    if (m.days !== daysInMonth(year, month)) continue;
+    if (!best || m.work < best.work) best = { key, work: m.work, usual: m.usual };
+  }
+  if (!best || best.usual - best.work < 2) return null;
+  return { id: "incident", weight: 10 + (best.usual - best.work), year: Number(best.key.slice(0, 4)), month: Number(best.key.slice(5, 7)), workdays: best.work, usual: best.usual };
+}
+
+/** The longest single break the same credits could buy, when it is well beyond the plan's own longest. */
+export function sabbatical(witness: Pick<Plan, "breaks">, plan: Pick<Plan, "breaks" | "strategy">): SabbaticalFact | null {
+  if (plan.strategy === "witness") return null;
+  const w = witness.breaks.reduce<Window | undefined>((a, b) => (!a || b.length > a.length ? b : a), undefined);
+  const longest = plan.breaks.reduce((m, b) => Math.max(m, b.length), 0);
+  if (!w || w.length < longest + 5) return null;
+  return { id: "sabbatical", weight: 22 + Math.min(10, w.length - longest), w, longest };
 }
 
 /**

@@ -149,11 +149,13 @@ export function parseDateList(text: string): { days: number[]; invalid: string[]
       else invalid.push(part);
       continue;
     }
-    if (!isISODate(a) || !isISODate(b) || toDay(b) < toDay(a) || toDay(b) - toDay(a) > 366) {
+    const first = isISODate(a) ? toDay(a) : NaN;
+    const last = isISODate(b) ? toDay(b) : NaN;
+    if (!Number.isFinite(first) || !Number.isFinite(last) || last < first || last - first > 366) {
       invalid.push(part);
       continue;
     }
-    for (let d = toDay(a); d <= toDay(b); d++) days.add(d);
+    for (let d = first; d <= last; d++) days.add(d);
   }
   return { days: [...days].sort((x, y) => x - y), invalid };
 }

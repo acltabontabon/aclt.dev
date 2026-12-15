@@ -5,6 +5,7 @@ import { CATEGORIES, CATEGORY, type Category } from "./leave";
 import { leaveRuns } from "./export";
 import { runLabel, spanLabel } from "./words";
 import { breakdown, type DayInfo, type Window } from "./plan";
+import { backLabel, distance, headline, longSpan } from "./tally";
 import { describeDay, markOf, mondayIndex } from "./marks";
 import s from "./escape.module.css";
 
@@ -56,6 +57,8 @@ export function Lens({
   paydays,
   sky,
   itinerary,
+  discover,
+  today,
   annotation,
   actions,
   footer,
@@ -79,6 +82,9 @@ export function Lens({
   /** The weather under each day: a glyph, its judgement, and what kind of evidence it is. */
   sky?: ReadonlyMap<number, { glyph: string; level: string; horizon: string; label: string }>;
   itinerary?: ReactNode;
+  /** The discoveries: next, longest, best return, one credit. */
+  discover?: ReactNode;
+  today: number;
   /** The birthday's moment, the weather: things about this break. */
   annotation?: ReactNode;
   actions: ReactNode;
@@ -105,10 +111,13 @@ export function Lens({
   const kinds = CATEGORIES.filter((c) => (parts.byCategory[c] ?? 0) > 0).map((c) => [c, parts.byCategory[c]!] as [Category, number]);
   const runs = leaveRuns(w.leave.map((day) => ({ day, category: categoryOf(day) ?? "vacation" })));
   const byKind = [...new Set(runs.map((r) => r.category))];
+  const line = headline(w);
 
   let lastMonth = -1;
   return (
     <section className={s.lens} aria-label={`${alternative ? "An alternative" : "The escape"}: ${spanLabel(w.start, w.end)}`}>
+      {discover}
+      {itinerary}
       <div className={s.lensHead}>
         <p className={s.lensKicker}>
           <span>{kicker}</span>
@@ -118,7 +127,13 @@ export function Lens({
             </button>
           )}
         </p>
-        <h2 className={s.lensRange}>{spanLabel(w.start, w.end)}</h2>
+        <h2 className={s.headline}>
+          <span data-part={w.leave.length > 0 ? "file" : "free"}>{line[0]}</span> <span>{line[1]}</span>
+        </h2>
+        <p className={s.lensRange}>
+          {longSpan(w.start, w.end)}
+          <span className={s.when}> · {distance(today, w)}</span>
+        </p>
         <p className={s.sum}>
           {kinds.length === 0 && <span data-part="leave">no leave</span>}
           {kinds.map(([category, n], i) => (
@@ -133,7 +148,7 @@ export function Lens({
             <>
               {" + "}
               <span data-part="rest">
-                {parts.rest} {restWord === "weekend" ? "weekend" : parts.rest === 1 ? "rest day" : "rest days"}
+                {parts.rest} {restWord === "weekend" ? (parts.rest === 1 ? "weekend day" : "weekend days") : parts.rest === 1 ? "rest day" : "rest days"}
               </span>
             </>
           )}
@@ -150,9 +165,14 @@ export function Lens({
           <span data-part="total">{w.length} days</span>
           {w.begun < w.start && <span className={s.dim}> (under way since {shortDate(w.begun)}; counted from today)</span>}
         </p>
+        {back && (
+          <p className={s.backLine}>
+            Back to civilization on <span className={s.back}>{backLabel(back.day, w.end)}</span>.{backNote && <span className={s.dim}> {backNote.charAt(0).toUpperCase() + backNote.slice(1)}.</span>}
+            {!back.known && <span className={s.dim}> Unless {yearOf(back.day)}'s proclamation makes it a holiday.</span>}
+          </p>
+        )}
       </div>
-      {itinerary}
-      <ol className={s.strip} key={`${w.start}-${w.end}`} data-weeks={shown.length > 24 || undefined} style={{ "--n": shown.length } as CSSProperties} onPointerLeave={() => setHover(null)}>
+      <ol className={s.strip} key={`${w.start}-${w.end}`} data-weeks={shown.length > 16 || undefined} style={{ "--n": shown.length } as CSSProperties} onPointerLeave={() => setHover(null)}>
         {shown.map((info, i) => {
           const mark = markOf(info, leave);
           const inside = info.day >= w.start && info.day <= w.end;
@@ -169,6 +189,7 @@ export function Lens({
               data-kind={category}
               data-what={what}
               data-in={inside || undefined}
+              data-top={i < 7 - mondayIndex(shown[0].day) || undefined}
               data-edge={info.day === w.start ? "start" : info.day === w.end ? "end" : undefined}
               style={{ "--i": inside ? info.day - w.start : 0, "--wd": mondayIndex(info.day) + 1 } as CSSProperties}
               aria-label={describeDay(info, mark, restWord, category) + (what ? `, what-if ${CATEGORY[what].short} day` : "") + (paydays?.has(info.day) ? ", payday" : "") + (sky?.has(info.day) ? `, ${sky.get(info.day)!.label}` : "")}
@@ -224,15 +245,7 @@ export function Lens({
             ))
           ) : (
             <p className={s.fileLine}>
-              <span className={s.fileLabel}>Nothing to file.</span> Already yours.
-            </p>
-          )}
-          {back && (
-            <p className={s.fileLine}>
-              <span className={s.fileLabel}>Return to civilization</span>
-              <span className={s.back}>{shortDate(back.day, true)}</span>
-              {backNote && <span className={s.dim}> · {backNote}</span>}
-              {!back.known && <span className={s.dim}> · unless {yearOf(back.day)}'s proclamation makes it a holiday</span>}
+              <span className={s.fileLabel}>Nothing to file.</span> Every day of it is already yours.
             </p>
           )}
         </div>

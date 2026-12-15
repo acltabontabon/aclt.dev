@@ -1,3 +1,6 @@
+import { isISODate } from "../lib/days";
+import { RAIL_FEEDS } from "./endpoints";
+
 /**
  * The latest notices from the two Metro Manila rail operators whose sites a
  * browser may read (their WordPress APIs answer any origin): LRT-1 (LRMC)
@@ -15,12 +18,6 @@ export interface Notice {
   url: string;
 }
 
-const SOURCES: { line: Notice["line"]; origin: string; query: string }[] = [
-  { line: "LRT-1", origin: "https://lrmc.ph", query: "/wp-json/wp/v2/posts?per_page=3&_fields=date,link,title" },
-  // LRT-2's feed is mostly daily operations reports; advisories are what matter
-  { line: "LRT-2", origin: "https://www.lrta.gov.ph", query: "/wp-json/wp/v2/posts?per_page=3&search=advisory&_fields=date,link,title" },
-];
-
 const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", hellip: "…", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
 
 /** WordPress titles arrive HTML-escaped: decoded to text, any markup dropped. */
@@ -32,7 +29,7 @@ export function plainTitle(html: string): string {
         const n = code[1] === "x" || code[1] === "X" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
         return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : "";
       }
-      return NAMED[code.toLowerCase()] ?? all;
+      return Object.hasOwn(NAMED, code.toLowerCase()) ? NAMED[code.toLowerCase()] : all;
     })
     .replace(/\s+/g, " ")
     .trim()
@@ -46,7 +43,7 @@ export function parseNotices(raw: unknown, line: Notice["line"], origin: string)
   for (const post of raw.slice(0, 5)) {
     if (!post || typeof post !== "object") continue;
     const { date, link, title } = post as { date?: unknown; link?: unknown; title?: { rendered?: unknown } };
-    if (typeof date !== "string" || !/^\d{4}-\d\d-\d\d/.test(date)) continue;
+    if (typeof date !== "string" || !isISODate(date.slice(0, 10))) continue;
     if (typeof link !== "string" || !link.startsWith(`${origin}/`)) continue;
     if (!title || typeof title.rendered !== "string") continue;
     const text = plainTitle(title.rendered);
@@ -60,13 +57,13 @@ let cached: { at: number; result: Promise<{ notices: Notice[]; failed: Notice["l
 export function railNotices(now = Date.now()): Promise<{ notices: Notice[]; failed: Notice["line"][] }> {
   if (cached && now - cached.at < 30 * 60_000) return cached.result;
   const result = Promise.all(
-    SOURCES.map(async ({ line, origin, query }) => {
+    RAIL_FEEDS.map(async ({ line, url, query }) => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
       try {
-        const response = await fetch(origin + query, { credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal });
+        const response = await fetch(`${url}?${query}`, { redirect: "error", credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal });
         if (!response.ok) throw new Error(String(response.status));
-        return { line, notices: parseNotices(await response.json(), line, origin) };
+        return { line, notices: parseNotices(await response.json(), line, new URL(url).origin) };
       } catch {
         return { line, notices: null };
       } finally {
@@ -80,7 +77,7 @@ export function railNotices(now = Date.now()): Promise<{ notices: Notice[]; fail
   cached = { at: now, result };
   // a failure is worth asking again next time, not in half an hour
   result.then((r) => {
-    if (r.failed.length === SOURCES.length) cached = null;
+    if (r.failed.length === RAIL_FEEDS.length && cached?.result === result) cached = null;
   });
   return result;
 }

@@ -1,4 +1,4 @@
-import { datedHolidays, isDayOff, type Holiday } from "../holidays/data";
+import { datedHolidays, isDayOff } from "../holidays/data";
 import { dayOf, daysInMonth, monthOf, weekday, yearOf } from "../lib/days";
 
 /**
@@ -52,7 +52,11 @@ export const DEFAULT_RULE: Rule = {
 
 export const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-const HOLIDAY_LIST = datedHolidays();
+// The bundled calendar is immutable. Build its lookup once for every schedule.
+const closed = new Map<number, string>();
+for (const h of datedHolidays()) {
+  if (h.status === "confirmed" && isDayOff(h) && !closed.has(h.day)) closed.set(h.day, h.name);
+}
 
 export function ordinal(n: number): string {
   const s = n % 100 >= 11 && n % 100 <= 13 ? "th" : n % 10 === 1 ? "st" : n % 10 === 2 ? "nd" : n % 10 === 3 ? "rd" : "th";
@@ -85,15 +89,8 @@ export function nominalDays(schedule: Schedule, from: number, to: number): numbe
 export type DayOffLookup = (day: number) => string | undefined;
 
 /** What makes a day not a business day under this rule, if anything. */
-function dayOffReason(rule: Pick<Rule, "restDays" | "holidays">, holidays: readonly Holiday[] = HOLIDAY_LIST): DayOffLookup {
-  const byDay = new Map<number, string>();
-  if (rule.holidays) {
-    for (const h of datedHolidays(holidays)) {
-      // special working days are working days; tentative dates aren't proclaimed yet
-      if (isDayOff(h) && h.status === "confirmed" && !byDay.has(h.day)) byDay.set(h.day, h.name);
-    }
-  }
-  return (day) => byDay.get(day) ?? (rule.restDays.includes(weekday(day)) ? WEEKDAY_NAMES[weekday(day)] : undefined);
+function dayOffReason(rule: Pick<Rule, "restDays" | "holidays">): DayOffLookup {
+  return (day) => (rule.holidays ? closed.get(day) : undefined) ?? (rule.restDays.includes(weekday(day)) ? WEEKDAY_NAMES[weekday(day)] : undefined);
 }
 
 /** Moves a nominal payday off rest days and holidays, as the rule says. */

@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.prefs", label: "Runtime", what: "Theme, model, noodle effort and the secrets you have found." },
   { key: "act.escape", label: "Strategic Disappearance", what: "Your leave arsenal (kinds, balances, birthday month and day), planning mode, workweek, blocked dates, holiday overrides, which destination and weather preference you picked (never your position), the workplace you named for its local holidays (a city, never an address), local days you left out, and which payday schedule to show." },
-  { key: "act.escape.weather", label: "Strategic Disappearance weather", what: "The last few forecasts asked for, kept three hours: a place's rounded coordinates and its weather. Nothing about you." },
+  { key: "act.escape.weather", label: "Strategic Disappearance weather", what: "Up to four forecasts for public destinations. Fresh for three hours and usable offline for up to twelve. Your own location stays in memory." },
   { key: "act.focus", label: "Focus timer", what: "The running timer, so a refresh doesn't lose it." },
   { key: "act.focus.prefs", label: "Focus settings", what: "Durations, auto-advance, the chime, notifications and how the countdown is shown." },
   { key: "act.focus.intent", label: "Focus intention", what: "The line you wrote about what deserves your attention, until you clear it. Never kept in the history." },
@@ -58,12 +58,12 @@ export function removeStored(key: string): void {
 // Same-tab inventory updates carry no values. Defer until React finishes
 // applying the update that initiated a write.
 export const STORED_CHANGE = "act-stored";
-export function write(key: string, value: unknown): boolean {
+export function write(key: string, value: unknown, source?: symbol): boolean {
   try {
     if (value === undefined) removeStored(key);
     else {
       localStorage.setItem(key, JSON.stringify(value));
-      if (typeof window !== "undefined") queueMicrotask(() => window.dispatchEvent(new Event(STORED_CHANGE)));
+      if (typeof window !== "undefined") queueMicrotask(() => window.dispatchEvent(new CustomEvent(STORED_CHANGE, { detail: { key, source } })));
     }
     return true;
   } catch {
@@ -82,23 +82,38 @@ export function useStored<T>(key: string, fallback: T, clean: (raw: unknown) => 
   cleanRef.current = clean;
   const fallbackRef = useRef(fallback);
 
+  const latest = useRef(fallback);
+  const source = useRef(Symbol());
   useEffect(() => {
-    setValue(read(key, fallbackRef.current, cleanRef.current));
+    const refresh = () => {
+      latest.current = read(key, fallbackRef.current, cleanRef.current);
+      setValue(latest.current);
+    };
+    refresh();
     setLoaded(true);
     const onStorage = (event: StorageEvent) => {
-      if (event.key === key || event.key === null) setValue(read(key, fallbackRef.current, cleanRef.current));
+      if (event.key === key || event.key === null) refresh();
+    };
+    const onLocal = (event: Event) => {
+      const detail = (event as CustomEvent<{ key: string; source?: symbol }>).detail;
+      if (detail?.key === key && detail.source !== source.current) refresh();
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    window.addEventListener(STORED_CHANGE, onLocal);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(STORED_CHANGE, onLocal);
+    };
   }, [key]);
 
   const update = useCallback(
     (next: T | ((current: T) => T)) => {
-      setValue((current) => {
-        const resolved = typeof next === "function" ? (next as (c: T) => T)(current) : next;
-        write(key, resolved);
-        return resolved;
-      });
+      // Keep sequential updates in sync without writing from a React updater,
+      // which React can run more than once.
+      const resolved = typeof next === "function" ? (next as (c: T) => T)(latest.current) : next;
+      latest.current = resolved;
+      setValue(resolved);
+      write(key, resolved, source.current);
     },
     [key],
   );

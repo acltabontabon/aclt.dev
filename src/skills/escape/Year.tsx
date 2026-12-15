@@ -3,7 +3,7 @@ import { dateOf, dayOf, daysInMonth, MONTHS } from "../lib/days";
 import type { MonthRow } from "./calendar";
 import type { DayInfo, Window } from "./plan";
 import { CATEGORY, type Category } from "./leave";
-import { describeDay, GLYPH, glyphOf, kindLabel, longDate, markOf, mondayIndex, shortName, type Mark } from "./marks";
+import { describeDay, kindLabel, longDate, markOf, mondayIndex, shortName, type Mark } from "./marks";
 import { spanLabel } from "./words";
 import s from "./escape.module.css";
 
@@ -17,7 +17,8 @@ import s from "./escape.module.css";
  */
 
 const COLUMNS = 37; // a month starting on Sunday, with 31 days, reaches column 37
-const HEADER = Array.from({ length: COLUMNS }, (_, i) => "MTWTFSS"[i % 7]);
+const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
+const HEADER = Array.from({ length: COLUMNS }, (_, i) => WEEK[i % 7]);
 /** Weekday of a Monday-first column. */
 const weekdayOfColumn = (i: number) => (i + 1) % 7;
 
@@ -202,10 +203,9 @@ export function Year({
               holidays.push({ day, name: info.holiday.name, tentative: info.tentative });
             const band = bandOf(day);
             const value = opportunity.get(day) ?? 0;
-            const heavy = !holidaysOnly && mark === "work" && day >= today && value >= 3;
+            const heavy = !holidaysOnly && mark === "work" && day >= today && value >= 4;
             const kind = leave.get(day);
             const what = maybe.get(day);
-            const glyph = what && mark !== "leave" ? CATEGORY[what].glyph : heavy ? "•" : glyphOf(mark, kind);
             const prev = band && day - 1 >= band.w.start && dateOf(day) !== 1;
             const next = band && day + 1 <= band.w.end && n < count - 1;
             cells.push(
@@ -225,6 +225,7 @@ export function Year({
                 data-l={band && !prev ? "" : undefined}
                 data-r={band && !next ? "" : undefined}
                 data-cursor={active && cursor === day ? "" : undefined}
+                data-c={(offset + n) % 7}
                 data-today={day === today || undefined}
                 style={band ? ({ "--k": day - band.w.start } as CSSProperties) : undefined}
                 aria-label={describeDay(info, mark, restWord, kind) + (what ? `, what-if ${CATEGORY[what].short} day` : "")}
@@ -235,11 +236,11 @@ export function Year({
                   onPick(day);
                 }}
               >
-                {glyph}
+                {dateOf(day)}
               </span>,
             );
           }
-          for (let c = offset + count; c < COLUMNS; c++) cells.push(<span key={`end${c}`} className={s.pad} />);
+          for (let c = offset + count; c < COLUMNS; c++) cells.push(<span key={`end${c}`} className={s.pad} data-tail />);
           return (
             <div key={`${year}-${month}`} className={s.row} role="row">
               <span className={s.rowLabel} role="rowheader">
@@ -252,13 +253,18 @@ export function Year({
                   </span>
                 )}
               </span>
+              {WEEK.map((letter, i) => (
+                <span key={`w${i}`} className={s.mini} data-rest={!workdays.includes(weekdayOfColumn(i)) || undefined} aria-hidden="true">
+                  {letter}
+                </span>
+              ))}
               {cells}
-              {names && (
+              {names && holidays.length > 0 && (
                 <span className={s.names} aria-hidden="true">
                   {holidays.map((h, i) => (
                     <span key={h.day} title={h.name}>
                       {i > 0 && <span className={s.sep}> · </span>}
-                      <span className={s.nameDay}>{dateOf(h.day)}</span> {shortName(h.name)}
+                      <span className={s.nameDay}>{dateOf(h.day)}</span>&nbsp;{shortName(h.name)}
                       {h.tentative && "?"}
                     </span>
                   ))}
@@ -275,48 +281,61 @@ export function Year({
   );
 }
 
-/** The key to the glyphs, only for the kinds actually on screen. */
-export function Legend({ marks, heavy, restWord, kinds = [], whatIfs = [], window = false }: { marks: ReadonlySet<Mark>; heavy: boolean; restWord: string; kinds?: readonly Category[]; whatIfs?: readonly Category[]; window?: boolean }) {
-  const leaveItems: [Mark | "heavy", string, string, Category?][] =
-    kinds.length > 1 || (kinds.length === 1 && kinds[0] !== "vacation")
-      ? kinds.map((k) => ["leave", CATEGORY[k].glyph, CATEGORY[k].name.toLowerCase(), k] as [Mark, string, string, Category])
-      : [["leave", GLYPH.leave, "file leave"]];
-  const items: [Mark | "heavy", string, string, Category?][] = [
+/** The key: a sample day of each kind actually on screen, drawn the way the calendar draws it. */
+export function Legend({ marks, heavy, restWord, kinds = [], whatIfs = [], window = false, plan = true }: { marks: ReadonlySet<Mark>; heavy: boolean; restWord: string; kinds?: readonly Category[]; whatIfs?: readonly Category[]; window?: boolean; plan?: boolean }) {
+  const leaveItems: [Mark, string, Category?][] =
+    kinds.length > 1 || (kinds.length === 1 && kinds[0] !== "vacation") ? kinds.map((k) => ["leave", `file ${CATEGORY[k].name.toLowerCase()}`, k] as [Mark, string, Category]) : [["leave", "file leave"]];
+  const items: [Mark, string, Category?][] = [
     ...leaveItems,
-    ["holiday", GLYPH.holiday, "holiday"],
-    ["local", GLYPH.local, "local holiday"],
-    ["tentative", GLYPH.tentative, "not proclaimed yet"],
-    ["company", GLYPH.company, "company day off"],
-    ["rest", GLYPH.rest, restWord],
-    ["work", GLYPH.work, "working day"],
-    ["heavy", "•", "one credit here buys 3+ days"],
-    ["special", GLYPH.special, "special working day"],
-    ["blocked", GLYPH.blocked, "no leave"],
+    ["holiday", "holiday"],
+    ["local", "local holiday"],
+    ["tentative", "not proclaimed yet"],
+    ["company", "company day off"],
+    ["rest", restWord],
+    ["work", "working day"],
+    ["special", "special working day"],
+    ["blocked", "no leave allowed"],
   ];
   return (
     <span className={s.legend}>
+      {plan && (
+        <span>
+          <span className={s.swatch} data-mark="rest" data-band="plan" data-l="" data-r="" aria-hidden="true">
+            8
+          </span>{" "}
+          a break in the plan
+        </span>
+      )}
       {items
-        .filter(([mark]) => (mark === "heavy" ? heavy : marks.has(mark)))
-        .map(([mark, glyph, label, kind]) => (
-          <span key={`${mark}${kind ?? ""}`} data-mark={mark === "heavy" ? "work" : mark} data-kind={kind} data-heavy={mark === "heavy" || undefined}>
-            <span className={s.legendGlyph} aria-hidden="true">
-              {glyph}
+        .filter(([mark]) => marks.has(mark))
+        .map(([mark, label, kind]) => (
+          <span key={`${mark}${kind ?? ""}`}>
+            <span className={s.swatch} data-mark={mark} data-kind={kind} aria-hidden="true">
+              8
             </span>{" "}
             {label}
           </span>
         ))}
+      {heavy && (
+        <span>
+          <span className={s.swatch} data-mark="work" data-heavy="" aria-hidden="true">
+            8
+          </span>{" "}
+          one credit here buys 4+ days
+        </span>
+      )}
       {whatIfs.map((k) => (
-        <span key={`what-${k}`} data-what={k}>
-          <span className={s.legendGlyph} aria-hidden="true">
-            {CATEGORY[k].glyph}
+        <span key={`what-${k}`}>
+          <span className={s.swatch} data-mark="work" data-what={k} aria-hidden="true">
+            8
           </span>{" "}
           what-if {CATEGORY[k].short}
         </span>
       ))}
       {window && (
-        <span data-window>
-          <span className={s.legendGlyph} aria-hidden="true">
-            _
+        <span>
+          <span className={s.swatch} data-mark="work" data-window="" aria-hidden="true">
+            8
           </span>{" "}
           birthday leave allowed
         </span>

@@ -1,12 +1,13 @@
 import type { CSSProperties } from "react";
 import type { ModelId } from "@/terminal/types";
 import { fromDay, MONTH_NAMES, shortDate } from "../lib/days";
-import { advisoryLine, BEDROT_LINES, conditions, rating, remark, RESPAWN, satire, SKY_LINES, visibility, voice, type WeatherFacts } from "./flavor";
+import { advisoryLine, BEDROT_LINES, conditions, rating, remark, RESPAWN, satire, SKY_LINES, STAMPS, visibility, voice, type WeatherFacts } from "./flavor";
+import { CopyAction } from "./Lens";
 import { seasonalOf } from "./weather/climate";
 import { rainSparkline, rainWord, skyGlyph, tempWord, type BreakWeather, type SkyKind } from "./weather/model";
 import { LEVEL_WORD, PREFERENCES, RANK, type Activity } from "./weather/suitability";
 import { BIRTHDAY_POLICIES, type BirthdayConfig } from "./leave";
-import type { Review as ReviewData } from "./review";
+import { reviewText, type Review as ReviewData } from "./review";
 import s from "./escape.module.css";
 
 /**
@@ -215,53 +216,91 @@ export function Advisory({ facts, model, real }: { facts: WeatherFacts; model: M
   );
 }
 
-/** The closing punchline: real numbers first, then the made-up ones, clearly labelled. */
-export function Review({ data, model, depth }: { data: ReviewData; model: ModelId; depth: number }) {
+/**
+ * The closing punchline: a performance review of the plan, set as a form
+ * that takes itself far too seriously. The measured half is the plan's own
+ * numbers; the observed half is made up, and says so. It rates the absence,
+ * never the person, and copies out without dates or a workplace.
+ */
+export function Review({ data, model, depth, period }: { data: ReviewData; model: ModelId; depth: number; period: string }) {
   const real: [string, string][] = [
     ["Leave credits spent", `${data.credits} of ${data.available}`],
     ["Days away", `${data.days} in ${data.breaks} break${data.breaks === 1 ? "" : "s"}`],
     ["Longest disappearance", data.longest ? `${data.longest} days` : "none"],
     ["Days per credit", data.ratio === null ? "no credits spent" : data.ratio.toFixed(1)],
     ["Long weekends engineered", String(data.engineered)],
-    ["Shortened weeks", `${data.weeksShort}${data.weeksAdded > 0 ? ` (${data.weeksAdded} made with leave)` : ""}`],
+    ["Shortened weeks", `${data.weeksShort}${data.weeksAdded > 0 ? ` (${data.weeksAdded} by leave)` : ""}`],
     ["Longest stretch without a break", `${data.drought} days`],
     ["Months with a long weekend or better", String(data.months)],
     ...(data.birthday ? ([["Birthday", "successfully exploited"]] as [string, string][]) : []),
     ...(data.conditional > 0 ? ([["Conditional leave", `${data.conditional} untouched, as it should be`]] as [string, string][]) : []),
     ...(data.preserved > 0 ? ([["Credits preserved", String(data.preserved)]] as [string, string][]) : []),
-  ];
-  const made = satire(data).slice(0, depth >= 2 ? 8 : 4);
+  ].slice(0, depth >= 2 ? undefined : 7) as [string, string][];
+  const made = satire(data).slice(0, depth >= 2 ? 10 : 6);
+  const comment = remark(data, model);
   return (
     <section className={s.review} aria-label="Annual performance review">
-      <p className={s.sectionHead}>
-        <span>annual performance review</span>
-        <span className={s.dim}>written by an AI that misunderstood the assignment</span>
-      </p>
-      <p className={s.rating}>
-        <span className={s.dim}>Overall rating</span> {rating(data)}
-      </p>
-      <div className={s.reviewGrid}>
-        <dl className={s.metrics}>
-          {real.slice(0, depth >= 2 ? real.length : 7).map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <div>
-          <dl className={s.metrics} data-made>
-            {made.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className={s.fine}>This column is made up. The other one isn't.</p>
+      <div className={s.form}>
+        <header className={s.formHead}>
+          <p className={s.formTitle}>Annual Performance Review</p>
+          <p className={s.formMeta}>
+            <span>Form HR-365</span>
+            <span>Period: {period}</span>
+            <span>Classification: confidential, apparently</span>
+          </p>
+        </header>
+        <div className={s.formRating}>
+          <p className={s.formLabel}>Overall rating</p>
+          <p className={s.rating}>{rating(data)}</p>
+          <span className={s.stamp} aria-hidden="true">
+            {STAMPS[data.strategy]}
+          </span>
         </div>
+        <div className={s.reviewGrid}>
+          <div>
+            <p className={s.formLabel}>I. Measured</p>
+            <dl className={s.metrics}>
+              {real.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div>
+            <p className={s.formLabel}>
+              II. Observed <span className={s.dim}>(made up; the other column isn't)</span>
+            </p>
+            <dl className={s.metrics} data-made>
+              {made.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+        <div className={s.formComment}>
+          <p className={s.formLabel}>III. Reviewer's comments</p>
+          <p className={s.remark}>“{comment}”</p>
+        </div>
+        <footer className={s.formSign}>
+          <span>
+            <i aria-hidden="true" />
+            Employee <span className={s.dim}>(unavailable for signature)</span>
+          </span>
+          <span>
+            <i aria-hidden="true" />
+            Reviewer <span className={s.dim}>CrisGPT, acting head of attendance</span>
+          </span>
+        </footer>
       </div>
-      <p className={s.remark}>“{remark(data, model)}”</p>
+      <p className={s.actions}>
+        <CopyAction text={reviewText(data, real, made, comment)}>copy the review</CopyAction>
+        <span className={s.dim}>no dates, no workplace, obviously satire</span>
+      </p>
     </section>
   );
 }

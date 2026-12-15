@@ -52,30 +52,34 @@ export function leap(points: readonly { days: number; spent: number }[], budget:
 
 /**
  * The one thing worth knowing about the next credit, or the last one. Never
- * more than two short sentences, and only facts read off the ruler.
+ * more than two short sentences, and only facts read off the ruler. More
+ * days away are never passed off as more days not worked: a credit turns
+ * one working day into leave, and the rest of the gain is days that were
+ * already off, now joined into a break.
  */
 export function insight(points: readonly { days: number; spent: number }[], budget: number): string[] {
   const lines: string[] = [];
   const here = points[budget];
   if (!here) return lines;
+  const workdays = (k: number, gain: number) => (gain > k ? ` (${WORDS[k].toLowerCase()} of them ${k === 1 ? "a working day" : "working days"}; the rest were already off)` : "");
   if (budget > 0 && here.spent < budget) {
     const spare = budget - here.spent;
     lines.push(`${here.spent === 0 ? "None" : `Only ${here.spent}`} of your ${plural(budget, "credit")} ${here.spent === 1 ? "is" : "are"} needed; ${spare === 1 ? "the other one buys" : `the other ${spare} buy`} nothing more here.`);
   } else if (budget > 1 && points[budget - 1].days === here.days) {
-    lines.push(`One fewer credit gets the same ${here.days} days.`);
+    const keep = budget > 2 && points[budget - 2].days === here.days ? 2 : 1;
+    lines.push(keep === 2 ? `Keeping two credits back gets the same ${here.days} days.` : `One fewer credit gets the same ${here.days} days.`);
   }
   for (let k = 1; k <= 4 && budget + k < points.length; k++) {
     const gain = points[budget + k].days - here.days;
     if (gain >= 2 * k + 1) {
-      lines.push(`${WORDS[k]} more credit${k > 1 ? "s" : ""} would buy ${gain} more days.`);
+      lines.push(`${WORDS[k]} more credit${k > 1 ? "s" : ""} would buy ${gain} more days away${workdays(k, gain)}.`);
       return lines;
     }
   }
   const next = points[budget + 1];
   if (next && lines.length === 0) {
     const gain = next.days - here.days;
-    lines.push(gain === 0 ? "One more credit buys nothing more here. Keep it." : `One more credit buys ${plural(gain, "more day")}.`);
+    lines.push(gain === 0 ? "One more credit buys nothing more here. Keep it." : `One more credit buys ${plural(gain, "more day")} away${workdays(1, gain)}.`);
   }
   return lines;
 }
-
