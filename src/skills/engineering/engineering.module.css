@@ -361,3 +361,53 @@
     letter-spacing: 0.04em;
   }
 }
+
+/* a status code on the 100–599 ruler */
+.codeRuler {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  margin: 0.5rem 0 0.3rem;
+  overflow: visible;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-3);
+    font-size: 6.5px;
+  }
+}
+.band rect {
+  fill: color-mix(in srgb, var(--b) 30%, transparent);
+}
+.band[data-class="1"] { --b: var(--fg-3); }
+.band[data-class="2"] { --b: var(--sage); }
+.band[data-class="3"] { --b: var(--sand); }
+.band[data-class="4"] { --b: var(--terra); }
+.band[data-class="5"] { --b: var(--plum); }
+.codeTick {
+  stroke: var(--fg-3);
+  stroke-width: 0.6;
+}
+.codeHere {
+  & line {
+    stroke: var(--tint);
+    stroke-width: 1.6;
+  }
+  & text {
+    fill: var(--tint);
+    font-size: 8px;
+  }
+}
+.codeStray {
+  & line,
+  & path {
+    fill: none;
+    stroke: var(--terra);
+    stroke-width: 1;
+    stroke-dasharray: 2 1.5;
+  }
+  & text {
+    fill: var(--terra);
+    font-size: 8px;
+  }
+}

@@ -4,6 +4,7 @@ import { Cmd, Next, Section } from "@/terminal/present";
 import type { SkillViewProps } from "../catalog";
 import { Choice, Note, Pre, TextField } from "../ui";
 import { BY_CODE, CLASSES, parseHttpArgs, search, STATUSES, type Status } from "./http-core";
+import { CodeRuler } from "./CodeRuler";
 import k from "../skills.module.css";
 import e from "./engineering.module.css";
 
@@ -35,6 +36,7 @@ function Detail({ status, depth }: { status: Status; depth: number }) {
         <p className={e.statusCode}>{status.code}</p>
         <p className={k.big}>{status.name}</p>
         <p className={k.muted}>{cls.label}</p>
+        <CodeRuler code={status.code} known />
       </div>
       {status.code === 418 && <Pre lines={TEAPOT} className={k.tint} label="A teapot" />}
       <dl className={e.rows}>
@@ -112,6 +114,7 @@ export default function HttpView({ args }: SkillViewProps) {
       {code !== null && !asked && (
         code >= 100 && code < 600 ? (
           <Note tone="warn">
+            <CodeRuler code={code} known={false} />
             {code} isn't a standard status code I know. Its first digit still means something: {CLASSES[Math.floor(code / 100)].label}.{" "}
             {CLASSES[Math.floor(code / 100)].meaning} Clients that don't recognise a code treat it as {Math.floor(code / 100)}00.
           </Note>
