@@ -806,3 +806,23 @@ li:focus-within .thing button {
 .markUpdate {
   fill: var(--fg-2);
 }
+
+/* the after-hours share, punched */
+.timecard {
+  display: inline-block;
+  width: 3.2rem;
+  height: auto;
+  margin-right: 0.6ch;
+  vertical-align: -0.35em;
+}
+.cardEdge {
+  fill: color-mix(in srgb, var(--fg-3) 8%, transparent);
+  stroke: var(--fg-3);
+  stroke-width: 0.5;
+}
+.slot {
+  fill: var(--hair);
+}
+.punched {
+  fill: var(--accent);
+}

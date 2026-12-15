@@ -140,6 +140,7 @@ export default function Fingerprint({ summary, held, name }: { summary: Summary;
             <span className={s.when}>fig. 2</span> After hours: every public commit of the year, at the time of day it was written.{" "}
             {summary.commits >= 30 && (
               <>
+                <TimeCard punched={Math.round(share * 100)} />
                 <b>{Math.round(share * 100)}%</b> on weeknights or weekends.
               </>
             )}
@@ -161,5 +162,17 @@ export default function Fingerprint({ summary, held, name }: { summary: Summary;
         </span>
       </p>
     </figure>
+  );
+}
+
+/** The after-hours share as a punched time card: a hundred slots, one hole for each percent. */
+function TimeCard({ punched }: { punched: number }) {
+  return (
+    <svg className={s.timecard} viewBox="0 0 42 22" aria-hidden="true">
+      <rect className={s.cardEdge} x="0.5" y="0.5" width="41" height="21" rx="1.5" />
+      {Array.from({ length: 100 }, (_, i) => (
+        <rect key={i} className={i < punched ? s.punched : s.slot} x={2 + (i % 20) * 1.9} y={2 + Math.floor(i / 20) * 3.8} width="1.2" height="2.6" rx="0.4" />
+      ))}
+    </svg>
   );
 }
