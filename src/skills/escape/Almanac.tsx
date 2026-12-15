@@ -1,5 +1,6 @@
 import { DATASET, datedHolidays, holidaysIn, isDayOff, TYPE_LABEL, yearInfo, type Holiday } from "../holidays/data";
 import { dateOf, MONTH_NAMES, monthOf, weekday, WEEKDAYS } from "../lib/days";
+import { Tray } from "./Tray";
 import s from "./escape.module.css";
 
 /**
@@ -31,20 +32,13 @@ export function Almanac({ year, today, depth }: { year: number; today: number | 
     <section className={s.almanac} aria-label={`Holidays in ${year}`}>
       <p className={s.almanacSum}>
         <span className={s.almanacCount}>{off.length}</span> days off in {year}
-        <span className={s.sep}> · </span>
-        {dated.filter((h) => h.type === "regular").length} regular
-        {onRest.length > 0 && (
-          <>
-            <span className={s.sep}> · </span>
-            {onRest.length} on a weekend, not moved
-          </>
-        )}
-        {pending.length > 0 && (
-          <>
-            <span className={s.sep}> · </span>
-            {pending.length} still to be dated
-          </>
-        )}
+        {onRest.length > 0 && <span className={s.dim}> · {onRest.length} on a weekend, not moved</span>}
+        {pending.length > 0 && <span className={s.dim}> · {pending.length} still to be dated</span>}
+      </p>
+      <Tray off={off} pending={pending.length} rest={[0, 6]} />
+      <p className={s.trayKey}>
+        <span data-k="regular">regular</span> <span data-k="special">special non-working</span>
+        {pending.length > 0 && <span data-k="pending">to be dated</span>}
       </p>
       <dl className={s.months}>
         {[...months.entries()].map(([month, list]) => (

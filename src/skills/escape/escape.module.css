@@ -1195,3 +1195,68 @@
 .taffyFill {
   fill: color-mix(in srgb, var(--sage) 45%, transparent);
 }
+
+/* the year's days off in a weekday tray */
+.tray {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  margin: 0.5rem 0 0.2rem;
+  font-family: inherit;
+  & text {
+    fill: var(--fg-3);
+    font-size: 6.5px;
+  }
+}
+.slot,
+.slotLost {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 0.8;
+}
+.slotLost {
+  stroke-dasharray: 2 1.5;
+}
+.slotHatch {
+  fill: color-mix(in srgb, var(--terra) 12%, transparent);
+}
+.pebble {
+  fill: var(--gift);
+}
+.pebbleSpecial {
+  fill: none;
+  stroke: var(--gift);
+  stroke-width: 1;
+}
+.pebbleWaiting {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-dasharray: 1 1;
+}
+.trayKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.4ch;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  & span::before {
+    content: "";
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.6ch;
+    border-radius: 50%;
+    vertical-align: -0.05em;
+  }
+  & [data-k="regular"]::before {
+    background: var(--gift);
+  }
+  & [data-k="special"]::before {
+    border: 1px solid var(--gift);
+  }
+  & [data-k="pending"]::before {
+    border: 1px dashed var(--fg-3);
+  }
+}
