@@ -1,16 +1,19 @@
 import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { copyText } from "../hooks";
-import { dateOf, MONTHS, monthOf, WEEKDAYS_SHORT, weekday, yearOf } from "../lib/days";
+import { dateOf, MONTHS, monthOf, shortDate, WEEKDAYS_SHORT, weekday, yearOf } from "../lib/days";
+import { CATEGORIES, CATEGORY, type Category } from "./leave";
+import { leaveRuns } from "./export";
 import { runLabel, spanLabel } from "./words";
 import { breakdown, type DayInfo, type Window } from "./plan";
-import { describeDay, markOf, mondayIndex, runs } from "./marks";
+import { describeDay, markOf, mondayIndex } from "./marks";
 import s from "./escape.module.css";
 
 /**
  * One break, close up. The days are drawn as a strip with a little context
  * either side; inside the break their bars join into one continuous stretch,
  * textured by what each day is, so you can see at a glance which days you pay
- * for (solid) and which were already yours.
+ * for (solid, in the colour of the kind of leave) and which were already
+ * yours. What-if days are dotted outlines, never solid.
  */
 
 const CONTEXT = 2;
@@ -37,6 +40,8 @@ export function CopyAction({ text, children }: { text: string; children: ReactNo
   );
 }
 
+const kindWord = (category: Category, n: number) => `${n} ${CATEGORY[category].short}`;
+
 export function Lens({
   w,
   byDay,
@@ -44,21 +49,39 @@ export function Lens({
   alternative,
   restWord,
   onBack,
-  copy,
-  onCalendar,
+  categoryOf,
+  maybe,
+  back,
+  backNote,
+  paydays,
+  sky,
   itinerary,
+  annotation,
+  actions,
   footer,
 }: {
   w: Window;
   byDay: ReadonlyMap<number, DayInfo>;
-  kicker: string;
+  kicker: ReactNode;
   /** Explored by pointing at the calendar, not part of the plan. */
   alternative: boolean;
   restWord: string;
   onBack: () => void;
-  copy: string;
-  onCalendar: () => void;
+  categoryOf: (day: number) => Category | undefined;
+  /** Hypothetical days near the break, by kind: drawn dotted, never counted. */
+  maybe: ReadonlyMap<number, Category>;
+  /** The day back at work. */
+  back?: { day: number; known: boolean };
+  /** How the way back goes: "1 working day, then a day off". */
+  backNote?: string;
+  /** Paydays near the break: marked under their day. */
+  paydays?: ReadonlySet<number>;
+  /** The weather under each day: a glyph, its judgement, and what kind of evidence it is. */
+  sky?: ReadonlyMap<number, { glyph: string; level: string; horizon: string; label: string }>;
   itinerary?: ReactNode;
+  /** The birthday's moment, the weather: things about this break. */
+  annotation?: ReactNode;
+  actions: ReactNode;
   footer?: ReactNode;
 }) {
   const [hover, setHover] = useState<number | null>(null);
@@ -68,15 +91,20 @@ export function Lens({
     const info = byDay.get(day);
     if (info) shown.push(info);
   }
-  const parts = breakdown(w, shown);
+  const parts = breakdown(w, shown, categoryOf);
   const hovered = hover === null ? undefined : byDay.get(hover);
   const caption = hovered
-    ? describeDay(hovered, markOf(hovered, leave), restWord)
+    ? maybe.has(hovered.day)
+      ? `${describeDay(hovered, markOf(hovered, leave), restWord)}: a what-if ${CATEGORY[maybe.get(hovered.day)!].short} day, not in the plan`
+      : describeDay(hovered, markOf(hovered, leave), restWord, categoryOf(hovered.day))
     : parts.names.length > 0
       ? `${parts.names.length === 1 ? parts.names[0] : `${parts.names.slice(0, -1).join(", ")} and ${parts.names[parts.names.length - 1]}`} ${parts.names.length === 1 ? "does" : "do"} most of the work.`
       : parts.leave === 0
         ? "Just a weekend that's longer than it looks."
         : `No holidays here: just ${restWord === "weekend" ? "weekends" : "rest days"} and leave.`;
+  const kinds = CATEGORIES.filter((c) => (parts.byCategory[c] ?? 0) > 0).map((c) => [c, parts.byCategory[c]!] as [Category, number]);
+  const runs = leaveRuns(w.leave.map((day) => ({ day, category: categoryOf(day) ?? "vacation" })));
+  const byKind = [...new Set(runs.map((r) => r.category))];
 
   let lastMonth = -1;
   return (
@@ -92,7 +120,15 @@ export function Lens({
         </p>
         <h2 className={s.lensRange}>{spanLabel(w.start, w.end)}</h2>
         <p className={s.sum}>
-          <span data-part="leave">{parts.leave === 0 ? "no leave" : `${parts.leave} leave`}</span>
+          {kinds.length === 0 && <span data-part="leave">no leave</span>}
+          {kinds.map(([category, n], i) => (
+            <Fragment key={category}>
+              {i > 0 && " + "}
+              <span data-part="leave" data-kind={category}>
+                {kindWord(category, n)}
+              </span>
+            </Fragment>
+          ))}
           {parts.rest > 0 && (
             <>
               {" + "}
@@ -112,6 +148,7 @@ export function Lens({
           )}
           {" = "}
           <span data-part="total">{w.length} days</span>
+          {w.begun < w.start && <span className={s.dim}> (under way since {shortDate(w.begun)}; counted from today)</span>}
         </p>
       </div>
       {itinerary}
@@ -122,15 +159,20 @@ export function Lens({
           const month = monthOf(info.day);
           const label = month !== lastMonth ? `${MONTHS[month - 1]}${i === 0 || month === 1 ? ` ${yearOf(info.day)}` : ""}` : "";
           lastMonth = month;
+          const what = maybe.get(info.day);
+          const category = mark === "leave" ? categoryOf(info.day) : undefined;
           return (
             <li
               key={info.day}
               className={s.cell}
               data-mark={mark}
+              data-kind={category}
+              data-what={what}
               data-in={inside || undefined}
               data-edge={info.day === w.start ? "start" : info.day === w.end ? "end" : undefined}
               style={{ "--i": inside ? info.day - w.start : 0, "--wd": mondayIndex(info.day) + 1 } as CSSProperties}
-              aria-label={describeDay(info, mark, restWord)}
+              aria-label={describeDay(info, mark, restWord, category) + (what ? `, what-if ${CATEGORY[what].short} day` : "") + (paydays?.has(info.day) ? ", payday" : "") + (sky?.has(info.day) ? `, ${sky.get(info.day)!.label}` : "")}
+              data-pay={paydays?.has(info.day) || undefined}
               onPointerEnter={() => setHover(info.day)}
             >
               <span className={s.cellMonth} aria-hidden="true">
@@ -143,34 +185,58 @@ export function Lens({
                 {dateOf(info.day)}
               </span>
               <span className={s.cellBar} aria-hidden="true" />
+              {paydays?.has(info.day) && (
+                <span className={s.cellPay} aria-hidden="true">
+                  ₱
+                </span>
+              )}
               <span className={s.cellTag} aria-hidden="true">
-                {mark === "leave" ? "file" : mark === "holiday" || mark === "company" ? "off" : mark === "tentative" ? "off?" : ""}
+                {what ? "if" : mark === "leave" ? "file" : mark === "holiday" || mark === "company" ? "off" : mark === "tentative" ? "off?" : ""}
               </span>
+              {sky && (
+                <span className={s.cellSky} data-level={sky.get(info.day)?.level} data-horizon={sky.get(info.day)?.horizon} aria-hidden="true">
+                  {sky.get(info.day)?.glyph ?? ""}
+                </span>
+              )}
             </li>
           );
         })}
       </ol>
       <p className={s.caption}>{caption}</p>
+      {annotation}
       <div className={s.file}>
-        {w.leave.length > 0 ? (
-          <p className={s.fileDates}>
-            <span className={s.fileLabel}>File leave</span>
-            {runs(w.leave).map((run, i) => (
-              <Fragment key={run[0]}>
-                {i > 0 && <span className={s.and}> and </span>}
-                <span className={s.run}>{runLabel(run)}</span>
-              </Fragment>
-            ))}
-          </p>
-        ) : (
-          <p className={s.fileDates}>
-            <span className={s.fileLabel}>Nothing to file.</span> Already yours.
-          </p>
-        )}
-        <p className={s.actions}>
-          <CopyAction text={copy}>copy the dates</CopyAction>
-          <Action onClick={onCalendar}>add to calendar</Action>
-        </p>
+        <div className={s.fileDates}>
+          {byKind.length > 0 ? (
+            byKind.map((category) => (
+              <p key={category} className={s.fileLine}>
+                <span className={s.fileLabel}>File {CATEGORY[category].name.toLowerCase()}</span>
+                {runs
+                  .filter((r) => r.category === category)
+                  .map((run, i) => (
+                    <Fragment key={run.start}>
+                      {i > 0 && <span className={s.and}> and </span>}
+                      <span className={s.run} data-kind={category}>
+                        {runLabel([run.start, run.end])}
+                      </span>
+                    </Fragment>
+                  ))}
+              </p>
+            ))
+          ) : (
+            <p className={s.fileLine}>
+              <span className={s.fileLabel}>Nothing to file.</span> Already yours.
+            </p>
+          )}
+          {back && (
+            <p className={s.fileLine}>
+              <span className={s.fileLabel}>Return to civilization</span>
+              <span className={s.back}>{shortDate(back.day, true)}</span>
+              {backNote && <span className={s.dim}> · {backNote}</span>}
+              {!back.known && <span className={s.dim}> · unless {yearOf(back.day)}'s proclamation makes it a holiday</span>}
+            </p>
+          )}
+        </div>
+        <div className={s.actions}>{actions}</div>
       </div>
       {footer}
     </section>

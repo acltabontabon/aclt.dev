@@ -1,0 +1,1821 @@
+{
+ "places": {
+  "manila": {
+   "grid": {
+    "lat": 14.5,
+    "lon": 121,
+    "elevation": 13
+   },
+   "months": [
+    {
+     "rain": 28,
+     "rainDays": 2.8,
+     "heavyDays": 0.1,
+     "tmax": 29.3,
+     "tmin": 23.9,
+     "feelsMax": 31.9,
+     "sun": 10.2,
+     "gusts": 38,
+     "rainRange": [
+      1,
+      78
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 18,
+     "rainDays": 2.7,
+     "heavyDays": 0,
+     "tmax": 30.1,
+     "tmin": 24,
+     "feelsMax": 32.9,
+     "sun": 10.6,
+     "gusts": 38,
+     "rainRange": [
+      0,
+      53
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 22,
+     "rainDays": 2.9,
+     "heavyDays": 0.03,
+     "tmax": 31.6,
+     "tmin": 24.9,
+     "feelsMax": 35.3,
+     "sun": 11.3,
+     "gusts": 37,
+     "rainRange": [
+      1,
+      73
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 17,
+     "rainDays": 3.6,
+     "heavyDays": 0.03,
+     "tmax": 33.4,
+     "tmin": 26.2,
+     "feelsMax": 38.3,
+     "sun": 11.7,
+     "gusts": 33,
+     "rainRange": [
+      3,
+      40
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 114,
+     "rainDays": 14.6,
+     "heavyDays": 0.27,
+     "tmax": 33.2,
+     "tmin": 26.8,
+     "feelsMax": 39.1,
+     "sun": 10.8,
+     "gusts": 30,
+     "rainRange": [
+      29,
+      233
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 167,
+     "rainDays": 22.3,
+     "heavyDays": 0.23,
+     "tmax": 32,
+     "tmin": 26.4,
+     "feelsMax": 38.1,
+     "sun": 10.1,
+     "gusts": 31,
+     "rainRange": [
+      88,
+      245
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 313,
+     "rainDays": 27.2,
+     "heavyDays": 0.77,
+     "tmax": 30.6,
+     "tmin": 25.9,
+     "feelsMax": 36.5,
+     "sun": 8.6,
+     "gusts": 33,
+     "rainRange": [
+      189,
+      523
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 289,
+     "rainDays": 27.3,
+     "heavyDays": 0.5,
+     "tmax": 30.1,
+     "tmin": 25.8,
+     "feelsMax": 35.8,
+     "sun": 8.6,
+     "gusts": 36,
+     "rainRange": [
+      185,
+      392
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 277,
+     "rainDays": 25.9,
+     "heavyDays": 0.53,
+     "tmax": 30.2,
+     "tmin": 25.6,
+     "feelsMax": 36.3,
+     "sun": 8.7,
+     "gusts": 31,
+     "rainRange": [
+      169,
+      362
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 159,
+     "rainDays": 16.1,
+     "heavyDays": 0.53,
+     "tmax": 30.6,
+     "tmin": 25.6,
+     "feelsMax": 36.2,
+     "sun": 9.3,
+     "gusts": 31,
+     "rainRange": [
+      45,
+      274
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 74,
+     "rainDays": 7.8,
+     "heavyDays": 0.17,
+     "tmax": 30.5,
+     "tmin": 25.4,
+     "feelsMax": 34.7,
+     "sun": 9.8,
+     "gusts": 36,
+     "rainRange": [
+      4,
+      139
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 103,
+     "rainDays": 7.4,
+     "heavyDays": 0.6,
+     "tmax": 29.4,
+     "tmin": 24.7,
+     "feelsMax": 32.6,
+     "sun": 9.3,
+     "gusts": 39,
+     "rainRange": [
+      2,
+      215
+     ],
+     "years": 30,
+     "missingDays": 0
+    }
+   ]
+  },
+  "baguio": {
+   "grid": {
+    "lat": 16.5,
+    "lon": 120.5,
+    "elevation": 1493
+   },
+   "months": [
+    {
+     "rain": 45,
+     "rainDays": 10.3,
+     "heavyDays": 0.03,
+     "tmax": 20,
+     "tmin": 14.1,
+     "feelsMax": 21.5,
+     "sun": 10.1,
+     "gusts": 26,
+     "rainRange": [
+      13,
+      96
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 50,
+     "rainDays": 8.7,
+     "heavyDays": 0.07,
+     "tmax": 20.5,
+     "tmin": 14.4,
+     "feelsMax": 22.4,
+     "sun": 10.6,
+     "gusts": 27,
+     "rainRange": [
+      8,
+      136
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 66,
+     "rainDays": 13.1,
+     "heavyDays": 0,
+     "tmax": 21.7,
+     "tmin": 15.2,
+     "feelsMax": 24.3,
+     "sun": 11.5,
+     "gusts": 27,
+     "rainRange": [
+      24,
+      132
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 104,
+     "rainDays": 17.7,
+     "heavyDays": 0.03,
+     "tmax": 22.9,
+     "tmin": 16.2,
+     "feelsMax": 26.1,
+     "sun": 11.7,
+     "gusts": 28,
+     "rainRange": [
+      37,
+      183
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 273,
+     "rainDays": 25.8,
+     "heavyDays": 0.5,
+     "tmax": 23.1,
+     "tmin": 16.8,
+     "feelsMax": 26.3,
+     "sun": 10.4,
+     "gusts": 29,
+     "rainRange": [
+      154,
+      370
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 377,
+     "rainDays": 28.5,
+     "heavyDays": 0.53,
+     "tmax": 22.9,
+     "tmin": 16.8,
+     "feelsMax": 25.9,
+     "sun": 9.9,
+     "gusts": 32,
+     "rainRange": [
+      256,
+      600
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 685,
+     "rainDays": 30.4,
+     "heavyDays": 2.87,
+     "tmax": 21.9,
+     "tmin": 16.6,
+     "feelsMax": 24.5,
+     "sun": 8.3,
+     "gusts": 33,
+     "rainRange": [
+      434,
+      990
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 684,
+     "rainDays": 29.8,
+     "heavyDays": 2.73,
+     "tmax": 21.4,
+     "tmin": 16.6,
+     "feelsMax": 23.9,
+     "sun": 7.8,
+     "gusts": 35,
+     "rainRange": [
+      469,
+      981
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 463,
+     "rainDays": 28.9,
+     "heavyDays": 1.17,
+     "tmax": 21.7,
+     "tmin": 16.5,
+     "feelsMax": 24.3,
+     "sun": 8.7,
+     "gusts": 31,
+     "rainRange": [
+      312,
+      647
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 353,
+     "rainDays": 25.3,
+     "heavyDays": 1.2,
+     "tmax": 21.7,
+     "tmin": 16.3,
+     "feelsMax": 24.3,
+     "sun": 9.5,
+     "gusts": 31,
+     "rainRange": [
+      143,
+      681
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 148,
+     "rainDays": 18.3,
+     "heavyDays": 0.27,
+     "tmax": 21.5,
+     "tmin": 15.9,
+     "feelsMax": 23.8,
+     "sun": 9.8,
+     "gusts": 27,
+     "rainRange": [
+      52,
+      253
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 116,
+     "rainDays": 15.9,
+     "heavyDays": 0.13,
+     "tmax": 20.6,
+     "tmin": 15.2,
+     "feelsMax": 22.3,
+     "sun": 9.2,
+     "gusts": 26,
+     "rainRange": [
+      29,
+      207
+     ],
+     "years": 30,
+     "missingDays": 0
+    }
+   ]
+  },
+  "tagaytay": {
+   "grid": {
+    "lat": 14,
+    "lon": 121,
+    "elevation": 663
+   },
+   "months": [
+    {
+     "rain": 35,
+     "rainDays": 6.3,
+     "heavyDays": 0.03,
+     "tmax": 25.1,
+     "tmin": 19.7,
+     "feelsMax": 26.4,
+     "sun": 10.2,
+     "gusts": 44,
+     "rainRange": [
+      7,
+      72
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 29,
+     "rainDays": 5.1,
+     "heavyDays": 0,
+     "tmax": 25.9,
+     "tmin": 19.6,
+     "feelsMax": 27.5,
+     "sun": 10.7,
+     "gusts": 43,
+     "rainRange": [
+      4,
+      81
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 39,
+     "rainDays": 6.8,
+     "heavyDays": 0.03,
+     "tmax": 27.3,
+     "tmin": 20.2,
+     "feelsMax": 29.8,
+     "sun": 11.4,
+     "gusts": 41,
+     "rainRange": [
+      7,
+      98
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 48,
+     "rainDays": 9.1,
+     "heavyDays": 0.03,
+     "tmax": 28.9,
+     "tmin": 21.3,
+     "feelsMax": 32.6,
+     "sun": 11.8,
+     "gusts": 36,
+     "rainRange": [
+      16,
+      117
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 189,
+     "rainDays": 21.5,
+     "heavyDays": 0.2,
+     "tmax": 28.7,
+     "tmin": 21.9,
+     "feelsMax": 33.3,
+     "sun": 11,
+     "gusts": 33,
+     "rainRange": [
+      70,
+      275
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 271,
+     "rainDays": 26.3,
+     "heavyDays": 0.27,
+     "tmax": 27.5,
+     "tmin": 21.7,
+     "feelsMax": 32.3,
+     "sun": 10.3,
+     "gusts": 33,
+     "rainRange": [
+      188,
+      394
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 438,
+     "rainDays": 29.1,
+     "heavyDays": 1,
+     "tmax": 26.4,
+     "tmin": 21.3,
+     "feelsMax": 30.8,
+     "sun": 8.9,
+     "gusts": 35,
+     "rainRange": [
+      279,
+      619
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 363,
+     "rainDays": 28.2,
+     "heavyDays": 0.67,
+     "tmax": 26.1,
+     "tmin": 21.3,
+     "feelsMax": 30.2,
+     "sun": 9.2,
+     "gusts": 38,
+     "rainRange": [
+      267,
+      470
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 391,
+     "rainDays": 27.8,
+     "heavyDays": 0.6,
+     "tmax": 26.3,
+     "tmin": 21.1,
+     "feelsMax": 30.7,
+     "sun": 9.1,
+     "gusts": 34,
+     "rainRange": [
+      299,
+      498
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 240,
+     "rainDays": 23.4,
+     "heavyDays": 0.67,
+     "tmax": 26.6,
+     "tmin": 21.1,
+     "feelsMax": 30.6,
+     "sun": 9.5,
+     "gusts": 35,
+     "rainRange": [
+      108,
+      417
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 104,
+     "rainDays": 14.1,
+     "heavyDays": 0.2,
+     "tmax": 26.3,
+     "tmin": 21,
+     "feelsMax": 28.9,
+     "sun": 9.9,
+     "gusts": 41,
+     "rainRange": [
+      20,
+      166
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 129,
+     "rainDays": 10.5,
+     "heavyDays": 0.47,
+     "tmax": 25.4,
+     "tmin": 20.4,
+     "feelsMax": 26.9,
+     "sun": 9.4,
+     "gusts": 46,
+     "rainRange": [
+      12,
+      246
+     ],
+     "years": 30,
+     "missingDays": 0
+    }
+   ]
+  },
+  "boracay": {
+   "grid": {
+    "lat": 12,
+    "lon": 122,
+    "elevation": 53
+   },
+   "months": [
+    {
+     "rain": 136,
+     "rainDays": 20,
+     "heavyDays": 0.17,
+     "tmax": 26.1,
+     "tmin": 24.9,
+     "feelsMax": 27,
+     "sun": 9.9,
+     "gusts": 50,
+     "rainRange": [
+      41,
+      307
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 89,
+     "rainDays": 14.8,
+     "heavyDays": 0.17,
+     "tmax": 26.1,
+     "tmin": 24.8,
+     "feelsMax": 27.3,
+     "sun": 10.6,
+     "gusts": 48,
+     "rainRange": [
+      23,
+      229
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 95,
+     "rainDays": 15.9,
+     "heavyDays": 0.07,
+     "tmax": 26.6,
+     "tmin": 25.3,
+     "feelsMax": 28.8,
+     "sun": 11.3,
+     "gusts": 45,
+     "rainRange": [
+      27,
+      225
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 69,
+     "rainDays": 14.6,
+     "heavyDays": 0.03,
+     "tmax": 27.6,
+     "tmin": 26.1,
+     "feelsMax": 31,
+     "sun": 11.7,
+     "gusts": 39,
+     "rainRange": [
+      22,
+      149
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 156,
+     "rainDays": 21.4,
+     "heavyDays": 0.27,
+     "tmax": 28.2,
+     "tmin": 26.5,
+     "feelsMax": 32.6,
+     "sun": 11.1,
+     "gusts": 35,
+     "rainRange": [
+      58,
+      245
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 282,
+     "rainDays": 25.6,
+     "heavyDays": 0.57,
+     "tmax": 28.1,
+     "tmin": 26.3,
+     "feelsMax": 32.4,
+     "sun": 10.2,
+     "gusts": 37,
+     "rainRange": [
+      165,
+      420
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 388,
+     "rainDays": 27.2,
+     "heavyDays": 0.97,
+     "tmax": 27.6,
+     "tmin": 26,
+     "feelsMax": 31,
+     "sun": 9.2,
+     "gusts": 42,
+     "rainRange": [
+      238,
+      535
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 298,
+     "rainDays": 25.2,
+     "heavyDays": 0.5,
+     "tmax": 27.5,
+     "tmin": 26,
+     "feelsMax": 30.5,
+     "sun": 9.7,
+     "gusts": 45,
+     "rainRange": [
+      182,
+      436
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 318,
+     "rainDays": 25.5,
+     "heavyDays": 0.5,
+     "tmax": 27.4,
+     "tmin": 25.9,
+     "feelsMax": 30.8,
+     "sun": 9.5,
+     "gusts": 42,
+     "rainRange": [
+      201,
+      473
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 304,
+     "rainDays": 26.7,
+     "heavyDays": 0.43,
+     "tmax": 27.4,
+     "tmin": 25.8,
+     "feelsMax": 31,
+     "sun": 9.5,
+     "gusts": 38,
+     "rainRange": [
+      141,
+      438
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 271,
+     "rainDays": 26.5,
+     "heavyDays": 0.43,
+     "tmax": 27.3,
+     "tmin": 25.8,
+     "feelsMax": 29.8,
+     "sun": 9.7,
+     "gusts": 46,
+     "rainRange": [
+      140,
+      428
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 302,
+     "rainDays": 25.9,
+     "heavyDays": 1,
+     "tmax": 26.7,
+     "tmin": 25.4,
+     "feelsMax": 28.3,
+     "sun": 9.4,
+     "gusts": 51,
+     "rainRange": [
+      100,
+      509
+     ],
+     "years": 30,
+     "missingDays": 0
+    }
+   ]
+  },
+  "coron": {
+   "grid": {
+    "lat": 12,
+    "lon": 120.25,
+    "elevation": 10
+   },
+   "months": [
+    {
+     "rain": 33,
+     "rainDays": 4,
+     "heavyDays": 0.03,
+     "tmax": 27,
+     "tmin": 26.1,
+     "feelsMax": 30.5,
+     "sun": 10.6,
+     "gusts": 38,
+     "rainRange": [
+      1,
+      83
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 23,
+     "rainDays": 3.1,
+     "heavyDays": 0.07,
+     "tmax": 26.9,
+     "tmin": 25.9,
+     "feelsMax": 30.5,
+     "sun": 11,
+     "gusts": 38,
+     "rainRange": [
+      0,
+      56
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 24,
+     "rainDays": 3.6,
+     "heavyDays": 0.03,
+     "tmax": 27.4,
+     "tmin": 26.4,
+     "feelsMax": 31.6,
+     "sun": 11.5,
+     "gusts": 38,
+     "rainRange": [
+      1,
+      59
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 36,
+     "rainDays": 5,
+     "heavyDays": 0.07,
+     "tmax": 28.3,
+     "tmin": 27.2,
+     "feelsMax": 33.2,
+     "sun": 11.7,
+     "gusts": 35,
+     "rainRange": [
+      3,
+      98
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 172,
+     "rainDays": 18.9,
+     "heavyDays": 0.23,
+     "tmax": 28.7,
+     "tmin": 27.1,
+     "feelsMax": 34,
+     "sun": 10.8,
+     "gusts": 31,
+     "rainRange": [
+      37,
+      290
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 328,
+     "rainDays": 25.4,
+     "heavyDays": 0.63,
+     "tmax": 28.4,
+     "tmin": 26.6,
+     "feelsMax": 33.3,
+     "sun": 9.6,
+     "gusts": 32,
+     "rainRange": [
+      198,
+      457
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 451,
+     "rainDays": 27.2,
+     "heavyDays": 1.23,
+     "tmax": 28,
+     "tmin": 26.2,
+     "feelsMax": 32.3,
+     "sun": 8.3,
+     "gusts": 36,
+     "rainRange": [
+      295,
+      689
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 376,
+     "rainDays": 25.3,
+     "heavyDays": 0.47,
+     "tmax": 27.9,
+     "tmin": 26.3,
+     "feelsMax": 32.1,
+     "sun": 8.9,
+     "gusts": 37,
+     "rainRange": [
+      248,
+      565
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 402,
+     "rainDays": 25.5,
+     "heavyDays": 0.67,
+     "tmax": 27.8,
+     "tmin": 26.1,
+     "feelsMax": 32.3,
+     "sun": 8.7,
+     "gusts": 34,
+     "rainRange": [
+      235,
+      568
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 250,
+     "rainDays": 22.6,
+     "heavyDays": 0.57,
+     "tmax": 27.9,
+     "tmin": 26.3,
+     "feelsMax": 32.9,
+     "sun": 9.6,
+     "gusts": 32,
+     "rainRange": [
+      117,
+      407
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 139,
+     "rainDays": 13.5,
+     "heavyDays": 0.43,
+     "tmax": 28.1,
+     "tmin": 26.9,
+     "feelsMax": 32.7,
+     "sun": 10.1,
+     "gusts": 37,
+     "rainRange": [
+      28,
+      239
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 139,
+     "rainDays": 10.6,
+     "heavyDays": 0.53,
+     "tmax": 27.7,
+     "tmin": 26.6,
+     "feelsMax": 31.6,
+     "sun": 10,
+     "gusts": 39,
+     "rainRange": [
+      3,
+      291
+     ],
+     "years": 30,
+     "missingDays": 0
+    }
+   ]
+  },
+  "elnido": {
+   "grid": {
+    "lat": 11,
+    "lon": 119.5,
+    "elevation": 36
+   },
+   "months": [
+    {
+     "rain": 57,
+     "rainDays": 10,
+     "heavyDays": 0.1,
+     "tmax": 29.9,
+     "tmin": 24.7,
+     "feelsMax": 33.2,
+     "sun": 10.3,
+     "gusts": 48,
+     "rainRange": [
+      9,
+      147
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 45,
+     "rainDays": 7.2,
+     "heavyDays": 0.03,
+     "tmax": 30.7,
+     "tmin": 24.7,
+     "feelsMax": 34,
+     "sun": 10.7,
+     "gusts": 48,
+     "rainRange": [
+      5,
+      128
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 58,
+     "rainDays": 8.6,
+     "heavyDays": 0,
+     "tmax": 31.7,
+     "tmin": 25.2,
+     "feelsMax": 35.9,
+     "sun": 11.1,
+     "gusts": 44,
+     "rainRange": [
+      7,
+      123
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 66,
+     "rainDays": 11.9,
+     "heavyDays": 0.07,
+     "tmax": 32.8,
+     "tmin": 25.8,
+     "feelsMax": 38.1,
+     "sun": 11.4,
+     "gusts": 38,
+     "rainRange": [
+      15,
+      204
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 195,
+     "rainDays": 24,
+     "heavyDays": 0.17,
+     "tmax": 32.1,
+     "tmin": 25.7,
+     "feelsMax": 38.5,
+     "sun": 10.3,
+     "gusts": 31,
+     "rainRange": [
+      78,
+      291
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 283,
+     "rainDays": 27.3,
+     "heavyDays": 0.1,
+     "tmax": 30.9,
+     "tmin": 25.2,
+     "feelsMax": 37.2,
+     "sun": 8.9,
+     "gusts": 30,
+     "rainRange": [
+      192,
+      347
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 345,
+     "rainDays": 28,
+     "heavyDays": 0.3,
+     "tmax": 30.2,
+     "tmin": 24.8,
+     "feelsMax": 36,
+     "sun": 8,
+     "gusts": 35,
+     "rainRange": [
+      236,
+      469
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 284,
+     "rainDays": 25.3,
+     "heavyDays": 0.2,
+     "tmax": 30.4,
+     "tmin": 24.9,
+     "feelsMax": 36,
+     "sun": 8.8,
+     "gusts": 38,
+     "rainRange": [
+      227,
+      371
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 322,
+     "rainDays": 26.7,
+     "heavyDays": 0.27,
+     "tmax": 30.2,
+     "tmin": 24.7,
+     "feelsMax": 36,
+     "sun": 8.4,
+     "gusts": 35,
+     "rainRange": [
+      195,
+      443
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 271,
+     "rainDays": 28,
+     "heavyDays": 0.2,
+     "tmax": 30.1,
+     "tmin": 24.7,
+     "feelsMax": 36.1,
+     "sun": 8.9,
+     "gusts": 32,
+     "rainRange": [
+      164,
+      370
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 187,
+     "rainDays": 22.7,
+     "heavyDays": 0.3,
+     "tmax": 30.2,
+     "tmin": 25.1,
+     "feelsMax": 35.4,
+     "sun": 9.5,
+     "gusts": 39,
+     "rainRange": [
+      87,
+      314
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 161,
+     "rainDays": 18.3,
+     "heavyDays": 0.23,
+     "tmax": 29.8,
+     "tmin": 25.1,
+     "feelsMax": 33.9,
+     "sun": 9.5,
+     "gusts": 45,
+     "rainRange": [
+      25,
+      319
+     ],
+     "years": 30,
+     "missingDays": 0
+    }
+   ]
+  },
+  "cebu": {
+   "grid": {
+    "lat": 10.25,
+    "lon": 123.75,
+    "elevation": 37
+   },
+   "months": [
+    {
+     "rain": 146,
+     "rainDays": 20.5,
+     "heavyDays": 0.17,
+     "tmax": 30,
+     "tmin": 25.1,
+     "feelsMax": 35.4,
+     "sun": 9.4,
+     "gusts": 38,
+     "rainRange": [
+      39,
+      319
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 118,
+     "rainDays": 16.3,
+     "heavyDays": 0.33,
+     "tmax": 30.4,
+     "tmin": 24.9,
+     "feelsMax": 36,
+     "sun": 10.1,
+     "gusts": 37,
+     "rainRange": [
+      23,
+      260
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 108,
+     "rainDays": 17.8,
+     "heavyDays": 0.13,
+     "tmax": 31.4,
+     "tmin": 25.2,
+     "feelsMax": 37.8,
+     "sun": 10.9,
+     "gusts": 34,
+     "rainRange": [
+      30,
+      212
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 100,
+     "rainDays": 18.5,
+     "heavyDays": 0.1,
+     "tmax": 32.6,
+     "tmin": 25.9,
+     "feelsMax": 39.9,
+     "sun": 11.2,
+     "gusts": 31,
+     "rainRange": [
+      29,
+      214
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 158,
+     "rainDays": 24.8,
+     "heavyDays": 0,
+     "tmax": 32.9,
+     "tmin": 26.4,
+     "feelsMax": 40.7,
+     "sun": 11,
+     "gusts": 27,
+     "rainRange": [
+      71,
+      252
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 221,
+     "rainDays": 26.4,
+     "heavyDays": 0.03,
+     "tmax": 32.2,
+     "tmin": 26.3,
+     "feelsMax": 39.7,
+     "sun": 10.1,
+     "gusts": 28,
+     "rainRange": [
+      150,
+      309
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 222,
+     "rainDays": 25.2,
+     "heavyDays": 0.07,
+     "tmax": 31.6,
+     "tmin": 26,
+     "feelsMax": 38.4,
+     "sun": 9.3,
+     "gusts": 31,
+     "rainRange": [
+      118,
+      335
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 165,
+     "rainDays": 21.7,
+     "heavyDays": 0.17,
+     "tmax": 31.9,
+     "tmin": 26,
+     "feelsMax": 38.5,
+     "sun": 9.9,
+     "gusts": 34,
+     "rainRange": [
+      83,
+      251
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 177,
+     "rainDays": 23.3,
+     "heavyDays": 0.1,
+     "tmax": 31.9,
+     "tmin": 26,
+     "feelsMax": 38.8,
+     "sun": 9.3,
+     "gusts": 32,
+     "rainRange": [
+      83,
+      281
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 225,
+     "rainDays": 26.3,
+     "heavyDays": 0.17,
+     "tmax": 31.6,
+     "tmin": 25.9,
+     "feelsMax": 38.8,
+     "sun": 9.3,
+     "gusts": 29,
+     "rainRange": [
+      130,
+      345
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 220,
+     "rainDays": 25.3,
+     "heavyDays": 0.37,
+     "tmax": 31.2,
+     "tmin": 25.8,
+     "feelsMax": 37.9,
+     "sun": 9.3,
+     "gusts": 32,
+     "rainRange": [
+      116,
+      334
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 226,
+     "rainDays": 25.6,
+     "heavyDays": 0.57,
+     "tmax": 30.5,
+     "tmin": 25.6,
+     "feelsMax": 36.6,
+     "sun": 9.2,
+     "gusts": 36,
+     "rainRange": [
+      82,
+      353
+     ],
+     "years": 30,
+     "missingDays": 0
+    }
+   ]
+  },
+  "siargao": {
+   "grid": {
+    "lat": 9.75,
+    "lon": 126.25,
+    "elevation": 5
+   },
+   "months": [
+    {
+     "rain": 383,
+     "rainDays": 27.4,
+     "heavyDays": 1.43,
+     "tmax": 27,
+     "tmin": 25.4,
+     "feelsMax": 30.2,
+     "sun": 9.2,
+     "gusts": 38,
+     "rainRange": [
+      116,
+      620
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 282,
+     "rainDays": 22.9,
+     "heavyDays": 1.2,
+     "tmax": 26.9,
+     "tmin": 25.4,
+     "feelsMax": 30.3,
+     "sun": 10,
+     "gusts": 37,
+     "rainRange": [
+      78,
+      501
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 229,
+     "rainDays": 24.4,
+     "heavyDays": 0.67,
+     "tmax": 27.2,
+     "tmin": 25.6,
+     "feelsMax": 31.4,
+     "sun": 10.7,
+     "gusts": 33,
+     "rainRange": [
+      104,
+      402
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 161,
+     "rainDays": 22.5,
+     "heavyDays": 0.17,
+     "tmax": 27.8,
+     "tmin": 26.1,
+     "feelsMax": 33.1,
+     "sun": 11.1,
+     "gusts": 29,
+     "rainRange": [
+      57,
+      281
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 169,
+     "rainDays": 24.4,
+     "heavyDays": 0.1,
+     "tmax": 28.4,
+     "tmin": 26.6,
+     "feelsMax": 34.1,
+     "sun": 11.3,
+     "gusts": 27,
+     "rainRange": [
+      86,
+      259
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 241,
+     "rainDays": 25.3,
+     "heavyDays": 0.27,
+     "tmax": 28.5,
+     "tmin": 26.6,
+     "feelsMax": 33.7,
+     "sun": 10.3,
+     "gusts": 29,
+     "rainRange": [
+      139,
+      318
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 201,
+     "rainDays": 23,
+     "heavyDays": 0.27,
+     "tmax": 28.6,
+     "tmin": 26.6,
+     "feelsMax": 33.7,
+     "sun": 10.1,
+     "gusts": 29,
+     "rainRange": [
+      120,
+      284
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 144,
+     "rainDays": 19,
+     "heavyDays": 0.17,
+     "tmax": 28.8,
+     "tmin": 26.9,
+     "feelsMax": 34.3,
+     "sun": 10.3,
+     "gusts": 29,
+     "rainRange": [
+      46,
+      224
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 147,
+     "rainDays": 19.9,
+     "heavyDays": 0.1,
+     "tmax": 28.7,
+     "tmin": 26.7,
+     "feelsMax": 34.1,
+     "sun": 9.8,
+     "gusts": 30,
+     "rainRange": [
+      63,
+      237
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 220,
+     "rainDays": 24.4,
+     "heavyDays": 0.23,
+     "tmax": 28.2,
+     "tmin": 26.3,
+     "feelsMax": 33.2,
+     "sun": 9.8,
+     "gusts": 30,
+     "rainRange": [
+      120,
+      329
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 327,
+     "rainDays": 26.6,
+     "heavyDays": 0.7,
+     "tmax": 27.7,
+     "tmin": 26,
+     "feelsMax": 32.3,
+     "sun": 9.5,
+     "gusts": 32,
+     "rainRange": [
+      148,
+      519
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 375,
+     "rainDays": 28.6,
+     "heavyDays": 0.87,
+     "tmax": 27.4,
+     "tmin": 25.8,
+     "feelsMax": 31.4,
+     "sun": 9.2,
+     "gusts": 35,
+     "rainRange": [
+      212,
+      538
+     ],
+     "years": 30,
+     "missingDays": 0
+    }
+   ]
+  },
+  "bohol": {
+   "grid": {
+    "lat": 9.5,
+    "lon": 123.75,
+    "elevation": 7
+   },
+   "months": [
+    {
+     "rain": 110,
+     "rainDays": 15.5,
+     "heavyDays": 0.13,
+     "tmax": 27.3,
+     "tmin": 25.6,
+     "feelsMax": 30.9,
+     "sun": 9.8,
+     "gusts": 37,
+     "rainRange": [
+      25,
+      237
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 97,
+     "rainDays": 10.3,
+     "heavyDays": 0.3,
+     "tmax": 27.4,
+     "tmin": 25.4,
+     "feelsMax": 31.4,
+     "sun": 10.4,
+     "gusts": 36,
+     "rainRange": [
+      8,
+      224
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 73,
+     "rainDays": 9.8,
+     "heavyDays": 0.1,
+     "tmax": 27.9,
+     "tmin": 25.8,
+     "feelsMax": 33,
+     "sun": 11.1,
+     "gusts": 32,
+     "rainRange": [
+      10,
+      154
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 54,
+     "rainDays": 9.6,
+     "heavyDays": 0.1,
+     "tmax": 28.6,
+     "tmin": 26.5,
+     "feelsMax": 34.8,
+     "sun": 11.4,
+     "gusts": 27,
+     "rainRange": [
+      10,
+      146
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 91,
+     "rainDays": 18.4,
+     "heavyDays": 0.03,
+     "tmax": 28.7,
+     "tmin": 26.7,
+     "feelsMax": 35.1,
+     "sun": 11.1,
+     "gusts": 23,
+     "rainRange": [
+      28,
+      141
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 141,
+     "rainDays": 22.8,
+     "heavyDays": 0,
+     "tmax": 28.5,
+     "tmin": 26.5,
+     "feelsMax": 34.3,
+     "sun": 10.3,
+     "gusts": 24,
+     "rainRange": [
+      85,
+      204
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 143,
+     "rainDays": 22,
+     "heavyDays": 0.07,
+     "tmax": 28.3,
+     "tmin": 26.5,
+     "feelsMax": 33.5,
+     "sun": 9.8,
+     "gusts": 27,
+     "rainRange": [
+      85,
+      239
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 113,
+     "rainDays": 17.6,
+     "heavyDays": 0.1,
+     "tmax": 28.4,
+     "tmin": 26.6,
+     "feelsMax": 33.6,
+     "sun": 10.3,
+     "gusts": 28,
+     "rainRange": [
+      56,
+      173
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 123,
+     "rainDays": 20,
+     "heavyDays": 0.07,
+     "tmax": 28.4,
+     "tmin": 26.5,
+     "feelsMax": 33.7,
+     "sun": 9.7,
+     "gusts": 27,
+     "rainRange": [
+      63,
+      182
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 161,
+     "rainDays": 23.8,
+     "heavyDays": 0.07,
+     "tmax": 28.2,
+     "tmin": 26.2,
+     "feelsMax": 33.8,
+     "sun": 9.6,
+     "gusts": 27,
+     "rainRange": [
+      92,
+      218
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 154,
+     "rainDays": 21.1,
+     "heavyDays": 0.17,
+     "tmax": 28.2,
+     "tmin": 26.3,
+     "feelsMax": 33.2,
+     "sun": 9.7,
+     "gusts": 31,
+     "rainRange": [
+      75,
+      251
+     ],
+     "years": 30,
+     "missingDays": 0
+    },
+    {
+     "rain": 154,
+     "rainDays": 19.4,
+     "heavyDays": 0.3,
+     "tmax": 27.8,
+     "tmin": 26,
+     "feelsMax": 32,
+     "sun": 9.8,
+     "gusts": 35,
+     "rainRange": [
+      47,
+      262
+     ],
+     "years": 30,
+     "missingDays": 0
+    }
+   ]
+  }
+ },
+ "source": {
+  "provider": "Open-Meteo Historical Weather API",
+  "url": "https://open-meteo.com/en/docs/historical-weather-api",
+  "model": "ERA5 (Copernicus Climate Change Service), 0.25°, temperatures downscaled to each destination's elevation",
+  "period": "1991–2020",
+  "licence": "CC BY 4.0: Weather data by Open-Meteo.com; summarised (monthly means, 10th–90th percentiles) for this site",
+  "built": "2026-12-15"
+ }
+}

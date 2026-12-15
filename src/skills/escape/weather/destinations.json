@@ -1,0 +1,19 @@
+{
+  "source": "GeoNames (CC BY 4.0), via the Open-Meteo Geocoding API, read 2026-12-15. Coordinates are each place's own point (a town, a city or an island), not a weather station. Elevations are GeoNames'.",
+  "destinations": [
+    { "id": "manila", "name": "Metro Manila", "place": "Manila", "geonames": 1701668, "lat": 14.6042, "lon": 120.9822, "elevation": 13, "kind": "city" },
+    { "id": "baguio", "name": "Baguio", "place": "Baguio City, Benguet", "geonames": 1728930, "lat": 16.41639, "lon": 120.59306, "elevation": 1493, "kind": "highland" },
+    { "id": "tagaytay", "name": "Tagaytay", "place": "Tagaytay, Cavite", "geonames": 1684553, "lat": 14.09532, "lon": 120.93355, "elevation": 663, "kind": "highland" },
+    { "id": "boracay", "name": "Boracay", "place": "Boracay Island, Malay, Aklan", "geonames": 7302402, "lat": 11.98013, "lon": 121.91932, "elevation": 53, "kind": "island" },
+    { "id": "coron", "name": "Coron", "place": "Coron, Palawan", "geonames": 1716834, "lat": 11.9986, "lon": 120.2043, "elevation": 10, "kind": "island" },
+    { "id": "elnido", "name": "El Nido", "place": "El Nido, Palawan", "geonames": 1713917, "lat": 11.18583, "lon": 119.39556, "elevation": 36, "kind": "coast" },
+    { "id": "cebu", "name": "Cebu", "place": "Cebu City", "geonames": 1717512, "lat": 10.31672, "lon": 123.89071, "elevation": 37, "kind": "city" },
+    { "id": "siargao", "name": "Siargao", "place": "General Luna (Cabuntog), Surigao del Norte", "geonames": 1713046, "lat": 9.78375, "lon": 126.15657, "elevation": 5, "kind": "island" },
+    { "id": "bohol", "name": "Bohol", "place": "Panglao, Bohol", "geonames": 1695262, "lat": 9.57806, "lon": 123.74583, "elevation": 7, "kind": "island" },
+    { "id": "launion", "name": "La Union", "place": "San Juan, La Union", "geonames": 1689249, "lat": 16.66861, "lon": 120.34139, "elevation": 8, "kind": "coast" },
+    { "id": "baler", "name": "Baler", "place": "Baler, Aurora", "geonames": 1728264, "lat": 15.7589, "lon": 121.5607, "elevation": 12, "kind": "coast" },
+    { "id": "davao", "name": "Davao", "place": "Davao City", "geonames": 1715348, "lat": 7.07306, "lon": 125.61278, "elevation": 13, "kind": "city" },
+    { "id": "iloilo", "name": "Iloilo", "place": "Iloilo City", "geonames": 1711005, "lat": 10.69694, "lon": 122.56444, "elevation": 8, "kind": "city" },
+    { "id": "bacolod", "name": "Bacolod", "place": "Bacolod City, Negros Occidental", "geonames": 1729564, "lat": 10.66667, "lon": 122.95, "elevation": 14, "kind": "city" }
+  ]
+}

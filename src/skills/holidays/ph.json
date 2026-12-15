@@ -1,20 +1,20 @@
 {
   "dataset": "Philippine national holidays",
-  "version": "2026-12-13",
+  "version": "2026-12-15",
   "notes": "Taken only from official proclamations published in the Official Gazette. Regional and local holidays are not included. Eid'l Fitr and Eid'l Adha are declared by separate proclamations; until one is issued they are listed as pending, without a date, and never counted as days off.",
   "years": {
     "2026": {
       "proclamation": "Proclamation No. 1006, s. 2025",
       "signed": "2025-09-03",
       "url": "https://www.officialgazette.gov.ph/2025/09/03/proclamation-no-1006-s-2025/",
-      "verified": "2026-12-13",
+      "verified": "2026-12-15",
       "complete": true
     },
     "2027": {
       "proclamation": "Proclamation No. 1427, s. 2026",
       "signed": "2026-09-08",
       "url": "https://www.officialgazette.gov.ph/2026/09/08/proclamation-no-1427-s-2026/",
-      "verified": "2026-12-13",
+      "verified": "2026-12-15",
       "complete": false
     }
   },

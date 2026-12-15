@@ -1,5 +1,6 @@
 import { DATASET, datedHolidays, holidaysIn, isDayOff, TYPE_LABEL, yearInfo, type Holiday } from "../holidays/data";
-import { dateOf, MONTH_NAMES, monthOf, weekday, WEEKDAYS } from "../lib/days";
+import type { LocalDay } from "../holidays/local";
+import { dateOf, fromDay, MONTH_NAMES, monthOf, weekday, WEEKDAYS } from "../lib/days";
 import { Tray } from "./Tray";
 import s from "./escape.module.css";
 
@@ -10,6 +11,7 @@ import s from "./escape.module.css";
  */
 
 function kind(h: Holiday): string {
+  if (h.local) return `local ${TYPE_LABEL[h.type]}`;
   if (h.status === "pending") return "date to be proclaimed";
   if (h.status === "tentative") return `expected ${TYPE_LABEL[h.type]}, not proclaimed yet`;
   return TYPE_LABEL[h.type];
@@ -46,9 +48,36 @@ function Signings() {
   );
 }
 
-export function Almanac({ year, today, depth }: { year: number; today: number | null; depth: number }) {
+const NOT_COUNTED: Record<string, string> = {
+  "special-working": "local special working day: you work",
+  "government-only": "local suspension, government offices only: not counted",
+  "class-suspension": "local suspension, classes only: not counted",
+};
+
+/** A workplace's local days for the year: the ones that count, and the ones recorded but never counted. */
+export interface AlmanacLocal {
+  place: string;
+  holidays: Holiday[];
+  notCounted: LocalDay[];
+  verified: string;
+}
+
+export function Almanac({ year, today, depth, local }: { year: number; today: number | null; depth: number; local?: AlmanacLocal }) {
   const info = yearInfo(year);
-  const all = holidaysIn(year);
+  const extra: Holiday[] = [
+    ...(local?.holidays ?? []),
+    ...(local?.notCounted ?? []).map(({ entry, day }) => ({
+      date: fromDay(day),
+      name: entry.name,
+      type: "special-working" as const,
+      status: "confirmed" as const,
+      source: entry.authority,
+      url: entry.url,
+      local: local!.place,
+      note: NOT_COUNTED[entry.kind],
+    })),
+  ];
+  const all = [...holidaysIn(year), ...extra];
   if (!info && all.length === 0) {
     return (
       <>
@@ -61,13 +90,21 @@ export function Almanac({ year, today, depth }: { year: number; today: number | 
   const pending = all.filter((h) => !h.date);
   const months = new Map<number, typeof dated>();
   for (const h of dated) months.set(monthOf(h.day), [...(months.get(monthOf(h.day)) ?? []), h]);
-  const off = dated.filter(isDayOff);
+  // a local day on a national holiday is still one day off
+  const off = dated.filter(isDayOff).filter((h, i, list) => list.findIndex((x) => x.day === h.day) === i);
+  const localOff = off.filter((h) => h.local).length;
   const onRest = off.filter((h) => weekday(h.day) === 0 || weekday(h.day) === 6);
 
   return (
     <section className={s.almanac} aria-label={`Holidays in ${year}`}>
       <p className={s.almanacSum}>
         <span className={s.almanacCount}>{off.length}</span> days off in {year}
+        {localOff > 0 && (
+          <span className={s.dim}>
+            {" "}
+            · {localOff} local to {local!.place}
+          </span>
+        )}
         {onRest.length > 0 && <span className={s.dim}> · {onRest.length} on a weekend, not moved</span>}
         {pending.length > 0 && <span className={s.dim}> · {pending.length} still to be dated</span>}
       </p>
@@ -83,15 +120,15 @@ export function Almanac({ year, today, depth }: { year: number; today: number | 
             {list.map((h) => {
               const weekend = weekday(h.day) === 0 || weekday(h.day) === 6;
               return (
-                <dd key={h.date} data-past={(today !== null && h.day < today) || undefined} data-type={h.type} data-status={h.status}>
+                <dd key={`${h.date}-${h.name}`} data-past={(today !== null && h.day < today) || undefined} data-type={h.type} data-status={h.status} data-local={h.local ? "" : undefined}>
                   <span className={s.almanacDate}>
                     {WEEKDAYS[weekday(h.day)]} {String(dateOf(h.day)).padStart(2, " ")}
                   </span>
                   <span className={s.almanacName}>{h.name}</span>
                   <span className={s.almanacKind}>
-                    {kind(h)}
+                    {h.local && h.type === "special-working" && h.note ? h.note : kind(h)}
                     {weekend && isDayOff(h) && ", on a weekend"}
-                    {depth >= 2 && h.source !== info?.proclamation && (
+                    {(h.local || depth >= 2) && h.source !== info?.proclamation && (
                       <>
                         {" · "}
                         {h.url ? (
@@ -128,7 +165,9 @@ export function Almanac({ year, today, depth }: { year: number; today: number | 
           <a href={info.url} target="_blank" rel="noreferrer">
             {info.proclamation}
           </a>
-          , signed {info.signed}. Checked {info.verified}. National holidays only{depth >= 2 ? `; dataset ${DATASET.version}` : ""}.
+          , signed {info.signed}. Checked {info.verified}.
+          {local ? ` Plus ${local.place}'s local days, each from its own statute or proclamation, checked ${local.verified}.` : " National holidays only: name your workplace in the plan to add its local days."}
+          {depth >= 2 ? ` Dataset ${DATASET.version}.` : ""}
         </p>
       )}
     </section>

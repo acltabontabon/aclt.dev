@@ -64,6 +64,23 @@ export function todayLocal(now: Date = new Date()): number {
   return dayOf(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
 
+/**
+ * Today's date in a time zone (Asia/Manila for a Philippine calendar), the
+ * same wherever the visitor's own clock is. Numbers only: no month names
+ * from Intl, which differ between Node and browsers.
+ */
+export function todayIn(timeZone: string, now: Date = new Date()): number {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(now);
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+    const [y, m, d] = [get("year"), get("month"), get("day")];
+    if (y && m && d) return dayOf(y, m, d);
+  } catch {
+    // an engine without time zone data: the visitor's own date is the next best thing
+  }
+  return todayLocal(now);
+}
+
 /** "Fri 25 Dec" */
 export function shortDate(day: number, withYear = false): string {
   const text = `${WEEKDAYS[weekday(day)]} ${dateOf(day)} ${MONTHS[monthOf(day) - 1]}`;

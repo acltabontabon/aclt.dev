@@ -24,6 +24,10 @@ export interface Holiday {
   source: string;
   url?: string;
   note?: string;
+  /** A local day off (local.ts): the workplace it applies to, as said in a sentence. */
+  local?: string;
+  /** The local entry it came from, so a visitor can leave it out. */
+  localId?: string;
 }
 
 export interface YearInfo {

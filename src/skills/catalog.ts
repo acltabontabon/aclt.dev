@@ -214,7 +214,7 @@ export const SKILLS: Skill[] = [
     seo: {
       title: "Strategic Disappearance Plan",
       description:
-        "Plan vacation leave around Philippine holidays: the exact dates to file leave, long weekends that cost nothing, and the holiday calendar. Runs in your browser.",
+        "Plan vacation, birthday and other leave around Philippine holidays: the exact dates to file, long weekends that cost nothing, and the holiday calendar. Runs in your browser.",
     },
     ...view("escape/View"),
   },

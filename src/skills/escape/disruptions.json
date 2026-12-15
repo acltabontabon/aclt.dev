@@ -1,0 +1,416 @@
+{
+  "version": "2026-12-15",
+  "events": [
+    {
+      "id": "run-dailyfix-power-run-2027",
+      "title": "DailyFix Power Run 2027",
+      "kind": "event",
+      "workplaces": [
+        "pasay"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "roads": [
+        "around the SM Mall of Asia complex"
+      ],
+      "start": "2027-01-10",
+      "end": "2027-01-10",
+      "startTime": "03:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/140346/dailyfix-power-run-2027",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-home-credit-takbo-manila-2027",
+      "title": "Home Credit Takbo #ParaSaLife 2027 - Manila",
+      "kind": "event",
+      "workplaces": [
+        "pasay"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "roads": [
+        "around the SM Mall of Asia complex"
+      ],
+      "start": "2027-01-17",
+      "end": "2027-01-17",
+      "startTime": "03:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/140706/home-credit-takbo-number-parasalife-2027",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-tacbo-2027",
+      "title": "tACbo 2027",
+      "kind": "event",
+      "workplaces": [
+        "makati"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "start": "2027-01-17",
+      "end": "2027-01-17",
+      "startTime": "03:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/167060/tacbo-2027",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-lactacyd-womens-run-davao-2027",
+      "title": "Lactacyd Women's Run PH - Davao",
+      "kind": "event",
+      "workplaces": [
+        "davao-city"
+      ],
+      "destinations": [
+        "davao"
+      ],
+      "start": "2027-01-17",
+      "end": "2027-01-17",
+      "startTime": "05:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/130746/lactacyd-womens-run-ph-davao",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-pse-bull-run-2027",
+      "title": "PSE Bull Run 2027",
+      "kind": "event",
+      "workplaces": [
+        "makati"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "start": "2027-01-24",
+      "end": "2027-01-24",
+      "startTime": "03:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/165285/pse-bull-run-2027",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-great-up-run-2027",
+      "title": "The Great UP Run 2027",
+      "kind": "event",
+      "workplaces": [
+        "quezon-city"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "start": "2027-01-24",
+      "end": "2027-01-24",
+      "startTime": "03:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/141802/the-great-up-run-2027",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-armynavy-run-2027",
+      "title": "ArmyNavy Run 2027",
+      "kind": "event",
+      "workplaces": [
+        "makati"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "start": "2027-02-07",
+      "end": "2027-02-07",
+      "startTime": "03:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/141363/armynavy-run-2027",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-marvel-unrivaled-run-2027",
+      "title": "MARVEL: The Unrivaled Run Philippines 2027",
+      "kind": "event",
+      "workplaces": [
+        "pasay"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "roads": [
+        "around the SM Mall of Asia complex"
+      ],
+      "start": "2027-02-14",
+      "end": "2027-02-14",
+      "startTime": "03:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/166223/marvel-the-unrivaled-run-philippines-2027",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-home-credit-takbo-davao-2027",
+      "title": "Home Credit Takbo #ParaSaLife 2027 - Davao",
+      "kind": "event",
+      "workplaces": [
+        "davao-city"
+      ],
+      "destinations": [
+        "davao"
+      ],
+      "start": "2027-02-21",
+      "end": "2027-02-21",
+      "startTime": "03:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/166021/home-credit-takbo-number-parasalife-2027-davao",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-clark-animo-marathon-2027",
+      "title": "TCS Clark Animo International Marathon 2027",
+      "kind": "event",
+      "workplaces": [
+        "angeles"
+      ],
+      "destinations": [],
+      "start": "2027-03-07",
+      "end": "2027-03-07",
+      "startTime": "00:30",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/112416/tcs-clark-animo-international-marathon-2027",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-womens-run-half-marathon-2027",
+      "title": "2027 Women's Run Half Marathon",
+      "kind": "event",
+      "workplaces": [
+        "pasay"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "roads": [
+        "around the SM Mall of Asia complex"
+      ],
+      "start": "2027-03-13",
+      "end": "2027-03-13",
+      "startTime": "04:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/140437/2027-womens-run-half-marathon",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-ayala-philippine-marathon-2027",
+      "title": "Ayala Philippine Marathon 2027",
+      "kind": "event",
+      "workplaces": [
+        "makati"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "start": "2027-04-04",
+      "end": "2027-04-04",
+      "status": "confirmed",
+      "published": "2026-11-23",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/167164/ayala-philippine-marathon-2027",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "run-lactacyd-womens-run-iloilo-2027",
+      "title": "Lactacyd Women's Run PH - Iloilo",
+      "kind": "event",
+      "workplaces": [
+        "iloilo-city"
+      ],
+      "destinations": [
+        "iloilo"
+      ],
+      "start": "2027-07-18",
+      "end": "2027-07-18",
+      "startTime": "04:00",
+      "status": "confirmed",
+      "verified": "2026-12-15",
+      "source": "race page (Race Roster)",
+      "url": "https://raceroster.com/events/2027/134590/lactacyd-womens-run-ph-iloilo",
+      "note": "A road race: dated by its organiser; road closures are announced by the city shortly before race day."
+    },
+    {
+      "id": "holy-week-rail-2027",
+      "title": "LRT-1, LRT-2 and MRT-3 closed for Holy Week maintenance",
+      "kind": "rail",
+      "workplaces": [
+        "manila",
+        "pasay",
+        "quezon-city",
+        "caloocan",
+        "makati",
+        "mandaluyong",
+        "pasig",
+        "san-juan",
+        "paranaque",
+        "marikina"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "lines": [
+        "LRT-1",
+        "LRT-2",
+        "MRT-3"
+      ],
+      "start": "2027-03-25",
+      "end": "2027-03-28",
+      "status": "expected",
+      "published": "2026-03-17",
+      "verified": "2026-12-15",
+      "source": "LRMC, Holy Week 2026 schedule",
+      "url": "https://lrmc.ph/2026/03/17/lrmc-announces-lrt-1-operating-schedule-for-holy-week-2026/",
+      "note": "The lines closed for maintenance over Holy Week in 2025 and 2026; the 2027 schedule is usually announced in mid-March. Holy Week 2027 dates: Proclamation No. 1427, s. 2026."
+    },
+    {
+      "id": "traslacion-2027",
+      "title": "Traslacion (Feast of the Black Nazarene), Quiapo",
+      "kind": "event",
+      "workplaces": [
+        "manila"
+      ],
+      "destinations": [
+        "manila"
+      ],
+      "roads": [
+        "Quiapo and the procession route"
+      ],
+      "start": "2027-01-08",
+      "end": "2027-01-09",
+      "startTime": "21:00",
+      "status": "expected",
+      "verified": "2026-12-15",
+      "source": "LRMC, Traslacion ridership notice",
+      "url": "https://lrmc.ph/2018/01/10/lrt-1-posts-record-ridership-zero-incident-on-black-nazarene-feast/",
+      "note": "Every 9 January; closures usually begin the evening before. 2027's closure list isn't published yet."
+    },
+    {
+      "id": "sinulog-2027",
+      "title": "Sinulog grand parade, Cebu City",
+      "kind": "event",
+      "workplaces": [
+        "cebu-city"
+      ],
+      "destinations": [
+        "cebu"
+      ],
+      "start": "2027-01-17",
+      "end": "2027-01-17",
+      "status": "expected",
+      "verified": "2026-12-15",
+      "source": "Cebu City Government",
+      "url": "https://www.cebucity.gov.ph/",
+      "note": "Third Sunday of January; the solemn procession is the day before. Route and closures not published yet."
+    },
+    {
+      "id": "sona-2027",
+      "title": "State of the Nation Address, Batasang Pambansa",
+      "kind": "summit",
+      "workplaces": [
+        "quezon-city"
+      ],
+      "destinations": [],
+      "roads": [
+        "Commonwealth Avenue around the Batasan complex"
+      ],
+      "start": "2027-07-26",
+      "end": "2027-07-26",
+      "status": "expected",
+      "verified": "2026-12-15",
+      "source": "1987 Constitution, Art. VI Sec. 15",
+      "url": "https://www.officialgazette.gov.ph/constitutions/1987-constitution/",
+      "note": "The Constitution sets the fourth Monday of July; road closures and any work suspension are announced in the days before."
+    }
+  ],
+  "links": [
+    {
+      "name": "MMDA",
+      "url": "https://mmda.gov.ph/",
+      "places": [
+        "metro"
+      ]
+    },
+    {
+      "name": "LRT-1 (LRMC)",
+      "url": "https://lrmc.ph/newsroom/news-releases/",
+      "places": [
+        "metro"
+      ]
+    },
+    {
+      "name": "LRT-2 (LRTA)",
+      "url": "https://www.lrta.gov.ph/",
+      "places": [
+        "metro"
+      ]
+    },
+    {
+      "name": "MRT-3",
+      "url": "https://dotrmrt3.gov.ph/news",
+      "places": [
+        "metro"
+      ]
+    },
+    {
+      "name": "Quezon City",
+      "url": "https://quezoncity.gov.ph/news-and-media/announcements/",
+      "places": [
+        "quezon-city"
+      ]
+    },
+    {
+      "name": "City of Manila",
+      "url": "https://manila.gov.ph/",
+      "places": [
+        "manila"
+      ]
+    },
+    {
+      "name": "Cebu City",
+      "url": "https://www.cebucity.gov.ph/",
+      "places": [
+        "cebu-city",
+        "cebu"
+      ]
+    },
+    {
+      "name": "DPWH",
+      "url": "https://www.dpwh.gov.ph/dpwh/news",
+      "places": []
+    },
+    {
+      "name": "Philippine Information Agency",
+      "url": "https://pia.gov.ph/",
+      "places": []
+    }
+  ]
+}

@@ -14,6 +14,8 @@ export function Ruler({
   budget,
   onChange,
   idle,
+  label = "leave credits",
+  maybe = 0,
 }: {
   /** Index = credits; index 0 is never drawn. */
   points: readonly { days: number; spent: number }[];
@@ -21,8 +23,11 @@ export function Ruler({
   onChange: (budget: number) => void;
   /** The strategy spends no credits: the ruler only waits to be touched. */
   idle: boolean;
+  label?: string;
+  /** What-if days on top of the current column: drawn dotted, never counted. */
+  maybe?: number;
 }) {
-  const max = Math.max(1, ...points.map((p) => p.days));
+  const max = Math.max(1, ...points.map((p) => p.days), (points[budget]?.days ?? 0) + maybe);
   const top = points.length - 1;
   const [hover, setHover] = useState<number | null>(null);
   const dragging = useRef(false);
@@ -52,7 +57,7 @@ export function Ruler({
   return (
     <div className={s.ruler} data-idle={idle || undefined}>
       <p className={s.rulerHead}>
-        <span>leave credits</span>
+        <span>{label}</span>
         {shown !== null && points[shown] && (
           <span className={s.rulerRead}>
             {hover !== null && hover !== budget ? `${plural(hover, "credit")} would buy ${points[hover].days} days` : `${plural(shown, "credit")} · ${points[shown].days} days`}
@@ -103,6 +108,7 @@ export function Ruler({
           return (
             <span key={b} className={s.col} data-state={state} data-hover={hover === b || undefined} data-spare={spare || undefined} data-target={jump?.to === b || undefined} aria-hidden="true">
               <span className={s.colWell}>
+                {b === budget && !idle && maybe > 0 && <span className={s.colMaybe} style={{ "--h": maybe / max } as React.CSSProperties} />}
                 <span className={s.colBar} style={{ "--h": p.days / max } as React.CSSProperties} />
               </span>
               <span className={s.colNum}>{b}</span>

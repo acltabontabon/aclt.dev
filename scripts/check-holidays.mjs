@@ -80,4 +80,4 @@ ${wanted.map((w) => `- ${w.what}`).join("\n")}
 ${found.length > 0 ? `Possible matches to read and verify:\n${[...new Set(found)].join("\n")}` : "No matches found on the sources that answered."}
 ${failed.length > 0 ? `\nSources that couldn't be checked automatically:\n${failed.map((f) => `- ${f}`).join("\n")}` : ""}
 
-To update: read the signed proclamation in the Official Gazette, add or change the entries in \`ph.json\` (date, name, type, status "confirmed", source, url), set \`years.<year>.verified\` and the dataset \`version\` to today, run \`npm test\`, and deploy. Never add a date that isn't in a proclamation.`);
+To update: read the signed proclamation in the Official Gazette, add or change the entries in \`ph.json\` (date, name, type, status "confirmed", source, url), set \`years.<year>.verified\` and the dataset \`version\` to today, run \`npm test\`, and deploy. Never add a date that isn't in a proclamation. Classify each day from the signed PDF, not a mirror: Lawphil's transcription of Proclamation No. 1427 (s. 2026) drops the "Additional Special (Non-Working) Days" heading, so four days off read as if they were the special working day.`);

@@ -4,7 +4,7 @@ import s from "./escape.module.css";
  * What one credit buys, as taffy: a single solid day of leave pulled out into
  * the days off it becomes, the last one only as full as the fraction is.
  */
-export function Taffy({ ratio, breaks }: { ratio: number; breaks: number }) {
+export function Taffy({ ratio }: { ratio: number }) {
   const tile = 14;
   const gap = 3;
   const tiles = Math.min(12, Math.ceil(ratio));
@@ -28,7 +28,7 @@ export function Taffy({ ratio, breaks }: { ratio: number; breaks: number }) {
         1 credit
       </text>
       <text x={startX} y="31">
-        {ratio.toFixed(1)} days{breaks > 1 ? `, across ${breaks} breaks` : ""}
+        {ratio.toFixed(1)} days away
       </text>
     </svg>
   );

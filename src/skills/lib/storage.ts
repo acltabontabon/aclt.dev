@@ -10,7 +10,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.prefs", label: "Runtime", what: "Theme, model, noodle effort and the secrets you have found." },
-  { key: "act.escape", label: "Strategic Disappearance", what: "Leave budget, workweek, blocked dates and holiday overrides." },
+  { key: "act.escape", label: "Strategic Disappearance", what: "Your leave arsenal (kinds, balances, birthday month and day), planning mode, workweek, blocked dates, holiday overrides, which destination and weather preference you picked (never your position), the workplace you named for its local holidays (a city, never an address), local days you left out, and which payday schedule to show." },
+  { key: "act.escape.weather", label: "Strategic Disappearance weather", what: "The last few forecasts asked for, kept three hours: a place's rounded coordinates and its weather. Nothing about you." },
   { key: "act.focus", label: "Focus timer", what: "The running timer, so a refresh doesn't lose it." },
   { key: "act.focus.prefs", label: "Focus settings", what: "Durations, auto-advance, the chime, notifications and how the countdown is shown." },
   { key: "act.focus.intent", label: "Focus intention", what: "The line you wrote about what deserves your attention, until you clear it. Never kept in the history." },

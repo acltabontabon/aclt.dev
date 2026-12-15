@@ -97,6 +97,27 @@ test.describe("a shared link is a whole entry point", () => {
   });
 });
 
+test.describe("/escape", () => {
+  test("a plan at once, then a workplace's local days change it, offline-safe", async ({ page }) => {
+    await open(page, "/escape");
+    const settings = page.getByRole("button", { name: /^Work week and holidays/ });
+    await expect(settings).toContainText("national holidays");
+    // nothing to set up first: the plan is there
+    await expect(page.getByText(/days of freedom/).first()).toBeVisible();
+    await settings.click();
+    const search = page.getByRole("combobox", { name: /workplace/i });
+    await search.fill("pasi");
+    await search.press("Enter");
+    await expect(settings).toContainText("Pasig: national + local holidays");
+    await expect(page.getByText(/Araw ng Pasig/).first()).toBeVisible();
+    // what it's worth is measured, not counted
+    await expect(page.locator("section[aria-label='What else the plan turned up']")).toContainText(/Pasig adds/);
+    // leaving the day out goes back to national holidays only for it
+    await page.getByRole("checkbox").first().uncheck();
+    await expect(page.locator("section[aria-label='What else the plan turned up']")).not.toContainText(/Pasig adds/);
+  });
+});
+
 test.describe("every page is its own deep link", () => {
   for (const route of pages) {
     test(`${route} opens, hydrates and takes another command`, async ({ page }) => {

@@ -1,0 +1,1789 @@
+{
+  "dataset": "Philippine local special non-working days",
+  "version": "2026-12-15",
+  "notes": "Statutes and presidential proclamations declaring local special non-working (or working) days, read at LawPhil. See LOCAL.md for what counts and how to add one.",
+  "places": [
+    {
+      "id": "caloocan",
+      "name": "Caloocan",
+      "psgc": "1380100000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "las-pinas",
+      "name": "Las Piñas",
+      "psgc": "1380200000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "makati",
+      "name": "Makati",
+      "psgc": "1380300000",
+      "area": "Metro Manila",
+      "aliases": [
+        "ayala"
+      ]
+    },
+    {
+      "id": "malabon",
+      "name": "Malabon",
+      "psgc": "1380400000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "mandaluyong",
+      "name": "Mandaluyong",
+      "psgc": "1380500000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "manila",
+      "name": "Manila",
+      "psgc": "1380600000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "marikina",
+      "name": "Marikina",
+      "psgc": "1380700000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "muntinlupa",
+      "name": "Muntinlupa",
+      "psgc": "1380800000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "navotas",
+      "name": "Navotas",
+      "psgc": "1380900000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "paranaque",
+      "name": "Parañaque",
+      "psgc": "1381000000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "pasay",
+      "name": "Pasay",
+      "psgc": "1381100000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "pasig",
+      "name": "Pasig",
+      "psgc": "1381200000",
+      "area": "Metro Manila",
+      "aliases": [
+        "ortigas"
+      ]
+    },
+    {
+      "id": "quezon-city",
+      "name": "Quezon City",
+      "psgc": "1381300000",
+      "area": "Metro Manila",
+      "aliases": [
+        "qc"
+      ]
+    },
+    {
+      "id": "san-juan",
+      "name": "San Juan",
+      "psgc": "1381400000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "taguig",
+      "name": "Taguig",
+      "psgc": "1381500000",
+      "area": "Metro Manila",
+      "aliases": [
+        "bgc",
+        "bonifacio global city"
+      ]
+    },
+    {
+      "id": "valenzuela",
+      "name": "Valenzuela",
+      "psgc": "1381600000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "pateros",
+      "name": "Pateros",
+      "psgc": "1381701000",
+      "area": "Metro Manila"
+    },
+    {
+      "id": "cebu-city",
+      "name": "Cebu City",
+      "area": "Cebu",
+      "aliases": [
+        "cebu it park",
+        "ayala center cebu"
+      ]
+    },
+    {
+      "id": "mandaue",
+      "name": "Mandaue",
+      "area": "Cebu",
+      "note": "9 September (Osmeña Day, RA 6953) covers \"the Province of Cebu with its component cities\"; Mandaue is a highly urbanized city, so it isn't counted here."
+    },
+    {
+      "id": "lapu-lapu",
+      "name": "Lapu-Lapu",
+      "area": "Cebu",
+      "aliases": [
+        "mactan"
+      ],
+      "note": "9 September (Osmeña Day, RA 6953) covers \"the Province of Cebu with its component cities\"; Lapu-Lapu is a highly urbanized city, so it isn't counted here."
+    },
+    {
+      "id": "cebu-province",
+      "name": "Cebu province",
+      "area": "outside Cebu City, Mandaue and Lapu-Lapu",
+      "aliases": [
+        "talisay",
+        "minglanilla",
+        "consolacion",
+        "liloan",
+        "carcar",
+        "danao",
+        "toledo",
+        "naga"
+      ]
+    },
+    {
+      "id": "davao-city",
+      "name": "Davao City",
+      "area": "Davao",
+      "note": "Araw ng Dabaw (1 March, RA 11379) and Kadayawan (third Friday of August, RA 8969) are special working days unless the President proclaims otherwise for the year; 2026's non-working days came by proclamation, and none for 2027 yet."
+    },
+    {
+      "id": "baguio",
+      "name": "Baguio",
+      "area": "Benguet",
+      "note": "Benguet's own day (23 November, RA 12099) names the Province of Benguet, not Baguio, a highly urbanized city."
+    },
+    {
+      "id": "benguet",
+      "name": "Benguet",
+      "area": "outside Baguio",
+      "aliases": [
+        "la trinidad",
+        "itogon",
+        "tuba"
+      ]
+    },
+    {
+      "id": "iloilo-city",
+      "name": "Iloilo City",
+      "area": "Iloilo",
+      "note": "18 December is \"official public holiday\" in a 1970 law (RA 6155), older than today's categories: counted as a day off."
+    },
+    {
+      "id": "iloilo-province",
+      "name": "Iloilo province",
+      "area": "outside Iloilo City",
+      "aliases": [
+        "passi",
+        "oton",
+        "pavia",
+        "santa barbara"
+      ]
+    },
+    {
+      "id": "bacolod",
+      "name": "Bacolod",
+      "area": "Negros Occidental",
+      "note": "Negros Occidental's 5 November (RA 6709) names the province, not Bacolod, a highly urbanized city."
+    },
+    {
+      "id": "negros-occidental",
+      "name": "Negros Occidental",
+      "area": "outside Bacolod",
+      "aliases": [
+        "silay",
+        "talisay negros",
+        "bago",
+        "victorias"
+      ]
+    },
+    {
+      "id": "cagayan-de-oro",
+      "name": "Cagayan de Oro",
+      "area": "Misamis Oriental",
+      "aliases": [
+        "cdo"
+      ]
+    },
+    {
+      "id": "angeles",
+      "name": "Angeles",
+      "area": "Pampanga",
+      "aliases": [
+        "clark"
+      ],
+      "note": "Clark Freeport spans Angeles and Mabalacat: pick the city your office is in. Pampanga's provincial days don't name Angeles, a highly urbanized city."
+    },
+    {
+      "id": "mabalacat",
+      "name": "Mabalacat",
+      "area": "Pampanga",
+      "aliases": [
+        "clark"
+      ],
+      "note": "Clark Freeport spans Angeles and Mabalacat: pick the city your office is in. A component city, so Pampanga's provincial days apply."
+    },
+    {
+      "id": "pampanga",
+      "name": "Pampanga",
+      "area": "outside Angeles",
+      "aliases": [
+        "san fernando",
+        "mexico",
+        "guagua",
+        "porac",
+        "lubao"
+      ]
+    },
+    {
+      "id": "laguna",
+      "name": "Laguna",
+      "area": "province",
+      "aliases": [
+        "santa rosa",
+        "calamba",
+        "san pedro",
+        "binan",
+        "cabuyao",
+        "los banos",
+        "san pablo",
+        "nuvali"
+      ]
+    },
+    {
+      "id": "bulacan",
+      "name": "Bulacan",
+      "area": "province",
+      "aliases": [
+        "malolos",
+        "meycauayan",
+        "marilao",
+        "bocaue",
+        "baliwag"
+      ]
+    },
+    {
+      "id": "rizal",
+      "name": "Rizal",
+      "area": "province",
+      "aliases": [
+        "antipolo",
+        "cainta",
+        "taytay",
+        "san mateo",
+        "rodriguez"
+      ]
+    }
+  ],
+  "holidays": [
+    {
+      "id": "caloocan-city-day",
+      "name": "Caloocan City Day",
+      "places": [
+        "caloocan"
+      ],
+      "scope": "Caloocan City, Metro Manila",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "02-16"
+      },
+      "authority": "Republic Act No. 7550",
+      "signed": "1992-05-22",
+      "url": "https://lawphil.net/statutes/repacts/ra1992/ra_7550_1992.html",
+      "from": "1992-05-22",
+      "verified": "2026-12-15",
+      "quote": "February 16 of every year shall be a special nonworking holiday in Caloocan City, Metro Manila"
+    },
+    {
+      "id": "quezon-city-quezon-day",
+      "name": "Birth anniversary of former President Manuel L. Quezon",
+      "places": [
+        "quezon-city"
+      ],
+      "scope": "the Provinces of Quezon and Aurora and Quezon City",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "08-19"
+      },
+      "authority": "Republic Act No. 6741",
+      "signed": "1989-08-04",
+      "url": "https://lawphil.net/statutes/repacts/ra1989/ra_6741_1989.html",
+      "verified": "2026-12-15",
+      "quote": "special working holiday throughout the entire Philippines with the exception of the Provinces of Quezon and Aurora and Quezon City where it shall be a non-working holiday"
+    },
+    {
+      "id": "quezon-city-tandang-sora-day",
+      "name": "Tandang Sora Day",
+      "places": [
+        "quezon-city"
+      ],
+      "scope": "Quezon City",
+      "kind": "special-working",
+      "rule": {
+        "annual": "01-06"
+      },
+      "authority": "Republic Act No. 12218",
+      "signed": "2025-05-29",
+      "url": "https://lawphil.net/statutes/repacts/ra2025/ra_12218_2025.html",
+      "verified": "2026-12-15",
+      "quote": "January 6 of every year is hereby declared a special working holiday in Quezon City, to be known as \"Tandang Sora Day\"",
+      "note": "A working day unless the President proclaims it non-working for the year."
+    },
+    {
+      "id": "mandaluyong-liberation-day",
+      "name": "Liberation of the City of Mandaluyong",
+      "places": [
+        "mandaluyong"
+      ],
+      "scope": "City of Mandaluyong",
+      "kind": "special-working",
+      "rule": {
+        "annual": "02-09"
+      },
+      "authority": "Republic Act No. 8814",
+      "signed": "2000-08-21",
+      "url": "https://lawphil.net/statutes/repacts/ra2000/ra_8814_2000.html",
+      "from": "2000-08-21",
+      "verified": "2026-12-15",
+      "quote": "February 9 of every year is hereby designated as a special working holiday in the City of Mandaluyong"
+    },
+    {
+      "id": "pasig-araw-ng-pasig",
+      "name": "Araw ng Pasig",
+      "places": [
+        "pasig"
+      ],
+      "scope": "Pasig City",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "07-02"
+      },
+      "authority": "Republic Act No. 12062",
+      "signed": "2024-11-06",
+      "url": "https://lawphil.net/statutes/repacts/ra2024/ra_12062_2024.html",
+      "verified": "2026-12-15",
+      "quote": "July 2 of every year is hereby declared a special nonworking holidayt in Pasig City to be known as the Araw ng Pasig."
+    },
+    {
+      "id": "pasay-foundation-day",
+      "name": "Foundation Day of Pasay City",
+      "places": [
+        "pasay"
+      ],
+      "scope": "City of Pasay",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "12-02"
+      },
+      "authority": "Republic Act No. 11140",
+      "signed": "2018-11-09",
+      "url": "https://lawphil.net/statutes/repacts/ra2018/ra_11140_2018.html",
+      "verified": "2026-12-15",
+      "quote": "December 2 of every year is hereby declared a special nonworking holiday in the City of Pasay to be known as the \"Foundation Day of Pasay City\"."
+    },
+    {
+      "id": "muntinlupa-charter-day",
+      "name": "Muntinlupa City Charter Day",
+      "places": [
+        "muntinlupa"
+      ],
+      "scope": "City of Muntinlupa",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "03-01"
+      },
+      "authority": "Republic Act No. 9191",
+      "signed": "2003-02-21",
+      "url": "https://lawphil.net/statutes/repacts/ra2003/ra_9191_2003.html",
+      "from": "2003-02-21",
+      "verified": "2026-12-15",
+      "quote": "March 1 of every year is hereby declared a special nonworking holiday in the City of Muntinlupa to be known as \"Muntinlupa City of Charter Day\""
+    },
+    {
+      "id": "muntinlupa-araw-ng-kalayaan",
+      "name": "Araw ng Kalayaan ng Muntinlupa",
+      "places": [
+        "muntinlupa"
+      ],
+      "scope": "City of Muntinlupa",
+      "kind": "special-working",
+      "rule": {
+        "annual": "02-04"
+      },
+      "authority": "Republic Act No. 9378",
+      "signed": "2007-03-07",
+      "url": "https://lawphil.net/statutes/repacts/ra2007/ra_9378_2007.html",
+      "from": "2007-03-07",
+      "verified": "2026-12-15",
+      "quote": "February 4 of every year is hereby declared a special working holiday in the City of Muntinlupa to be known as \"Araw ng Kalayaan ng Muntinlupa\""
+    },
+    {
+      "id": "paranaque-foundation-day",
+      "name": "Foundation Day Anniversary of the City of Parañaque",
+      "places": [
+        "paranaque"
+      ],
+      "scope": "City of Parañaque",
+      "kind": "special-working",
+      "rule": {
+        "annual": "02-13"
+      },
+      "authority": "Republic Act No. 11460",
+      "signed": "2019-09-05",
+      "url": "https://lawphil.net/statutes/repacts/ra2019/ra_11460_2019.html",
+      "verified": "2026-12-15",
+      "quote": "Upon proclamation of the President, February 13 of every year shall be a special non working holiday in the City of Parañaque",
+      "note": "A working day unless the President proclaims it non-working for the year."
+    },
+    {
+      "id": "marikina-city-day",
+      "name": "Marikina City Day",
+      "places": [
+        "marikina"
+      ],
+      "scope": "City of Marikina",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "04-16"
+      },
+      "authority": "Republic Act No. 12103",
+      "signed": "2024-12-13",
+      "url": "https://lawphil.net/statutes/repacts/ra2024/ra_12103_2024.html",
+      "verified": "2026-12-15",
+      "quote": "April 16 of every year is hereby declared a special nonworking holiday in the City of Marikina in commemoration of its founding anniversary to be known as \"Marikina City Day\""
+    },
+    {
+      "id": "san-juan-araw-ng-san-juan",
+      "name": "Araw ng San Juan",
+      "places": [
+        "san-juan"
+      ],
+      "scope": "Municipality of San Juan",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "03-27"
+      },
+      "authority": "Republic Act No. 7669",
+      "signed": "1994-01-10",
+      "url": "https://lawphil.net/statutes/repacts/ra1994/ra_7669_1994.html",
+      "from": "1994-01-10",
+      "verified": "2026-12-15",
+      "quote": "March Twenty-seven of every year is hereby declared a special nonworking public holiday in the Municipality of San Juan, to be known as \"Araw ng San Juan,\""
+    },
+    {
+      "id": "san-juan-araw-ng-pinaglabanan",
+      "name": "Araw ng Pinaglabanan",
+      "places": [
+        "san-juan"
+      ],
+      "scope": "City of San Juan",
+      "kind": "special-working",
+      "rule": {
+        "annual": "08-30"
+      },
+      "authority": "Republic Act No. 12250",
+      "signed": "2025-08-29",
+      "url": "https://lawphil.net/statutes/repacts/ra2025/ra_12250_2025.html",
+      "verified": "2026-12-15",
+      "quote": "August 30 of every year is hereby declared a special working holiday in the City of San Juan, to be known as \"Araw ng Pinaglabanan\"",
+      "note": "A working day unless the President proclaims it non-working for the year."
+    },
+    {
+      "id": "san-juan-wattah-wattah-2025",
+      "name": "Wattah Wattah Festival",
+      "places": [
+        "san-juan"
+      ],
+      "scope": "City of San Juan",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2025-06-24"
+      },
+      "authority": "Proclamation No. 929, s. 2025",
+      "signed": "2025-06-13",
+      "url": "https://lawphil.net/executive/proc/proc2025/proc_929_2025.html",
+      "from": "2025-06-13",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Tuesday, 24 June 2025, a special (non-working) day in the City of San Juan."
+    },
+    {
+      "id": "san-juan-wattah-wattah-2026",
+      "name": "Wattah Wattah Festival",
+      "places": [
+        "san-juan"
+      ],
+      "scope": "City of San Juan",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-06-24"
+      },
+      "authority": "Proclamation No. 1282, s. 2026",
+      "signed": "2026-06-03",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1282_2026.html",
+      "from": "2026-06-03",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Wednesday, 24 June 2026, a special (non-working) day in the City of San Juan."
+    },
+    {
+      "id": "valenzuela-araw-ng-lungsod",
+      "name": "Araw ng Lungsod ng Valenzuela",
+      "places": [
+        "valenzuela"
+      ],
+      "scope": "the entire City of Valenzuela",
+      "kind": "special-working",
+      "rule": {
+        "annual": "02-14"
+      },
+      "authority": "Republic Act No. 9428",
+      "signed": "2007-04-10",
+      "url": "https://lawphil.net/statutes/repacts/ra2007/ra_9428_2007.html",
+      "from": "2007-04-10",
+      "verified": "2026-12-15",
+      "quote": "February 14 of every year is hereby declared a special working holiday in the entire City of Valenzuela"
+    },
+    {
+      "id": "valenzuela-foundation-anniversary",
+      "name": "Foundation Anniversary of the City of Valenzuela",
+      "places": [
+        "valenzuela"
+      ],
+      "scope": "City of Valenzuela",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "11-12"
+      },
+      "authority": "Republic Act No. 12200",
+      "signed": "2025-05-08",
+      "url": "https://lawphil.net/statutes/repacts/ra2025/ra_12200_2025.html",
+      "verified": "2026-12-15",
+      "quote": "November 12 of very year is hereby declared a special non-working holiday in the City of Valenzuela, in commemoration of its foundation anniversary."
+    },
+    {
+      "id": "navotas-foundation-anniversary",
+      "name": "Foundation Anniversary of the City of Navotas",
+      "places": [
+        "navotas"
+      ],
+      "scope": "City of Navotas",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "01-16"
+      },
+      "authority": "Republic Act No. 12271",
+      "signed": "2025-09-07",
+      "url": "https://lawphil.net/statutes/repacts/ra2025/ra_12271_2025.html",
+      "verified": "2026-12-15",
+      "quote": "January 16 of every year is hereby declared a special non-working holiday in the City of Navotas, in commemoration of its foundation anniversary."
+    },
+    {
+      "id": "manila-araw-ng-maynila",
+      "name": "Araw ng Maynila",
+      "places": [
+        "manila"
+      ],
+      "scope": "City of Manila",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "06-24"
+      },
+      "authority": "Proclamation No. 2420, s. 1985",
+      "signed": "1985-05-21",
+      "url": "https://lawphil.net/executive/proc/proc1985/proc_2420_1985.html",
+      "from": "1985-06-24",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare June 24, 1985 and every year thereafter, as a special non-working public holiday in the City of Manila."
+    },
+    {
+      "id": "manila-araw-ng-maynila-2025",
+      "name": "454th Founding Anniversary of the City of Manila",
+      "places": [
+        "manila"
+      ],
+      "scope": "City of Manila",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2025-06-24"
+      },
+      "authority": "Proclamation No. 925, s. 2025",
+      "signed": "2025-06-11",
+      "url": "https://lawphil.net/executive/proc/proc2025/proc_925_2025.html",
+      "from": "2025-06-11",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Tuesday, 24 June 2025, a special (non-working) day in the City of Manila.",
+      "supersedes": "manila-araw-ng-maynila"
+    },
+    {
+      "id": "manila-araw-ng-maynila-2026",
+      "name": "455th Founding Anniversary of the City of Manila",
+      "places": [
+        "manila"
+      ],
+      "scope": "City of Manila",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-06-24"
+      },
+      "authority": "Proclamation No. 1320, s. 2026",
+      "signed": "2026-06-16",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1320_2026.html",
+      "from": "2026-06-16",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Wednesday, 24 June 2026, a special (non-working) day in the City of Manila.",
+      "supersedes": "manila-araw-ng-maynila"
+    },
+    {
+      "id": "manila-black-nazarene-2025",
+      "name": "Feast of the Black Nazarene",
+      "places": [
+        "manila"
+      ],
+      "scope": "City of Manila",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2025-01-09"
+      },
+      "authority": "Proclamation No. 766, s. 2025",
+      "signed": "2025-01-03",
+      "url": "https://lawphil.net/executive/proc/proc2025/proc_766_2025.html",
+      "from": "2025-01-03",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Thursday, 09 January 2025, a special (non-working) day in the City of Manila."
+    },
+    {
+      "id": "manila-black-nazarene-2026",
+      "name": "Feast of the Black Nazarene",
+      "places": [
+        "manila"
+      ],
+      "scope": "City of Manila",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-01-09"
+      },
+      "authority": "Proclamation No. 1126, s. 2026",
+      "signed": "2026-01-06",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1126_2026.html",
+      "from": "2026-01-06",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Friday, 09 January 2026, a special (non-working) day in the City of Manila."
+    },
+    {
+      "id": "malabon-founding-2025",
+      "name": "426th Founding Anniversary of the City of Malabon",
+      "places": [
+        "malabon"
+      ],
+      "scope": "City of Malabon",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2025-05-21"
+      },
+      "authority": "Proclamation No. 904, s. 2025",
+      "signed": "2025-05-20",
+      "url": "https://lawphil.net/executive/proc/proc2025/proc_904_2025.html",
+      "from": "2025-05-20",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Wednesday, 21 May 2025, a special (non-working) day in the City of Malabon."
+    },
+    {
+      "id": "malabon-founding-2026",
+      "name": "427th Founding Anniversary of the City of Malabon",
+      "places": [
+        "malabon"
+      ],
+      "scope": "City of Malabon",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-05-21"
+      },
+      "authority": "Proclamation No. 1234, s. 2026",
+      "signed": "2026-04-21",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1234_2026.html",
+      "from": "2026-04-21",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Thursday, 21 May 2026, a special (non-working) day in the City of Malabon."
+    },
+    {
+      "id": "las-pinas-founding-2025",
+      "name": "118th Founding Anniversary and 28th Cityhood Anniversary of the City of Las Piñas",
+      "places": [
+        "las-pinas"
+      ],
+      "scope": "City of Las Piñas",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2025-03-27"
+      },
+      "authority": "Proclamation No. 815, s. 2025",
+      "signed": "2025-02-25",
+      "url": "https://lawphil.net/executive/proc/proc2025/proc_815_2025.html",
+      "from": "2025-02-25",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Thursday, 27 March 2025, a special (non-working) day in the City of Las Piñas."
+    },
+    {
+      "id": "las-pinas-founding-2026",
+      "name": "119th Founding Anniversary and 29th Cityhood Anniversary of the City of Las Piñas",
+      "places": [
+        "las-pinas"
+      ],
+      "scope": "City of Las Piñas",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-03-27"
+      },
+      "authority": "Proclamation No. 1186, s. 2026",
+      "signed": "2026-03-09",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1186_2026.html",
+      "from": "2026-03-09",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Friday, 27 March 2026, a special (non-working) day in the City of Las Piñas."
+    },
+    {
+      "id": "paranaque-cityhood-2025",
+      "name": "27th Cityhood Anniversary of the City of Parañaque",
+      "places": [
+        "paranaque"
+      ],
+      "scope": "City of Parañaque",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2025-02-13"
+      },
+      "authority": "Proclamation No. 792, s. 2025",
+      "signed": "2025-01-24",
+      "url": "https://lawphil.net/executive/proc/proc2025/proc_792_2025.html",
+      "from": "2025-01-24",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Thursday, 13 February 2025, a special (non-working) day in the City of Parañaque.",
+      "supersedes": "paranaque-foundation-day"
+    },
+    {
+      "id": "paranaque-cityhood-2026",
+      "name": "28th Cityhood Anniversary of the City of Parañaque",
+      "places": [
+        "paranaque"
+      ],
+      "scope": "City Parañaque",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-02-13"
+      },
+      "authority": "Proclamation No. 1158, s. 2026",
+      "signed": "2026-02-03",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1158_2026.html",
+      "from": "2026-02-03",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Friday, 13 February 2026, a special (non-working) day in the City Parañaque.",
+      "supersedes": "paranaque-foundation-day"
+    },
+    {
+      "id": "ncr-asean-summit-2026-11-16",
+      "name": "49th ASEAN Summit and Related Summits",
+      "places": [
+        "caloocan",
+        "las-pinas",
+        "makati",
+        "malabon",
+        "mandaluyong",
+        "manila",
+        "marikina",
+        "muntinlupa",
+        "navotas",
+        "paranaque",
+        "pasay",
+        "pasig",
+        "quezon-city",
+        "san-juan",
+        "taguig",
+        "valenzuela",
+        "pateros"
+      ],
+      "scope": "National Capital Region",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-11-16"
+      },
+      "authority": "Proclamation No. 1447, s. 2026",
+      "signed": "2026-09-17",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1447_2026.html",
+      "from": "2026-09-17",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare 16 - 18 November 2026, as special (non-working) days in the National Capital Region."
+    },
+    {
+      "id": "ncr-asean-summit-2026-11-17",
+      "name": "49th ASEAN Summit and Related Summits",
+      "places": [
+        "caloocan",
+        "las-pinas",
+        "makati",
+        "malabon",
+        "mandaluyong",
+        "manila",
+        "marikina",
+        "muntinlupa",
+        "navotas",
+        "paranaque",
+        "pasay",
+        "pasig",
+        "quezon-city",
+        "san-juan",
+        "taguig",
+        "valenzuela",
+        "pateros"
+      ],
+      "scope": "National Capital Region",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-11-17"
+      },
+      "authority": "Proclamation No. 1447, s. 2026",
+      "signed": "2026-09-17",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1447_2026.html",
+      "from": "2026-09-17",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare 16 - 18 November 2026, as special (non-working) days in the National Capital Region."
+    },
+    {
+      "id": "ncr-asean-summit-2026-11-18",
+      "name": "49th ASEAN Summit and Related Summits",
+      "places": [
+        "caloocan",
+        "las-pinas",
+        "makati",
+        "malabon",
+        "mandaluyong",
+        "manila",
+        "marikina",
+        "muntinlupa",
+        "navotas",
+        "paranaque",
+        "pasay",
+        "pasig",
+        "quezon-city",
+        "san-juan",
+        "taguig",
+        "valenzuela",
+        "pateros"
+      ],
+      "scope": "National Capital Region",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-11-18"
+      },
+      "authority": "Proclamation No. 1447, s. 2026",
+      "signed": "2026-09-17",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1447_2026.html",
+      "from": "2026-09-17",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare 16 - 18 November 2026, as special (non-working) days in the National Capital Region."
+    },
+    {
+      "id": "ncr-metro-manila-day",
+      "name": "Metropolitan Manila Day (Foundation Day Anniversary of Metropolitan Manila)",
+      "places": [
+        "caloocan",
+        "las-pinas",
+        "makati",
+        "malabon",
+        "mandaluyong",
+        "manila",
+        "marikina",
+        "muntinlupa",
+        "navotas",
+        "paranaque",
+        "pasay",
+        "pasig",
+        "quezon-city",
+        "san-juan",
+        "taguig",
+        "valenzuela",
+        "pateros"
+      ],
+      "scope": "Metropolitan Manila",
+      "kind": "special-working",
+      "rule": {
+        "annual": "11-07"
+      },
+      "authority": "Proclamation No. 397, s. 2000",
+      "signed": "2000-10-16",
+      "url": "https://lawphil.net/executive/proc/proc2000/proc_397_2000.html",
+      "from": "2000-11-07",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare November 7, 2000 and every year thereafter as a special working holiday in Metropolitan Manila."
+    },
+    {
+      "id": "cebu-city-charter-day",
+      "name": "Cebu City Charter Day",
+      "places": [
+        "cebu-city"
+      ],
+      "scope": "City of Cebu",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "02-24"
+      },
+      "authority": "Republic Act No. 7287",
+      "signed": "1992-03-24",
+      "url": "https://lawphil.net/statutes/repacts/ra1992/ra_7287_1992.html",
+      "from": "1992-03-24",
+      "verified": "2026-12-15",
+      "quote": "February 24 of every year is hereby declared a special nonworking holiday in the City of Cebu, to be known as Cebu City Charter Day"
+    },
+    {
+      "id": "cebu-osmena-day",
+      "name": "Birth anniversary of President Sergio Osmeña, Sr. (September 9)",
+      "places": [
+        "cebu-city",
+        "cebu-province"
+      ],
+      "scope": "City of Cebu and the Province of Cebu with its component cities",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "09-09"
+      },
+      "authority": "Republic Act No. 6953",
+      "signed": "1990-05-22",
+      "url": "https://lawphil.net/statutes/repacts/ra1990/ra_6953_1990.html",
+      "verified": "2026-12-15",
+      "quote": "September Nine of every year is hereby declared a special non-working public holiday in the City of Cebu and the Province of Cebu with its component cities"
+    },
+    {
+      "id": "cebu-province-foundation-day",
+      "name": "Foundation day of the Province of Cebu (August 6)",
+      "places": [
+        "cebu-city",
+        "mandaue",
+        "lapu-lapu",
+        "cebu-province"
+      ],
+      "scope": "Province of Cebu including its highly urbanized cities of Cebu and Mandaue and its component cities of Lapulapu, Danao and Toledo",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "08-06"
+      },
+      "authority": "Republic Act No. 7698 (as amended by RA 8952)",
+      "signed": "2000-08-31",
+      "url": "https://lawphil.net/statutes/repacts/ra2000/ra_8952_2000.html",
+      "from": "2000-08-31",
+      "verified": "2026-12-15",
+      "quote": "August six of every year is hereby declared a special nonworking public holiday for the Province of Cebu including its highly urbanized cities of Cebu and Mandaue …"
+    },
+    {
+      "id": "cebu-liberation-day",
+      "name": "Liberation of Cebu from the Japanese occupation (March 26)",
+      "places": [
+        "cebu-province"
+      ],
+      "scope": "the entire Province of Cebu",
+      "kind": "special-working",
+      "rule": {
+        "annual": "03-26"
+      },
+      "authority": "Republic Act No. 10359",
+      "signed": "2013-01-09",
+      "url": "https://lawphil.net/statutes/repacts/ra2013/ra_10359_2013.html",
+      "verified": "2026-12-15",
+      "quote": "March 26 of every year is hereby declared as a special working public holiday not only in the City of Talisay, … but also in the entire Province of Cebu"
+    },
+    {
+      "id": "cebu-press-freedom-day",
+      "name": "Cebu Press Freedom Day",
+      "places": [
+        "cebu-city",
+        "mandaue",
+        "lapu-lapu",
+        "cebu-province"
+      ],
+      "scope": "City of Cebu and the entire Province of Cebu, including its highly urbanized and component cities",
+      "kind": "special-working",
+      "rule": {
+        "annual": "09-21"
+      },
+      "authority": "Republic Act No. 11122",
+      "signed": "2018-10-30",
+      "url": "https://lawphil.net/statutes/repacts/ra2018/ra_11122_2018.html",
+      "verified": "2026-12-15",
+      "quote": "September 21 of every year is hereby declared a special working holiday in the City of Cebu and the entire Province of Cebu, including its highly urbanized and component cities"
+    },
+    {
+      "id": "lapu-lapu-day",
+      "name": "Lapu-Lapu Day or Adlaw ni Lapu-Lapu",
+      "places": [
+        "lapu-lapu"
+      ],
+      "scope": "City of Lapu-Lapu, Province of Cebu",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "04-27"
+      },
+      "authority": "Republic Act No. 11040",
+      "signed": "2018-06-29",
+      "url": "https://lawphil.net/statutes/repacts/ra2018/ra_11040_2018.html",
+      "verified": "2026-12-15",
+      "quote": "The twenty-seventh day of April of every year is hereby declared as a special working public holiday throughout the country and a special nonworking holiday in the City of Lapu-Lapu"
+    },
+    {
+      "id": "asean-2026-0506-cebu-mandaue-lapulapu",
+      "name": "48th ASEAN Summit and Related Meetings",
+      "places": [
+        "cebu-city",
+        "mandaue",
+        "lapu-lapu"
+      ],
+      "scope": "City of Cebu, City of Mandaue, City of Lapu-Lapu and the Municipality of Cordova, Province of Cebu",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-05-06"
+      },
+      "authority": "Proclamation No. 1239, s. 2026",
+      "signed": "2026-05-05",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1239_2026.html",
+      "from": "2026-05-06",
+      "to": "2026-05-06",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare 06-08 May 2026, as special (non-working) days in the City of Cebu, City of Mandaue, City of Lapu-Lapu and the Municipality of Cordova, Province of Cebu"
+    },
+    {
+      "id": "asean-2026-0507-cebu-mandaue-lapulapu",
+      "name": "48th ASEAN Summit and Related Meetings",
+      "places": [
+        "cebu-city",
+        "mandaue",
+        "lapu-lapu"
+      ],
+      "scope": "City of Cebu, City of Mandaue, City of Lapu-Lapu and the Municipality of Cordova, Province of Cebu",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-05-07"
+      },
+      "authority": "Proclamation No. 1239, s. 2026",
+      "signed": "2026-05-05",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1239_2026.html",
+      "from": "2026-05-07",
+      "to": "2026-05-07",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare 06-08 May 2026, as special (non-working) days in the City of Cebu, City of Mandaue, City of Lapu-Lapu and the Municipality of Cordova, Province of Cebu"
+    },
+    {
+      "id": "asean-2026-0508-cebu-mandaue-lapulapu",
+      "name": "48th ASEAN Summit and Related Meetings",
+      "places": [
+        "cebu-city",
+        "mandaue",
+        "lapu-lapu"
+      ],
+      "scope": "City of Cebu, City of Mandaue, City of Lapu-Lapu and the Municipality of Cordova, Province of Cebu",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-05-08"
+      },
+      "authority": "Proclamation No. 1239, s. 2026",
+      "signed": "2026-05-05",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1239_2026.html",
+      "from": "2026-05-08",
+      "to": "2026-05-08",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare 06-08 May 2026, as special (non-working) days in the City of Cebu, City of Mandaue, City of Lapu-Lapu and the Municipality of Cordova, Province of Cebu"
+    },
+    {
+      "id": "lapu-lapu-charter-2026",
+      "name": "65th Charter Anniversary of the City of Lapu-Lapu",
+      "places": [
+        "lapu-lapu"
+      ],
+      "scope": "City of Lapu-Lapu",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-06-17"
+      },
+      "authority": "Proclamation No. 1276, s. 2026",
+      "signed": "2026-05-28",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1276_2026.html",
+      "from": "2026-06-17",
+      "to": "2026-06-17",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Wednesday, 17 June 2026, a special (non-working) day in the City of Lapu-Lapu."
+    },
+    {
+      "id": "davao-araw-ng-dabaw-ra11379",
+      "name": "Araw ng Dabaw",
+      "places": [
+        "davao-city"
+      ],
+      "scope": "City of Davao, Province of Davao del Sur",
+      "kind": "special-working",
+      "rule": {
+        "annual": "03-01"
+      },
+      "authority": "Republic Act No. 11379",
+      "signed": "2019-08-22",
+      "url": "https://lawphil.net/statutes/repacts/ra2019/ra_11379_2019.html",
+      "verified": "2026-12-15",
+      "quote": "March 1 of every year is hereby declared a special working holiday in the City of Davao, Province of Davao del Sur, to be known as \"Araw ng Dabaw\"",
+      "note": "A working day unless the President proclaims it non-working for the year."
+    },
+    {
+      "id": "davao-araw-ng-pasasalamat-2026",
+      "name": "Araw ng Pasasalamat in relation to the 89th Araw ng Davao",
+      "places": [
+        "davao-city"
+      ],
+      "scope": "City of Davao",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-03-16"
+      },
+      "authority": "Proclamation No. 1174, s. 2026",
+      "signed": "2026-02-20",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1174_2026.html",
+      "from": "2026-03-16",
+      "to": "2026-03-16",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Monday, 16 March 2026, aspeical (non-working) day in the City of Davao.",
+      "note": "Araw ng Dabaw falls on 1 March by law (RA 11379); 2026's day off was proclaimed for 16 March."
+    },
+    {
+      "id": "davao-indigenous-peoples-day-2026",
+      "name": "Indigenous Peoples Day in relation to the Kadayawan sa Davao Festival",
+      "places": [
+        "davao-city"
+      ],
+      "scope": "City of Davao",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-08-14"
+      },
+      "authority": "Proclamation No. 1372, s. 2026",
+      "signed": "2026-07-30",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1372_2026.html",
+      "from": "2026-08-14",
+      "to": "2026-08-14",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Friday, 14 August 2026, a special (non-working) day in the City of Davao."
+    },
+    {
+      "id": "baguio-charter-day",
+      "name": "Baguio Charter Day",
+      "places": [
+        "baguio"
+      ],
+      "scope": "the said city [City of Baguio]",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "09-01"
+      },
+      "authority": "Republic Act No. 6710",
+      "signed": "1989-02-10",
+      "url": "https://lawphil.net/statutes/repacts/ra1989/ra_6710_1989.html",
+      "from": "1989-02-10",
+      "verified": "2026-12-15",
+      "quote": "September 1 of each year is hereby declared as Baguio Charter Day and a special non-working holiday in the said city."
+    },
+    {
+      "id": "baguio-ibaloi-day-2026",
+      "name": "Ibaloi Day",
+      "places": [
+        "baguio"
+      ],
+      "scope": "City of Baguio",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-02-23"
+      },
+      "authority": "Proclamation No. 1125, s. 2026",
+      "signed": "2026-01-05",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1125_2026.html",
+      "from": "2026-02-23",
+      "to": "2026-02-23",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Monday, 23 February 2026, a special (non-working) day in the City of Baguio."
+    },
+    {
+      "id": "benguet-day",
+      "name": "Benguet Day",
+      "places": [
+        "benguet"
+      ],
+      "scope": "Province of Benguet",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "11-23"
+      },
+      "authority": "Republic Act No. 12099",
+      "signed": "2024-12-13",
+      "url": "https://lawphil.net/statutes/repacts/ra2024/ra_12099_2024.html",
+      "verified": "2026-12-15",
+      "quote": "November 23 of every year is hereby declared a special nonworking holiday in the Province of Benguet to be known as \"Benguet Day\""
+    },
+    {
+      "id": "iloilo-graciano-lopez-jaena",
+      "name": "Birth anniversary of Graciano Lopez Jaena",
+      "places": [
+        "iloilo-city",
+        "iloilo-province"
+      ],
+      "scope": "City and Province of Iloilo",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "12-18"
+      },
+      "authority": "Republic Act No. 6155",
+      "signed": "1970-11-09",
+      "url": "https://lawphil.net/statutes/repacts/ra1970/ra_6155_1970.html",
+      "from": "1970-11-09",
+      "verified": "2026-12-15",
+      "quote": "the eighteenth day of December of each year is hereby declared official public holiday in the City and Province of Iloilo.",
+      "note": "\"Official public holiday\" in 1970's words, before today's categories; counted as a day off."
+    },
+    {
+      "id": "iloilo-city-charter-2026",
+      "name": "89th Charter Anniversary of the City of Iloilo",
+      "places": [
+        "iloilo-city"
+      ],
+      "scope": "City of Iloilo",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-08-25"
+      },
+      "authority": "Proclamation No. 1388, s. 2026",
+      "signed": "2026-08-11",
+      "url": "https://lawphil.net/executive/proc/proc2026/pdf/proc_1388_2026.pdf",
+      "from": "2026-08-25",
+      "to": "2026-08-25",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Tuesday, 25 August 2026, a special (non-working) day in the City of Iloilo."
+    },
+    {
+      "id": "iloilo-evelio-javier-day",
+      "name": "Governor Evelio B. Javier Day",
+      "places": [
+        "iloilo-province"
+      ],
+      "scope": "Provinces of Antique, Capiz, Aklan and Iloilo",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "02-11"
+      },
+      "authority": "Republic Act No. 7601",
+      "signed": "1992-06-03",
+      "url": "https://lawphil.net/statutes/repacts/ra1992/ra_7601_1992.html",
+      "from": "1992-06-03",
+      "verified": "2026-12-15",
+      "quote": "February Eleven of each year is hereby declared Governor Evelio B. Javier Day, a special nonworking public holiday in the Provinces of Antique, Capiz, Aklan and Iloilo."
+    },
+    {
+      "id": "iloilo-tomas-confesor-day",
+      "name": "Tomas Confesor commemoration (March 2)",
+      "places": [
+        "iloilo-province"
+      ],
+      "scope": "whole province of Iloilo",
+      "kind": "special-working",
+      "rule": {
+        "annual": "03-02"
+      },
+      "authority": "Republic Act No. 7283",
+      "signed": "1992-03-24",
+      "url": "https://lawphil.net/statutes/repacts/ra1992/ra_7283_1992.html",
+      "from": "1992-03-24",
+      "verified": "2026-12-15",
+      "quote": "March Two of every year is hereby declared as a special working holiday in the whole province of Iloilo."
+    },
+    {
+      "id": "bacolod-charter-day",
+      "name": "Bacolod City Charter Day",
+      "places": [
+        "bacolod"
+      ],
+      "scope": "City of Bacolod, Province of Negros Occidental",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "06-18"
+      },
+      "authority": "Republic Act No. 11146",
+      "signed": "2018-11-09",
+      "url": "https://lawphil.net/statutes/repacts/ra2018/ra_11146_2018.html",
+      "verified": "2026-12-15",
+      "quote": "June 18 of every year is hereby declared a special nonworking holiday in the City of Bacolod, Province of Negros Occidental, to be known as the \"Bacolod City Charter Day\""
+    },
+    {
+      "id": "negros-occidental-cinco-de-noviembre",
+      "name": "November 5 (Negros Occidental)",
+      "places": [
+        "negros-occidental"
+      ],
+      "scope": "Province of Negros Occidental",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "11-05"
+      },
+      "authority": "Republic Act No. 6709",
+      "signed": "1989-02-10",
+      "url": "https://lawphil.net/statutes/repacts/ra1989/ra_6709_1989.html",
+      "from": "1989-02-10",
+      "verified": "2026-12-15",
+      "quote": "November five of every year is hereby declared a special non-working holiday in the Province of Negros Occidental."
+    },
+    {
+      "id": "cdo-charter-day",
+      "name": "Cagayan de Oro City Charter Day",
+      "places": [
+        "cagayan-de-oro"
+      ],
+      "scope": "Cagayan de Oro City",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "06-15"
+      },
+      "authority": "Republic Act No. 7670",
+      "signed": "1994-01-10",
+      "url": "https://lawphil.net/statutes/repacts/ra1994/ra_7670_1994.html",
+      "from": "1994-01-10",
+      "verified": "2026-12-15",
+      "quote": "June Fifteen of every year is hereby declared a special nonworking public holiday in Cagayan de Oro City to be known as Cagayan de Oro City Charter Day."
+    },
+    {
+      "id": "cdo-city-day",
+      "name": "Cagayan de Oro City Day (feast of St. Augustine)",
+      "places": [
+        "cagayan-de-oro"
+      ],
+      "scope": "City of Cagayan de Oro, Province of Misamis Oriental",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "08-28"
+      },
+      "authority": "Republic Act No. 9644",
+      "signed": "2009-06-11",
+      "url": "https://lawphil.net/statutes/repacts/ra2009/ra_9644_2009.html",
+      "from": "2009-06-11",
+      "verified": "2026-12-15",
+      "quote": "August 28 of every year is hereby declared a special nonworking public holiday in the City of Cagayan de Oro, Province of Misamis Oriental"
+    },
+    {
+      "id": "angeles-foundation-day",
+      "name": "Angeles City foundation day",
+      "places": [
+        "angeles"
+      ],
+      "scope": "Angeles City",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "12-08"
+      },
+      "authority": "Republic Act No. 8315",
+      "signed": "1997-06-30",
+      "url": "https://lawphil.net/statutes/repacts/ra1997/ra_8315_1997.html",
+      "from": "1997-06-30",
+      "verified": "2026-12-15",
+      "quote": "December eight of every year is hereby declared a special nonworking holiday in Angeles City in commemoration of its foundation day."
+    },
+    {
+      "id": "angeles-pinatubo-2026",
+      "name": "Anniversary of the Mt. Pinatubo eruption (Angeles City)",
+      "places": [
+        "angeles"
+      ],
+      "scope": "City of Angeles",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-06-15"
+      },
+      "authority": "Proclamation No. 1293, s. 2026",
+      "signed": "2026-06-10",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1293_2026.html",
+      "from": "2026-06-15",
+      "to": "2026-06-15",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Monday, 15 June 2026, a special (non-working) day in the City of Angeles."
+    },
+    {
+      "id": "angeles-tigtigan-2026",
+      "name": "Tigtigan Terakan Keng Dalan Festival",
+      "places": [
+        "angeles"
+      ],
+      "scope": "City of Angeles",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-10-23"
+      },
+      "authority": "Proclamation No. 1472, s. 2026",
+      "signed": "2026-10-05",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1472_2026.html",
+      "from": "2026-10-23",
+      "to": "2026-10-23",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Friday, 23 October 2026, a special (non-working) day in the City of Angeles."
+    },
+    {
+      "id": "pampanga-may-7",
+      "name": "May 7 (Province of Pampanga)",
+      "places": [
+        "pampanga",
+        "mabalacat"
+      ],
+      "scope": "Province of Pampanga",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "05-07"
+      },
+      "authority": "Republic Act No. 7552",
+      "signed": "1992-05-22",
+      "url": "https://lawphil.net/statutes/repacts/ra1992/ra_7552_1992.html",
+      "from": "1992-05-22",
+      "verified": "2026-12-15",
+      "quote": "May Seven of every year is hereby declared as a special nonworking holiday in the Province of Pampanga."
+    },
+    {
+      "id": "pampanga-pinatubo-2026",
+      "name": "35th anniversary of the Mt. Pinatubo eruption (Province of Pampanga)",
+      "places": [
+        "pampanga",
+        "mabalacat"
+      ],
+      "scope": "Province of Pampanga",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-06-15"
+      },
+      "authority": "Proclamation No. 1280, s. 2026",
+      "signed": "2026-06-01",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1280_2026.html",
+      "from": "2026-06-15",
+      "to": "2026-06-15",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Monday. 15 June 2026, a special (non-working) day in the Province of Pampanga."
+    },
+    {
+      "id": "mabalacat-founding-2026",
+      "name": "314th Founding Anniversary of the City of Mabalacat",
+      "places": [
+        "mabalacat"
+      ],
+      "scope": "City of Mabalacat, Province of Pampanga",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-02-02"
+      },
+      "authority": "Proclamation No. 1139, s. 2026",
+      "signed": "2026-01-15",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1139_2026.html",
+      "from": "2026-02-02",
+      "to": "2026-02-02",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Monday, 02 February 2026, a special (non-working) day in the City of Mabalacat, Province of Pampanga."
+    },
+    {
+      "id": "mabalacat-cityhood-2026",
+      "name": "14th Cityhood Anniversary of the City of Mabalacat",
+      "places": [
+        "mabalacat"
+      ],
+      "scope": "City of Mabalacat, Province of Pampanga",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-07-21"
+      },
+      "authority": "Proclamation No. 1328, s. 2026",
+      "signed": "2026-06-25",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1328_2026.html",
+      "from": "2026-07-21",
+      "to": "2026-07-21",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Tuesday, 21 July 2026, a special (non-working) day in the City of Mabalacat, Province of Pampanga."
+    },
+    {
+      "id": "laguna-rizal-birth-anniversary",
+      "name": "Araw ng Kapanganakan ni Dr. Jose P. Rizal",
+      "places": [
+        "laguna"
+      ],
+      "scope": "whole Province of Laguna",
+      "kind": "special-non-working",
+      "rule": {
+        "annual": "06-19"
+      },
+      "authority": "Republic Act No. 11144",
+      "signed": "2018-11-09",
+      "url": "https://lawphil.net/statutes/repacts/ra2018/ra_11144_2018.html",
+      "verified": "2026-12-15",
+      "quote": "June 19 of every year is hereby declared a special nonworking holiday in the whole Province of Laguna in honor of the birth anniversary of our national hero"
+    },
+    {
+      "id": "bulacan-first-republic",
+      "name": "Inauguration of the Philippine Republic (Bulacan)",
+      "places": [
+        "bulacan"
+      ],
+      "scope": "Province of Bulacan",
+      "kind": "special-working",
+      "rule": {
+        "annual": "01-23"
+      },
+      "authority": "Republic Act No. 11443",
+      "signed": "2019-08-28",
+      "url": "https://lawphil.net/statutes/repacts/ra2019/ra_11443_2019.html",
+      "verified": "2026-12-15",
+      "quote": "January 23 of every year is hereby declared a special working holiday in the Province of Bulacan in commemoration of the inauguration of the Philippine Republic.",
+      "note": "A working day unless the President proclaims it non-working for the year."
+    },
+    {
+      "id": "bulacan-first-republic-2026",
+      "name": "Anniversary of the inauguration of the First Philippine Republic",
+      "places": [
+        "bulacan"
+      ],
+      "scope": "Province of Bulacan",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-01-23"
+      },
+      "authority": "Proclamation No. 1122, s. 2025",
+      "signed": "2025-12-23",
+      "url": "https://lawphil.net/executive/proc/proc2025/proc_1122_2025.html",
+      "from": "2026-01-23",
+      "to": "2026-01-23",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Friday, 23 January 2026, a special (non-working) day in the Province of Bulacan.",
+      "supersedes": "bulacan-first-republic"
+    },
+    {
+      "id": "bulacan-founding-2026",
+      "name": "Founding Anniversary of the Province of Bulacan",
+      "places": [
+        "bulacan"
+      ],
+      "scope": "Province of Bulacan",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-08-15"
+      },
+      "authority": "Proclamation No. 1376, s. 2026",
+      "signed": "2026-07-30",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1376_2026.html",
+      "from": "2026-08-15",
+      "to": "2026-08-15",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Saturday, 15 August 2026, a special (non-working) day in the Province of Bulacan."
+    },
+    {
+      "id": "rizal-founding-2026",
+      "name": "125th Founding Anniversary of the Province of Rizal",
+      "places": [
+        "rizal"
+      ],
+      "scope": "Province of Rizal",
+      "kind": "special-non-working",
+      "rule": {
+        "date": "2026-06-11"
+      },
+      "authority": "Proclamation No. 1287, s. 2026",
+      "signed": "2026-06-03",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1287_2026.html",
+      "from": "2026-06-11",
+      "to": "2026-06-11",
+      "verified": "2026-12-15",
+      "quote": "do hereby declare Thursday, 11 June 2026, a special (non-working) day in the Province of Rizal."
+    }
+  ],
+  "rejected": [
+    {
+      "places": [
+        "Makati"
+      ],
+      "occasion": "Araw ng Makati (1 June)",
+      "reason": "Proclamation No. 1644, s. 1977 names 1 June of every year 'Araw ng Makati', a celebration only. The public holiday it declares is for 1 June 1977 alone. No statute or later proclamation makes it non-working.",
+      "url": "https://lawphil.net/executive/proc/proc1977/proc_1644_1977.html"
+    },
+    {
+      "places": [
+        "Marikina"
+      ],
+      "occasion": "Marikina Memorial Day (16 April), 1975",
+      "reason": "Proclamation No. 1417, s. 1975 names 16 April of every year 'Marikina Memorial Day', but its holiday covers 16 April 1975 only. The recurring holiday is now RA 12103.",
+      "url": "https://lawphil.net/executive/proc/proc1975/proc_1417_1975.html"
+    },
+    {
+      "places": [
+        "Navotas"
+      ],
+      "occasion": "Araw ng Navotas (16 January), 1986",
+      "reason": "Proclamation No. 2477, s. 1986 names the day only; its holiday is a special WORKING holiday for 16 January 1986 only. The recurring non-working day is now RA 12271.",
+      "url": "https://lawphil.net/executive/proc/proc1986/proc_2477_1986.html"
+    },
+    {
+      "places": [
+        "Caloocan"
+      ],
+      "occasion": "Caloocan Day (16 February), 1970",
+      "reason": "Proclamation No. 648, s. 1970 names the day only, with no holiday. Proclamation No. 651, s. 1970 amended it to make 16 February 1970 alone a special public holiday. Both are overtaken by RA 7550.",
+      "url": "https://lawphil.net/executive/proc/proc1970/proc_648_1970.html"
+    },
+    {
+      "places": [
+        "Parañaque"
+      ],
+      "occasion": "Jaime N. Ferrer Day (2 August)",
+      "reason": "Proclamation No. 298, s. 1988 declares the day every year but says it 'shall be a regular working and school day'. It is a commemoration, not a holiday.",
+      "url": "https://lawphil.net/executive/proc/proc1988/proc_298_1988.html"
+    },
+    {
+      "places": [
+        "Parañaque"
+      ],
+      "occasion": "Buen Suceso Day (8 September)",
+      "reason": "Proclamation No. 370, s. 2000 declares the day every year but says it 'shall be a regular working and school day'.",
+      "url": "https://lawphil.net/executive/proc/proc2000/proc_370_2000.html"
+    },
+    {
+      "places": [
+        "San Juan"
+      ],
+      "occasion": "San Juan Day (27 March), 1993 proclamation",
+      "reason": "Proclamation No. 146, s. 1993 declares 27 March every year only 'a special day' and does not say non-working, although the town had asked for that. It was superseded in 1994 by RA 7669, which makes the day a special nonworking public holiday (counted under san-juan-araw-ng-san-juan).",
+      "url": "https://lawphil.net/executive/proc/proc1993/proc_146_1993.html"
+    },
+    {
+      "places": [
+        "San Juan"
+      ],
+      "occasion": "Battle of Pinaglabanan (30 August), 1999 proclamation",
+      "reason": "Proclamation No. 164, s. 1999 declares 30 August every year only 'a special day' and does not say non-working. The executive still issued one-off non-working proclamations for 30 August (e.g. No. 649, s. 2024), so it did not treat No. 164 as making the day non-working. RA 12250 (2025) now makes it a special WORKING holiday unless proclaimed.",
+      "url": "https://lawphil.net/executive/proc/proc1999/proc_164_1999.html"
+    },
+    {
+      "places": [
+        "Davao del Sur / Davao Oriental / Davao del Norte (not Davao City)"
+      ],
+      "occasion": "July 1 'public holiday' (RA 6380, 1971)",
+      "reason": "Scope is 'the Provinces of Davao Oriental, Davao del Sur and Davao del Norte'. Davao City is not named. It says 'public holiday' with no non-working classification. Out of scope for the Davao City entries.",
+      "url": "https://lawphil.net/statutes/repacts/ra1971/ra_6380_1971.html"
+    },
+    {
+      "places": [
+        "Bacolod City"
+      ],
+      "occasion": "MassKara Festival (4th Sunday of October) and the 19 October inauguration anniversary",
+      "reason": "RA 11146 only provides that they are 'commemorated' or 'held'; no non-working declaration. RA 7724 (19 Oct non-working) is repealed. No proclamations found.",
+      "url": "https://lawphil.net/statutes/repacts/ra2018/ra_11146_2018.html"
+    },
+    {
+      "places": [
+        "Cebu City"
+      ],
+      "occasion": "Sinulog",
+      "reason": "Festival; no non-working declaration in LawPhil's 2024-2026 proclamation indexes, Proclamations 1455-1566, or any RA.",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc2026.html"
+    },
+    {
+      "places": [
+        "Iloilo City"
+      ],
+      "occasion": "Dinagyang",
+      "reason": "Festival; no non-working declaration found in the same sources.",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc2026.html"
+    },
+    {
+      "places": [
+        "Baguio City"
+      ],
+      "occasion": "Panagbenga",
+      "reason": "Festival; no non-working declaration found in the same sources.",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc2026.html"
+    },
+    {
+      "places": [
+        "Mandaue City"
+      ],
+      "occasion": "Charter Anniversary (30 August)",
+      "reason": "No statute. Proclaimed non-working for 2024 (Proclamation 620) and 2025 (Proclamation 989) only. No 2026 proclamation found (30 August 2026 was a Sunday). Not recurring by law.",
+      "url": "https://lawphil.net/executive/proc/proc2025/proc_989_2025.html"
+    },
+    {
+      "places": [
+        "Iloilo City"
+      ],
+      "occasion": "Iloilo City IT special economic zone proclamations (Proclamation 668 s. 2024, 1128 s. 2026)",
+      "reason": "Economic zone designations, not holidays (matched only on the place name).",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1128_2026.html"
+    },
+    {
+      "places": [
+        "Nationwide"
+      ],
+      "occasion": "Regular holidays and special (non-working) days for 2027",
+      "reason": "Proclamation No. 1427, s. 2026 (signed 8 September 2026) is national, not local. Out of scope here but relevant to the tool's national data.",
+      "url": "https://lawphil.net/executive/proc/proc2026/proc_1427_2026.html"
+    },
+    {
+      "places": [
+        "Muntinlupa"
+      ],
+      "occasion": "1 March as a special working day (RA 9118)",
+      "reason": "Replaced by RA 9191, which made it a special non-working day."
+    },
+    {
+      "places": [
+        "Marikina"
+      ],
+      "occasion": "16 April as a special working day (RA 10788)",
+      "reason": "Amended by RA 12103 (2024), which made it non-working."
+    },
+    {
+      "places": [
+        "Davao City"
+      ],
+      "occasion": "16 March (RA 7551, RA 7685)",
+      "reason": "Repealed by RA 11379, which moved Araw ng Dabaw to 1 March as a special working day."
+    },
+    {
+      "places": [
+        "Davao City"
+      ],
+      "occasion": "Kadayawan, third Friday of August (RA 8969)",
+      "reason": "A special working day: you work."
+    },
+    {
+      "places": [
+        "Benguet"
+      ],
+      "occasion": "18 June (RA 7672)",
+      "reason": "Repealed by RA 12099, which set 23 November."
+    },
+    {
+      "places": [
+        "Bacolod"
+      ],
+      "occasion": "19 October (RA 7724)",
+      "reason": "Repealed by RA 11146, which set 18 June."
+    },
+    {
+      "places": [
+        "Metro Manila"
+      ],
+      "occasion": "EDSA rehabilitation works, 25 Dec 2026 – 2 Jan 2027",
+      "reason": "Disruption radar: only a news report of the DPWH statement could be read; not an official source."
+    }
+  ]
+}

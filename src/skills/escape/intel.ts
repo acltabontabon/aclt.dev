@@ -1,0 +1,288 @@
+import type { Payday } from "../payday/schedule";
+import type { Category, Pool } from "./leave";
+import { planOf, type Plan, type Setup } from "./optimize";
+import { liquidity } from "./payday";
+import { breaksOf, LONG, type DayInfo, type Window } from "./plan";
+
+/**
+ * What else is true about a plan: facts worked out from the calendar and the
+ * plan's own dates, never from anything new the visitor has to type. Pure
+ * and deterministic. Each insight is a typed fact with a weight (how much it
+ * is worth saying first); the words and the jokes are Insights.tsx and
+ * flavor.ts, and they never add to these.
+ *
+ * Nothing here changes a plan. Where an insight suggests a different plan
+ * (a better-spread break, rescuing credits), the suggestion is checked as a
+ * whole plan (`planOf`) and only offered; choosing it is the visitor's.
+ */
+
+export interface LocalFact {
+  id: "local";
+  weight: number;
+  place: string;
+  /** Days away gained and credits saved against the same plan on national holidays only. */
+  days: number;
+  credits: number;
+  /** Local days off in the plan's range, and what each landed on. */
+  holidays: { day: number; name: string; onRest: boolean; shared: boolean }[];
+  /** Breaks in the plan with a local day off inside. */
+  touched: number;
+}
+
+export interface OneCreditFact {
+  id: "one-credit";
+  weight: number;
+  w: Window;
+  inPlan: boolean;
+}
+
+export interface RescueFact {
+  id: "rescue";
+  weight: number;
+  category: Category;
+  /** Credits this plan leaves unused before they expire. */
+  count: number;
+  /** Kept back by the visitor, and expiring too. */
+  kept: number;
+  /** The last day they can be used. */
+  last: number;
+  /** A break that would use some of them, checked as a whole plan. */
+  suggestion?: { w: Window; plan: Plan };
+}
+
+export interface SentenceFact {
+  id: "sentence";
+  weight: number;
+  /** The longest stretch without a break of LONG days or more, and where it is. */
+  days: number;
+  from: number;
+  to: number;
+  better?: { days: number; moved: Window; into: Window; plan: Plan; away: number; credits: number };
+}
+
+export interface CollisionFact {
+  id: "collision";
+  weight: number;
+  days: { day: number; names: string[]; why: "rest" | "together" }[];
+}
+
+export interface ReentryFact {
+  id: "reentry";
+  weight: number;
+  breaks: { w: Window; back: number; workdays: number }[];
+}
+
+export interface PaydayFact {
+  id: "payday";
+  weight: number;
+  breaks: { w: Window; payday: Payday; gap: number }[];
+}
+
+export interface CrowdFact {
+  id: "crowd";
+  weight: number;
+  breaks: Window[];
+}
+
+export type Insight = LocalFact | OneCreditFact | RescueFact | SentenceFact | CollisionFact | ReentryFact | PaydayFact | CrowdFact;
+
+/* ----------------------------------------------------------- local days */
+
+export function unclaimed(st: Setup, plan: Plan, baseline: Plan, place: string): LocalFact | null {
+  const holidays: LocalFact["holidays"] = [];
+  for (const d of st.days) {
+    if (d.day < st.from || d.day > st.to) continue;
+    const local = d.holidays.filter((h) => h.local && h.type !== "special-working");
+    if (local.length === 0) continue;
+    holidays.push({ day: d.day, name: local[0].name, onRest: d.kind === "rest", shared: d.holidays.some((h) => !h.local && h.type !== "special-working") });
+  }
+  if (holidays.length === 0) return null;
+  const days = plan.days - baseline.days;
+  const credits = baseline.credits - plan.credits;
+  const touched = plan.breaks.filter((b) => holidays.some((h) => h.day >= b.start && h.day <= b.end)).length;
+  // no gain is said quietly, never celebrated
+  return { id: "local", weight: days > 0 || credits > 0 ? 100 : 4, place, days, credits, holidays, touched };
+}
+
+/* ------------------------------------------------------- one good credit */
+
+/**
+ * The longest break one credit can buy (4 days or more), and whether the plan
+ * has it. Only breaks that aren't already a free long weekend: a credit that
+ * adds one day to a free five-day weekend buys one day, not six.
+ */
+export function oneCredit(st: Setup, plan: Plan, k: number): OneCreditFact | null {
+  const free = breaksOf(st.days, new Set(), st.from, st.to, true).filter((b) => b.full >= LONG);
+  const candidates = st.windows
+    .filter((w) => w.leave.length === 1 && w.full >= LONG + 1 && !free.some((b) => b.start <= w.end && b.end >= w.start))
+    .sort((a, b) => b.length - a.length || a.start - b.start);
+  for (const w of candidates.slice(0, 20)) {
+    if (!planOf(st, plan.strategy, k, w.leave)) continue;
+    const inPlan = plan.breaks.some((b) => b.start <= w.start && b.end >= w.end && b.leave.includes(w.leave[0]));
+    return { id: "one-credit", weight: 30 + w.length * 4 + (w.length >= 5 ? 20 : 0), w, inPlan };
+  }
+  return null;
+}
+
+/* ---------------------------------------------------------- expiring leave */
+
+/**
+ * Credits that expire inside the plan with this plan leaving them unused,
+ * and kept-back credits that expire too. `kept` is by kind, from the arsenal.
+ */
+export function rescue(st: Setup, plan: Plan, k: number, pools: readonly Pool[], kept: Partial<Record<Category, { count: number; last: number }>>, today: number): RescueFact[] {
+  const out: RescueFact[] = [];
+  const taken = new Set(plan.leave.map((l) => l.day));
+  const busy = plan.breaks;
+  for (const p of pools) {
+    if (p.last >= st.to || p.conditional) continue;
+    const left = p.count - (plan.used.get(p) ?? 0);
+    const keep = kept[p.category] && kept[p.category]!.last === p.last ? kept[p.category]!.count : 0;
+    if (left <= 0 && keep <= 0) continue;
+    let suggestion: RescueFact["suggestion"];
+    if (left > 0) {
+      const options = st.windows
+        .filter((w) => w.leave.length > 0 && w.leave.length <= left && w.end <= p.last && w.start >= Math.max(p.first, st.from) && w.full >= LONG && !w.leave.some((d) => taken.has(d)))
+        .filter((w) => !busy.some((b) => w.start <= b.end + 1 && w.end >= b.start - 1))
+        .sort((a, b) => b.length * a.leave.length - a.length * b.leave.length || b.length - a.length || a.start - b.start);
+      for (const w of options.slice(0, 12)) {
+        const next = planOf(st, plan.strategy, k, [...taken, ...w.leave]);
+        if (next && next.days > plan.days) {
+          suggestion = { w, plan: next };
+          break;
+        }
+      }
+    }
+    const soon = p.last - today <= 92;
+    out.push({ id: "rescue", weight: (soon ? 85 : 55) + Math.min(left + keep, 10), category: p.category, count: Math.max(0, left), kept: keep, last: p.last, suggestion });
+  }
+  // kept-back credits that expire, of a kind the plan has no pool for
+  for (const [category, k2] of Object.entries(kept) as [Category, { count: number; last: number }][]) {
+    if (k2.count <= 0 || k2.last >= st.to || out.some((r) => r.category === category && r.last === k2.last)) continue;
+    out.push({ id: "rescue", weight: 40, category, count: 0, kept: k2.count, last: k2.last });
+  }
+  return out;
+}
+
+/* ------------------------------------------------------ the longest stretch */
+
+/** The longest stretch of the plan with no break of LONG days or more in it, edges included. */
+export function longestStretch(st: Pick<Setup, "days" | "from" | "to">, leave: ReadonlySet<number>): { days: number; from: number; to: number } {
+  const long = breaksOf(st.days, leave, st.from, st.to, true).filter((b) => b.full >= LONG);
+  if (long.length === 0) return { days: st.to - st.from + 1, from: st.from, to: st.to };
+  let best = { days: Math.max(0, long[0].start - st.from), from: st.from, to: long[0].start - 1 };
+  for (let i = 1; i < long.length; i++) {
+    const days = long[i].start - long[i - 1].end - 1;
+    if (days > best.days) best = { days, from: long[i - 1].end + 1, to: long[i].start - 1 };
+  }
+  const tail = st.to - long[long.length - 1].end;
+  if (tail > best.days) best = { days: tail, from: long[long.length - 1].end + 1, to: st.to };
+  return best;
+}
+
+/**
+ * The longest sentence, and whether moving one break's leave into it would
+ * shorten it: every candidate is a whole plan checked from scratch, judged by
+ * its own longest stretch, then by days away, then by credits. Only a real
+ * improvement (two weeks or more) is reported, with what it costs.
+ */
+export function sentence(st: Setup, plan: Plan, k: number): SentenceFact | null {
+  const taken = new Set(plan.leave.map((l) => l.day));
+  const now = longestStretch(st, taken);
+  if (now.days < 45) return null;
+  const fact: SentenceFact = { id: "sentence", weight: 20 + Math.min(40, now.days / 3), ...now };
+  if (plan.strategy === "witness" || plan.strategy === "government" || plan.credits === 0) return fact;
+  const mid = (now.from + now.to) / 2;
+  const into = st.windows
+    .filter((w) => w.leave.length > 0 && w.leave.length <= 2 && w.full >= LONG && w.start > now.from + 7 && w.end < now.to - 7)
+    .sort((a, b) => Math.abs((a.start + a.end) / 2 - mid) - Math.abs((b.start + b.end) / 2 - mid) || b.length / b.leave.length - a.length / a.leave.length)
+    .slice(0, 12);
+  const movable = plan.breaks
+    .filter((b) => b.leave.length > 0)
+    .sort((a, b) => a.length / a.leave.length - b.length / b.leave.length || a.start - b.start)
+    .slice(0, 6);
+  let best: SentenceFact["better"];
+  for (const w of into) {
+    for (const b of movable) {
+      if (b.leave.length < w.leave.length) continue;
+      const out = new Set(b.leave);
+      const next = planOf(st, plan.strategy, k, [...[...taken].filter((d) => !out.has(d)), ...w.leave]);
+      if (!next) continue;
+      const days = longestStretch(st, new Set(next.leave.map((l) => l.day))).days;
+      const candidate = { days, moved: b, into: w, plan: next, away: next.days - plan.days, credits: next.credits - plan.credits };
+      if (!best || days < best.days || (days === best.days && (candidate.away > best.away || (candidate.away === best.away && candidate.credits < best.credits)))) best = candidate;
+    }
+  }
+  if (best && best.days <= now.days - 14) {
+    fact.better = best;
+    fact.weight += 25;
+  }
+  return fact;
+}
+
+/* ---------------------------------------------------------- the calendar */
+
+/** Holidays that fell on a rest day, or on the same date as another: days off this calendar never gets back. */
+export function collisions(st: Pick<Setup, "days" | "from" | "to">): CollisionFact | null {
+  const days: CollisionFact["days"] = [];
+  for (const d of st.days) {
+    if (d.day < st.from || d.day > st.to) continue;
+    const off = d.holidays.filter((h) => h.type !== "special-working" && h.status !== "pending" && (h.status !== "tentative" || d.tentative));
+    if (off.length === 0) continue;
+    const names = [...new Set(off.map((h) => h.name))];
+    if (d.kind === "rest") days.push({ day: d.day, names, why: "rest" });
+    else if (names.length > 1 && d.kind === "holiday") days.push({ day: d.day, names, why: "together" });
+  }
+  return days.length === 0 ? null : { id: "collision", weight: 10 + Math.min(20, days.length * 5), days };
+}
+
+/** Scheduled working days between coming back and the next day off (a rest day, a holiday, or more leave). */
+export function reentry(w: Pick<Window, "end">, days: readonly DayInfo[], leave: ReadonlySet<number>): { back: number; workdays: number } | undefined {
+  const first = days[0]?.day;
+  if (first === undefined) return undefined;
+  let i = w.end + 1 - first;
+  if (i < 0 || i >= days.length) return undefined;
+  const back = days[i].day;
+  let workdays = 0;
+  for (; i < days.length; i++) {
+    const d = days[i];
+    if (d.off || leave.has(d.day)) return { back, workdays };
+    workdays++;
+  }
+  return undefined;
+}
+
+export function softReentries(st: Setup, plan: Plan): ReentryFact | null {
+  const leave = new Set(plan.leave.map((l) => l.day));
+  const breaks = plan.breaks
+    .filter((b) => b.leave.length > 0)
+    .map((w) => ({ w, ...reentry(w, st.days, leave)! }))
+    .filter((b) => b.back !== undefined && b.workdays > 0 && b.workdays <= 2);
+  if (breaks.length === 0) return null;
+  return { id: "reentry", weight: 8 + breaks.filter((b) => b.workdays === 1).length * 4, breaks };
+}
+
+export function paydayAligned(plan: Plan, paydays: readonly Payday[]): PaydayFact | null {
+  const breaks = plan.breaks.flatMap((w) => {
+    const hit = liquidity(w.start, paydays);
+    return hit ? [{ w, ...hit }] : [];
+  });
+  return breaks.length === 0 ? null : { id: "payday", weight: 26 + breaks.length * 3, breaks };
+}
+
+/** Breaks that overlap a long weekend most Monday–Friday workers in the country get too. */
+export function crowded(plan: Plan, common: readonly Window[]): CrowdFact | null {
+  const breaks = plan.breaks.filter((b) => common.some((c) => c.full >= LONG + 1 && b.start <= c.end && b.end >= c.start));
+  return breaks.length === 0 ? null : { id: "crowd", weight: 6, breaks };
+}
+
+/**
+ * The order to say them in: the heaviest first. At most two are said up
+ * front, and only ones worth saying (weight 25 or more); the rest wait
+ * behind one disclosure. An insight that says nothing new is never padded in.
+ */
+export function rank<T extends { weight: number }>(insights: readonly (T | null | undefined)[]): { lead: T[]; more: T[] } {
+  const all = insights.filter((i): i is T => !!i).sort((a, b) => b.weight - a.weight);
+  const lead = all.filter((i) => i.weight >= 25).slice(0, 2);
+  return { lead, more: all.filter((i) => !lead.includes(i)) };
+}

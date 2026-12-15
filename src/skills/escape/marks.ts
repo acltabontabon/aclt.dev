@@ -1,5 +1,6 @@
 import { TYPE_LABEL } from "../holidays/data";
 import { dateOf, monthOf, MONTH_NAMES, weekday, yearOf } from "../lib/days";
+import { CATEGORY, type Category } from "./leave";
 import type { DayInfo } from "./plan";
 
 /**
@@ -8,11 +9,12 @@ import type { DayInfo } from "./plan";
  * blindness, the Paper theme and a black-and-white screenshot. All glyphs are
  * in Geist Mono (Latin-1 and the block elements), so nothing falls back.
  */
-export type Mark = "leave" | "holiday" | "tentative" | "company" | "rest" | "work" | "special" | "blocked";
+export type Mark = "leave" | "holiday" | "local" | "tentative" | "company" | "rest" | "work" | "special" | "blocked";
 
 export const GLYPH: Record<Mark, string> = {
   leave: "█",
   holiday: "▓",
+  local: "▚",
   tentative: "▒",
   company: "▓",
   rest: "░",
@@ -21,10 +23,10 @@ export const GLYPH: Record<Mark, string> = {
   blocked: "×",
 };
 
-export function markOf(info: DayInfo, leave: ReadonlySet<number>): Mark {
+export function markOf(info: DayInfo, leave: ReadonlySet<number> | ReadonlyMap<number, unknown>): Mark {
   if (leave.has(info.day)) return "leave";
   if (info.tentative) return "tentative";
-  if (info.kind === "holiday") return "holiday";
+  if (info.kind === "holiday") return info.holiday?.local ? "local" : "holiday";
   if (info.kind === "company-off") return "company";
   if (info.kind === "rest") return "rest";
   if (info.blocked) return "blocked";
@@ -39,13 +41,22 @@ export function longDate(day: number): string {
   return `${WEEKDAY_NAMES[weekday(day)]} ${dateOf(day)} ${MONTH_NAMES[monthOf(day) - 1]} ${yearOf(day)}`;
 }
 
+/** The glyph for a day: leave by its kind, the rest by what the day is. */
+export function glyphOf(mark: Mark, category?: Category): string {
+  return mark === "leave" && category ? CATEGORY[category].glyph : GLYPH[mark];
+}
+
 /** What kind of day it is, in words. `restWord` is "weekend" for a Monday-to-Friday week. */
-export function kindLabel(info: DayInfo, mark: Mark, restWord: string): string {
+export function kindLabel(info: DayInfo, mark: Mark, restWord: string, category?: Category): string {
   switch (mark) {
-    case "leave":
-      return info.holiday?.type === "special-working" ? `file leave (${info.holiday.name} is a working day)` : "file leave";
+    case "leave": {
+      const what = category ? `file ${CATEGORY[category].name.toLowerCase()}` : "file leave";
+      return info.holiday?.type === "special-working" ? `${what} (${info.holiday.name} is a working day)` : what;
+    }
     case "holiday":
       return `${info.holiday!.name}, ${TYPE_LABEL[info.holiday!.type]}`;
+    case "local":
+      return `${info.holiday!.name}, a local special non-working day in ${info.holiday!.local}`;
     case "tentative":
       return `${info.holiday!.name}, expected but not proclaimed yet`;
     case "company":
@@ -62,8 +73,8 @@ export function kindLabel(info: DayInfo, mark: Mark, restWord: string): string {
 }
 
 /** One aria label for a day: date and kind. */
-export function describeDay(info: DayInfo, mark: Mark, restWord: string): string {
-  return `${longDate(info.day)}, ${kindLabel(info, mark, restWord)}`;
+export function describeDay(info: DayInfo, mark: Mark, restWord: string, category?: Category): string {
+  return `${longDate(info.day)}, ${kindLabel(info, mark, restWord, category)}`;
 }
 
 /** Monday-first column of a weekday: Monday 0 … Sunday 6. */

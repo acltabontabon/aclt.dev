@@ -2,7 +2,8 @@ import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type 
 import { dateOf, dayOf, daysInMonth, MONTHS } from "../lib/days";
 import type { MonthRow } from "./calendar";
 import type { DayInfo, Window } from "./plan";
-import { describeDay, GLYPH, kindLabel, longDate, markOf, mondayIndex, shortName, type Mark } from "./marks";
+import { CATEGORY, type Category } from "./leave";
+import { describeDay, GLYPH, glyphOf, kindLabel, longDate, markOf, mondayIndex, shortName, type Mark } from "./marks";
 import { spanLabel } from "./words";
 import s from "./escape.module.css";
 
@@ -26,6 +27,11 @@ export function Year({
   byDay,
   rows,
   chosen,
+  leaveKinds,
+  maybe,
+  windowDays,
+  picking = false,
+  seasons,
   focused,
   explore,
   opportunity,
@@ -42,6 +48,16 @@ export function Year({
   byDay: ReadonlyMap<number, DayInfo>;
   rows: readonly MonthRow[];
   chosen: readonly Window[];
+  /** The plan's leave days, by kind. */
+  leaveKinds: ReadonlyMap<number, Category>;
+  /** What-if days, by kind: dotted, never part of the plan. */
+  maybe: ReadonlyMap<number, Category>;
+  /** Days a restricted kind (birthday leave) may be used on. */
+  windowDays?: ReadonlySet<number>;
+  /** Choosing a day marks it as a what-if instead of showing a break. */
+  picking?: boolean;
+  /** Each month's seasonal suitability for the chosen activity, as a block and a word: "2027-6". */
+  seasons?: ReadonlyMap<string, { block: string; level: string; word: string }>;
   focused?: Window;
   explore: (day: number) => Window | undefined;
   opportunity: ReadonlyMap<number, number>;
@@ -65,7 +81,7 @@ export function Year({
   const [active, setActive] = useState(false);
   const pointed = hover ?? (active ? cursor : null);
 
-  const leave = useMemo(() => new Set(holidaysOnly ? [] : chosen.flatMap((w) => w.leave)), [chosen, holidaysOnly]);
+  const leave = useMemo(() => (holidaysOnly ? new Map<number, Category>() : leaveKinds), [leaveKinds, holidaysOnly]);
   const inPlan = useMemo(() => {
     const map = new Map<number, Window>();
     if (!holidaysOnly) for (const w of chosen) for (let d = w.start; d <= w.end; d++) map.set(d, w);
@@ -73,9 +89,9 @@ export function Year({
   }, [chosen, holidaysOnly]);
 
   const preview = useMemo(() => {
-    if (pointed === null || holidaysOnly) return undefined;
+    if (pointed === null || holidaysOnly || picking) return undefined;
     return inPlan.get(pointed) ?? explore(pointed);
-  }, [pointed, inPlan, explore, holidaysOnly]);
+  }, [pointed, inPlan, explore, holidaysOnly, picking]);
 
   const bandOf = (day: number): Band | undefined => {
     if (holidaysOnly) return undefined;
@@ -117,8 +133,12 @@ export function Year({
     const info = byDay.get(pointed);
     if (!info) return longDate(pointed);
     const mark = markOf(info, leave);
-    const parts: ReactNode[] = [<b key="d">{longDate(pointed)}</b>, kindLabel(info, mark, restWord)];
+    const parts: ReactNode[] = [<b key="d">{longDate(pointed)}</b>, kindLabel(info, mark, restWord, leave.get(pointed))];
+    const what = maybe.get(pointed);
+    if (what) parts.push(`a what-if ${CATEGORY[what].short} day, not in the plan`);
+    if (windowDays?.has(pointed)) parts.push("birthday leave may be used today");
     if (pointed < today) parts.push("already behind you");
+    else if (picking) parts.push(info.off ? "already a day off: nothing to mark" : what ? "choose again to unmark it" : "choose it to mark a what-if");
     else if (!holidaysOnly) {
       const inside = inPlan.get(pointed);
       if (inside) parts.push(`part of ${spanLabel(inside.start, inside.end)}, ${inside.length} days`);
@@ -183,7 +203,9 @@ export function Year({
             const band = bandOf(day);
             const value = opportunity.get(day) ?? 0;
             const heavy = !holidaysOnly && mark === "work" && day >= today && value >= 3;
-            const glyph = heavy ? "•" : GLYPH[mark];
+            const kind = leave.get(day);
+            const what = maybe.get(day);
+            const glyph = what && mark !== "leave" ? CATEGORY[what].glyph : heavy ? "•" : glyphOf(mark, kind);
             const prev = band && day - 1 >= band.w.start && dateOf(day) !== 1;
             const next = band && day + 1 <= band.w.end && n < count - 1;
             cells.push(
@@ -193,6 +215,9 @@ export function Year({
                 role="gridcell"
                 className={s.day}
                 data-mark={mark}
+                data-kind={kind}
+                data-what={what}
+                data-window={windowDays?.has(day) || undefined}
                 data-heavy={heavy || undefined}
                 data-past={day < today || undefined}
                 data-out={day < from || day > to || undefined}
@@ -202,7 +227,7 @@ export function Year({
                 data-cursor={active && cursor === day ? "" : undefined}
                 data-today={day === today || undefined}
                 style={band ? ({ "--k": day - band.w.start } as CSSProperties) : undefined}
-                aria-label={describeDay(info, mark, restWord)}
+                aria-label={describeDay(info, mark, restWord, kind) + (what ? `, what-if ${CATEGORY[what].short} day` : "")}
                 aria-selected={band?.kind === "focus" || undefined}
                 onPointerEnter={(event) => event.pointerType === "mouse" && setHover(day)}
                 onClick={() => {
@@ -220,6 +245,12 @@ export function Year({
               <span className={s.rowLabel} role="rowheader">
                 {MONTHS[month - 1]}
                 {(month === 1 || (year === rows[0].year && month === rows[0].month)) && <span className={s.rowYear}> {String(year).slice(2)}</span>}
+                {seasons?.get(`${year}-${month}`) && (
+                  <span className={s.season} data-level={seasons.get(`${year}-${month}`)!.level} title={seasons.get(`${year}-${month}`)!.word}>
+                    <span aria-hidden="true">{seasons.get(`${year}-${month}`)!.block}</span>
+                    <span className="visually-hidden">, {seasons.get(`${year}-${month}`)!.word}</span>
+                  </span>
+                )}
               </span>
               {cells}
               {names && (
@@ -245,10 +276,15 @@ export function Year({
 }
 
 /** The key to the glyphs, only for the kinds actually on screen. */
-export function Legend({ marks, heavy, restWord }: { marks: ReadonlySet<Mark>; heavy: boolean; restWord: string }) {
-  const items: [Mark | "heavy", string, string][] = [
-    ["leave", GLYPH.leave, "file leave"],
+export function Legend({ marks, heavy, restWord, kinds = [], whatIfs = [], window = false }: { marks: ReadonlySet<Mark>; heavy: boolean; restWord: string; kinds?: readonly Category[]; whatIfs?: readonly Category[]; window?: boolean }) {
+  const leaveItems: [Mark | "heavy", string, string, Category?][] =
+    kinds.length > 1 || (kinds.length === 1 && kinds[0] !== "vacation")
+      ? kinds.map((k) => ["leave", CATEGORY[k].glyph, CATEGORY[k].name.toLowerCase(), k] as [Mark, string, string, Category])
+      : [["leave", GLYPH.leave, "file leave"]];
+  const items: [Mark | "heavy", string, string, Category?][] = [
+    ...leaveItems,
     ["holiday", GLYPH.holiday, "holiday"],
+    ["local", GLYPH.local, "local holiday"],
     ["tentative", GLYPH.tentative, "not proclaimed yet"],
     ["company", GLYPH.company, "company day off"],
     ["rest", GLYPH.rest, restWord],
@@ -261,14 +297,30 @@ export function Legend({ marks, heavy, restWord }: { marks: ReadonlySet<Mark>; h
     <span className={s.legend}>
       {items
         .filter(([mark]) => (mark === "heavy" ? heavy : marks.has(mark)))
-        .map(([mark, glyph, label]) => (
-          <span key={mark} data-mark={mark === "heavy" ? "work" : mark} data-heavy={mark === "heavy" || undefined}>
+        .map(([mark, glyph, label, kind]) => (
+          <span key={`${mark}${kind ?? ""}`} data-mark={mark === "heavy" ? "work" : mark} data-kind={kind} data-heavy={mark === "heavy" || undefined}>
             <span className={s.legendGlyph} aria-hidden="true">
               {glyph}
             </span>{" "}
             {label}
           </span>
         ))}
+      {whatIfs.map((k) => (
+        <span key={`what-${k}`} data-what={k}>
+          <span className={s.legendGlyph} aria-hidden="true">
+            {CATEGORY[k].glyph}
+          </span>{" "}
+          what-if {CATEGORY[k].short}
+        </span>
+      ))}
+      {window && (
+        <span data-window>
+          <span className={s.legendGlyph} aria-hidden="true">
+            _
+          </span>{" "}
+          birthday leave allowed
+        </span>
+      )}
     </span>
   );
 }

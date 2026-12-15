@@ -1,5 +1,5 @@
 import { HOLIDAYS, coveredYears, datedHolidays, holidaysIn, isDayOff, yearInfo } from "../holidays/data";
-import { classify, natural, windows, type Window } from "../escape/plan";
+import { classify, LONG, windows, type Window } from "../escape/plan";
 import { dateOf, monthOf, todayLocal, weekday, yearOf } from "../lib/days";
 import { isRecord } from "../lib/storage";
 import { DEFAULT_RULE, previous, upcoming, type Adjust, type Payday, type Rule, type Schedule } from "./schedule";
@@ -135,7 +135,8 @@ export function longWeekends(rule: Pick<Rule, "restDays" | "holidays">, from: nu
   const workdays = [0, 1, 2, 3, 4, 5, 6].filter((d) => !rule.restDays.includes(d));
   // a margin either side so a break crossing the edge is seen whole
   const days = classify({ workdays, holidays: HOLIDAYS }, from - 10, to + 10);
-  return natural(windows(days, from, to, { maxCost: 0, minLength: 3 })).filter((w) => w.holidays.length > 0 && w.end >= from && w.start <= to);
+  // free breaks that start inside the range (not ones already under way), as before
+  return windows(days, from, to, { maxCost: 0 }).filter((w) => w.leave.length === 0 && w.full >= LONG && w.begun === w.start && w.holidays.length > 0 && w.end >= from && w.start <= to);
 }
 
 /** What the holiday data can't vouch for yet, for the paydays in view. */

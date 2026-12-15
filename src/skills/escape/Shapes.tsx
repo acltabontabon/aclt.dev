@@ -1,6 +1,6 @@
 import { useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { monthAxis, weekShape, type Weeks } from "./calendar";
-import type { Choice, Strategy } from "./plan";
+import { headline, type Plan, type StrategyId } from "./optimize";
 import s from "./escape.module.css";
 
 /**
@@ -11,13 +11,31 @@ import s from "./escape.module.css";
  */
 
 export interface ShapeOption {
-  id: Strategy;
+  id: StrategyId;
+  name: string;
   label: string;
   objective: string;
-  choice: Choice;
+  plan: Plan;
 }
 
-export function Shapes({ options, value, onChange, weeks }: { options: readonly ShapeOption[]; value: Strategy; onChange: (value: Strategy) => void; weeks: Weeks }) {
+/** What each strategy is best at, said in its own unit. */
+function result(option: ShapeOption): { main: string; aside?: string } {
+  const { plan } = option;
+  const spent = plan.credits === 0 ? "free" : `${plan.credits} leave`;
+  if (plan.breaks.length === 0) return { main: "nothing fits" };
+  switch (option.id) {
+    case "return":
+      return { main: plan.ratio ? `${(plan.ratio.num / plan.ratio.den).toFixed(1)} days a credit` : "nothing fits", aside: `${plan.days} days · ${spent}` };
+    case "intermittent":
+      return { main: `${headline(plan)} months · ${plan.days} days`, aside: spent };
+    case "fourday":
+      return { main: `${plan.weeks.total} short weeks`, aside: `${headline(plan)} made · ${spent}` };
+    default:
+      return { main: `${plan.days} days · ${spent}`, aside: plan.breaks.length > 1 ? `${plan.breaks.length} breaks` : undefined };
+  }
+}
+
+export function Shapes({ options, value, onChange, weeks }: { options: readonly ShapeOption[]; value: StrategyId; onChange: (value: StrategyId) => void; weeks: Weeks }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKeyDown = (event: KeyboardEvent, index: number) => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
@@ -32,12 +50,8 @@ export function Shapes({ options, value, onChange, weeks }: { options: readonly 
     <div className={s.shapes}>
       <div role="radiogroup" aria-label="How to spend them">
         {options.map((option, index) => {
-          const { choice } = option;
           const on = option.id === value;
-          const result =
-            choice.chosen.length === 0
-              ? "nothing fits"
-              : `${choice.totalDays} days · ${choice.leaveUsed === 0 ? "free" : `${choice.leaveUsed} leave`}`;
+          const shown = result(option);
           return (
             <button
               key={option.id}
@@ -56,15 +70,18 @@ export function Shapes({ options, value, onChange, weeks }: { options: readonly 
               <span className={s.shapeMark} aria-hidden="true">
                 {on ? "▌" : " "}
               </span>
-              <span className={s.shapeLabel}>{option.label}</span>
+              <span className={s.shapeLabel}>
+                {option.name}
+                <span className={s.shapePlain}>{option.label}</span>
+              </span>
               <span className={s.shapeLine} aria-hidden="true">
-                {weekShape(choice.chosen, weeks).map((n, i) => (
+                {weekShape(option.plan.breaks, weeks).map((n, i) => (
                   <i key={i} style={{ "--h": n / 7 } as CSSProperties} />
                 ))}
               </span>
               <span className={s.shapeResult}>
-                {result}
-                {choice.chosen.length > 1 && <span className={s.shapeCount}> · {choice.chosen.length} breaks</span>}
+                {shown.main}
+                {shown.aside && <span className={s.shapeCount}> · {shown.aside}</span>}
               </span>
             </button>
           );
