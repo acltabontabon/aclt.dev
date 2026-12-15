@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Composition } from "./Composition";
 import { arrivingYear } from "./look";
 import { decode, giftFragment, type DecodeError, type Greeting } from "./payload";
@@ -20,6 +20,21 @@ const BROKEN: Record<DecodeError, string> = {
   invalid: "This link isn't a greeting this page made, so it wasn't opened.",
 };
 
+/**
+ * "Make one back" opens the greeting maker. A plain link can't: it points at
+ * this same address, browsers turn a link to the same address into a reload
+ * of this history entry, and this entry is the one holding the greeting, so
+ * the greeting would open again. A new entry without it is added first, so
+ * Back still returns to the greeting. A new tab or window (a modified click)
+ * starts clean anyway.
+ */
+function makeOneBack(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  window.history.pushState(null, "", event.currentTarget.pathname);
+  window.location.reload();
+}
+
 function Gift({ greeting }: { greeting: Greeting }) {
   const [noodles, setNoodles] = useState(false);
   const [year] = useState(() => arrivingYear(greeting, new Date()));
@@ -31,7 +46,7 @@ function Gift({ greeting }: { greeting: Greeting }) {
       full
       footer={
         <div className={st.reply}>
-          <a href="/greet/">
+          <a href="/greet/" onClick={makeOneBack}>
             make one back <span aria-hidden="true">→</span>
           </a>
           {/* nothing else down here, just a bowl, for whoever notices */}

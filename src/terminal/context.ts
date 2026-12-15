@@ -17,6 +17,12 @@ export interface TerminalApi {
   openPanel: (panel: "commands" | "effort" | "model" | "theme") => void;
   /** The portrait's current expression: it reacts to some commands. */
   mood: Expression;
+  /**
+   * For a block that needs a newer deployment: whether loading the page again
+   * would lose nothing typed into the page (`safe`), and whether it would land
+   * straight back on this block's own URL (`lands`).
+   */
+  reloadPlan: (blockId: string) => { safe: boolean; lands: boolean };
 }
 
 export interface BlockCtx {

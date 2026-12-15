@@ -85,7 +85,14 @@ export function useNotes(repo: string, release: Release | undefined, active: boo
   useEffect(() => {
     if (!active || inline || !tag) return;
     let live = true;
-    notesFile ??= import("../../generated/github-notes.json").then((m) => m.default as Record<string, Record<string, string>>);
+    // a failed download is forgotten, so opening the notes again tries again
+    notesFile ??= import("../../generated/github-notes.json").then(
+      (m) => m.default as Record<string, Record<string, string>>,
+      (error: unknown) => {
+        notesFile = undefined;
+        throw error;
+      },
+    );
     notesFile
       .then((all) => {
         const text = all[repoKey(repo)]?.[tag];

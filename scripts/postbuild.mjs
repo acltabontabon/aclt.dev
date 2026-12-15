@@ -73,6 +73,14 @@ for (const route of paths) {
   fs.writeFileSync(file, page);
 }
 
+// Which deployment is live, by its entry script. An open page compares it
+// with its own to tell a newer deploy from a broken download
+// (src/terminal/chunks.ts); scripts/retain-assets.mjs adds what it keeps.
+const entry = manifest["index.html"]?.file;
+if (!entry || !/^assets\/[\w.-]+\.js$/.test(entry)) throw new Error("Missing client entry script");
+if (!fs.readFileSync("dist/index.html", "utf8").includes(`src="/${entry}"`)) throw new Error("Entry script not in the page");
+fs.writeFileSync("dist/build.json", JSON.stringify({ entry: `/${entry}` }) + "\n");
+
 fs.unlinkSync("dist/.vite/manifest.json");
 fs.writeFileSync("dist/sitemap.xml", [
   '<?xml version="1.0" encoding="UTF-8"?>',

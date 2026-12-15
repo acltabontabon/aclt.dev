@@ -17,7 +17,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "check": "npm run content && npm run typecheck && npm run lint && npm test",
-    "portrait": "node scripts/portrait.mjs"
+    "portrait": "node scripts/portrait.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

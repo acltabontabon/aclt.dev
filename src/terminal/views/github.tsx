@@ -1,10 +1,12 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { repoKey, type Release } from "@/github/facts";
 import { useGithub } from "@/github/state";
 import { ago, day } from "./release-facts";
 import { FRESH_FOR } from "@/github/sync";
 import { useNow } from "@/skills/hooks";
 import { ARRIVED_LINES, SYNC_LINES } from "../flavor/runtime";
+import { reloadable } from "../chunks";
+import { ResponseBoundary } from "../Failure";
 import s from "../terminal.module.css";
 
 /**
@@ -55,13 +57,15 @@ export function Provenance({ repos, seed = 0 }: { repos: string[]; seed?: number
 }
 
 /** Release notes are only parsed and drawn once someone asks for them. */
-const LazyNotes = lazy(() => import("./ReleaseNotes"));
+const LazyNotes = reloadable(() => import("./ReleaseNotes"), "ReleaseNotes");
 
 export function ReleaseNotes(props: { repo: string; release: Release; lines?: number }) {
   // its own boundary, so opening the notes never blanks the rest of the answer
   return (
-    <Suspense fallback={<p className={s.dim}>Opening the notes…</p>}>
-      <LazyNotes {...props} />
-    </Suspense>
+    <ResponseBoundary what="The release notes">
+      <Suspense fallback={<p className={s.dim}>Opening the notes…</p>}>
+        <LazyNotes {...props} />
+      </Suspense>
+    </ResponseBoundary>
   );
 }

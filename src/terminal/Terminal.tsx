@@ -1,4 +1,4 @@
-import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { startTransition, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import Seo from "./Seo";
 import { usePageHistory, type PageLocation } from "./navigation";
@@ -14,6 +14,8 @@ import { REPO_NAMES } from "./content";
 import { clarificationOf } from "./clarify";
 import type { Expression } from "./about/Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
+import { reloadable } from "./chunks";
+import { ResponseBoundary } from "./Failure";
 import { WelcomeMenu } from "./views/Welcome";
 import { COMMANDS, fromPath, SECRETS } from "./registry";
 import { canonical, hrefFor, resolve } from "./resolve";
@@ -58,7 +60,9 @@ function routeBlock(location: PageLocation, prefs: Prefs, session: Session, id: 
 }
 
 /** A greeting link is a gift, not a terminal session: it gets the whole page (src/skills/greet/Stage.tsx). */
-const GiftPage = lazy(() => import("@/skills/greet/Stage"));
+const GiftPage = reloadable(() => import("@/skills/greet/Stage"), "GiftPage");
+/** The greeting is in the link (or this history entry), so loading the page again loses nothing. */
+const giftReload = () => ({ safe: true, lands: true });
 
 /** Skills that are a workspace of their own: the prompt collapses while they're the latest block. */
 const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick", "json", "capitalism", "underpaid"]);
@@ -113,7 +117,11 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
   // decided after mount: the server rendered the greeting composer, and the fragment never reaches it
   const [gift, setGift] = useState(false);
   useEffect(() => {
-    if (fromPath(window.location.pathname).name === "greet" && looksLikeGreeting(giftFragment())) setGift(true);
+    // and again on Back and Forward: a greeting's history entry opens it, any other closes it
+    const check = () => setGift(fromPath(window.location.pathname).name === "greet" && looksLikeGreeting(giftFragment()));
+    check();
+    window.addEventListener("popstate", check);
+    return () => window.removeEventListener("popstate", check);
   }, []);
   const [announcement, setAnnouncement] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -391,6 +399,19 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
     document.documentElement.dataset.theme = theme ?? live.current.prefs.theme;
   }, []);
 
+  const reloadPlan = useCallback((id: string) => {
+    const { session: current } = live.current;
+    const index = current.blocks.findIndex((b) => b.id === id);
+    const block = current.blocks[index];
+    if (!block) return { safe: false, lands: false };
+    // a tool's inputs live only in the page: any other tool on screen may hold something typed
+    const safe = current.blocks.every((b) => b.id === id || !COMMANDS[b.name]?.skill);
+    const own = COMMANDS[block.name]?.path?.(block.args);
+    const here = window.location.pathname.replace(/(.)\/+$/, "$1");
+    const lands = index === current.blocks.length - 1 && typeof own === "string" && own === here;
+    return { safe, lands };
+  }, []);
+
   const api = useMemo<TerminalApi>(
     () => ({
       run,
@@ -400,8 +421,9 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       configure,
       openPanel: (panel) => composer.current?.open(panel),
       mood,
+      reloadPlan,
     }),
-    [run, prefs, setPrefs, configure, mood],
+    [run, prefs, setPrefs, configure, mood, reloadPlan],
   );
 
   const route = fromPath(location.pathname);
@@ -419,9 +441,11 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
     return (
       <>
         <Seo {...seo} />
-        <Suspense fallback={null}>
-          <GiftPage />
-        </Suspense>
+        <ResponseBoundary what="This greeting" reload={giftReload} page>
+          <Suspense fallback={null}>
+            <GiftPage />
+          </Suspense>
+        </ResponseBoundary>
       </>
     );
   }

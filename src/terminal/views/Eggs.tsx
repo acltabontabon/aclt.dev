@@ -1,8 +1,9 @@
-import { lazy, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Art } from "../art/Art";
 import { prefersReducedMotion } from "../art/motion";
 import { Cmd, Lead, Next, P, Title } from "../present";
 import { useBlock } from "../context";
+import { reloadable } from "../chunks";
 import type { ViewProps } from "../types";
 import s from "../terminal.module.css";
 
@@ -13,7 +14,7 @@ import s from "../terminal.module.css";
 
 
 /** /noodles is a bowl of noodles to play with; it loads only when someone asks for it. */
-const JustNoodles = lazy(() => import("../noodles/JustNoodles"));
+const JustNoodles = reloadable(() => import("../noodles/JustNoodles"), "JustNoodles");
 
 const SERVICES = ["problem", "gateway", "auth", "users", "orders", "cart", "billing", "email", "search", "notify", "audit", "config", "tracing"];
 const PER_ROW = 4;

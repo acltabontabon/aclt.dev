@@ -1,6 +1,8 @@
-/** "12 Dec 2026", the same on the server and in every browser. */
+import { dayMonthYear } from "../lib/dates";
+
+/** "12 Dec 2026", the same on the server and in every browser (lib/dates.ts says why that takes spelling it out). */
 export function day(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return dayMonthYear(new Date(iso));
 }
 
 export function ago(ms: number): string {

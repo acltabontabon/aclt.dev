@@ -4,6 +4,7 @@
  * becomes are here too, so the page never improvises one.
  */
 import { SMALL_LANGUAGE, type LanguageShare, type LatelyKind } from "@/github/footprint";
+import { dayMonth, dayMonthYear } from "../lib/dates";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -13,14 +14,14 @@ const OFFSET = 8 * HOUR;
 /** "12 Dec", or "12 Dec 2025" when it isn't this year. Deterministic: no clock. */
 export function dateOf(at: string, year?: number): string {
   const d = new Date(Date.parse(at) + OFFSET);
-  const date = d.toLocaleString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const date = dayMonth(d);
   return year !== undefined && d.getUTCFullYear() !== year ? `${date} ${d.getUTCFullYear()}` : date;
 }
 
 /** "15 Dec 2025". */
 export function fullDate(at: string): string {
   const d = new Date(Date.parse(at) + OFFSET);
-  return `${d.toLocaleString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })} ${d.getUTCFullYear()}`;
+  return dayMonthYear(d);
 }
 
 /** How long ago, as briefly as a ledger can say it: "2h", "3d", "5w", "4mo", "1y". Never negative. */

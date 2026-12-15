@@ -5,6 +5,7 @@ import { RICE } from "./prices";
 import { REVIEWED, type Rules, type Source } from "./rules";
 import { WAGES } from "./wages";
 import c from "./capitalism.module.css";
+import { monthDayYear, monthYear } from "@/terminal/lib/dates";
 
 /**
  * The Fine Print: every rule as one row (what it is, the figures, since
@@ -13,8 +14,8 @@ import c from "./capitalism.module.css";
  * reach.
  */
 
-const READ = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-PH", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const SINCE = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-PH", { month: "short", year: "numeric", timeZone: "UTC" });
+const READ = (iso: string) => monthDayYear(new Date(`${iso}T00:00:00Z`));
+const SINCE = (iso: string) => monthYear(new Date(`${iso}T00:00:00Z`));
 
 function Links({ list }: { list: Source[] }) {
   return (

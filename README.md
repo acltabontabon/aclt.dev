@@ -22,6 +22,7 @@ npm run dev        # http://localhost:5173
 npm run check      # content, typecheck, lint, tests
 npm run build      # prerendered site in dist/
 npm run preview    # serve dist/
+npm run e2e        # visitor journeys against dist/ (Playwright; E2E_ALL=1 adds Firefox, iPhone, Android)
 ```
 
 `npm run content` turns `content/` into the JSON the app imports (`dev` and `build` run it for you; the dev server doesn't watch `content/`). Set `GITHUB_SNAPSHOT=off` to build without asking GitHub for releases.
@@ -52,6 +53,6 @@ Run `npm audit` with registry access to check the locked dependency tree. The se
 
 ## Deployment
 
-Pushes to `master` run the checks, build, and deploy to GitHub Pages (`.github/workflows/deploy.yml`), and a daily run keeps the release snapshot fresh. DNS for aclt.dev is on Cloudflare, pointing at GitHub Pages; the old domain redirects there.
+Pushes to `master` run the checks, build, run the end-to-end journeys against the build, keep the previous builds' files for 72 hours (so pages opened before a deploy can still open every tool), and deploy to GitHub Pages (`.github/workflows/deploy.yml`), and a daily run keeps the release snapshot fresh. DNS for aclt.dev is on Cloudflare, pointing at GitHub Pages; the old domain redirects there.
 
 Two weekly jobs open an issue when the holiday proclamations or the sources behind `/sos` may have changed. They never change the data themselves.

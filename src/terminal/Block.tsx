@@ -1,10 +1,11 @@
-import { Component, type ReactNode, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
+import { memo, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Bowl } from "./art/Art";
 import { prefersReducedMotion } from "./art/motion";
 import { effortOf } from "./flavor/efforts";
 import { modelOf } from "./flavor/models";
 import { REPEATS } from "./flavor/runtime";
-import { BlockContext, type BlockCtx } from "./context";
+import { BlockContext, TerminalContext, type BlockCtx } from "./context";
+import { ResponseBoundary } from "./Failure";
 import { COMMANDS } from "./registry";
 import type { Block as BlockData, Prefs } from "./types";
 import s from "./terminal.module.css";
@@ -55,22 +56,18 @@ function Cooking({ block }: { block: BlockData }) {
   );
 }
 
-/** A failed lazy chunk or render must leave the prompt and other tools usable. */
-class ResponseBoundary extends Component<{ children: ReactNode; emergency: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override render() {
-    if (!this.state.failed) return this.props.children;
-    return (
-      <p role="alert">
-        {this.props.emergency && <>For emergencies in the Philippines, call <a href="tel:911">911</a>. </>}
-        This response couldn’t load. Check your connection and{" "}
-        <button type="button" onClick={() => window.location.reload()}>reload the page</button> or try another command.
-      </p>
-    );
-  }
+/** While a view downloads; on a slow connection it says so instead of sitting there. */
+function Pending({ what }: { what: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 6000);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <p role="status" className={s.dim}>
+      {slow ? `Still downloading ${what}. The connection is slow; it appears here as soon as it arrives.` : "Loading…"}
+    </p>
+  );
 }
 
 function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onRecook }: BlockProps) {
@@ -170,15 +167,24 @@ function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onR
   // lazily loaded view that is still hydrating never receives an update.
   // a preference command never makes a block; this is only a guard
   const View = def.View ?? COMMANDS.fallback.View!;
+  // whether loading a newer deployment would lose anything, asked at the moment it is needed
+  // (through a ref, so the response element stays the same while preferences change)
+  const api = useContext(TerminalContext);
+  const terminal = useRef(api);
+  terminal.current = api;
+  const blockId = block.id;
+  const reload = useCallback(() => terminal.current?.reloadPlan(blockId) ?? { safe: false, lands: false }, [blockId]);
+  // what the visitor ran, as they know it; plain words have no command name to give
+  const what = block.input.trim().startsWith("/") ? `/${def.name}` : "This answer";
   const content = useMemo(
     () => (
-      <ResponseBoundary emergency={block.name === "sos"}>
-        <Suspense fallback={<p role="status" className={s.dim}>Loading…</p>}>
+      <ResponseBoundary what={what} emergency={block.name === "sos"} reload={reload}>
+        <Suspense fallback={<Pending what={what} />}>
           <View args={block.args} />
         </Suspense>
       </ResponseBoundary>
     ),
-    [View, block.args, block.name],
+    [View, block.args, block.name, what, reload],
   );
 
   const stale = last && !welcome && !plain && (block.model !== prefs.model || block.effort !== prefs.effort);

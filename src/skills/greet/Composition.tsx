@@ -4,6 +4,7 @@ import { Editable } from "./Editable";
 import { displayHeadline, nameFit, occasionTitle, paletteOf, scatter, TOUCH, variantOf } from "./look";
 import { LIMITS, type Greeting } from "./payload";
 import st from "./stage.module.css";
+import { longDate as spellDate } from "@/terminal/lib/dates";
 
 /**
  * A greeting, as one composition: the recipient's name sculpted large out of
@@ -26,8 +27,7 @@ export interface EditApi {
   pending: boolean;
 }
 
-const longDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const longDate = (iso: string) => spellDate(new Date(`${iso}T00:00:00Z`));
 
 export function Composition({
   greeting,

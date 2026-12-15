@@ -214,7 +214,7 @@ export default function PrivacyView() {
         <dl className={s.facts}>
           <div>
             <dt>In this tab</dt>
-            <dd>CrisGPT matches commands locally. Prompts, JSON, regex tests and duck notes stay in memory. <Cmd to="/clear">/clear</Cmd> drops the transcript. Deleting saved entries leaves open tools and browser history alone.</dd>
+            <dd>CrisGPT matches commands locally. Prompts, JSON, regex tests and duck notes stay in memory. <Cmd to="/clear">/clear</Cmd> drops the transcript. Deleting saved entries leaves open tools and browser history alone. If the site is updated while a page is open, the tab’s session storage notes which version it reloaded into, so it never reloads in a loop: a file name, nothing about you.</dd>
           </div>
           <div>
             <dt>Shared devices</dt>
@@ -234,7 +234,7 @@ export default function PrivacyView() {
           </div>
           <div>
             <dt>On the wire</dt>
-            <dd><Ext href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</Ext> serves the files and logs IP addresses for security. Project views can also ask api.github.com for public releases and repository details, without cookies, a referrer or your prompt.</dd>
+            <dd><Ext href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages</Ext> serves the files and logs IP addresses for security. Project views can also ask api.github.com for public releases and repository details, without cookies, a referrer or your prompt. When part of a page can’t be downloaded, it asks aclt.dev’s own /build.json which version is live, the same way.</dd>
           </div>
         </dl>
       </section>

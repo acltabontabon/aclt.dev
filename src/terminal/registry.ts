@@ -1,4 +1,5 @@
-import { createElement, Fragment, lazy, type ComponentType, type LazyExoticComponent } from "react";
+import { createElement, Fragment, type ComponentType } from "react";
+import { reloadable } from "./chunks";
 import { SKILL_PAGES, SKILLS, type Skill, type SkillViewProps } from "@/skills/catalog";
 import SkillHeading from "@/skills/SkillHeading";
 import CopingView from "@/skills/CopingView";
@@ -41,7 +42,7 @@ import {
  */
 
 // The easter eggs load on first use; nobody should pay for /microservices up front.
-const Eggs = lazy(() => import("./views/Eggs"));
+const Eggs = reloadable(() => import("./views/Eggs"), "Eggs");
 function egg(name: string): ComponentType<ViewProps> {
   const View = (props: ViewProps) => createElement(Eggs, { ...props, name });
   View.displayName = `Egg(${name})`;
@@ -79,13 +80,14 @@ const FINDABLE: Record<string, string> = {
   noodles: "Dissociate responsibly",
 };
 
-// Each skill's interface is its own chunk, fetched the first time it is invoked.
-const skillChunks = new Map<Skill["load"], LazyExoticComponent<ComponentType<SkillViewProps>>>();
+// Each skill's interface is its own chunk, fetched the first time it is invoked
+// (by any of its commands: one download, shared) and fetched afresh if that failed.
+const skillChunks = new Map<Skill["load"], ComponentType<SkillViewProps>>();
 /** A skill's view; a shortcut puts its mode in front of whatever was typed after it. */
 function skillView(skill: Skill, name: string, mode?: string): ComponentType<ViewProps> {
   let Chunk = skillChunks.get(skill.load);
   if (!Chunk) {
-    Chunk = lazy(skill.load);
+    Chunk = reloadable(skill.load, skill.command);
     skillChunks.set(skill.load, Chunk);
   }
   const Loaded = Chunk;

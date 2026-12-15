@@ -35,6 +35,21 @@ jobs:
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # The visitor journeys, against this production build served like Pages:
+      # shared links, every command, deploys under an open page, bad networks.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          CI: "1"
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: test-results/
+          retention-days: 7
+      # Keep the files of the builds this one replaces, so pages opened before
+      # this deploy can still open every tool (scripts/retain-assets.mjs).
+      - run: node scripts/retain-assets.mjs https://aclt.dev
       # /draft-canvas/, /habi/, /vortex/ and /scuttle/ are reserved for those
       # projects' own builds: copy them into dist/<name>/ here, before the upload.
       - uses: actions/upload-pages-artifact@v5

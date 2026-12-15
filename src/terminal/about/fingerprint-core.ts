@@ -7,6 +7,7 @@
  * a tree. Pure and deterministic; fingerprint.ts only draws.
  */
 import { DAYS, place, type Footprint } from "@/github/footprint";
+import { monthOf, weekdayDayMonth } from "../lib/dates";
 
 export const DAY_MINUTES = 24 * 60;
 
@@ -125,7 +126,7 @@ export function monthStarts(since: string): { day: number; label: string }[] {
   const out: { day: number; label: string }[] = [];
   for (let day = 0; day < DAYS; day++) {
     const local = new Date(Date.parse(since) + day * 86_400_000 + 8 * 3_600_000);
-    if (local.getUTCDate() === 1) out.push({ day, label: local.toLocaleString("en-GB", { month: "short", timeZone: "UTC" }) });
+    if (local.getUTCDate() === 1) out.push({ day, label: monthOf(local) });
   }
   return out;
 }
@@ -133,7 +134,7 @@ export function monthStarts(since: string): { day: number; label: string }[] {
 /** A day of the year as a date, Philippine time: "Sat 11 Oct". */
 export function dateOf(day: number, since: string): string {
   const local = new Date(Date.parse(since) + day * 86_400_000 + 8 * 3_600_000);
-  return local.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).replace(",", "");
+  return weekdayDayMonth(local);
 }
 
 /** A minute of the day as a clock time: "23:40". */

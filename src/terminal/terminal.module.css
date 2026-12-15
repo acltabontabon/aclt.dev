@@ -418,6 +418,50 @@
   font-style: italic;
 }
 
+/* A response that failed drops the act around it: no cooking line above it,
+   no "you asked again" remark below it. Retrying the site's own failure
+   is not something to be teased about. */
+.body:has([data-failure]) > .cooking,
+.response:has([data-failure]) > .aside {
+  display: none;
+}
+
+/* a response that couldn't load (Failure.tsx): plain, in the terminal's own type */
+.failure {
+  display: grid;
+  gap: 0.35rem;
+  max-width: var(--measure);
+  padding-left: 1.5ch;
+  border-left: 1px solid var(--terra);
+
+  & a {
+    color: var(--fg);
+  }
+}
+
+.failurePage {
+  display: grid;
+  min-height: 100svh;
+  place-content: center;
+  padding: 2rem 1.5rem;
+}
+
+.failureHead {
+  color: var(--fg);
+}
+
+.failureMark {
+  color: var(--terra);
+}
+
+.failureLine {
+  color: var(--fg-2);
+}
+
+.failureActions {
+  color: var(--fg-3);
+}
+
 .strong {
   color: var(--fg);
   font-weight: 500;
