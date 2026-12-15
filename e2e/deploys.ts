@@ -33,8 +33,13 @@ function files(dir: string): string[] {
   return fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name));
 }
 
-/** A new name for a built file: same stem, a different hash. */
-const renamed = (name: string) => name.replace(/^(.*-[A-Za-z0-9_]+)(\.[a-z0-9]+)$/i, "$1n$2");
+/**
+ * A new name for a built file: same stem, a different hash. Every file gets
+ * one, whatever its hash looks like: Vite's hashes are base64url, so one can
+ * end in "-" or "_" (Composition-cBFMZsA-.js), and a file left with its old
+ * name but new contents would make an open page load a second React.
+ */
+const renamed = (name: string) => name.replace(/(\.[a-z0-9]+)$/i, "n$1");
 
 function nextDeploy(from: string, to: string) {
   fs.cpSync(from, to, { recursive: true });
