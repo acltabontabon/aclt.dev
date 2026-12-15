@@ -777,3 +777,74 @@
     animation: none;
   }
 }
+
+/* the meeting as a clock per place */
+.dials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  flex-basis: 100%;
+  margin: 0.35rem 0 0.15rem;
+}
+.dial {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  & svg {
+    width: 4.6rem;
+    height: auto;
+    overflow: visible;
+    font-family: inherit;
+  }
+  & svg text {
+    fill: var(--fg-3);
+    font-size: 4.5px;
+  }
+  & figcaption {
+    display: grid;
+    justify-items: center;
+    font-size: 0.72rem;
+    color: var(--fg-3);
+    line-height: 1.25;
+  }
+  & figcaption b {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  --m: var(--sage);
+  &[data-state="early"],
+  &[data-state="late"] {
+    --m: var(--sand);
+  }
+  &[data-state="night"],
+  &[data-state="weekend"] {
+    --m: var(--terra);
+  }
+}
+.dialNight {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1.4;
+  stroke-dasharray: 0 2.4;
+  stroke-linecap: round;
+}
+.dialAwake {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1;
+}
+.dialWork {
+  fill: none;
+  stroke: var(--fg-2);
+  stroke-width: 3.6;
+}
+.dialMeeting {
+  fill: color-mix(in srgb, var(--m) 55%, transparent);
+  stroke: var(--m);
+  stroke-width: 0.6;
+}
+.dialHand {
+  stroke: var(--m);
+  stroke-width: 1;
+}

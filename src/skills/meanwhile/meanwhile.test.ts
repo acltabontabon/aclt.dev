@@ -1,3 +1,4 @@
+import { arc as dialArc, at as dialAt, wedge as dialWedge } from "./dials-core";
 import { describe, expect, it } from "vitest";
 import { CITIES, findPlace } from "../timezone/cities";
 import { sameZone, wallTime, type Wall } from "../timezone/zones";
@@ -276,5 +277,20 @@ describe("the words", () => {
     const spots = arrange([place("Manila"), place("Mumbai")], "Asia/Calcutta");
     expect(spots.map((s) => s.place.label)).toEqual(["Mumbai", "Manila"]);
     expect(spots[0].here).toBe(true);
+  });
+});
+
+describe("the meeting's clocks", () => {
+  it("puts midnight at the top and noon at the bottom, clockwise", () => {
+    expect(dialAt(0, 30, 26)).toEqual({ x: 30, y: 4 });
+    expect(dialAt(6, 30, 26)).toEqual({ x: 56, y: 30 });
+    expect(dialAt(12, 30, 26).y).toBe(56);
+  });
+
+  it("wraps arcs past midnight and closes a full day", () => {
+    expect(dialArc(23, 7, 30, 26)).toContain("A26 26 0 0 1");
+    expect(dialArc(7, 23, 30, 26)).toContain("A26 26 0 1 1");
+    expect(dialArc(0, 24, 30, 26)).toBe("M30 4A26 26 0 1 1 29.99 4");
+    expect(dialWedge(18.5, 1, 30, 23)).toMatch(/^M30 30L/);
   });
 });

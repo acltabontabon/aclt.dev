@@ -32,6 +32,7 @@ import {
 import { Rows, type RowView } from "./Rows";
 import { sunNear } from "./sun";
 import { caption, fromNow, offsetFrom, sayNever, sayNudge, sayVerdict, sunLine } from "./words";
+import { Dials } from "./Dials";
 import c from "./meanwhile.module.css";
 
 /**
@@ -283,7 +284,7 @@ export default function MeanwhileView({ args }: SkillViewProps) {
     const better = nudge(clock, zones, start);
     const next = v.outside.length === 0 ? undefined : nextWindow(clock, zones, start + STEP);
     const least = v.outside.length > 0 && next === undefined ? leastBad(clock, zones, start) : undefined;
-    return { v, said, better: better && { to: better.start, text: sayNudge(v, better, names), everyone: better.outside.length === 0 }, next, least, names };
+    return { v, said, better: better && { to: better.start, text: sayNudge(v, better, names), everyone: better.outside.length === 0 }, next, least, names, walls };
   }, [minute, zones, spots, clock, settings.duration]);
 
   const firstName = spots[0] ? shortLabel(spots[0].place) : "";
@@ -306,6 +307,12 @@ export default function MeanwhileView({ args }: SkillViewProps) {
       </div>
       <div className={c.right}>
         <p className={c.aside}>{meeting.next === undefined && meeting.v.outside.length > 0 ? sayNever() : meeting.said.aside}</p>
+        <Dials
+          names={meeting.names}
+          walls={meeting.walls}
+          states={meeting.walls.map((_, i) => meeting.v.outside.find((o) => o.index === i)?.state ?? "work")}
+          settings={settings}
+        />
         <p className={c.verdict}>{meeting.said.line}</p>
         <p className={c.moves}>
           {meeting.better && (
