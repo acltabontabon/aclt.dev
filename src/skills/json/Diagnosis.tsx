@@ -3,6 +3,7 @@ import type { Analysis } from "./analyze";
 import { count, size, type Note } from "./notes";
 import type { Plan } from "./repair";
 import { place, type Fix } from "./tape";
+import { Pack } from "./Specimen";
 import j from "./json.module.css";
 
 /**
@@ -68,6 +69,7 @@ export const Diagnosis = memo(function Diagnosis({ analysis, text, busy, bytes, 
           {remark && <span className={j.remark}>{remark}</span>}
           {undo}
           <span className={j.measure}>
+            {saving > 0 && <Pack bytes={f.bytes} minified={f.minified} />}
             {size(f.bytes)}
             {saving > 0 ? (
               <>

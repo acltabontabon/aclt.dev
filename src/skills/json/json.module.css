@@ -381,7 +381,7 @@
   flex-wrap: wrap;
   gap: 0.2rem 2.2ch;
 
-  & [data-type]::before {
+  & > [data-type]::before {
     content: "";
     display: inline-block;
     width: 0.9ch;
@@ -1212,4 +1212,60 @@
   .toast {
     animation: none;
   }
+}
+
+/* the specimen tray: a dot per value, by kind */
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.4rem 1.4rem;
+}
+.compartment {
+  display: grid;
+  gap: 0.2rem;
+  --swatch: var(--fg-3);
+  &[data-type="string"] {
+    --swatch: var(--sage);
+  }
+  &[data-type="number"] {
+    --swatch: var(--accent);
+  }
+  &[data-type="boolean"] {
+    --swatch: var(--slate);
+  }
+  & svg {
+    width: 4.2rem;
+    height: auto;
+    padding: 0.2rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+  & circle {
+    fill: var(--swatch);
+  }
+  &[data-zero] {
+    opacity: 0.4;
+  }
+}
+.compartmentName {
+  color: var(--fg-2);
+}
+.pack {
+  display: inline-block;
+  width: 4.5rem;
+  height: auto;
+  margin-right: 0.7ch;
+  vertical-align: -0.15em;
+}
+.packBag {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-dasharray: 2 1.5;
+}
+.packAir {
+  fill: color-mix(in srgb, var(--fg-3) 18%, transparent);
+}
+.packCore {
+  fill: var(--sage);
 }

@@ -1,3 +1,4 @@
+import { DOTS, tray } from "./specimen-core";
 import { describe, expect, it } from "vitest";
 import { fingerprint, notes, numberNote, numericEqual, utf8Length } from "./notes";
 import { detectIndent, print } from "./print";
@@ -337,3 +338,12 @@ describe("diagnostics", () => {
 });
 
 export const tapeOf = (text: string): Tape => ok(text).tape;
+
+describe("the specimen tray", () => {
+  it("gives every value a dot until there are too many, then groups them, never losing a kind", () => {
+    expect(tray({ string: 3, number: 0, boolean: 1, null: 2 })).toMatchObject({ per: 1, compartments: [{ dots: 3 }, { dots: 0 }, { dots: 1 }, { dots: 2 }] });
+    const big = tray({ string: 10_000, number: 2, boolean: 0, null: 0 });
+    expect(big.per).toBe(Math.ceil(10_002 / DOTS));
+    expect(big.compartments[1].dots).toBe(1);
+  });
+});

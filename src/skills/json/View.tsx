@@ -17,6 +17,7 @@ import { StrataView, type Marked } from "./Strata";
 import { Structure, type StructureHandle } from "./Structure";
 import { ARRAY, STRING, TYPE, decode, jsonPath, keyOf, nodeAt, pointer, resolvePointer, segments, type Fix, type Tape } from "./tape";
 import { remark, type Event } from "./words";
+import { Specimen } from "./Specimen";
 import j from "./json.module.css";
 
 /**
@@ -559,10 +560,7 @@ export default function JsonView({ args }: SkillViewProps) {
               </span>
             ) : f && valid ? (
               <span className={j.legend}>
-                <span data-type="string" data-zero={!f.strings || undefined}>{count(f.strings, "string")}</span>
-                <span data-type="number" data-zero={!f.numbers || undefined}>{count(f.numbers, "number")}</span>
-                <span data-type="boolean" data-zero={!f.booleans || undefined}>{count(f.booleans, "boolean")}</span>
-                <span data-type="null" data-zero={!f.nulls || undefined}>{count(f.nulls, "null", "nulls")}</span>
+                <Specimen f={f} />
                 <span className={j.dim}>
                   {count(f.objects, "object")} · {count(f.arrays, "array")} · {count(f.properties, "property", "properties")} · depth {f.depth}
                 </span>
