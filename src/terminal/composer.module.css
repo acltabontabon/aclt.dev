@@ -185,6 +185,13 @@
   padding: 0 0.65rem 0 1.75ch;
 }
 
+.limit {
+  color: var(--accent);
+  font-size: var(--fs-s);
+  padding: 0 1rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
 .mark {
   flex: none;
   color: var(--fg-3);

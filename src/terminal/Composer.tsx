@@ -25,6 +25,9 @@ import type { Notice } from "./Terminal";
 import type { PrefKind, Prefs } from "./types";
 import s from "./composer.module.css";
 
+// A short command line, with larger documents handled by the tools' editors.
+const PROMPT_LIMIT = 8192;
+
 type Panel = PrefKind | null;
 
 export interface ComposerHandle {
@@ -296,6 +299,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   const root = useRef<HTMLDivElement>(null);
   const lastTop = useRef<number | null>(null);
   const [value, setValue] = useState("");
+  const [tooLong, setTooLong] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [dismissed, setDismissed] = useState(false);
   const [active, setActive] = useState(0);
@@ -452,6 +456,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   }, [stage]);
 
   const change = (next: string) => {
+    setTooLong(next.length > PROMPT_LIMIT);
+    if (next.length > PROMPT_LIMIT) return;
     beforeMenu.current = "";
     setValue(next);
     setDismissed(false);
@@ -459,6 +465,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   };
 
   const submit = (text: string) => {
+    setTooLong(false);
     const trimmed = text.trim();
     beforeMenu.current = "";
     setValue("");
@@ -684,6 +691,14 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               type="text"
               value={value}
               onChange={(event) => change(event.target.value)}
+              onPaste={(event) => {
+                const el = event.currentTarget;
+                const selected = (el.selectionEnd ?? 0) - (el.selectionStart ?? 0);
+                if (value.length - selected + event.clipboardData.getData("text").length > PROMPT_LIMIT) {
+                  event.preventDefault();
+                  setTooLong(true);
+                }
+              }}
               onKeyDown={onKeyDown}
               onSelect={trackCaret}
               onFocus={trackCaret}
@@ -714,6 +729,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
             </button>
           )}
         </form>
+        {tooLong && <p className={s.limit} role="alert">Input too long. The prompt holds 8,192 characters. Open the tool first for larger inputs.</p>}
         </div>
         </div>
 
@@ -782,7 +798,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               stage === "session" &&
               noodles > 0 && (
                 <span className={s.meter} title="Words read this session. Fictional, nutritionally.">
-                  {noodles} noodles
+                  {noodles} {noodles === 1 ? "noodle" : "noodles"}
                 </span>
               )
             )}

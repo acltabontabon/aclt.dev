@@ -77,8 +77,9 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Json, "json", ["compare"]],
 ];
 
-it("skill views prerender and hydrate without errors or mismatches", async () => {
-  for (const [View, command, args] of cases) {
+// Keep each command independently timed and report the exact case on failure.
+for (const [View, command, args] of cases) {
+  it(`prerenders and hydrates /${command} ${args.join(" ")}`.trim(), async () => {
     for (const depth of [0, 2]) {
       const html = renderToString(wrap(View, command, args, depth));
       expect(html.length).toBeGreaterThan(100);
@@ -87,16 +88,21 @@ it("skill views prerender and hydrate without errors or mismatches", async () =>
       document.body.appendChild(div);
       const errors: string[] = [];
       const orig = console.error;
-      console.error = (...a: unknown[]) => errors.push(a.map(String).join(" "));
-      let root!: ReturnType<typeof hydrateRoot>;
-      await act(async () => {
-        root = hydrateRoot(div, wrap(View, command, args, depth));
-      });
-      console.error = orig;
-      expect(errors.filter((e) => /hydrat|did not match|Warning/i.test(e)), `${command} ${args.join(" ")}`).toEqual([]);
-      if (process.env.SMOKE_PRINT && depth === 2) console.log(`\n===== /${command} ${args.join(" ")}\n` + div.textContent?.replace(/\s{2,}/g, " ").slice(0, 2500));
-      await act(async () => root.unmount());
-      div.remove();
+      let root: ReturnType<typeof hydrateRoot> | undefined;
+      try {
+        console.error = (...a: unknown[]) => errors.push(a.map(String).join(" "));
+        await act(async () => {
+          root = hydrateRoot(div, wrap(View, command, args, depth), {
+            onRecoverableError: (error) => errors.push(String(error)),
+          });
+        });
+        expect(errors, `/${command} at depth ${depth}`).toEqual([]);
+        if (process.env.SMOKE_PRINT && depth === 2) console.log(`\n===== /${command} ${args.join(" ")}\n` + div.textContent?.replace(/\s{2,}/g, " ").slice(0, 2500));
+      } finally {
+        console.error = orig;
+        await act(async () => root?.unmount());
+        div.remove();
+      }
     }
-  }
-});
+  });
+}

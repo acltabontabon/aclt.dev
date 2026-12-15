@@ -139,7 +139,13 @@ export default function RegexView({ args }: SkillViewProps) {
       // a run still going is probably stuck: don't queue behind it
       if (pending.current) kill();
       if (!worker.current) {
-        const w = new Worker(new URL("./regex.worker.ts", import.meta.url), { type: "module" });
+        let w: Worker;
+        try {
+          w = new Worker(new URL("./regex.worker.ts", import.meta.url), { type: "module" });
+        } catch {
+          setRun({ status: "error", key: keyOf(request.pattern, request.flags, request.text), error: "Couldn’t start the matcher in this browser. Your pattern and text are still here." });
+          return;
+        }
         w.onmessage = (event: MessageEvent<RegexResponse>) => {
           const p = pending.current;
           if (!p || event.data.id !== p.id) return;
@@ -149,6 +155,7 @@ export default function RegexView({ args }: SkillViewProps) {
           setRun(data.ok ? { status: "done", key: p.key, result: data.result, ms: data.ms } : { status: "error", key: p.key, error: data.error });
         };
         w.onerror = (event) => {
+          if (worker.current !== w) return;
           const p = pending.current;
           kill();
           if (p) setRun({ status: "error", key: p.key, error: event.message || "The matcher stopped unexpectedly." });
@@ -170,16 +177,19 @@ export default function RegexView({ args }: SkillViewProps) {
   useEffect(() => kill, [kill]);
 
   useEffect(() => {
-    if (!compiled.ok) return;
+    if (!compiled.ok) {
+      kill();
+      return;
+    }
     const debounce = window.setTimeout(() => start({ pattern, flags, text }), 120);
     return () => window.clearTimeout(debounce);
-  }, [compiled.ok, pattern, flags, text, start]);
+  }, [compiled.ok, pattern, flags, text, start, kill]);
 
   const toggleFlag = (flag: string, on: boolean) => setFlags((current) => (on ? current + flag : current.replace(flag, "")));
 
   const current = run.status !== "waiting" && run.key === key ? run : null;
   const tokens = useMemo(() => (depth >= 1 && compiled.ok ? explain(pattern, flags) : []), [depth, compiled.ok, pattern, flags]);
-  const literal = toLiteral(pattern, flags);
+  const literal = compiled.ok ? toLiteral(pattern, flags) : "";
 
   return (
     <>
@@ -207,7 +217,7 @@ export default function RegexView({ args }: SkillViewProps) {
             placeholder="\d+"
           />
           <span className={e.slash} aria-hidden="true">
-            /{flags}
+            /{flags.length > 8 ? flags.slice(0, 8) + "…" : flags}
           </span>
         </div>
       </div>
@@ -223,8 +233,9 @@ export default function RegexView({ args }: SkillViewProps) {
               {depth >= 2 && <span className={k.muted}> {FLAG_INFO[f].split(":")[0]}</span>}
             </Toggle>
           ))}
+          {flags && !compiled.ok && <Button onClick={() => setFlags("")}>clear flags</Button>}
         </div>
-        {depth >= 1 && flags && depth < 2 && (
+        {depth >= 1 && flags && flags.length <= 8 && depth < 2 && (
           <span className={k.hint}>
             {[...flags].map((f) => FLAG_INFO[f]?.split(":")[0] ?? f).join(" · ")}
           </span>
@@ -237,8 +248,8 @@ export default function RegexView({ args }: SkillViewProps) {
 
       {compiled.ok && current?.status === "timeout" && (
         <Note tone="error">
-          Stopped after {TIMEOUT_MS / 1000} second: catastrophic backtracking suspected. Nested quantifiers like (a+)+ or (.*)* can try exponentially
-          many ways to fail. Make the inner part unambiguous, or anchor it. The matcher has been restarted.
+          Stopped after {TIMEOUT_MS / 1000} second. Worker startup, a long input or excessive backtracking can cause a timeout.
+          Try a shorter sample or simplify the pattern. The next edit starts a fresh matcher.
         </Note>
       )}
       {compiled.ok && current?.status === "error" && <Note tone="error">{current.error}</Note>}
@@ -309,7 +320,7 @@ export default function RegexView({ args }: SkillViewProps) {
         <Section label="notes">
           <ul className={k.catalog}>
             <li>This is the JavaScript flavour. PCRE, Java and .NET differ on lookbehind, possessive quantifiers and named groups.</li>
-            <li>A timeout here means the pattern can hang a server too: a ReDoS waiting for the right input.</li>
+            <li>A browser timeout alone can’t tell you how a server’s regex engine will behave.</li>
           </ul>
         </Section>
       )}

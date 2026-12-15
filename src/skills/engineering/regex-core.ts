@@ -86,6 +86,7 @@ export function flagProblem(flags: string): string | null {
 
 /** Builds the RegExp or explains why it can't be built. Compiling is safe; matching is what can hang. */
 export function compile(pattern: string, flags: string): { ok: true; re: RegExp } | { ok: false; error: string } {
+  if (pattern.length > 8192) return { ok: false, error: "Use a pattern of at most 8,192 characters." };
   const problem = flagProblem(flags);
   if (problem) return { ok: false, error: problem };
   try {

@@ -93,6 +93,10 @@ group("parsing", () => {
     // SUN is 7 in Spring, so SAT-SUN is a range; in Unix it runs backwards
     expect(cron("0 0 0 * * SAT-SUN", "spring").fields.dow.values).toEqual([0, 6]);
     expect(parseCron("0 0 * * SAT-SUN", "unix").ok).toBe(false);
+    expect(parseCron("0 0 * * 7-2", "unix").ok).toBe(false);
+    expect(cron("0 0 * * 0-2", "unix").fields.dow.values).toEqual([0, 1, 2]);
+    expect(parseCron("*/2147483648 * * * * *", "spring").ok).toBe(false);
+    expect(parseCron("*/" + "9".repeat(400) + " * * * *", "unix").ok).toBe(false);
     expect(cron("0 0 0 * * SUN-MON", "spring").fields.dow.values).toEqual([0, 1]);
     // */2 in day-of-week starts at Monday in Spring and at Sunday in Unix
     expect(cron("0 0 0 * * */2", "spring").fields.dow.values).toEqual([0, 1, 3, 5]);

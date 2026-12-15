@@ -217,6 +217,7 @@ function parseItem(token: string, spec: FieldSpec, dialect: Dialect): { item: It
   if (stepPart !== undefined) {
     if (!/^\d+$/.test(stepPart)) throw new FieldError(`"${token}": the step after "/" must be a whole number.`);
     step = Number(stepPart);
+    if (!Number.isSafeInteger(step) || step > 2_147_483_647) throw new FieldError("That step exceeds the supported integer range.");
     if (step < 1) throw new FieldError(`"${token}": a step of 0 never moves. Use 1 or more.`);
   }
 
@@ -255,7 +256,7 @@ function parseItem(token: string, spec: FieldSpec, dialect: Dialect): { item: It
   let from = checkRange(numberOrName(fromText, name, dialect), spec, token);
   const to = checkRange(numberOrName(toText, name, dialect), spec, token);
   // Spring maps SUN to 7; a range starting at Sunday starts at 0 instead
-  if (name === "dow" && from === 7 && to !== 7) from = 0;
+  if (dialect === "spring" && name === "dow" && from === 7 && to !== 7) from = 0;
   if (from > to) {
     throw new FieldError(`"${token}" runs backwards. Ranges go from low to high${name === "dow" ? "; split a wrap-around like FRI-MON into FRI-SAT,SUN-MON" : ""}.`);
   }

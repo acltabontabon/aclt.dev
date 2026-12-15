@@ -321,9 +321,12 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
   useEffect(() => {
     // a greeting link carries its payload in the hash: that is never a command
     if (fromPath(window.location.pathname).name === "greet") return;
+    const hash = window.location.hash;
+    // Even percent-encoded hidden command names are short.
+    if (!hash || hash.length > 256) return;
     let word = "";
     try {
-      word = decodeURIComponent(window.location.hash.slice(1));
+      word = decodeURIComponent(hash.slice(1));
     } catch {
       return;
     }

@@ -15,6 +15,7 @@ describe("regex: reading the literal", () => {
     expect(flagProblem("gg")).toMatch(/twice/);
     expect(flagProblem("uv")).toMatch(/together/);
     expect(flagProblem("gimsuyd")).toBeNull();
+    expect(compile("x".repeat(8193), "").ok).toBe(false);
     const bad = compile("(", "");
     expect(bad.ok).toBe(false);
     expect(!bad.ok && bad.error).toMatch(/Unterminated group/);

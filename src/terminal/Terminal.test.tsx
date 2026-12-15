@@ -52,6 +52,21 @@ async function choose(option: string) {
   await act(async () => row.click());
 }
 
+it("rejects an oversized paste without running a truncated command or losing the draft", async () => {
+  await act(async () => root.render(<Terminal initialPath="/" />));
+  await type("unfinished question");
+  const paste = new Event("paste", { bubbles: true, cancelable: true });
+  Object.defineProperty(paste, "clipboardData", { value: { getData: () => "/json " + "x".repeat(9000) } });
+  await act(async () => { prompt().dispatchEvent(paste); });
+  expect(paste.defaultPrevented).toBe(true);
+  expect(prompt().value).toBe("unfinished question");
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain("Input too long");
+  await type("x".repeat(9000));
+  expect(prompt().value).toBe("unfinished question");
+  await type("next");
+  expect(host.querySelector('[role="alert"]')).toBeNull();
+});
+
 describe("preferences are configuration, not conversation", () => {
   it("changes the personality from its picker without a block, a page or a lost draft", async () => {
     await act(async () => root.render(<Terminal initialPath="/" />));
