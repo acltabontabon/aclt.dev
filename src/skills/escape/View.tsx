@@ -24,7 +24,7 @@ import { rounded, FORECAST_DAYS } from "./weather/forecast";
 import { breakWeather, dayView, LEVEL_BLOCK, seasonalLevels, skyGlyph, skyOf } from "./weather/model";
 import { judgeRun, LEVEL_WORD, PREFERENCES, RANK, type Activity, type Level } from "./weather/suitability";
 import { useForecast, useHere } from "./weather/useWeather";
-import { BETTER_LINES, breakNames, COMMENTARY, INSIGHT_LINES, ledgerLine, STRATEGY_LINES, TAGLINE, voice, type WeatherFacts } from "./flavor";
+import { BETTER_LINES, breakNames, COMMENTARY, INSIGHT_LINES, ledgerLine, TAGLINE, voice, type WeatherFacts } from "./flavor";
 import { Exports } from "./Exports";
 import { discoveries, ledger as ledgerOf, shift, shiftText, type DiscoveryId } from "./tally";
 import { Ledger } from "./Ledger";
@@ -162,7 +162,6 @@ export default function EscapeView({ args }: SkillViewProps) {
   const [panel, setPanel] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ key: string; f: Focus } | null>(null);
   /** The strategy chooser under the numbers, and the strategy compared against after a change. */
-  const [choosing, setChoosing] = useState(false);
   const [previous, setPrevious] = useState<StrategyId | null>(null);
   const [picks, setPicks] = useState<Map<number, Category>>(new Map());
   const [picking, setPicking] = useState(false);
@@ -605,19 +604,13 @@ export default function EscapeView({ args }: SkillViewProps) {
   const setupItems = (r: NonNullable<typeof range>): SetupItem[] => {
     const holidayWords = workplace ? `${workplace.name}'s holidays too` : "Philippine holidays";
     const others = CATEGORIES.filter((c) => c !== "vacation" && arsenal.leave[c].on);
-    const otherWords = others.length === 0 ? "other leave (birthday, sick…): none" : `other leave: ${others.map((c) => CATEGORY[c].short).join(", ")}`;
+    const otherWords = others.length === 0 ? "vacation leave only" : `vacation + ${others.map((c) => CATEGORY[c].short).join(", ")}`;
     const items: SetupItem[] = [
-      {
-        id: "leave",
-        label: otherWords,
-        name: `Other leave you get: ${others.length === 0 ? "none" : others.map((c) => CATEGORY[c].name).join(", ")}`,
-        panel: <Arsenal bare value={arsenal} onChange={(a) => update({ arsenal: a })} used={plan?.byCategory ?? {}} mode={mode} notes={pools?.notes ?? []} />,
-      },
       {
         id: "calendar",
         label: (
           <>
-            I work {workweekLabel(settings.workdays)} · {holidayWords}
+            you work {workweekLabel(settings.workdays)} · {holidayWords}
             {exceptions ? " · your exceptions" : ""}
           </>
         ),
@@ -644,6 +637,12 @@ export default function EscapeView({ args }: SkillViewProps) {
             <CalendarPanel value={settings} onChange={update} invalid={invalid} hasTentative={hasTentative} />
           </>
         ),
+      },
+      {
+        id: "leave",
+        label: otherWords,
+        name: `Other leave you get: ${others.length === 0 ? "none" : others.map((c) => CATEGORY[c].name).join(", ")}`,
+        panel: <Arsenal bare value={arsenal} onChange={(a) => update({ arsenal: a })} used={plan?.byCategory ?? {}} mode={mode} notes={pools?.notes ?? []} />,
       },
       {
         id: "range",
@@ -711,103 +710,73 @@ export default function EscapeView({ args }: SkillViewProps) {
             days={k}
             onDays={changeBudget}
             max={60}
-            want={effective}
-            onWant={changeStrategy}
-            available={options.map((o) => o.id)}
-            options={setupItems(range)}
+            assumptions={setupItems(range)}
             open={panel}
             onOpen={setPanel}
-            compare={
-              <button type="button" className={s.quietAction} aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
-                {choosing ? "hide the comparison" : "compare them"}
-              </button>
-            }
+            wants={<Strategies options={options} value={effective} onChange={changeStrategy} weeks={weeks} />}
             note={
               conditionalKinds.length > 0 ? (
                 <>
-                  {conditionalKinds.map((c) => CATEGORY[c].name).join(" and ")} {conditionalKinds.length === 1 ? "is" : "are"} never scheduled: nobody can plan being sick.{" "}
-                  {extension && extension.days > 0
-                    ? `The +${extension.days} below is what ${conditionalKinds.length === 1 ? "it" : "they"} could add next to these breaks if you ever need ${conditionalKinds.length === 1 ? "it" : "them"}. Not counted in the plan.`
-                    : "Nothing to add next to these breaks right now."}
+                  {conditionalKinds.map((c) => CATEGORY[c].name).join(" and ")}: never scheduled, because nobody can plan being sick.{" "}
+                  {extension && extension.days > 0 ? `If you ever need ${conditionalKinds.length === 1 ? "it" : "them"}, ${extension.days} more ${extension.days === 1 ? "day" : "days"} could join these breaks.` : ""}
                 </>
               ) : undefined
             }
           />
 
-          {choosing && (
-            <section className={s.chooser} aria-label="Ways to disappear">
-              <Strategies options={options} value={effective} onChange={changeStrategy} weeks={weeks} />
-              {trade.length === 1 && activity && (
-                <p className={s.footnote}>
-                  No trade-off here: the plan with the most days away is also the one with the most days in historically favorable months for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName}.
-                </p>
-              )}
-              {trade.length > 1 && activity && (
-                <div className={s.trade}>
-                  <p className={s.dim}>Days away against days in historically favorable months for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName}, same leave budget. None of these is better at both.</p>
-                  <table className={s.tradeTable}>
-                    <thead>
-                      <tr>
-                        <th scope="col">plan</th>
-                        <th scope="col">days away</th>
-                        <th scope="col">in fair weather</th>
-                        <th scope="col">leave</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {trade.map((t) => (
-                        <tr key={t.id} data-on={t.id === "weather" || undefined}>
-                          <th scope="row">{t.id === "calendar" ? "The Annual Vanishing" : t.id === "weather" ? "Fair Weather Fugitive" : "Half and half"}</th>
-                          <td>{t.plan.days}</td>
-                          <td>{t.plan.fair}</td>
-                          <td>{t.plan.credits}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
+          {effective === "fugitive" && trade.length > 1 && activity && (
+            <div className={s.trade}>
+              <p className={s.dim}>Days away against days in historically favorable months for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName}, same leave. None of these is better at both.</p>
+              <table className={s.tradeTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">plan</th>
+                    <th scope="col">days away</th>
+                    <th scope="col">in fair weather</th>
+                    <th scope="col">leave</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trade.map((t) => (
+                    <tr key={t.id} data-on={t.id === "weather" || undefined}>
+                      <th scope="row">{t.id === "calendar" ? "The Annual Vanishing" : t.id === "weather" ? "Fair Weather Fugitive" : "Half and half"}</th>
+                      <td>{t.plan.days}</td>
+                      <td>{t.plan.fair}</td>
+                      <td>{t.plan.credits}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
-          <div className={s.top}>
+          <section className={s.result} aria-label={info.name}>
+            <p className={s.kicker}>{info.name}</p>
             <Ledger
-              kicker={info.name}
               data={ledgerData!}
               spent={plan.credits}
               available={plannable}
-              composition={composition}
               range={range.label}
               restWord={restWord}
               tentative={tentativeAny}
               possible={mode === "boss" ? (extension?.days ?? 0) : undefined}
               remark={depth >= 1 ? ledgerLine({ days: plan.days, credits: plan.credits, breaks: plan.breaks.length, ratio, longest: longestBreak?.length ?? 0 }, model.id) : undefined}
-            >
-              {plan.breaks.length === 0 && (
-                <p className={s.caveat}>{effective === "government" ? "No long weekends in that range. The calendar has been unkind." : "Nothing fits those credits in that range. One more usually does it."}</p>
-              )}
-              {effective === "fourday" && plan.breaks.length > 0 && (
-                <p className={s.dim}>
-                  {plural(plan.weeks.total, "short week")}: {plan.weeks.base} already short thanks to holidays, {plan.weeks.total - plan.weeks.base} made with leave.
-                </p>
-              )}
-              {weatherInput && plan.fair !== null && activity && plan.breaks.length > 0 && (
-                <p className={s.dim}>
-                  {plan.fair} of these days fall in months that are historically favorable for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName} (monthly averages, 1991–2020: a guide, not a forecast).
-                </p>
-              )}
-              {swapped && (
-                <p className={s.caveat}>
-                  You moved a break by hand; this is that plan, checked again from scratch.{" "}
-                  <button type="button" className={s.action} onClick={() => setSwap(null)}>
-                    back to the optimizer's plan
-                  </button>
-                </p>
-              )}
-              {tentativeAny && <p className={s.dim}>† Leans on a holiday that isn't proclaimed yet.</p>}
-              {!plan.exact && <p className={s.caveat}>With this many credits I plan with a shortcut: the result is valid, just not proven to be the very best.</p>}
-              {depth >= 1 && plan.breaks.length > 0 && (
-                <details className={s.adds}>
-                  <summary>how this adds up</summary>
+              ribbon={
+                plan.breaks.length > 0 && (
+                  <Ribbon
+                    days={st.days}
+                    from={range.from}
+                    to={range.to}
+                    breaks={plan.breaks}
+                    leave={leaveSet}
+                    selected={alternative || !focused ? undefined : focused.start}
+                    onSelect={(start) => setFocus({ key, f: { kind: "plan", start } })}
+                    names={nameOf}
+                    today={today!}
+                  />
+                )
+              }
+              adds={
+                <>
                   <dl>
                     <div>
                       <dt>Credits available</dt>
@@ -860,29 +829,52 @@ export default function EscapeView({ args }: SkillViewProps) {
                       </div>
                     )}
                   </dl>
-                </details>
+                  <Ruler
+                    points={points}
+                    budget={k}
+                    onChange={changeBudget}
+                    idle={effective === "government" && k > 0}
+                    label={`What ${k === 0 ? "a few" : "more or fewer"} vacation days would get you${otherPlanned > 0 ? `, with your ${plural(otherPlanned, "other leave day")}` : ""}`}
+                    maybe={mode === "boss" ? (extension?.days ?? 0) : 0}
+                    describe={describe}
+                  />
+                </>
+              }
+            >
+              {plan.breaks.length === 0 && (
+                <p className={s.caveat}>{effective === "government" ? "No long weekends in that range. The calendar has been unkind." : "Nothing fits those credits in that range. One more usually does it."}</p>
               )}
+              {effective === "fourday" && plan.breaks.length > 0 && (
+                <p className={s.dim}>
+                  {plural(plan.weeks.total, "short week")}: {plan.weeks.base} already short thanks to holidays, {plan.weeks.total - plan.weeks.base} made with leave.
+                </p>
+              )}
+              {weatherInput && plan.fair !== null && activity && plan.breaks.length > 0 && (
+                <p className={s.dim}>
+                  {plan.fair} of these days fall in months that are historically favorable for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName} (monthly averages, 1991–2020: a guide, not a forecast).
+                </p>
+              )}
+              {swapped && (
+                <p className={s.caveat}>
+                  You moved a break by hand; this is that plan, checked again from scratch.{" "}
+                  <button type="button" className={s.action} onClick={() => setSwap(null)}>
+                    back to the optimizer's plan
+                  </button>
+                </p>
+              )}
+              {tentativeAny && <p className={s.dim}>† Leans on a holiday that isn't proclaimed yet.</p>}
+              {!plan.exact && <p className={s.caveat}>With this many credits I plan with a shortcut: the result is valid, just not proven to be the very best.</p>}
               {caveats.map((note) => (
                 <p key={note} className={s.caveat}>
                   {note}
                 </p>
               ))}
             </Ledger>
-            <Ruler
-              points={points}
-              budget={k}
-              onChange={changeBudget}
-              idle={effective === "government" && k > 0}
-              label={`What ${k === 0 ? "a few" : "more or fewer"} vacation days would get you${otherPlanned > 0 ? `, with your ${plural(otherPlanned, "other leave day")}` : ""}`}
-              maybe={mode === "boss" ? (extension?.days ?? 0) : 0}
-              describe={describe}
-            />
-          </div>
+          </section>
 
-          {(shiftNote || (depth >= 1 && plan.breaks.length > 0)) && (
+          {shiftNote && (
             <p className={s.shift} aria-live="polite">
-              {shiftNote && <span>{shiftNote} </span>}
-              {depth >= 1 && plan.breaks.length > 0 && <span className={s.dim}>{voice(STRATEGY_LINES[effective], model.id, block.seed)}</span>}
+              {shiftNote}
             </p>
           )}
 
@@ -912,21 +904,6 @@ export default function EscapeView({ args }: SkillViewProps) {
                         </button>
                       ))}
                     </p>
-                  )
-                }
-                itinerary={
-                  plan.breaks.length > 1 && (
-                    <Ribbon
-                      days={st.days}
-                      from={range.from}
-                      to={range.to}
-                      breaks={plan.breaks}
-                      leave={leaveSet}
-                      selected={alternative ? undefined : focused.start}
-                      onSelect={(start) => setFocus({ key, f: { kind: "plan", start } })}
-                      names={nameOf}
-                      today={today!}
-                    />
                   )
                 }
                 annotation={
@@ -1017,8 +994,8 @@ export default function EscapeView({ args }: SkillViewProps) {
 
           {intel && (
             <Insights
-              lead={intel.lead}
-              more={depth >= 1 ? intel.more : []}
+              lead={intel.lead.slice(0, 1)}
+              more={depth >= 1 ? [...intel.lead.slice(1), ...intel.more] : intel.lead.slice(1)}
               restWord={restWord}
               model={model.id}
               seed={block.seed}
@@ -1104,7 +1081,12 @@ export default function EscapeView({ args }: SkillViewProps) {
             />
           </section>
 
-          {depth >= 1 && reviewData && plan.breaks.length > 0 && <Review data={reviewData} model={model.id} depth={depth} period={rangeLabel(range.from, range.to)} />}
+          {depth >= 1 && reviewData && plan.breaks.length > 0 && (
+            <details className={s.fold}>
+              <summary>your Annual Performance Review</summary>
+              <Review data={reviewData} model={model.id} depth={depth} period={rangeLabel(range.from, range.to)} />
+            </details>
+          )}
 
           <div className={s.notes}>
             {pending.map((note) => (

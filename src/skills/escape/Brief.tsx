@@ -1,18 +1,14 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
-import type { StrategyId } from "./optimize";
 import { SetupLine, type SetupItem } from "./Setup";
-import { WANTS } from "./words";
 import s from "./escape.module.css";
 
 /**
- * Everything /escape needs to know, in one place, as two questions and one
- * optional line. The first question is the only one that has to be
- * answered, and it already has an answer; the second picks what the plan is
- * for, in plain words; the rest is optional and says so. Nothing else on the
- * page asks for anything.
+ * The only thing /escape asks, as one sentence: "I have [15] vacation days
+ * left." The number is the input, set large and already filled in. Under
+ * it, everything else the plan assumes, as one quiet line of words that can
+ * be changed but never have to be; then what the days are for, as cards
+ * that already show what each would give you.
  */
-
-const ORDER: StrategyId[] = ["annual", "witness", "return", "intermittent", "fourday", "government", "fugitive"];
 
 function Days({ value, onChange, max }: { value: number; onChange: (n: number) => void; max: number }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -59,63 +55,36 @@ export function Brief({
   days,
   onDays,
   max,
-  want,
-  onWant,
-  available,
-  options,
+  wants,
+  assumptions,
   open,
   onOpen,
   note,
-  compare,
 }: {
   days: number;
   onDays: (n: number) => void;
   max: number;
-  want: StrategyId;
-  onWant: (id: StrategyId) => void;
-  /** Strategies that can be chosen right now (the weather one only with a destination). */
-  available: readonly StrategyId[];
-  /** The optional settings, each a word that opens its own panel. */
-  options: SetupItem[];
+  /** The cards: what the days are for. */
+  wants: ReactNode;
+  /** Everything else the plan assumes, each a word that opens its own panel. */
+  assumptions: SetupItem[];
   open: string | null;
   onOpen: (id: string | null) => void;
-  /** A line under the questions: what the other leave does, when there is any. */
+  /** A line under it all: what the other leave does, when there is any. */
   note?: ReactNode;
-  /** The way into the side-by-side comparison. */
-  compare?: ReactNode;
 }) {
   return (
     <section className={s.brief} aria-label="Your situation">
-      <div className={s.ask}>
-        <p className={s.askQ}>
-          <span className={s.askN} aria-hidden="true">
-            1
-          </span>
-          How many vacation days do you have left?
-        </p>
-        <Days value={days} onChange={onDays} max={max} />
-      </div>
-      <div className={s.ask}>
-        <p className={s.askQ}>
-          <span className={s.askN} aria-hidden="true">
-            2
-          </span>
-          What do you want?
-        </p>
-        <p className={s.wants} role="radiogroup" aria-label="What the plan is for">
-          {ORDER.filter((id) => available.includes(id)).map((id) => (
-            <button key={id} type="button" role="radio" aria-checked={want === id} className={s.want} onClick={() => onWant(id)}>
-              {WANTS[id]}
-            </button>
-          ))}
-          {compare}
-        </p>
-      </div>
-      <div className={s.optional}>
-        <span className={s.optLabel}>Optional</span>
-        <SetupLine items={options} open={open} onOpen={onOpen} />
+      <p className={s.pitch}>
+        <span>I have</span> <Days value={days} onChange={onDays} max={max} /> <span>vacation {days === 1 ? "day" : "days"} left.</span>
+      </p>
+      <div className={s.assume}>
+        <span className={s.assumeLabel}>assuming</span>
+        <SetupLine items={assumptions} open={open} onOpen={onOpen} />
       </div>
       {note && <p className={s.briefNote}>{note}</p>}
+      <p className={s.wantsHead}>Spend them on</p>
+      {wants}
     </section>
   );
 }

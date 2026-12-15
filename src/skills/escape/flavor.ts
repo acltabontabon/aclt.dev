@@ -28,46 +28,6 @@ export function voice(lines: Voiced, model: ModelId, seed: number | string): str
   return choose(lines[model] ?? lines.crisgpt, seed);
 }
 
-/* --------------------------------------------------------- strategies */
-
-export const STRATEGY_LINES: Record<StrategyId, Voiced> = {
-  witness: {
-    crisgpt: ["Your colleagues will begin referring to you in the past tense."],
-    architect: ["Single point of absence. Maximum blast radius."],
-    unhinged: ["Your colleagues will start using the past tense. Let them."],
-  },
-  return: {
-    crisgpt: ["An investment portfolio your manager would strongly discourage."],
-    architect: ["Highest yield per unit of leave. The other credits remain liquid."],
-    unhinged: ["Maximum days per credit. Warren Buffett, but for not being there."],
-  },
-  annual: {
-    crisgpt: ["Your annual contribution to reducing office occupancy."],
-    architect: ["Global optimum across the year. Every long weekend counted once."],
-    unhinged: ["The whole year, optimized. The office lights can finally rest."],
-  },
-  intermittent: {
-    crisgpt: ["Maintaining just enough visibility to retain system access."],
-    architect: ["Breaks distributed across months. Availability: eventually consistent."],
-    unhinged: ["Just enough presence to keep your badge working."],
-  },
-  fourday: {
-    crisgpt: ["Experimenting with progressive labor policies without informing management."],
-    architect: ["Pilot of a four-day week. Stakeholders not consulted."],
-    unhinged: ["A four-day week. Iceland did a study. You're doing a sequel."],
-  },
-  fugitive: {
-    crisgpt: ["Disappearing only under favorable atmospheric conditions."],
-    architect: ["Absence scheduled against the historical record. Weather is now a stakeholder."],
-    unhinged: ["Leave is precious. Wasting it on rain is a war crime against yourself."],
-  },
-  government: {
-    crisgpt: ["Funded entirely by proclamations and the passage of time."],
-    architect: ["Zero-cost absences, sponsored by the Office of the President."],
-    unhinged: ["Free days. The government is paying for your nap. Respect."],
-  },
-};
-
 /* ------------------------------------------------------------- the ledger */
 
 type LedgerMood = "none" | "free" | "one" | "efficient" | "many" | "plain";

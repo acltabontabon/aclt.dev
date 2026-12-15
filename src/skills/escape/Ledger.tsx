@@ -5,31 +5,21 @@ import { plural } from "./words";
 import s from "./escape.module.css";
 
 /**
- * The opening result: what it costs and what it buys, set large, then
- * exactly where every day of it comes from. The anatomy under the numbers
- * is the arithmetic drawn: one tick per day away, grouped into the breaks
- * you file leave for and the long weekends that cost nothing, coloured and
- * textured by what each day is. Every date appears once, so the ticks add
- * up to the big number, and the ratio is said over the breaks it is
- * computed from, never over the free ones.
+ * The result, as an equation you can read from across the room: so many
+ * leave days in, so many days away out. Under it, the year it buys, drawn
+ * (the ribbon), and one line of facts. The arithmetic itself is folded
+ * away: the anatomy (one tick per day away, grouped into the breaks you
+ * file leave for and the long weekends that cost nothing, every date once),
+ * the ratio said over the breaks it is computed from, and whatever else the
+ * page wants to show there.
  */
 
-function Figure({ value, unit, kind, pre }: { value: number; unit: ReactNode; kind: "leave" | "free" | "maybe"; pre?: string }) {
+function Num({ value, kind }: { value: number; kind: "leave" | "free" }) {
   const shown = useTween(value);
   return (
-    <p className={s.figure} data-kind={kind}>
-      <span className={s.num} aria-hidden="true">
-        {pre}
-        {shown}
-      </span>
-      <span className={s.unit}>
-        <span className={s.sr}>
-          {pre}
-          {value}{" "}
-        </span>
-        {unit}
-      </span>
-    </p>
+    <span className={s.eqNum} data-kind={kind} aria-hidden="true">
+      {shown}
+    </span>
   );
 }
 
@@ -60,26 +50,23 @@ function Group({ parts, label, quiet }: { parts: Parts; label: ReactNode; quiet?
 }
 
 export function Ledger({
-  kicker,
   data,
   spent,
   available,
-  composition,
   range,
   restWord,
   possible,
   tentative,
   remark,
+  ribbon,
+  adds,
   children,
 }: {
-  kicker: ReactNode;
   data: LedgerData;
   /** Credits the plan spends. */
   spent: number;
   /** Credits it could have spent. */
   available: number;
-  /** "13 vacation + 1 birthday", when more than one kind is spent. */
-  composition?: string;
   /** "the next 12 months" */
   range: string;
   restWord: string;
@@ -87,6 +74,10 @@ export function Ledger({
   possible?: number;
   tentative: boolean;
   remark?: string;
+  /** The year, drawn. */
+  ribbon?: ReactNode;
+  /** More arithmetic, inside "how this adds up". */
+  adds?: ReactNode;
   children?: ReactNode;
 }) {
   const { paid, free, total } = data;
@@ -110,60 +101,77 @@ export function Ledger({
       ["rest", all.rest, plural(all.rest, rest)],
     ] as [Kind, number, string][]
   ).filter(([, n]) => n > 0);
+  const over = range === "the next 12 months" ? "over the next 12 months" : `in ${range}`;
   return (
     <div className={s.ledger}>
-      <div className={s.kicker}>{kicker}</div>
-      <div className={s.figures} aria-live="polite" aria-atomic="true">
-        <Figure value={spent} kind="leave" unit={<>{spent < available ? `of ${available} leave days.` : spent === 1 ? "leave day." : "leave days."}</>} />
-        <Figure
-          value={total}
-          kind="free"
-          unit={
-            <>
-              {total === 1 ? "day away." : "days away."}
-              {tentative && (
-                <sup className={s.dagger} title="Some of these days rest on a holiday that isn't proclaimed yet">
-                  †
-                </sup>
-              )}
-            </>
-          }
-        />
-        {possible !== undefined && possible > 0 && <Figure value={possible} pre="+" kind="maybe" unit={`possible day${possible === 1 ? "" : "s"}, if things happen.`} />}
-      </div>
+      <p className={s.equation} aria-live="polite" aria-atomic="true">
+        <span className={s.eqSide}>
+          <Num value={spent} kind="leave" />
+          <span className={s.eqUnit}>
+            <span className={s.sr}>{spent} </span>
+            {spent < available ? `of ${available} leave days` : spent === 1 ? "leave day" : "leave days"}
+          </span>
+        </span>
+        <span className={s.eqArrow} aria-hidden="true">
+          <i />
+        </span>
+        <span className={s.eqSide} data-out>
+          <Num value={total} kind="free" />
+          <span className={s.eqUnit}>
+            <span className={s.sr}>become {total} </span>
+            {total === 1 ? "day away" : "days away"}
+            {tentative && (
+              <sup className={s.dagger} title="Some of these days rest on a holiday that isn't proclaimed yet">
+                †
+              </sup>
+            )}
+            {possible !== undefined && possible > 0 && <span className={s.eqMaybe}> +{possible} if things happen</span>}
+          </span>
+        </span>
+      </p>
+      {ribbon}
       {breaks > 0 && (
         <p className={s.across}>
-          {breaks === 1 ? `In one unbroken stretch, ${range === "the next 12 months" ? "over the next 12 months" : `in ${range}`}.` : `Across ${breaks} separate breaks ${range === "the next 12 months" ? "over the next 12 months" : `in ${range}`}.`}
-          {composition && <span className={s.dim}> Leave spent: {composition}.</span>}
-        </p>
-      )}
-      {total > 0 && (
-        <div className={s.anatomy}>
-          <div className={s.anatGroups} role="img" aria-label={`${total} days away: ${key.map(([, , t]) => t).join(", ")}.`}>
-            {paid.days > 0 && <Group parts={paid} label={<><b>{paid.days}</b> in {plural(paid.breaks, "break")} you file leave for</>} />}
-            {free.days > 0 && <Group parts={free} quiet label={<><b>{free.days}</b> in {plural(free.breaks, "long weekend")} that {free.breaks === 1 ? "costs" : "cost"} nothing</>} />}
-          </div>
-          <p className={s.anatKey}>
-            {key.map(([k, , text]) => (
-              <span key={k} data-part={k}>
-                <i aria-hidden="true" /> {text}
-              </span>
-            ))}
-            <span className={s.dim}>every date counted once</span>
-          </p>
-        </div>
-      )}
-      {data.ratio !== null && paid.breaks > 0 && (
-        <p className={s.ratio}>
-          <b>{data.ratio.toFixed(1)}</b> days away for every leave day
-          <span className={s.dim}>
-            {" "}
-            ({paid.days} ÷ {spent}, over the {paid.breaks === 1 ? "break" : `${paid.breaks} breaks`} you file for{free.breaks > 0 ? "; the free long weekends aren't in it" : ""})
-          </span>
+          {breaks === 1 ? `One unbroken stretch ${over}` : `${breaks} separate breaks ${over}`}
+          {data.ratio !== null && paid.breaks > 0 && (
+            <>
+              <span className={s.sep}> · </span>
+              <b>{data.ratio.toFixed(1)}</b> days away for every leave day
+            </>
+          )}
         </p>
       )}
       {remark && <p className={s.remarkLine}>{remark}</p>}
       {children}
+      {total > 0 && (
+        <details className={s.adds}>
+          <summary>how this adds up</summary>
+          <div className={s.anatomy}>
+            <div className={s.anatGroups} role="img" aria-label={`${total} days away: ${key.map(([, , t]) => t).join(", ")}.`}>
+              {paid.days > 0 && <Group parts={paid} label={<><b>{paid.days}</b> in {plural(paid.breaks, "break")} you file leave for</>} />}
+              {free.days > 0 && <Group parts={free} quiet label={<><b>{free.days}</b> in {plural(free.breaks, "long weekend")} that {free.breaks === 1 ? "costs" : "cost"} nothing</>} />}
+            </div>
+            <p className={s.anatKey}>
+              {key.map(([k, , text]) => (
+                <span key={k} data-part={k}>
+                  <i aria-hidden="true" /> {text}
+                </span>
+              ))}
+              <span className={s.dim}>every date counted once</span>
+            </p>
+          </div>
+          {data.ratio !== null && paid.breaks > 0 && (
+            <p className={s.ratio}>
+              <b>{data.ratio.toFixed(1)}</b> = {paid.days} ÷ {spent}
+              <span className={s.dim}>
+                {" "}
+                (over the {paid.breaks === 1 ? "break" : `${paid.breaks} breaks`} you file for{free.breaks > 0 ? "; the free long weekends aren't in it" : ""})
+              </span>
+            </p>
+          )}
+          {adds}
+        </details>
+      )}
     </div>
   );
 }

@@ -1,15 +1,16 @@
 import { useRef, type CSSProperties, type KeyboardEvent } from "react";
-import { monthAxis, weekShape, type Weeks } from "./calendar";
+import { weekShape, type Weeks } from "./calendar";
 import { samePlan } from "./tally";
 import { headline, type Plan, type StrategyId } from "./optimize";
-import { plural } from "./words";
+import { WANTS } from "./words";
 import s from "./escape.module.css";
 
 /**
- * The ways to disappear, each said as what it promises ("Give me the
- * longest uninterrupted vacation") and what it would give you, in its own
- * unit. The shape of the year each one makes (a glyph per week, as tall as
- * the days off in it) is there for comparing, quietly. Two strategies that
+ * What the plan is for, as a row of cards to point at: each one a want in
+ * plain words ("the most days off"), what it would give you with these
+ * days, in its own unit and set large, and the shape of the year it makes
+ * (a tick per week, as tall as the days off in it). Choosing is comparing:
+ * nothing has to be opened to see what the others would do. Two wants that
  * land on the very same dates say so instead of pretending to differ.
  */
 
@@ -21,28 +22,33 @@ export interface StrategyOption {
   plan: Plan;
 }
 
-/** What each strategy is best at, said in its own unit. */
-function result(option: StrategyOption): string {
+/** What each want is best at, as a number and its unit. */
+function figureOf(option: StrategyOption): [string, string] {
   const { plan } = option;
-  const spent = plan.credits === 0 ? "no leave" : `${plan.credits} leave`;
-  if (plan.breaks.length === 0) return "nothing fits";
+  if (plan.breaks.length === 0) return ["–", "nothing fits"];
   switch (option.id) {
     case "witness":
-      return `${headline(plan)} days in one go · ${spent}`;
+      return [String(headline(plan)), "days in one go"];
     case "return":
-      return plan.ratio ? `${(plan.ratio.num / plan.ratio.den).toFixed(1)} days a credit · ${plan.days} days · ${spent}` : "nothing fits";
+      return plan.ratio ? [(plan.ratio.num / plan.ratio.den).toFixed(1), "days per leave day"] : ["–", "nothing fits"];
     case "intermittent":
-      return `a break in ${headline(plan)} months · ${plan.days} days`;
+      return [String(headline(plan)), headline(plan) === 1 ? "month with a break" : "months with a break"];
     case "fourday":
-      return `${plural(plan.weeks.total, "short week")}, ${headline(plan)} made · ${spent}`;
+      return [String(plan.weeks.total), plan.weeks.total === 1 ? "short week" : "short weeks"];
     case "government":
-      return `${plan.days} days · ${plural(plan.breaks.length, "long weekend")} · free`;
+      return [String(plan.days), "days, no leave"];
+    case "fugitive":
+      return [String(plan.fair ?? plan.days), "days in fair weather"];
     default:
-      return `${plan.days} days · ${plural(plan.breaks.length, "break")} · ${spent}`;
+      return [String(plan.days), "days away"];
   }
 }
 
-export function Strategies({ options, value, onChange, weeks }: { options: readonly StrategyOption[]; value: StrategyId; onChange: (value: StrategyId) => void; weeks: Weeks }) {
+/** The order the wants are offered in: the default first, the weather last. */
+const ORDER: StrategyId[] = ["annual", "witness", "return", "intermittent", "fourday", "government", "fugitive"];
+
+export function Strategies({ options: given, value, onChange, weeks }: { options: readonly StrategyOption[]; value: StrategyId; onChange: (value: StrategyId) => void; weeks: Weeks }) {
+  const options = [...given].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKeyDown = (event: KeyboardEvent, index: number) => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
@@ -54,47 +60,39 @@ export function Strategies({ options, value, onChange, weeks }: { options: reado
     refs.current[next]?.focus();
   };
   return (
-    <div className={s.strategies}>
-      <div role="radiogroup" aria-label="How to spend your leave">
-        {options.map((option, index) => {
-          const on = option.id === value;
-          const twin = options.slice(0, index).find((o) => o.plan.breaks.length > 0 && samePlan(o.plan, option.plan));
-          return (
-            <button
-              key={option.id}
-              ref={(el) => {
-                refs.current[index] = el;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              tabIndex={on ? 0 : -1}
-              className={s.strategy}
-              title={option.objective}
-              onClick={() => onChange(option.id)}
-              onKeyDown={(event) => onKeyDown(event, index)}
-            >
-              <span className={s.strategyName}>{option.name}</span>
-              <span className={s.strategyPromise}>{option.label}</span>
-              <span className={s.strategyLine} aria-hidden="true">
-                {weekShape(option.plan.breaks, weeks).map((n, i) => (
-                  <i key={i} style={{ "--h": n / 7 } as CSSProperties} />
-                ))}
-              </span>
-              <span className={s.strategyResult}>{twin ? `same dates as ${twin.name}` : result(option)}</span>
-            </button>
-          );
-        })}
-      </div>
-      <p className={s.strategyAxis} aria-hidden="true">
-        <span />
-        <span className={s.strategyLine}>
-          {monthAxis(weeks).map((m, i) => (
-            <i key={i}>{m}</i>
-          ))}
-        </span>
-        <span />
-      </p>
+    <div className={s.wants} role="radiogroup" aria-label="What you want from them">
+      {options.map((option, index) => {
+        const on = option.id === value;
+        const twin = options.slice(0, index).find((o) => o.plan.breaks.length > 0 && samePlan(o.plan, option.plan));
+        const [n, unit] = figureOf(option);
+        return (
+          <button
+            key={option.id}
+            ref={(el) => {
+              refs.current[index] = el;
+            }}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            tabIndex={on ? 0 : -1}
+            className={s.want}
+            title={`${option.name}: ${option.objective}`}
+            onClick={() => onChange(option.id)}
+            onKeyDown={(event) => onKeyDown(event, index)}
+          >
+            <span className={s.wantName}>{WANTS[option.id]}</span>
+            <span className={s.wantFigure}>
+              <b>{n}</b> {unit}
+            </span>
+            <span className={s.wantShape} aria-hidden="true">
+              {weekShape(option.plan.breaks, weeks).map((h, i) => (
+                <i key={i} style={{ "--h": h / 7 } as CSSProperties} />
+              ))}
+            </span>
+            {twin && <span className={s.wantTwin}>same dates as “{WANTS[twin.id]}”</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

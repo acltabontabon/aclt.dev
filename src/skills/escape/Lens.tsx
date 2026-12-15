@@ -243,11 +243,7 @@ export function Lens({
                   ))}
               </p>
             ))
-          ) : (
-            <p className={s.fileLine}>
-              <span className={s.fileLabel}>Nothing to file.</span> Every day of it is already yours.
-            </p>
-          )}
+          ) : null}
         </div>
         <div className={s.actions}>{actions}</div>
       </div>
