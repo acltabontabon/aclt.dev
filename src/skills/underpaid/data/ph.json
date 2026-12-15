@@ -1,0 +1,3874 @@
+{
+ "market": "PH",
+ "currency": "PHP",
+ "sources": [
+  {
+   "id": "psa-ows-2024",
+   "title": "2024 Occupational Wages Survey",
+   "publisher": "Philippine Statistics Authority",
+   "url": "https://psa.gov.ph/statistics/occupational-wages-survey",
+   "data": [
+    "https://psa.gov.ph/system/files/lsredsd/3_2024%20OWS%20SE%20CV_30%20October%202025.xlsx",
+    "https://psa.gov.ph/system/files/lsredsd/2_2024-OWS-Stat-Tables-for-Press-Release-_28Oct2025.xlsx"
+   ],
+   "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+   "licenceUrl": "https://psa.gov.ph/terms-of-use",
+   "attribution": "Source: Philippine Statistics Authority, 2024 Occupational Wages Survey (https://psa.gov.ph/terms-of-use). Changes: selected occupations only; values rounded to the centavo; monthly figures shown per year as twelve months where the page converts them.",
+   "period": "2024-08",
+   "published": "2025-11-25",
+   "retrieved": "2026-12-15",
+   "classification": "2012 Philippine Standard Occupational Classification (PSOC, based on ISCO-08) within industries of the 2009 Philippine Standard Industrial Classification (PSIC)",
+   "definitions": [
+    {
+     "id": "ows-wage-rate",
+     "says": "Average monthly wage rate: basic pay plus regular or guaranteed cash allowances, for the payroll period that includes 31 August 2024. Overtime, bonuses (the 13th month included) and pay in kind are not in it.",
+     "includes": "base-allowances",
+     "bonuses": false,
+     "overtime": false,
+     "who": "Time-rated workers on a full-time basis in formal establishments employing 10 or more persons, in the industries the survey covers; public education, public health, public administration and some other activities are not covered."
+    }
+   ],
+   "notes": [
+    "The OWS is held every two years; this, the fifteenth, covers 78 industries and 693 industry-specific occupations, with the payroll period as of 31 August 2024 as its reference.",
+    "Occupations are published only within industries, never across all of them. Where an industry's activity is the occupation's own (nurses in human health activities, software developers in computer programming), the page compares with that industry's figure and says so; other occupations are shown by industry only.",
+    "General office clerks and elementary occupations are benchmark occupations surveyed in every industry; general office clerks are the only occupation here with a national figure and figures by region.",
+    "Averages only: PSA publishes no medians or percentiles for occupations. Estimates with a coefficient of variation above 10% should, in PSA's words, be used with caution; they are flagged here, never left out.",
+    "Occupation figures come from PSA's table of standard errors and coefficients of variation (its Table 1), which carries each estimate; office clerks' from the statistical tables, whose rounding can differ from that file's by a few pesos.",
+    "Coverage: the whole country; formal establishments employing 10 or more persons; agriculture included; central banking, public administration and defence, public education, public health and some informal activities excluded.",
+    "psa.gov.ph refuses automated clients, so these figures were transcribed from PSA's files by a person's browser on the day read; scripts/underpaid/ph-ows-2024.json holds the transcription."
+   ]
+  }
+ ],
+ "records": [
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G45",
+    "name": "Wholesale and Retail Trade and Repair of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 17535.78
+   },
+   "flags": []
+  },
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G46",
+    "name": "Wholesale Trade except of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 25429.11
+   },
+   "flags": []
+  },
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G47",
+    "name": "Retail Trade except of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 18827.66
+   },
+   "flags": []
+  },
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "I55/I56",
+    "name": "Accommodation and Food Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 19842.58
+   },
+   "flags": []
+  },
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "K64 only",
+    "name": "Financial Service Activities except Insurance, Pension Funding and Central Banking"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 33024.78
+   },
+   "flags": []
+  },
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "K65",
+    "name": "Insurance, Reinsurance and Pension Funding except Compulsory Social Security"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 61999.64
+   },
+   "flags": [
+    "PSA: coefficient of variation 11.2%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "K66",
+    "name": "Activities Auxiliary to Financial Service and Insurance Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 42233.26
+   },
+   "flags": []
+  },
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "L68",
+    "name": "Real Estate Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 25835.56
+   },
+   "flags": []
+  },
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M69",
+    "name": "Legal and Accounting Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 40047.82
+   },
+   "flags": [
+    "PSA: coefficient of variation 12.5%, above the 10% beyond which PSA says to use an estimate with caution"
+   ],
+   "benchmark": true
+  },
+  {
+   "occupation": "accountant",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2411",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M70",
+    "name": "Activities of Head Offices; Management and Consultancy Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 35339.18
+   },
+   "flags": []
+  },
+  {
+   "occupation": "architect",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2161",
+    "title": "Building Architects"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "F",
+    "name": "Construction"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 31946.29
+   },
+   "flags": []
+  },
+  {
+   "occupation": "architect",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2161",
+    "title": "Building Architects"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M71",
+    "name": "Architecture and Engineering Activities; Technical Testing and Analysis"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 36492.47
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "caregiver",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5321",
+    "title": "Health Care Assistants"
+   },
+   "match": "related",
+   "matchNote": "PSOC 5321 Health Care Assistants, in hospitals and clinics: PSA publishes no home-based personal care workers (5322).",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "Q86",
+    "name": "Human Health Activities except Public Health Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16686.73
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "carpenter",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7115",
+    "title": "Carpenters and Joiners"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C31",
+    "name": "Manufacture of Furniture"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 15690.01
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5230",
+    "title": "Cashiers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G45",
+    "name": "Wholesale and Retail Trade and Repair of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 13839.49
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5230",
+    "title": "Cashiers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G46",
+    "name": "Wholesale Trade except of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16633.36
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5230",
+    "title": "Cashiers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G47",
+    "name": "Retail Trade except of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 14154.91
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "cashier",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5230",
+    "title": "Cashiers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "I55/I56",
+    "name": "Accommodation and Food Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 13634.36
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5230",
+    "title": "Cashiers and Ticket Clerks"
+   },
+   "match": "broader",
+   "matchNote": "Cashiers together with ticket clerks, in this industry.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N79",
+    "name": "Travel Agency, Tour Operator, Reservation Service and Related Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 17723.84
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5230",
+    "title": "Cashiers and Ticket Clerks"
+   },
+   "match": "broader",
+   "matchNote": "Cashiers together with ticket clerks, in this industry.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "R92",
+    "name": "Gambling and Betting Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16167.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5230",
+    "title": "Cashiers and Ticket Clerks"
+   },
+   "match": "broader",
+   "matchNote": "Cashiers together with ticket clerks, in this industry.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "R93",
+    "name": "Sports Activities and Amusement and Recreation Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 13173.51
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5230",
+    "title": "Cashiers and Ticket Clerks"
+   },
+   "match": "broader",
+   "matchNote": "Cashiers together with ticket clerks, in this industry.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "S96",
+    "name": "Other Personal Services Activities except Activities of Membership Organizations"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 14099.28
+   },
+   "flags": []
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2142",
+    "title": "Civil Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "E36",
+    "name": "Water Collection, Treatment and Supply"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 42509.99
+   },
+   "flags": [
+    "PSA: coefficient of variation 10.5%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2142",
+    "title": "Civil Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "F",
+    "name": "Construction"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 29309.38
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2142",
+    "title": "Civil Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "L68",
+    "name": "Real Estate Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 36589.73
+   },
+   "flags": []
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2142",
+    "title": "Civil Engineers including Geodetic Engineers"
+   },
+   "match": "broader",
+   "matchNote": "Civil engineers together with geodetic engineers, in this industry.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M71",
+    "name": "Architecture and Engineering Activities; Technical Testing and Analysis"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 48559.93
+   },
+   "flags": [
+    "PSA: coefficient of variation 19.4%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "cook",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5120",
+    "title": "Cooks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "I55/I56",
+    "name": "Accommodation and Food Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 14548.91
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "D35",
+    "name": "Electricity, Gas, Steam and Air Conditioning Supply"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 30217.99
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "E36",
+    "name": "Water Collection, Treatment and Supply"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 23590.48
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "H53",
+    "name": "Postal and Courier Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 26399.26
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "I55/I56",
+    "name": "Accommodation and Food Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 17876.22
+   },
+   "flags": [
+    "PSA: coefficient of variation 10.5%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J61",
+    "name": "Telecommunications"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 34170.69
+   },
+   "flags": [
+    "PSA: coefficient of variation 17.7%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact center information clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J63",
+    "name": "Information Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 19392.33
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "K64 only",
+    "name": "Financial Service Activities except Insurance, Pension Funding and Central Banking"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 19405.81
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "K65",
+    "name": "Insurance, Reinsurance and Pension Funding except Compulsory Social Security"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 29821.51
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "K66",
+    "name": "Activities Auxiliary to Financial Service and Insurance Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 41382.37
+   },
+   "flags": [
+    "PSA: coefficient of variation 30.2%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "L68",
+    "name": "Real Estate Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 20915.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N8221",
+    "name": "Call Center Activities (Voice)"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 24978.65
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "customer-service",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4222",
+    "title": "Contact Center Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N8222",
+    "name": "Back-Office Operations Activities (Non-Voice)"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 26444.91
+   },
+   "flags": []
+  },
+  {
+   "occupation": "database-administrator",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2521",
+    "title": "Database Designers and Administrators"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2521 Database Designers and Administrators: designers of databases as well as those who run them.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J63",
+    "name": "Information Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 48019.95
+   },
+   "flags": [
+    "PSA: coefficient of variation 36.1%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "doctor",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2211",
+    "title": "Medical Doctor/Generalist Medical Practitioners"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "Q86",
+    "name": "Human Health Activities except Public Health Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 47944.71
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2151",
+    "title": "Electrical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C27",
+    "name": "Manufacture of Electrical Equipment"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 31754.39
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2151",
+    "title": "Electrical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "D35",
+    "name": "Electricity, Gas, Steam and Air Conditioning Supply"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 56355.5
+   },
+   "flags": [
+    "PSA: coefficient of variation 13.2%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2151",
+    "title": "Electrical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M71",
+    "name": "Architecture and Engineering Activities; Technical Testing and Analysis"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 49038.66
+   },
+   "flags": [
+    "PSA: coefficient of variation 16.2%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "electrician",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7411",
+    "title": "Building and Related Electricians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "F",
+    "name": "Construction"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16882.24
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "electronics-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2152",
+    "title": "Electronics Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C26",
+    "name": "Manufacture of Computer, Electronic and Optical Products"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 39081.53
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "financial-analyst",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2413",
+    "title": "Financial Analyst"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M69",
+    "name": "Legal and Accounting Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 48561.63
+   },
+   "flags": [
+    "PSA: coefficient of variation 20.3%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "financial-analyst",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2413",
+    "title": "Financial Analyst"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M70",
+    "name": "Activities of Head Offices; Management and Consultancy Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 58827.05
+   },
+   "flags": [
+    "PSA: coefficient of variation 11.8%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2166",
+    "title": "Graphic and Multimedia Designers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2166 Graphic and Multimedia Designers: graphic designers together with multimedia designers and animators.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C18",
+    "name": "Printing and Reproduction of Recorded Media"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 15354.99
+   },
+   "flags": []
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2166",
+    "title": "Graphic and Multimedia Designers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2166 Graphic and Multimedia Designers: graphic designers together with multimedia designers and animators.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J58",
+    "name": "Publishing Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 41133.97
+   },
+   "flags": [
+    "PSA: coefficient of variation 15.7%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2166",
+    "title": "Graphic and Multimedia Designers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2166 Graphic and Multimedia Designers: graphic designers together with multimedia designers and animators.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J59",
+    "name": "Motion Picture, Video and Television Programme Production, Sound Recording and Music Publishing Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 30106.69
+   },
+   "flags": []
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2166",
+    "title": "Graphic and Multimedia Designers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2166 Graphic and Multimedia Designers: graphic designers together with multimedia designers and animators.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J60",
+    "name": "Programming and Broadcasting Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 25624.72
+   },
+   "flags": []
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2166",
+    "title": "Graphic and Multimedia Designers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2166 Graphic and Multimedia Designers: graphic designers together with multimedia designers and animators.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M73",
+    "name": "Advertising and Market Research"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 23692.94
+   },
+   "flags": []
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2166",
+    "title": "Graphic and Multimedia Designers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2166 Graphic and Multimedia Designers: graphic designers together with multimedia designers and animators.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "R90",
+    "name": "Creative, Arts, and Entertainment Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 30042.11
+   },
+   "flags": []
+  },
+  {
+   "occupation": "hr-specialist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2423",
+    "title": "Personnel and Careers Professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "P85",
+    "name": "Education except Public Education"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 23362.81
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-support",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "3512",
+    "title": "Information and Communications Technology User Support Technicians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J62",
+    "name": "Computer Programming, Consultancy and Related Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 29351.66
+   },
+   "flags": [
+    "PSA: coefficient of variation 10.3%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "it-support",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "3512",
+    "title": "Information and Communications Technology User Support Technicians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J63",
+    "name": "Information Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 27741.52
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-support",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "3512",
+    "title": "Information and Communications Technology User Support Technicians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N8221",
+    "name": "Call Center Activities (Voice)"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 31231.44
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-support",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "3512",
+    "title": "Information and Communications Technology User Support Technicians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N8222",
+    "name": "Back-Office Operations Activities (Non-Voice)"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 34416.3
+   },
+   "flags": [
+    "PSA: coefficient of variation 16.0%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2431",
+    "title": "Advertising and Marketing Professionals"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2431 Advertising and Marketing Professionals: advertising specialists as well as marketing.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G45",
+    "name": "Wholesale and Retail Trade and Repair of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 17286.86
+   },
+   "flags": []
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2431",
+    "title": "Advertising and Marketing Professionals"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2431 Advertising and Marketing Professionals: advertising specialists as well as marketing.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G46",
+    "name": "Wholesale Trade except of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 32554.23
+   },
+   "flags": [
+    "PSA: coefficient of variation 11.1%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2431",
+    "title": "Advertising and Marketing Professionals"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2431 Advertising and Marketing Professionals: advertising specialists as well as marketing.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G47",
+    "name": "Retail Trade except of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 21114.28
+   },
+   "flags": []
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2431",
+    "title": "Advertising and Marketing Professionals"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2431 Advertising and Marketing Professionals: advertising specialists as well as marketing.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "L68",
+    "name": "Real Estate Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 30328.13
+   },
+   "flags": []
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2431",
+    "title": "Advertising and marketing professionals"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2431 Advertising and Marketing Professionals: advertising specialists as well as marketing.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M73",
+    "name": "Advertising and Market Research"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 37623.88
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2144",
+    "title": "Mechanical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C17",
+    "name": "Manufacture of Paper and Paper Products"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 35434.68
+   },
+   "flags": [
+    "PSA: coefficient of variation 23.7%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2144",
+    "title": "Mechanical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C18",
+    "name": "Printing and Reproduction of Recorded Media"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 25399.16
+   },
+   "flags": []
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2144",
+    "title": "Mechanical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C22",
+    "name": "Manufacture of Plastic Products"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 19824.02
+   },
+   "flags": []
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2144",
+    "title": "Mechanical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C23",
+    "name": "Manufacture of Other Non-Metallic Mineral Products"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 43371.84
+   },
+   "flags": [
+    "PSA: coefficient of variation 16.1%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2144",
+    "title": "Mechanical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C28",
+    "name": "Manufacture of Machinery and Equipment, n.e.c."
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 29293.64
+   },
+   "flags": []
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2144",
+    "title": "Mechanical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C29",
+    "name": "Manufacture of Motor Vehicles, Trailers and Semi-Trailers"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 34794.88
+   },
+   "flags": []
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2144",
+    "title": "Mechanical Engineer/ Marine Engineers"
+   },
+   "match": "broader",
+   "matchNote": "Mechanical engineers together with marine engineers, in this industry.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C301",
+    "name": "Building of Ships and Boats"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 29409.74
+   },
+   "flags": []
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2144",
+    "title": "Mechanical Engineer"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "D35",
+    "name": "Electricity, Gas, Steam and Air Conditioning Supply"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 65629.16
+   },
+   "flags": []
+  },
+  {
+   "occupation": "medical-technologist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "3212",
+    "title": "Medical and Pathology Laboratory Technicians (Medical Technologists)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "Q86",
+    "name": "Human Health Activities except Public Health Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 21400.47
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7231",
+    "title": "Motor Vehicle Mechanics and Repairers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C29",
+    "name": "Manufacture of Motor Vehicles, Trailers and Semi-Trailers"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 22143.28
+   },
+   "flags": [
+    "PSA: coefficient of variation 16.1%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7231",
+    "title": "Motor Vehicle Mechanics and Repairers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C33",
+    "name": "Repair and Installation of Machinery and Equipment"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 19968.65
+   },
+   "flags": []
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7231",
+    "title": "Motor Vehicle Mechanics and Repairers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G45",
+    "name": "Wholesale and Retail Trade and Repair of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 14824.13
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7231",
+    "title": "Motor Vehicle Mechanics and Repairers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "H49 only",
+    "name": "Land Transport and Transport via Pipelines except Transport via Buses"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 15369.72
+   },
+   "flags": []
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7231",
+    "title": "Motor Vehicle Mechanics and Repairers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "H492",
+    "name": "Transport via Buses"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 14612.47
+   },
+   "flags": []
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2523",
+    "title": "Network Analyst"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J61",
+    "name": "Telecommunications"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 31663.32
+   },
+   "flags": []
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2523",
+    "title": "Computer Network Professionals/IT Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J62",
+    "name": "Computer Programming, Consultancy and Related Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 51418.55
+   },
+   "flags": [
+    "PSA: coefficient of variation 10.8%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2523",
+    "title": "Computer Network Professionals/IT Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J63",
+    "name": "Information Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 45758.63
+   },
+   "flags": [
+    "PSA: coefficient of variation 17.3%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2523",
+    "title": "Computer Network Professionals/IT Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N8222",
+    "name": "Back-Office Operations Activities (Non-Voice)"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 23281.7
+   },
+   "flags": [
+    "PSA: coefficient of variation 16.0%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-01",
+    "name": "Region I - Ilocos Region"
+   },
+   "industry": null,
+   "values": {
+    "mean": 15636.73
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-02",
+    "name": "Region II - Cagayan Valley"
+   },
+   "industry": null,
+   "values": {
+    "mean": 16182.51
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-03",
+    "name": "Region III - Central Luzon"
+   },
+   "industry": null,
+   "values": {
+    "mean": 20843.65
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-05",
+    "name": "Region V - Bicol Region"
+   },
+   "industry": null,
+   "values": {
+    "mean": 14458.45
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-06",
+    "name": "Region VI - Western Visayas"
+   },
+   "industry": null,
+   "values": {
+    "mean": 15846.02
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-07",
+    "name": "Region VII - Central Visayas"
+   },
+   "industry": null,
+   "values": {
+    "mean": 24852.33
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-08",
+    "name": "Region VIII - Eastern Visayas"
+   },
+   "industry": null,
+   "values": {
+    "mean": 15243.24
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-09",
+    "name": "Region IX - Zamboanga Peninsula"
+   },
+   "industry": null,
+   "values": {
+    "mean": 13621.2
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-10",
+    "name": "Region X - Northern Mindanao"
+   },
+   "industry": null,
+   "values": {
+    "mean": 15405.77
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-11",
+    "name": "Region XI - Davao Region"
+   },
+   "industry": null,
+   "values": {
+    "mean": 15718.18
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-12",
+    "name": "Region XII - SOCCSKSARGEN"
+   },
+   "industry": null,
+   "values": {
+    "mean": 14297.76
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-13",
+    "name": "Region XIII - Caraga"
+   },
+   "industry": null,
+   "values": {
+    "mean": 15953.11
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-4A",
+    "name": "Region IV-A - CALABARZON"
+   },
+   "industry": null,
+   "values": {
+    "mean": 18817.11
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-BARMM",
+    "name": "Bangsamoro Autonomous Region in Muslim Mindanao"
+   },
+   "industry": null,
+   "values": {
+    "mean": 13347.02
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-CAR",
+    "name": "Cordillera Administrative Region"
+   },
+   "industry": null,
+   "values": {
+    "mean": 17782.94
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-MIMAROPA",
+    "name": "MIMAROPA Region"
+   },
+   "industry": null,
+   "values": {
+    "mean": 14609.85
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "region",
+    "code": "PH-NCR",
+    "name": "National Capital Region"
+   },
+   "industry": null,
+   "values": {
+    "mean": 22902.89
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": null,
+   "values": {
+    "mean": 19720.6
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "A",
+    "name": "Agriculture, Forestry, and Fishing"
+   },
+   "values": {
+    "mean": 16907.96
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "B",
+    "name": "Mining and Quarrying"
+   },
+   "values": {
+    "mean": 19881.12
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C",
+    "name": "Manufacturing"
+   },
+   "values": {
+    "mean": 19269.51
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "D",
+    "name": "Electricity, Gas, Steam, and Air Conditioning Supply"
+   },
+   "values": {
+    "mean": 30397.62
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "E",
+    "name": "Water Supply; Sewerage, Waste Management and Remediation Activities"
+   },
+   "values": {
+    "mean": 21855.7
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "F",
+    "name": "Construction"
+   },
+   "values": {
+    "mean": 18642.53
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G",
+    "name": "Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles"
+   },
+   "values": {
+    "mean": 16784.24
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "H",
+    "name": "Transportation and Storage"
+   },
+   "values": {
+    "mean": 19872.4
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "I",
+    "name": "Accommodation and Food Service Activities"
+   },
+   "values": {
+    "mean": 17307.87
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J",
+    "name": "Information and Communications"
+   },
+   "values": {
+    "mean": 25649
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "K",
+    "name": "Financial and Insurance Activities"
+   },
+   "values": {
+    "mean": 19740.24
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "L",
+    "name": "Real Estate Activities"
+   },
+   "values": {
+    "mean": 20991.63
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M",
+    "name": "Professional, Scientific, and Technical Activities"
+   },
+   "values": {
+    "mean": 22202.74
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N",
+    "name": "Administrative and Support Service Activities"
+   },
+   "values": {
+    "mean": 25600.1
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "P",
+    "name": "Education except Public Education"
+   },
+   "values": {
+    "mean": 17834.94
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "Q",
+    "name": "Human Health and Social Work Activities except Public Health Activities"
+   },
+   "values": {
+    "mean": 17016.76
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "R",
+    "name": "Arts, Entertainment, and Recreation"
+   },
+   "values": {
+    "mean": 18885.57
+   }
+  },
+  {
+   "occupation": "office-clerk",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4110",
+    "title": "General Office Clerks"
+   },
+   "match": "exact",
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "flags": [],
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "S",
+    "name": "Other Service Activities except Activities of Membership Organizations"
+   },
+   "values": {
+    "mean": 15859.33
+   }
+  },
+  {
+   "occupation": "pharmacist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2262",
+    "title": "Pharmacists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C21",
+    "name": "Manufacture of Basic Pharmaceutical Products and Pharmaceutical Preparation"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 25224.11
+   },
+   "flags": []
+  },
+  {
+   "occupation": "pharmacist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2262",
+    "title": "Pharmacist"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "Q86",
+    "name": "Human Health Activities except Public Health Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 20851.75
+   },
+   "flags": []
+  },
+  {
+   "occupation": "physical-therapist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2264",
+    "title": "Physiotherapist"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "Q86",
+    "name": "Human Health Activities except Public Health Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 21661.01
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "plumber",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7126",
+    "title": "Plumbers and Pipe Fitters"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C301",
+    "name": "Building of Ships and Boats"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16882.55
+   },
+   "flags": []
+  },
+  {
+   "occupation": "plumber",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7126",
+    "title": "Plumbers and Pipe Fitters"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "E36",
+    "name": "Water Collection, Treatment and Supply"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16887.76
+   },
+   "flags": []
+  },
+  {
+   "occupation": "primary-teacher",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2341",
+    "title": "Primary School Teachers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "P85",
+    "name": "Education except Public Education"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16119.94
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "receptionist",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "4226",
+    "title": "Receptionists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "I55/I56",
+    "name": "Accommodation and Food Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 14026.92
+   },
+   "flags": []
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2221",
+    "title": "Nursing Professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "Q86",
+    "name": "Human Health Activities except Public Health Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 24343.23
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "sales-representative",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "3322",
+    "title": "Sales Supervisors/Commercial Sales Representatives"
+   },
+   "match": "broader",
+   "matchNote": "Sales supervisors and commercial sales representatives, published together in this industry.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G45",
+    "name": "Wholesale and Retail Trade and Repair of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 17102.63
+   },
+   "flags": []
+  },
+  {
+   "occupation": "sales-representative",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "3322",
+    "title": "Sales Supervisors/Commercial Sales Representatives"
+   },
+   "match": "broader",
+   "matchNote": "Sales supervisors and commercial sales representatives, published together in this industry.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "G46",
+    "name": "Wholesale Trade except of Motor Vehicles and Motorcycles"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 23546.62
+   },
+   "flags": []
+  },
+  {
+   "occupation": "sales-representative",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "3322",
+    "title": "Commercial Sales Representatives"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N79",
+    "name": "Travel Agency, Tour Operator, Reservation Service and Related Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 23590.81
+   },
+   "flags": []
+  },
+  {
+   "occupation": "secondary-teacher",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2330",
+    "title": "Secondary Education Teachers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "P85",
+    "name": "Education except Public Education"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16175.39
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "security-guard",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5414",
+    "title": "Security Guard"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N80",
+    "name": "Security and Investigation Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 15118.47
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "software-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2512",
+    "title": "Software Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J58",
+    "name": "Publishing Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 66180.05
+   },
+   "flags": [
+    "PSA: coefficient of variation 16.3%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "software-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2512",
+    "title": "Software Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J62",
+    "name": "Computer Programming, Consultancy and Related Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 52980.51
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "software-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2512",
+    "title": "Software Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J63",
+    "name": "Information Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 54014.74
+   },
+   "flags": []
+  },
+  {
+   "occupation": "software-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2512",
+    "title": "Computer Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N8221",
+    "name": "Call Center Activities (Voice)"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 55960.39
+   },
+   "flags": [
+    "PSA: coefficient of variation 11.1%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "software-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2512",
+    "title": "Software Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "N8222",
+    "name": "Back-Office Operations Activities (Non-Voice)"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 43931.72
+   },
+   "flags": [
+    "PSA: coefficient of variation 26.4%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "systems-administrator",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2522",
+    "title": "Systems Administrators"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J63",
+    "name": "Information Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 52162.16
+   },
+   "flags": [
+    "PSA: coefficient of variation 14.0%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "systems-analyst",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2511",
+    "title": "Systems Analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J62",
+    "name": "Computer Programming, Consultancy and Related Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 53898.05
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "systems-analyst",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2511",
+    "title": "Systems Analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J63",
+    "name": "Information Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 34206.54
+   },
+   "flags": [
+    "PSA: coefficient of variation 17.6%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "8332",
+    "title": "Heavy Truck and Lorry Drivers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "B05/B06/B08",
+    "name": "Mining of Coal and Lignite; Extraction of Crude Petroleum and Natural Gas; and Other Mining and Quarrying"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 13355.19
+   },
+   "flags": []
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "8332",
+    "title": "Heavy Truck and Lorry Drivers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "B07",
+    "name": "Mining of Metal Ores"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16548.82
+   },
+   "flags": []
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "8332",
+    "title": "Heavy Truck and Lorry Drivers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "F",
+    "name": "Construction"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 15381.85
+   },
+   "flags": []
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "8332",
+    "title": "Heavy Truck and Lorry Drivers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "H49 only",
+    "name": "Land Transport and Transport via Pipelines except Transport via Buses"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 17412.8
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "8332",
+    "title": "Heavy Truck and Lorry Drivers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "H52",
+    "name": "Warehousing and Support Activities for Transportation"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 15835.45
+   },
+   "flags": []
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "8332",
+    "title": "Heavy Truck and Lorry Drivers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "H53",
+    "name": "Postal and Courier Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16368.05
+   },
+   "flags": []
+  },
+  {
+   "occupation": "university-lecturer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2310",
+    "title": "University and Higher Education Teachers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2310 University and Higher Education Teachers: every rank, from instructors to professors.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "P85",
+    "name": "Education except Public Education"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 34344.43
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "waiter",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "5131",
+    "title": "Service Crew (including Food Attendant, Food Servers, Waiters)"
+   },
+   "match": "broader",
+   "matchNote": "Service crew: food attendants and food servers as well as waiters.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "I55/I56",
+    "name": "Accommodation and Food Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 13082.05
+   },
+   "flags": [],
+   "benchmark": true
+  },
+  {
+   "occupation": "web-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2513",
+    "title": "Web and Multimedia Developers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2513 Web and Multimedia Developers: web developers together with multimedia (animation, game and digital media) developers.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J58",
+    "name": "Publishing Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 38583.78
+   },
+   "flags": []
+  },
+  {
+   "occupation": "web-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2513",
+    "title": "Web and Multimedia Developers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2513 Web and Multimedia Developers: web developers together with multimedia (animation, game and digital media) developers.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J59",
+    "name": "Motion Picture, Video and Television Programme Production, Sound Recording and Music Publishing Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 79063.84
+   },
+   "flags": []
+  },
+  {
+   "occupation": "web-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2513",
+    "title": "Web and Multimedia Developers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2513 Web and Multimedia Developers: web developers together with multimedia (animation, game and digital media) developers.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J60",
+    "name": "Programming and Broadcasting Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 22676.32
+   },
+   "flags": [
+    "PSA: coefficient of variation 13.6%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "web-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2513",
+    "title": "Web and Multimedia Developers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2513 Web and Multimedia Developers: web developers together with multimedia (animation, game and digital media) developers.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "J63",
+    "name": "Information Service Activities"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 23240.6
+   },
+   "flags": [
+    "PSA: coefficient of variation 11.8%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  },
+  {
+   "occupation": "web-developer",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "2513",
+    "title": "Web and Multimedia Developers"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 2513 Web and Multimedia Developers: web developers together with multimedia (animation, game and digital media) developers.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "M73",
+    "name": "Advertising and Market Research"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 39084.56
+   },
+   "flags": []
+  },
+  {
+   "occupation": "welder",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7212",
+    "title": "Welders and Flame Cutters"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 7212 Welders and Flame Cutters.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C25",
+    "name": "Manufacture of Fabricated Metal Products except Machinery and Equipment"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 21356.56
+   },
+   "flags": []
+  },
+  {
+   "occupation": "welder",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7212",
+    "title": "Welders and Flame Cutters"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 7212 Welders and Flame Cutters.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C28",
+    "name": "Manufacture of Machinery and Equipment, n.e.c."
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 16549.13
+   },
+   "flags": []
+  },
+  {
+   "occupation": "welder",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7212",
+    "title": "Welders and Flame Cutters"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 7212 Welders and Flame Cutters.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C301",
+    "name": "Building of Ships and Boats"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 15136.88
+   },
+   "flags": []
+  },
+  {
+   "occupation": "welder",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7212",
+    "title": "Welders and Flame Cutters"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 7212 Welders and Flame Cutters.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C31",
+    "name": "Manufacture of Furniture"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 14234.65
+   },
+   "flags": []
+  },
+  {
+   "occupation": "welder",
+   "source": "psa-ows-2024",
+   "code": {
+    "code": "7212",
+    "title": "Welders and Flame Cutters"
+   },
+   "match": "broader",
+   "matchNote": "PSOC 7212 Welders and Flame Cutters.",
+   "area": {
+    "level": "national",
+    "code": "PH",
+    "name": "Philippines"
+   },
+   "industry": {
+    "code": "C33",
+    "name": "Repair and Installation of Machinery and Equipment"
+   },
+   "definition": "ows-wage-rate",
+   "per": "month",
+   "values": {
+    "mean": 17643.53
+   },
+   "flags": [
+    "PSA: coefficient of variation 12.0%, above the 10% beyond which PSA says to use an estimate with caution"
+   ]
+  }
+ ]
+}

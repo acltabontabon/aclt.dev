@@ -29,6 +29,7 @@ export const PICK_SAYS: Record<string, string> = {
   focus: "pretend to have your life together",
   payday: "calculate when life becomes affordable again",
   capitalism: "see what survived payday",
+  underpaid: "find out what loyalty costs, in published statistics",
   meanwhile: "find a meeting time nobody resents",
   dsm: "remember what you did before standup",
   json: "make sense of curly fucking brackets",

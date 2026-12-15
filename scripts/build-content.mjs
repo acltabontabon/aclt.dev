@@ -11,6 +11,8 @@
 //   generated/footprint.json    my public GitHub record for /about (scripts/footprint.mjs):
 //                               loaded by the page only when it draws the year
 //   generated/footprint-summary.json  what /about says about it, read up front
+//   generated/underpaid.json    /underpaid's salary data, only what the page uses
+//                               (src/skills/underpaid/data/ is the checked, complete copy)
 //
 // None of yaml/zod/sharp ever reaches the client bundle.
 import fs from "node:fs";
@@ -24,6 +26,7 @@ import { snapshot } from "./github.mjs";
 import { footprint } from "./footprint.mjs";
 import { repoOf } from "../src/github/facts.ts";
 import { summarize } from "../src/github/footprint.ts";
+import { compact } from "../src/skills/underpaid/compact.ts";
 import { site } from "../src/site.ts";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -138,6 +141,17 @@ if (previous?.repos) {
 
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.mkdirSync(OUT_DIR, { recursive: true });
+
+// /underpaid: the committed market files, cut down to what the page draws.
+const SALARIES = path.join(ROOT, "src/skills/underpaid/data");
+const markets = fs
+  .readdirSync(SALARIES)
+  .filter((f) => /^[a-z]{2}\.json$/.test(f))
+  .sort()
+  .map((f) => JSON.parse(fs.readFileSync(path.join(SALARIES, f), "utf-8")));
+fs.writeFileSync(path.join(OUT_DIR, "underpaid.json"), JSON.stringify(compact(markets)));
+console.log(`Built /underpaid data (${markets.map((m) => m.market).join(", ")})`);
+
 const contraband = await buildContraband();
 buildProfile();
 

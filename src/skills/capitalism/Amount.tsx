@@ -49,7 +49,8 @@ export function Amount({
   step?: number;
   autoFocus?: boolean;
   describedBy?: string;
-  prefix?: boolean;
+  /** The currency sign before the numerals: ₱ by default, another sign, or none. */
+  prefix?: boolean | string;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -100,7 +101,7 @@ export function Amount({
     <span className={c.amount} data-size={size} data-empty={value ? undefined : true} data-invalid={invalid || undefined}>
       {prefix && (
         <span className={c.amountSign} aria-hidden="true">
-          ₱
+          {prefix === true ? "₱" : prefix}
         </span>
       )}
       <input

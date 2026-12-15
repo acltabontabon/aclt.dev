@@ -1,0 +1,99 @@
+import { cleanInputs, STORE_KEY as CAPITALISM_KEY } from "../capitalism/state";
+import { parseAmount } from "../capitalism/money";
+import { grossFor } from "../capitalism/pay";
+import { rulesOn } from "../capitalism/rules";
+import { isRecord } from "../lib/storage";
+import { isMarket, type MarketId } from "./data";
+
+/**
+ * What /underpaid remembers and what it borrows. The occupation, market and
+ * pay period are preferences, kept in act.underpaid like any other tool's.
+ * The salary is kept only when the visitor ticks "Remember on this device".
+ * /capitalism's salary is read, never written: it is a Philippine monthly
+ * basic (or a take-home, which is never passed off as gross).
+ */
+
+export const STORE_KEY = "act.underpaid";
+
+export interface Stored {
+  occupation: string;
+  market: MarketId | null;
+  per: "month" | "year" | null;
+  /** Only when `remember`. */
+  amount: string;
+  remember: boolean;
+}
+
+export const EMPTY: Stored = { occupation: "", market: null, per: null, amount: "", remember: false };
+
+export function cleanStored(raw: unknown): Stored | undefined {
+  if (!isRecord(raw)) return undefined;
+  const remember = raw.remember === true;
+  const amount = remember && typeof raw.amount === "string" && raw.amount.length <= 32 && parseAmount(raw.amount).kind === "ok" ? raw.amount : "";
+  return {
+    occupation: typeof raw.occupation === "string" && /^[a-z0-9-]{1,40}$/.test(raw.occupation) ? raw.occupation : "",
+    market: isMarket(raw.market) ? raw.market : null,
+    per: raw.per === "month" || raw.per === "year" ? raw.per : null,
+    amount,
+    remember: remember && amount !== "",
+  };
+}
+
+/** What gets written: never an amount unless asked to remember it. */
+export function toStore(s: Stored): Stored {
+  return s.remember && s.amount ? s : { ...s, amount: "", remember: false };
+}
+
+export type Borrowed =
+  | { kind: "gross"; amount: number }
+  | { kind: "net"; amount: number; gross: number | null };
+
+/**
+ * /capitalism's remembered salary, if there is one that reads: a gross
+ * monthly basic as it is, a take-home with /capitalism's own estimate of the
+ * gross beside it (offered, never applied unasked).
+ */
+export function borrow(raw: unknown, today: string): Borrowed | null {
+  const inputs = cleanInputs(raw);
+  if (!inputs) return null;
+  const parsed = parseAmount(inputs.amount);
+  if (parsed.kind !== "ok" || !(parsed.value > 0)) return null;
+  if (inputs.mode === "gross") return { kind: "gross", amount: parsed.value };
+  const gross = grossFor(parsed.value, rulesOn(today));
+  return { kind: "net", amount: parsed.value, gross: gross === null ? null : Math.round(gross / 10) * 10 };
+}
+
+export { CAPITALISM_KEY };
+
+/** Time zones that say which market someone is most likely in. Only the browser's own setting; nothing is looked up. */
+const ZONES: [RegExp, MarketId][] = [
+  [/^Asia\/Manila$/, "PH"],
+  [/^Asia\/Singapore$/, "SG"],
+  [/^Asia\/Tokyo$/, "JP"],
+  [/^(Australia\/|Antarctica\/Macquarie)/, "AU"],
+  [/^Europe\/(London|Belfast)$/, "GB"],
+  [/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Whitehorse|Yellowknife|Iqaluit|Glace_Bay|Goose_Bay|Dawson_Creek|Rankin_Inlet)$/, "CA"],
+  [/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+|Juneau|Sitka|Nome|Menominee)|Pacific\/Honolulu)$/, "US"],
+];
+
+/**
+ * The market to start in when the visitor hasn't chosen one: Philippine
+ * tools already used on this device say the Philippines; otherwise the
+ * browser's time zone, when it clearly belongs to one of the markets;
+ * otherwise the Philippines.
+ */
+export function guessMarket(hints: { capitalism: boolean; sos: boolean; timeZone: string | undefined }): MarketId {
+  if (hints.capitalism || hints.sos) return "PH";
+  for (const [zone, market] of ZONES) if (hints.timeZone && zone.test(hints.timeZone)) return market;
+  return "PH";
+}
+
+/**
+ * An amount as typed in any of the markets' currencies: their signs and
+ * codes are dropped first, then it reads like /capitalism's (separators,
+ * k and m, never a guess).
+ */
+export function readAmount(text: string): ReturnType<typeof parseAmount> {
+  const s = text.trim().replace(/^(?:[SAC]\$|US\$|\$|£|¥|₱|php|sgd|usd|gbp|aud|cad|jpy|yen)\s*/i, "").replace(/\s*(?:php|sgd|usd|gbp|aud|cad|jpy|yen)$/i, "");
+  return parseAmount(s);
+}

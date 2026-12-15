@@ -16,6 +16,7 @@ import Json from "./json/View";
 import Coping from "./CopingView";
 import Privacy from "./Privacy";
 import Capitalism from "./capitalism/View";
+import Underpaid from "./underpaid/View";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as never;
@@ -62,6 +63,10 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Cron, "cron", ['"0 0 * * *" --spring']],
   [Pay, "payday", []],
   [Capitalism, "capitalism", []],
+  [Underpaid, "underpaid", []],
+  [Underpaid, "underpaid", ["nurse", "singapore"]],
+  [Underpaid, "underpaid", ["senior software engineer"]],
+  [Underpaid, "underpaid", ["product manager"]],
   [Journal, "dsm", []],
   [Privacy, "privacy", []],
   [Pay, "payday", ["configure"]],

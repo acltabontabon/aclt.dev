@@ -1,0 +1,1014 @@
+/*
+ * The Loyalty Tax. The Cost of Existing's sibling: the same masthead,
+ * numerals and hairlines, so the two read as one instrument. Ivory for what
+ * is yours, brass for the market's published figures, sage only for what is
+ * kept and terra only for the gap, used sparingly; the gap itself is drawn
+ * as an absence, an outline with nothing in it. Numbers are tabular.
+ */
+
+.underpaid {
+  /* what greet/Word and capitalism/Amount are drawn with */
+  --a: var(--accent);
+  --s-fg: var(--fg);
+  --s-fg-3: var(--fg-3);
+  --rule: color-mix(in srgb, var(--hair) 70%, transparent);
+  --market: var(--accent);
+  --you: var(--fg);
+  --gap: var(--terra);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.dim {
+  color: var(--fg-3);
+}
+
+.small,
+.fine {
+  margin: 0;
+  max-width: var(--measure);
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  line-height: 1.6;
+}
+
+.say {
+  margin: 0;
+  max-width: var(--measure);
+  color: var(--fg-2);
+
+  & strong {
+    color: var(--fg);
+    font-weight: 600;
+  }
+}
+
+.kicker {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.inlineLink {
+  padding: 0;
+  border-bottom: 1px dashed var(--hair);
+  color: var(--fg-2);
+  font: inherit;
+  text-align: left;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+
+  &:hover {
+    border-bottom-color: var(--fg-3);
+    color: var(--fg);
+  }
+}
+
+.error {
+  color: var(--terra);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- masthead -------------------------------------------------------------- */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.banner {
+  color: var(--fg);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.tagline {
+  color: var(--fg-3);
+  font-style: italic;
+}
+
+/* --- the sentence ------------------------------------------------------------ */
+
+.hero {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.sentence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6em;
+  align-items: baseline;
+  margin: 0;
+  font-size: clamp(1.35rem, 4.2cqi, 2.1rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+
+  & > .kicker {
+    flex-basis: 100%;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+  }
+}
+
+.inWord {
+  color: var(--fg-3);
+  white-space: nowrap;
+
+  /* greet/Word's button, at the sentence's size */
+  & button {
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+  }
+}
+
+.via {
+  margin: -0.75rem 0 0;
+  max-width: var(--measure);
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+/* the occupation: a combobox that is also the word */
+.picker {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.pickerInput {
+  width: calc(var(--n) * 1ch + 0.3em);
+  min-width: 4ch;
+  max-width: 100%;
+  padding: 0 0 0.05em;
+  border: 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--a) 65%, transparent);
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  letter-spacing: inherit;
+  caret-color: var(--a);
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: var(--fg-3);
+    opacity: 1;
+  }
+
+  &:focus {
+    border-bottom-style: solid;
+    border-bottom-color: var(--a);
+  }
+}
+
+.options {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  display: grid;
+  width: min(34rem, 86cqi);
+  max-height: min(22rem, 60vh);
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+  background: var(--bg-raise);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 35%);
+  font-size: var(--fs);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+  overscroll-behavior: contain;
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75em;
+  align-items: baseline;
+  padding: 0.4rem 0.6rem;
+  border-radius: 3px;
+  color: var(--fg-2);
+  cursor: pointer;
+
+  &[data-active] {
+    background: var(--bg-hover);
+    color: var(--fg);
+  }
+
+  &[data-elsewhere] .optionName {
+    color: var(--fg-3);
+  }
+}
+
+.optionVia,
+.optionNone {
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.optionNone {
+  padding: 0.4rem 0.6rem;
+}
+
+/* --- the pay --------------------------------------------------------------- */
+
+.pay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 2rem;
+  align-items: end;
+}
+
+@container (max-width: 34rem) {
+  .pay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .market {
+    justify-items: start !important;
+    text-align: left !important;
+  }
+}
+
+.earn {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+  min-width: 0;
+}
+
+.market {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: end;
+  min-width: 0;
+  text-align: right;
+}
+
+.figure {
+  color: var(--market);
+  font-size: clamp(2.2rem, 8cqi, 4.75rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.figureSays,
+.terms {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.waiting {
+  max-width: 32ch;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+.modeSwitch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.15em;
+}
+
+.switchWord {
+  min-height: 28px;
+  padding: 0 0.25em;
+  border-bottom: 1px solid transparent;
+  color: var(--fg-3);
+  font: inherit;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+
+  & + &::before {
+    margin-right: 0.3em;
+    color: var(--hair);
+    content: "/";
+  }
+
+  &:hover {
+    color: var(--fg-2);
+  }
+
+  &[aria-checked="true"] {
+    border-bottom-color: var(--a);
+    color: var(--fg);
+  }
+}
+
+.optional {
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+.borrowed {
+  margin: 0.35rem 0 0;
+  max-width: 60ch;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+/* --- the gap ----------------------------------------------------------------- */
+
+.gap {
+  margin: 0;
+  min-width: 0;
+}
+
+.gapField {
+  --lane: 0.9rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.3rem;
+  align-items: center;
+  font-size: var(--fs-s);
+}
+
+.laneName {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+
+  &[data-lane="you"] {
+    grid-row: 3;
+    margin-top: 0.6rem;
+  }
+}
+
+.lane,
+.tags,
+.axis {
+  position: relative;
+  grid-column: 2;
+}
+
+.lane {
+  grid-row: 1;
+  height: var(--lane);
+
+  &[data-lane="you"] {
+    grid-row: 3;
+    margin-top: 0.6rem;
+  }
+}
+
+.tags {
+  height: 2.4em;
+
+  &[data-lane="market"] {
+    grid-row: 2;
+  }
+
+  &[data-lane="you"] {
+    grid-row: 4;
+  }
+}
+
+.baseline {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.whisker,
+.box,
+.yours,
+.absence,
+.surplus {
+  position: absolute;
+  left: var(--l);
+  width: var(--w);
+  transition:
+    left 0.45s var(--ease),
+    width 0.45s var(--ease);
+}
+
+/* the outer tenths: stippled, like the Cost of Existing's hairlines */
+.whisker {
+  top: calc(50% - 1px);
+  height: 3px;
+  background: radial-gradient(circle, var(--market) 0.9px, transparent 1.3px) 0 50% / 4px 3px repeat-x;
+  opacity: 0.8;
+}
+
+/* the middle half */
+.box {
+  top: 0;
+  bottom: 0;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--market) 32%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--market) 75%, transparent);
+}
+
+.tick,
+.diamond,
+.you,
+.guide {
+  position: absolute;
+  left: var(--l);
+  transition: left 0.45s var(--ease);
+}
+
+.tick {
+  top: -0.3rem;
+  bottom: -0.3rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--market);
+}
+
+.diamond {
+  top: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid var(--market);
+  background: var(--bg);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.yours {
+  top: 15%;
+  bottom: 15%;
+  background: var(--you);
+}
+
+/* what isn't there: the gap, drawn as an outline with nothing in it */
+.absence {
+  top: 15%;
+  bottom: 15%;
+  border: 1px dashed var(--gap);
+  border-left: 0;
+  background: repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--gap) 22%, transparent) 5px 6px);
+}
+
+.surplus {
+  top: 15%;
+  bottom: 15%;
+  background: color-mix(in srgb, var(--sage) 70%, transparent);
+}
+
+.you {
+  top: -0.35rem;
+  bottom: -0.35rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--you);
+}
+
+.guide {
+  top: -0.9rem;
+  bottom: 0;
+  border-left: 1px dotted var(--market);
+  opacity: 0.8;
+}
+
+.unknown {
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: radial-gradient(circle, var(--fg-3) 0.8px, transparent 1.2px) 0 50% / 7px 3px repeat-x;
+  opacity: 0.6;
+}
+
+.tag {
+  position: absolute;
+  top: 0.15rem;
+  left: var(--l);
+  display: grid;
+  justify-items: center;
+  line-height: 1.15;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: left 0.45s var(--ease);
+
+  &[data-edge="end"] {
+    justify-items: end;
+    transform: translateX(-100%) translateX(0.4rem);
+  }
+
+  &[data-edge="start"] {
+    justify-items: start;
+    transform: translateX(-0.4rem);
+  }
+
+  &[data-id="median"] .tagValue,
+  &[data-id="mean"] .tagValue {
+    color: var(--market);
+  }
+
+  &[data-id="you"] .tagValue {
+    color: var(--you);
+    font-weight: 600;
+  }
+}
+
+.tagValue {
+  color: var(--fg-2);
+}
+
+.tagSub {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+.gapTag {
+  position: absolute;
+  top: 0.15rem;
+  left: var(--l);
+  color: var(--gap);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: left 0.45s var(--ease);
+
+  &[data-sign="over"] {
+    color: var(--sage);
+  }
+}
+
+.axis {
+  grid-row: 5;
+  height: 1.4em;
+  margin-top: 0.2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.axisTick {
+  position: absolute;
+  top: 0.25rem;
+  left: var(--l);
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  transform: translateX(-50%);
+
+  &:first-child {
+    transform: none;
+  }
+
+  &[data-last] {
+    transform: translateX(-100%);
+
+    &::before {
+      left: auto;
+      right: 0;
+    }
+  }
+
+  &::before {
+    position: absolute;
+    top: -0.3rem;
+    left: 50%;
+    height: 0.2rem;
+    border-left: 1px solid var(--rule);
+    content: "";
+  }
+}
+
+.axisPer {
+  position: absolute;
+  top: 1.45rem;
+  right: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+/* --- what it means --------------------------------------------------------- */
+
+.reading {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.verdict {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--fg);
+  font-size: clamp(1.15rem, 3cqi, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.evidence {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0;
+  margin: 0;
+  padding: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  list-style: none;
+
+  & li:not(:last-child)::after {
+    margin: 0 0.55em;
+    color: var(--hair);
+    content: "·";
+  }
+
+  & li[data-weak] {
+    color: var(--sand);
+  }
+
+  & em {
+    font-style: normal;
+    color: var(--fg-2);
+  }
+
+  & li[data-weak] em {
+    color: inherit;
+  }
+}
+
+.realities {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  max-width: var(--measure);
+  list-style: none;
+  color: var(--fg-2);
+
+  & li {
+    padding-left: 1.2em;
+    text-indent: -1.2em;
+  }
+
+  & li::before {
+    display: inline-block;
+    width: 1.2em;
+    color: var(--market);
+    content: "※";
+    text-indent: 0;
+  }
+}
+
+/* --- sections ----------------------------------------------------------------- */
+
+.section {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.aside {
+  margin: -0.5rem 0 0.25rem;
+  color: var(--fg-3);
+  font-style: italic;
+}
+
+.worldControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+/* --- ranked rows ---------------------------------------------------------------- */
+
+.ranks {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(8rem, 15rem) minmax(4rem, 1fr) auto;
+  column-gap: 1rem;
+  row-gap: 0.15rem;
+  align-items: center;
+}
+
+@container (max-width: 34rem) {
+  .ranks {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .rankBar {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    order: 3;
+  }
+
+  .rankYou {
+    display: none !important;
+  }
+}
+
+.rank {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
+
+  &[data-reference] {
+    .rankName {
+      color: var(--fg);
+    }
+
+    .rankRule {
+      background: var(--market);
+      height: 2px;
+    }
+
+    .rankValue {
+      color: var(--market);
+    }
+  }
+}
+
+.rankName {
+  display: grid;
+  min-width: 0;
+  color: var(--fg-2);
+  line-height: 1.35;
+}
+
+.rankSub {
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+.rankBar {
+  position: relative;
+  height: 0.8rem;
+}
+
+.rankRule {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 0;
+  width: var(--w);
+  height: 3px;
+  background: radial-gradient(circle, var(--market) 1px, transparent 1.4px) 0 50% / 4px 3px repeat-x;
+  transition: width 0.5s var(--ease);
+}
+
+.rankExtra {
+  position: absolute;
+  top: calc(50% - 0.25rem);
+  left: var(--l);
+  width: var(--w);
+  height: 0.5rem;
+  border: 1px dashed color-mix(in srgb, var(--market) 70%, transparent);
+  border-left: 0;
+  transition:
+    left 0.5s var(--ease),
+    width 0.5s var(--ease);
+}
+
+.rankValue {
+  color: var(--fg-2);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rankMark {
+  color: var(--sand);
+}
+
+/* a salary, as one hairline down the bar column */
+.rankYou {
+  position: relative;
+  grid-column: 2;
+  align-self: stretch;
+  pointer-events: none;
+
+  &::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--l);
+    border-left: 1px solid var(--you);
+    content: "";
+    opacity: 0.7;
+    transition: left 0.5s var(--ease);
+  }
+}
+
+.rankYouLabel {
+  position: absolute;
+  top: -1.35rem;
+  left: var(--l);
+  color: var(--you);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  transition: left 0.5s var(--ease);
+}
+
+.ranks:has(.rankYou) {
+  margin-top: 1.2rem;
+}
+
+/* --- the fine print ---------------------------------------------------------------- */
+
+.method {
+  display: grid;
+  gap: 0.6rem;
+  max-width: var(--measure);
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+  line-height: 1.65;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.details {
+  max-width: var(--measure);
+  border-top: 1px solid color-mix(in srgb, var(--rule) 50%, transparent);
+  font-size: var(--fs-s);
+
+  & > summary {
+    padding: 0.5rem 0;
+    color: var(--fg-2);
+    cursor: pointer;
+  }
+
+  & a {
+    color: var(--fg-2);
+    text-decoration: underline;
+    text-decoration-color: var(--hair);
+    text-underline-offset: 0.2em;
+  }
+}
+
+.plainLink {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 0.2em;
+}
+
+.small em {
+  font-style: normal;
+  color: var(--fg-2);
+}
+
+.sourceFacts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  margin: 0 0 0.9rem;
+  color: var(--fg-2);
+  line-height: 1.55;
+
+  & dt {
+    color: var(--fg-3);
+  }
+
+  & dd {
+    margin: 0;
+  }
+}
+
+.pair {
+  display: contents;
+}
+
+@container (max-width: 34rem) {
+  .plainLink {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--hair);
+  text-underline-offset: 0.2em;
+}
+
+.small em {
+  font-style: normal;
+  color: var(--fg-2);
+}
+
+.sourceFacts {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.1rem;
+
+    & dd {
+      margin-bottom: 0.4rem;
+    }
+  }
+}
+
+.notes,
+.codes {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.codes {
+  margin-bottom: 0.9rem;
+  color: var(--fg-2);
+}
+
+.codeMarket {
+  color: var(--fg-3);
+}
+
+.code {
+  color: var(--market);
+}
+
+.codeNote {
+  display: block;
+  color: var(--fg-3);
+}
+
+/* --- foot ----------------------------------------------------------------------- */
+
+.foot {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.privacy {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--fs-s);
+}
+
+.keep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  align-items: baseline;
+  margin: 0;
+  font-size: var(--fs-s);
+}
+
+.check {
+  padding: 0;
+  color: var(--fg-2);
+  font: inherit;
+
+  &:disabled {
+    color: var(--fg-3);
+    cursor: default;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .underpaid * {
+    transition: none !important;
+  }
+}

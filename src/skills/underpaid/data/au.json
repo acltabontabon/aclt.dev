@@ -1,0 +1,2197 @@
+{
+ "market": "AU",
+ "currency": "AUD",
+ "sources": [
+  {
+   "id": "abs-eeh-2025",
+   "title": "Employee Earnings and Hours, Australia, May 2025",
+   "publisher": "Australian Bureau of Statistics",
+   "url": "https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings-and-hours-australia/may-2025",
+   "data": [
+    "https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings-and-hours-australia/may-2025/63060DO011_202505.xlsx",
+    "https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings-and-hours-australia/may-2025/63060DO013_202505.xlsx"
+   ],
+   "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+   "licenceUrl": "https://www.abs.gov.au/website-privacy-copyright-and-disclaimer",
+   "attribution": "Australian Bureau of Statistics (May 2025) 'Data cube 11. All employees' and 'Data cube 13. Full-time non-managerial employees paid at the adult rate' [data sets], Employee Earnings and Hours, Australia, https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/employee-earnings-and-hours-australia/may-2025, accessed 15 December 2026.",
+   "period": "2025-05",
+   "published": "2026-01-23",
+   "retrieved": "2026-12-15",
+   "classification": "ANZSCO 2022 (Australian and New Zealand Standard Classification of Occupations, 2022)",
+   "definitions": [
+    {
+     "id": "full-time-adult",
+     "says": "Average (mean) weekly total cash earnings: gross pay for ordinary hours (including allowances, penalty rates, regular bonuses and commissions, and amounts salary sacrificed) plus overtime, for the last pay period ending on or before the survey date in May 2025, converted to a weekly amount. Leaves out irregular payments such as annual bonuses, leave loading and termination pay, and non-cash benefits.",
+     "includes": "gross-cash",
+     "bonuses": false,
+     "overtime": true,
+     "who": "Full-time non-managerial employees paid at the full adult rate for their occupation, by ANZSCO minor group (3 digit): no part-time employees, no employees their employer classes as managerial, and none paid junior, apprentice or trainee, or disability rates. Full-time is the agreed or award full-time hours for the occupation, or 35 hours a week or more where none apply."
+    },
+    {
+     "id": "all-employees",
+     "says": "Average (mean) weekly total cash earnings: gross pay for ordinary hours (including allowances, penalty rates, regular bonuses and commissions, and amounts salary sacrificed) plus overtime, for the last pay period ending on or before the survey date in May 2025, converted to a weekly amount. Leaves out irregular payments such as annual bonuses, leave loading and termination pay, and non-cash benefits.",
+     "includes": "gross-cash",
+     "bonuses": false,
+     "overtime": true,
+     "who": "All employees in an occupation's ANZSCO unit group (4 digit): full-time and part-time, permanent, fixed-term and casual, managerial and not, at any rate of pay (adult, junior, apprentice or trainee). Because part-time employees are counted, the average is well below a full-time wage in occupations where part-time work is common."
+    }
+   ],
+   "notes": [
+    "A survey of employers, held every two years; figures are estimates from a sample.",
+    "Means, not medians: ABS publishes medians and percentiles only for the eight broad occupation groups, so only averages are used here, and a few high earners pull an average up.",
+    "Estimates with a relative standard error of 25% to 50% are flagged; those above 50%, and those ABS does not publish, are left out.",
+    "The survey leaves out businesses in agriculture, forestry and fishing, the permanent defence forces, private households, the self-employed and people paid by commission only.",
+    "Non-managerial is the employer's classification, not the occupation's: some employees in manager occupations are counted as non-managerial, and some professionals as managerial."
+   ]
+  }
+ ],
+ "records": [
+  {
+   "occupation": "accountant",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2211",
+    "title": "Accountants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1829.3
+   },
+   "flags": []
+  },
+  {
+   "occupation": "accountant",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "221",
+    "title": "Accountants, auditors and company secretaries"
+   },
+   "match": "broader",
+   "matchNote": "Accountants. Also counts auditors, company secretaries and corporate treasurers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2112.2
+   },
+   "flags": []
+  },
+  {
+   "occupation": "administrative-assistant",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "5212",
+    "title": "Secretaries"
+   },
+   "match": "broader",
+   "matchNote": "Secretaries (general) and legal secretaries.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1197
+   },
+   "flags": []
+  },
+  {
+   "occupation": "administrative-assistant",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "521",
+    "title": "Personal assistants and secretaries"
+   },
+   "match": "broader",
+   "matchNote": "Secretaries (general) and legal secretaries. Also counts personal assistants.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1763.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "architect",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2321",
+    "title": "Architects and landscape architects"
+   },
+   "match": "broader",
+   "matchNote": "Architects, with landscape architects.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2218.3
+   },
+   "flags": []
+  },
+  {
+   "occupation": "architect",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "232",
+    "title": "Architects, designers, planners and surveyors"
+   },
+   "match": "broader",
+   "matchNote": "Architects, with landscape architects. Also counts surveyors and spatial scientists; fashion, industrial and jewellery designers; graphic and web designers, and illustrators; interior designers; and urban and regional planners.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2116.6
+   },
+   "flags": []
+  },
+  {
+   "occupation": "bookkeeper",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "5512",
+    "title": "Bookkeepers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 818.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "bookkeeper",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "551",
+    "title": "Accounting clerks and bookkeepers"
+   },
+   "match": "broader",
+   "matchNote": "Bookkeepers. Also counts accounting clerks; and payroll clerks.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1539.2
+   },
+   "flags": []
+  },
+  {
+   "occupation": "caregiver",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "4231",
+    "title": "Aged and disabled carers"
+   },
+   "match": "broader",
+   "matchNote": "Aged or disabled carers, in people's homes and in residential care alike.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1027.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "caregiver",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "423",
+    "title": "Personal carers and assistants"
+   },
+   "match": "broader",
+   "matchNote": "Aged or disabled carers, in people's homes and in residential care alike. Also counts dental assistants; nursing support and personal care workers; and special care workers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1663.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "carpenter",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "3312",
+    "title": "Carpenters and joiners"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1672.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "carpenter",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "331",
+    "title": "Bricklayers, and carpenters and joiners"
+   },
+   "match": "broader",
+   "matchNote": "Carpenters and joiners. Also counts bricklayers and stonemasons.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1951.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "6311",
+    "title": "Checkout operators and office cashiers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 434.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "631",
+    "title": "Checkout operators and office cashiers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1190
+   },
+   "flags": []
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2332",
+    "title": "Civil engineering professionals"
+   },
+   "match": "broader",
+   "matchNote": "Civil, structural, geotechnical and transport engineers, with quantity surveyors.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2337.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "233",
+    "title": "Engineering professionals"
+   },
+   "match": "broader",
+   "matchNote": "Civil, structural, geotechnical and transport engineers, with quantity surveyors. Also counts chemical and materials engineers; electrical engineers; electronics engineers; industrial, mechanical and production engineers; mining engineers; and other engineering professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2788.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cleaner",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "8112",
+    "title": "Commercial cleaners"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 776
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cleaner",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "811",
+    "title": "Cleaners and laundry workers"
+   },
+   "match": "broader",
+   "matchNote": "Commercial cleaners. Also counts car detailers; domestic cleaners; housekeepers; laundry workers; and other cleaners.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1350.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cook",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "3514",
+    "title": "Cooks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 962.6
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cook",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "351",
+    "title": "Food trades workers"
+   },
+   "match": "broader",
+   "matchNote": "Cooks. Also counts bakers and pastrycooks; butchers and smallgoods makers; and chefs.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1495.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "5411",
+    "title": "Call or contact centre workers"
+   },
+   "match": "broader",
+   "matchNote": "Call or contact centre operators, with their team leaders.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1356.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "541",
+    "title": "Call or contact centre information clerks"
+   },
+   "match": "broader",
+   "matchNote": "Call or contact centre operators, with their team leaders. Also counts information officers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1515.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-analyst",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2241",
+    "title": "Mathematical science professionals"
+   },
+   "match": "broader",
+   "matchNote": "Data analysts and data scientists, with actuaries, mathematicians and statisticians.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2186
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-analyst",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "224",
+    "title": "Information and organisation professionals"
+   },
+   "match": "broader",
+   "matchNote": "Data analysts and data scientists, with actuaries, mathematicians and statisticians. Also counts archivists, curators and records managers; economists; intelligence and policy analysts; land economists and valuers; librarians; management and organisation analysts; and other information and organisation professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2456.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-scientist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2241",
+    "title": "Mathematical science professionals"
+   },
+   "match": "broader",
+   "matchNote": "Data scientists and data analysts, with actuaries, mathematicians and statisticians.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2186
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-scientist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "224",
+    "title": "Information and organisation professionals"
+   },
+   "match": "broader",
+   "matchNote": "Data scientists and data analysts, with actuaries, mathematicians and statisticians. Also counts archivists, curators and records managers; economists; intelligence and policy analysts; land economists and valuers; librarians; management and organisation analysts; and other information and organisation professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2456.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "database-administrator",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2621",
+    "title": "Database and systems administrators, and ICT security specialists"
+   },
+   "match": "broader",
+   "matchNote": "Database administrators, systems administrators and cyber security specialists, counted together.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2408.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "database-administrator",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "262",
+    "title": "Database and systems administrators, and ICT security specialists"
+   },
+   "match": "broader",
+   "matchNote": "Database administrators, systems administrators and cyber security specialists, counted together.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2528.6
+   },
+   "flags": []
+  },
+  {
+   "occupation": "doctor",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2531",
+    "title": "General practitioners and resident medical officers"
+   },
+   "match": "broader",
+   "matchNote": "General practitioners, with resident medical officers (hospital doctors not yet in a specialty).",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2654.3
+   },
+   "flags": []
+  },
+  {
+   "occupation": "doctor",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "253",
+    "title": "Medical practitioners"
+   },
+   "match": "broader",
+   "matchNote": "General practitioners, with resident medical officers (hospital doctors not yet in a specialty). Also counts anaesthetists; specialist physicians; psychiatrists; surgeons; and other medical practitioners.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 3554.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2333",
+    "title": "Electrical engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2612.3
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "233",
+    "title": "Engineering professionals"
+   },
+   "match": "broader",
+   "matchNote": "Electrical engineers. Also counts chemical and materials engineers; civil engineering professionals; electronics engineers; industrial, mechanical and production engineers; mining engineers; and other engineering professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2788.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electrician",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "3411",
+    "title": "Electricians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2129.2
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electrician",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "341",
+    "title": "Electricians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2546
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electronics-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2334",
+    "title": "Electronics engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2739.2
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electronics-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "233",
+    "title": "Engineering professionals"
+   },
+   "match": "broader",
+   "matchNote": "Electronics engineers. Also counts chemical and materials engineers; civil engineering professionals; electrical engineers; industrial, mechanical and production engineers; mining engineers; and other engineering professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2788.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2324",
+    "title": "Graphic and web designers, and illustrators"
+   },
+   "match": "broader",
+   "matchNote": "Graphic designers with illustrators, multimedia designers and web designers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1817.9
+   },
+   "flags": []
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "232",
+    "title": "Architects, designers, planners and surveyors"
+   },
+   "match": "broader",
+   "matchNote": "Graphic designers with illustrators, multimedia designers and web designers. Also counts architects and landscape architects; surveyors and spatial scientists; fashion, industrial and jewellery designers; interior designers; and urban and regional planners.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2116.6
+   },
+   "flags": []
+  },
+  {
+   "occupation": "hr-specialist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2231",
+    "title": "Human resource professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1895.6
+   },
+   "flags": []
+  },
+  {
+   "occupation": "hr-specialist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "223",
+    "title": "Human resource and training professionals"
+   },
+   "match": "broader",
+   "matchNote": "Human resource professionals. Also counts training and development professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2103.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-manager",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "1351",
+    "title": "ICT managers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 3573.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-support",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "3131",
+    "title": "ICT support technicians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1737
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-support",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "313",
+    "title": "ICT and telecommunications technicians"
+   },
+   "match": "broader",
+   "matchNote": "ICT support technicians. Also counts telecommunications technical specialists.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1863.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "lawyer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2713",
+    "title": "Solicitors"
+   },
+   "match": "related",
+   "matchNote": "Solicitors only; barristers are a separate group, and mostly self-employed, which the survey doesn't cover.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2298.9
+   },
+   "flags": []
+  },
+  {
+   "occupation": "lawyer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "271",
+    "title": "Legal professionals"
+   },
+   "match": "broader",
+   "matchNote": "Solicitors, barristers, and judicial and other legal professionals, counted together.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2530.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2251",
+    "title": "Advertising and marketing professionals"
+   },
+   "match": "broader",
+   "matchNote": "Marketing specialists with advertising specialists, market research analysts, digital marketing analysts and content creators.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2002.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "225",
+    "title": "Sales, marketing and public relations professionals"
+   },
+   "match": "broader",
+   "matchNote": "Marketing specialists with advertising specialists, market research analysts, digital marketing analysts and content creators. Also counts ICT sales professionals; public relations professionals; and technical sales representatives.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2275.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2335",
+    "title": "Industrial, mechanical and production engineers"
+   },
+   "match": "broader",
+   "matchNote": "Mechanical engineers, with industrial and production or plant engineers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2682.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "233",
+    "title": "Engineering professionals"
+   },
+   "match": "broader",
+   "matchNote": "Mechanical engineers, with industrial and production or plant engineers. Also counts chemical and materials engineers; civil engineering professionals; electrical engineers; electronics engineers; mining engineers; and other engineering professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2788.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "medical-technologist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2346",
+    "title": "Medical scientists"
+   },
+   "match": "broader",
+   "matchNote": "Medical laboratory scientists, with respiratory scientists.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1847.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "medical-technologist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "234",
+    "title": "Natural and physical science professionals"
+   },
+   "match": "broader",
+   "matchNote": "Medical laboratory scientists, with respiratory scientists. Also counts agricultural, fisheries and forestry scientists; chemists, and food and wine scientists; environmental scientists; geologists, geophysicists and hydrogeologists; life scientists; veterinarians; and other natural and physical science professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2191.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "3212",
+    "title": "Motor mechanics"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1561.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "321",
+    "title": "Automotive electricians and mechanics"
+   },
+   "match": "broader",
+   "matchNote": "Motor mechanics. Also counts automotive electricians.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1870
+   },
+   "flags": []
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2631",
+    "title": "Computer network professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2398.2
+   },
+   "flags": []
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "263",
+    "title": "ICT network and support professionals"
+   },
+   "match": "broader",
+   "matchNote": "Computer network professionals. Also counts ICT support and test engineers; and telecommunications engineering professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2513.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "pharmacist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2515",
+    "title": "Pharmacists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1547.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "pharmacist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "251",
+    "title": "Health diagnostic and promotion professionals"
+   },
+   "match": "broader",
+   "matchNote": "Pharmacists. Also counts nutrition professionals; medical imaging professionals; occupational and environmental health professionals; optometrists and orthoptists; and other health diagnostic and promotion professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2240.3
+   },
+   "flags": []
+  },
+  {
+   "occupation": "physical-therapist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2525",
+    "title": "Physiotherapists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1581.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "physical-therapist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "252",
+    "title": "Health therapy professionals"
+   },
+   "match": "broader",
+   "matchNote": "Physiotherapists. Also counts chiropractors and osteopaths; complementary health therapists; dental practitioners; occupational therapists; podiatrists; and audiologists and speech pathologists / therapists.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2012.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "plumber",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "3341",
+    "title": "Plumbers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1746.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "plumber",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "334",
+    "title": "Plumbers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2183.2
+   },
+   "flags": []
+  },
+  {
+   "occupation": "primary-teacher",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2412",
+    "title": "Primary school teachers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1758.2
+   },
+   "flags": []
+  },
+  {
+   "occupation": "primary-teacher",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "241",
+    "title": "School teachers"
+   },
+   "match": "broader",
+   "matchNote": "Primary school teachers. Also counts early childhood (pre-primary school) teachers; middle school teachers / intermediate school teachers; secondary school teachers; and special education teachers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2193.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "project-manager",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "5111",
+    "title": "Contract, program and project administrators"
+   },
+   "match": "related",
+   "matchNote": "Contract administrators and program or project administrators; ANZSCO puts project managers in each field's managers group (ICT project managers in ICT managers, for example).",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2036.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "project-manager",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "511",
+    "title": "Contract, program and project administrators"
+   },
+   "match": "related",
+   "matchNote": "Contract administrators and program or project administrators; ANZSCO puts project managers in each field's managers group (ICT project managers in ICT managers, for example).",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2246.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "qa-tester",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2632",
+    "title": "ICT support and test engineers"
+   },
+   "match": "broader",
+   "matchNote": "ICT quality assurance engineers and systems test engineers, with ICT support engineers; software testers are counted with programmers (2613).",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2305.3
+   },
+   "flags": []
+  },
+  {
+   "occupation": "qa-tester",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "263",
+    "title": "ICT network and support professionals"
+   },
+   "match": "broader",
+   "matchNote": "ICT quality assurance engineers and systems test engineers, with ICT support engineers; software testers are counted with programmers (2613). Also counts computer network professionals; and telecommunications engineering professionals.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2513.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "receptionist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "5421",
+    "title": "Receptionists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 880.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "receptionist",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "542",
+    "title": "Receptionists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1283.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2544",
+    "title": "Registered nurses"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1718.3
+   },
+   "flags": []
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "254",
+    "title": "Midwifery and nursing professionals"
+   },
+   "match": "broader",
+   "matchNote": "Registered nurses. Also counts midwives; nurse educators and researchers; and nurse managers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2344.2
+   },
+   "flags": []
+  },
+  {
+   "occupation": "sales-representative",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "6113",
+    "title": "Sales representatives"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1681.6
+   },
+   "flags": []
+  },
+  {
+   "occupation": "sales-representative",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "611",
+    "title": "Insurance agents and sales representatives"
+   },
+   "match": "broader",
+   "matchNote": "Sales representatives. Also counts auctioneers, and stock and station agents; and insurance agents.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1771
+   },
+   "flags": []
+  },
+  {
+   "occupation": "secondary-teacher",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2414",
+    "title": "Secondary school teachers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2025.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "secondary-teacher",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "241",
+    "title": "School teachers"
+   },
+   "match": "broader",
+   "matchNote": "Secondary school teachers. Also counts early childhood (pre-primary school) teachers; primary school teachers; middle school teachers / intermediate school teachers; and special education teachers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2193.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2621",
+    "title": "Database and systems administrators, and ICT security specialists"
+   },
+   "match": "broader",
+   "matchNote": "Cyber security analysts, architects and governance specialists, counted with database and systems administrators.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2408.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "262",
+    "title": "Database and systems administrators, and ICT security specialists"
+   },
+   "match": "broader",
+   "matchNote": "Cyber security analysts, architects and governance specialists, counted with database and systems administrators.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2528.6
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-guard",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "4422",
+    "title": "Security officers and guards"
+   },
+   "match": "broader",
+   "matchNote": "Security officers, with crowd controllers, alarm monitors, armoured car escorts, loss prevention officers and private investigators.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1492.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-guard",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "442",
+    "title": "Prison and security officers"
+   },
+   "match": "broader",
+   "matchNote": "Security officers, with crowd controllers, alarm monitors, armoured car escorts, loss prevention officers and private investigators. Also counts prison officers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1945.6
+   },
+   "flags": []
+  },
+  {
+   "occupation": "shop-salesperson",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "6211",
+    "title": "Sales assistants (general)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 633
+   },
+   "flags": []
+  },
+  {
+   "occupation": "shop-salesperson",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "621",
+    "title": "Sales assistants and salespersons"
+   },
+   "match": "broader",
+   "matchNote": "Sales assistants (general). Also counts ICT sales assistants; motor vehicle and vehicle parts salespersons; pharmacy sales assistants; retail supervisors; service station attendants; street vendors and related salespersons; and other sales assistants and salespersons.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1311.3
+   },
+   "flags": []
+  },
+  {
+   "occupation": "software-developer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2613",
+    "title": "Software and applications programmers"
+   },
+   "match": "broader",
+   "matchNote": "Analyst programmers, developer programmers and software engineers, with software testers, DevOps engineers, cyber security engineers and penetration testers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2610.2
+   },
+   "flags": []
+  },
+  {
+   "occupation": "software-developer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "261",
+    "title": "Business and systems analysts, and programmers"
+   },
+   "match": "broader",
+   "matchNote": "Analyst programmers, developer programmers and software engineers, with software testers, DevOps engineers, cyber security engineers and penetration testers. Also counts ICT business and systems analysts; and multimedia specialists and web developers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2692.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "systems-administrator",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2621",
+    "title": "Database and systems administrators, and ICT security specialists"
+   },
+   "match": "broader",
+   "matchNote": "Systems administrators, database administrators and cyber security specialists, counted together.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2408.4
+   },
+   "flags": []
+  },
+  {
+   "occupation": "systems-administrator",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "262",
+    "title": "Database and systems administrators, and ICT security specialists"
+   },
+   "match": "broader",
+   "matchNote": "Systems administrators, database administrators and cyber security specialists, counted together.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2528.6
+   },
+   "flags": []
+  },
+  {
+   "occupation": "systems-analyst",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2611",
+    "title": "ICT business and systems analysts"
+   },
+   "match": "broader",
+   "matchNote": "ICT business analysts and systems analysts, with user experience designers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2737.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "systems-analyst",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "261",
+    "title": "Business and systems analysts, and programmers"
+   },
+   "match": "broader",
+   "matchNote": "ICT business analysts and systems analysts, with user experience designers. Also counts multimedia specialists and web developers; and software and applications programmers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2692.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "7331",
+    "title": "Truck drivers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1899.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "733",
+    "title": "Truck drivers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2078
+   },
+   "flags": []
+  },
+  {
+   "occupation": "university-lecturer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2421",
+    "title": "University lecturers and tutors"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1830.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "university-lecturer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "242",
+    "title": "Tertiary education teachers"
+   },
+   "match": "broader",
+   "matchNote": "University lecturers and tutors. Also counts vocational education teachers / polytechnic teachers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2743.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "ux-designer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2611",
+    "title": "ICT business and systems analysts"
+   },
+   "match": "broader",
+   "matchNote": "ANZSCO 2022 counts user experience designers with ICT business analysts and systems analysts.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2737.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "ux-designer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "261",
+    "title": "Business and systems analysts, and programmers"
+   },
+   "match": "broader",
+   "matchNote": "ANZSCO 2022 counts user experience designers with ICT business analysts and systems analysts. Also counts multimedia specialists and web developers; and software and applications programmers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2692.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "waiter",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "4315",
+    "title": "Waiters"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 638.1
+   },
+   "flags": []
+  },
+  {
+   "occupation": "waiter",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "431",
+    "title": "Hospitality workers"
+   },
+   "match": "broader",
+   "matchNote": "Waiters. Also counts bar attendants and baristas; cafe workers; gaming workers; hotel service managers; and other hospitality workers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1388.7
+   },
+   "flags": []
+  },
+  {
+   "occupation": "web-developer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "2612",
+    "title": "Multimedia specialists and web developers"
+   },
+   "match": "broader",
+   "matchNote": "Web developers and multimedia specialists, counted together.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 2228.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "web-developer",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "261",
+    "title": "Business and systems analysts, and programmers"
+   },
+   "match": "broader",
+   "matchNote": "Web developers and multimedia specialists, counted together. Also counts ICT business and systems analysts; and software and applications programmers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 2692.5
+   },
+   "flags": []
+  },
+  {
+   "occupation": "welder",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "3223",
+    "title": "Structural steel and welding trades workers"
+   },
+   "match": "broader",
+   "matchNote": "Welders, with metal fabricators.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "all-employees",
+   "per": "week",
+   "values": {
+    "mean": 1815.8
+   },
+   "flags": []
+  },
+  {
+   "occupation": "welder",
+   "source": "abs-eeh-2025",
+   "code": {
+    "code": "322",
+    "title": "Fabrication engineering trades workers"
+   },
+   "match": "broader",
+   "matchNote": "Welders, with metal fabricators. Also counts metal casting, forging and finishing trades workers; and sheetmetal workers.",
+   "area": {
+    "level": "national",
+    "code": "AU",
+    "name": "Australia"
+   },
+   "industry": null,
+   "definition": "full-time-adult",
+   "per": "week",
+   "values": {
+    "mean": 1986.1
+   },
+   "flags": []
+  }
+ ]
+}

@@ -1,0 +1,1681 @@
+{
+ "market": "GB",
+ "currency": "GBP",
+ "sources": [
+  {
+   "id": "ons-ashe-t14-2026provisional",
+   "title": "Earnings and hours worked, occupation by four-digit SOC: ASHE Table 14 (2026 provisional)",
+   "publisher": "Office for National Statistics",
+   "url": "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14",
+   "data": [
+    "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14/2026provisional/data",
+    "https://www.ons.gov.uk/file?uri=/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14/2026provisional/ashetable142026provisional.zip"
+   ],
+   "licence": "Open Government Licence v3.0",
+   "licenceUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "attribution": "Source: Office for National Statistics, Annual Survey of Hours and Earnings 2026 provisional, Table 14.7a. Contains public sector information licensed under the Open Government Licence v3.0.",
+   "period": "2026-04",
+   "published": "2026-10-22",
+   "retrieved": "2026-12-15",
+   "classification": "SOC 2020 (UK Standard Occupational Classification 2020), unit groups (four digits) and, where marked, minor groups (three digits)",
+   "definitions": [
+    {
+     "id": "ashe-annual-gross",
+     "says": "Gross annual pay from the job for the tax year that ended on 5 April, before deductions for income tax, National Insurance, pension and voluntary deductions: basic pay, overtime, shift premium, and bonus, incentive, profit-sharing and commission payments. Expenses, pay from previous jobs and benefits in kind (company cars, health insurance) are left out.",
+     "includes": "total-cash",
+     "bonuses": true,
+     "overtime": true,
+     "who": "Full-time employee jobs in the United Kingdom (more than 30 paid hours a week, or 25 or more for teaching professions), on adult rates of pay, in the same job for more than a year; the self-employed are not covered."
+    }
+   ],
+   "notes": [
+    "Estimates for 2026 are provisional: ONS revises them in the following year's release.",
+    "\"April 2026\" is the survey's reference date; the annual pay is for the tax year ended 5 April 2026.",
+    "ASHE is a 1% sample of jobs from HM Revenue and Customs' PAYE records, weighted to Labour Force Survey totals; it counts jobs, not people, and leaves out the self-employed.",
+    "ONS prefers the median as the measure of typical pay; the mean is pulled up by a few very high earners.",
+    "Estimates with a coefficient of variation over 20% are suppressed by ONS (shown as x), as are disclosive ones; they are left out here, never filled. Each record's flags give ONS's precision band for figures with a coefficient of variation over 5%; ONS says the true value is likely within about twice the coefficient of variation either side.",
+    "The number of jobs is, in ONS's words, for indicative purposes only and not an accurate estimate of employee job counts.",
+    "The annual-pay definition is paraphrased from the ASHE questionnaire (question 6a, as worded in the 2025 questionnaire, the latest ONS publishes) and the notes in Table 14.",
+    "ONS says the way ASHE captures bonuses is one likely reason its figures have diverged from other earnings sources since 2020.",
+    "IT quality and testing professionals (2136): the 10th percentile, 25th percentile, 75th percentile and 90th percentile are suppressed as unreliable (CV over 20%); left out here.",
+    "IT operations technicians (3131): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Database administrators and web content technicians (3133): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "IT network professionals (2137): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Cyber security professionals (2135): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "IT business analysts, architects and systems designers (2133): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Data analysts (3544): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Web design professionals (2141): the 10th percentile, 75th percentile and 90th percentile are suppressed as unreliable (CV over 20%); left out here.",
+    "Graphic and multimedia designers (2142): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Chartered and certified accountants (2421): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Finance and investment analysts and advisers (2422): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Human resources and industrial relations officers (3571): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Marketing associate professionals (3554): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Business sales executives (3552): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Generalist medical practitioners (2211): the 10th percentile and 90th percentile are suppressed as unreliable (CV over 20%); left out here.",
+    "Pharmacists (2251): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Biochemists and biomedical scientists (2113): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Physiotherapists (2221): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Civil engineers (2121): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Mechanical engineers (2122): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Electrical engineers (2123): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Electronics engineers (2124): the median, 10th percentile, 75th percentile and 90th percentile are suppressed as unreliable (CV over 20%); left out here.",
+    "Architects (2451): the 10th percentile, 75th percentile and 90th percentile are suppressed as unreliable (CV over 20%); left out here.",
+    "Solicitors and lawyers (2412): the 10th percentile and 90th percentile are suppressed as unreliable (CV over 20%); left out here.",
+    "Plumbers & heating and ventilating installers and repairers (5315): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Welding trades (5213): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Carpenters and joiners (5316): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Cooks (5435): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Waiters and waitresses (9264): the 90th percentile is suppressed as unreliable (CV over 20%); left out here.",
+    "Retail cashiers and check-out operators (7112): the 90th percentile is suppressed as unreliable (CV over 20%); left out here."
+   ]
+  }
+ ],
+ "records": [
+  {
+   "occupation": "accountant",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2421",
+    "title": "Chartered and certified accountants"
+   },
+   "match": "exact",
+   "matchNote": "Qualified (chartered and certified) accountants; accounts staff without the qualification are coded with book-keepers (4122).",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 50744.7,
+    "mean": 54781.8,
+    "p10": 28314.3,
+    "p25": 36209.6,
+    "p75": 68619.2
+   },
+   "count": {
+    "n": 57000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median and 25th percentile: reasonably precise (coefficient of variation 5–10%).",
+    "10th percentile and 75th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "administrative-assistant",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "4215",
+    "title": "Personal assistants and other secretaries"
+   },
+   "match": "related",
+   "matchNote": "Personal assistants, executive and virtual assistants and secretaries other than medical, legal and school secretaries; administrative and office assistants without secretarial work are coded to other administrative occupations (4159) instead.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 36929.2,
+    "mean": 40206.9,
+    "p10": 25468.4,
+    "p25": 29561.1,
+    "p75": 48002.1,
+    "p90": 58889.9
+   },
+   "count": {
+    "n": 74000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "architect",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2451",
+    "title": "Architects"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 47664.8,
+    "mean": 52664.8,
+    "p25": 38387.3
+   },
+   "count": {
+    "n": 25000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median, mean and 25th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "bookkeeper",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "4122",
+    "title": "Book-keepers, payroll managers and wages clerks"
+   },
+   "match": "broader",
+   "matchNote": "Book-keepers, payroll managers and wages clerks: payroll managers and wages clerks are counted here too.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 32597.9,
+    "mean": 36482.9,
+    "p10": 25156.7,
+    "p25": 28277,
+    "p75": 42055.5,
+    "p90": 52962.1
+   },
+   "count": {
+    "n": 160000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "caregiver",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "6135",
+    "title": "Care workers and home carers"
+   },
+   "match": "exact",
+   "matchNote": "Senior care workers (6136) and nursing auxiliaries and assistants (6131) are separate SOC units and not in these figures.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 28737.8,
+    "mean": 29128.8,
+    "p10": 19371.3,
+    "p25": 24274.2,
+    "p75": 34110.7,
+    "p90": 40190.6
+   },
+   "count": {
+    "n": 340000,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "carpenter",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "5316",
+    "title": "Carpenters and joiners"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 35579,
+    "mean": 37975.1,
+    "p10": 24398.8,
+    "p25": 29888.4,
+    "p75": 43264.4
+   },
+   "count": {
+    "n": 54000,
+    "of": "employment"
+   },
+   "flags": [
+    "75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "cashier",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "7112",
+    "title": "Retail cashiers and check-out operators"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 25013.1,
+    "mean": 25662.9,
+    "p10": 20081,
+    "p25": 21976.4,
+    "p75": 28541
+   },
+   "count": {
+    "n": 23000,
+    "of": "employment"
+   },
+   "flags": [
+    "75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2121",
+    "title": "Civil engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 52456.3,
+    "mean": 58859.8,
+    "p10": 33166.5,
+    "p25": 41252.1,
+    "p75": 69429.4
+   },
+   "count": {
+    "n": 61000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile and 75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "cleaner",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "9223",
+    "title": "Cleaners and domestics"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 25732.2,
+    "mean": 26305.2,
+    "p10": 19341.8,
+    "p25": 22766.4,
+    "p75": 29978.6,
+    "p90": 35200.3
+   },
+   "count": {
+    "n": 84000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "cook",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "5435",
+    "title": "Cooks"
+   },
+   "match": "exact",
+   "matchNote": "Chefs are a separate SOC unit (5434) and not in these figures.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 26139.8,
+    "mean": 27806,
+    "p10": 20160.3,
+    "p25": 22770.3,
+    "p75": 31156.1
+   },
+   "count": {
+    "n": 19000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile and 75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "customer-service",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "721",
+    "title": "Customer Service Occupations"
+   },
+   "match": "broader",
+   "matchNote": "Customer service occupations: call and contact centre occupations (7211) and other customer service occupations (7219), with telephonists, communication operators and market research interviewers.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 29103,
+    "mean": 31090.8,
+    "p10": 23003.9,
+    "p25": 25789.1,
+    "p75": 35052.4,
+    "p90": 43003.6
+   },
+   "count": {
+    "n": 220000,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-analyst",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "3544",
+    "title": "Data analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 41246.8,
+    "mean": 48474.7,
+    "p10": 28498,
+    "p25": 34078.5,
+    "p75": 50448
+   },
+   "count": {
+    "n": 69000,
+    "of": "employment"
+   },
+   "flags": [
+    "75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "data-scientist",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2133",
+    "title": "IT business analysts, architects and systems designers"
+   },
+   "match": "related",
+   "matchNote": "IT business analysts, architects and systems designers, where the SOC 2020 coding index puts data scientists who work in computing; data scientists in statistical work are coded with actuaries, economists and statisticians (2433) instead.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 64325.7,
+    "mean": 73232.1,
+    "p10": 36576.8,
+    "p25": 47284.7,
+    "p75": 86010
+   },
+   "count": {
+    "n": 184000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile and 75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "database-administrator",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "3133",
+    "title": "Database administrators and web content technicians"
+   },
+   "match": "broader",
+   "matchNote": "Database administrators and web content technicians: website administrators and content editors are counted here too.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 40997.9,
+    "mean": 48652.1,
+    "p10": 26744.2,
+    "p25": 33641.1,
+    "p75": 53600.7
+   },
+   "count": {
+    "n": 32000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median, mean, 10th percentile and 25th percentile: reasonably precise (coefficient of variation 5–10%).",
+    "75th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "doctor",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2211",
+    "title": "Generalist medical practitioners"
+   },
+   "match": "broader",
+   "matchNote": "Generalist medical practitioners: salaried GPs and hospital resident (junior) doctors. GP partners who are self-employed are not employees, so ASHE doesn't count them.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 59325.2,
+    "mean": 62244.4,
+    "p25": 46540.6,
+    "p75": 73421.3
+   },
+   "count": {
+    "n": 48000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median, mean and 75th percentile: reasonably precise (coefficient of variation 5–10%).",
+    "25th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2123",
+    "title": "Electrical engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 63136.2,
+    "mean": 68146.7,
+    "p10": 39006.1,
+    "p25": 47732,
+    "p75": 83995.4
+   },
+   "count": {
+    "n": 33000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median, 10th percentile and 25th percentile: reasonably precise (coefficient of variation 5–10%).",
+    "75th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "electrician",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "5241",
+    "title": "Electricians and electrical fitters"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 40717.1,
+    "mean": 42186.3,
+    "p10": 24846.3,
+    "p25": 32273.6,
+    "p75": 50017.5,
+    "p90": 60163.6
+   },
+   "count": {
+    "n": 95000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile: reasonably precise (coefficient of variation 5–10%).",
+    "90th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "electronics-engineer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2124",
+    "title": "Electronics engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "mean": 66277.6,
+    "p25": 48774
+   },
+   "flags": [
+    "Mean and 25th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "financial-analyst",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2422",
+    "title": "Finance and investment analysts and advisers"
+   },
+   "match": "broader",
+   "matchNote": "Finance and investment analysts and advisers: financial and investment advisers are counted here with analysts.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 53939.5,
+    "mean": 71474.5,
+    "p10": 29743.4,
+    "p25": 39666.2,
+    "p75": 75790.4
+   },
+   "count": {
+    "n": 183000,
+    "of": "employment"
+   },
+   "flags": [
+    "75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2142",
+    "title": "Graphic and multimedia designers"
+   },
+   "match": "broader",
+   "matchNote": "Graphic and multimedia designers: multimedia designers are counted here too.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 35702.8,
+    "mean": 39894.9,
+    "p10": 25586.8,
+    "p25": 28826.6,
+    "p75": 44916.3
+   },
+   "count": {
+    "n": 48000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median and 75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "hr-specialist",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "3571",
+    "title": "Human resources and industrial relations officers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 36612.2,
+    "mean": 42101.3,
+    "p10": 26576.3,
+    "p25": 30291.8,
+    "p75": 46621.2
+   },
+   "count": {
+    "n": 124000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%).",
+    "75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "it-manager",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2132",
+    "title": "IT managers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 58085.8,
+    "mean": 68367.2,
+    "p10": 35013.5,
+    "p25": 44525.5,
+    "p75": 79584.6,
+    "p90": 103473.6
+   },
+   "count": {
+    "n": 205000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "it-support",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "3132",
+    "title": "IT user support technicians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 36320,
+    "mean": 39395.7,
+    "p10": 26081.3,
+    "p25": 29908.2,
+    "p75": 45063.4,
+    "p90": 56404.8
+   },
+   "count": {
+    "n": 125000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "lawyer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2412",
+    "title": "Solicitors and lawyers"
+   },
+   "match": "exact",
+   "matchNote": "Solicitors and lawyers; barristers and judges are a separate SOC unit (2411), and self-employed barristers are outside ASHE.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 57197.9,
+    "mean": 74738.3,
+    "p25": 41653.8,
+    "p75": 80733.7
+   },
+   "count": {
+    "n": 108000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median, mean and 25th percentile: reasonably precise (coefficient of variation 5–10%).",
+    "75th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "3554",
+    "title": "Marketing associate professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 35000,
+    "mean": 44118.6,
+    "p10": 25497.3,
+    "p25": 29000,
+    "p75": 45317.1
+   },
+   "count": {
+    "n": 108000,
+    "of": "employment"
+   },
+   "flags": [
+    "75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2122",
+    "title": "Mechanical engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 52527.3,
+    "mean": 56538.9,
+    "p10": 34240.6,
+    "p25": 41938.4,
+    "p75": 64855.9
+   },
+   "count": {
+    "n": 67000,
+    "of": "employment"
+   },
+   "flags": [
+    "75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "medical-technologist",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2113",
+    "title": "Biochemists and biomedical scientists"
+   },
+   "match": "broader",
+   "matchNote": "Biochemists and biomedical scientists: medical laboratory scientists are coded here with biochemists, geneticists and research scientists; laboratory technicians are a separate unit (3111).",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 49121,
+    "mean": 51284.3,
+    "p10": 30671.9,
+    "p25": 38621.1,
+    "p75": 58247.2
+   },
+   "count": {
+    "n": 49000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile and 75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "5231",
+    "title": "Vehicle technicians, mechanics and electricians"
+   },
+   "match": "broader",
+   "matchNote": "Vehicle technicians, mechanics and electricians: vehicle electricians are counted here with mechanics.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 38041.7,
+    "mean": 40051.6,
+    "p10": 24814.9,
+    "p25": 31203.3,
+    "p75": 47424.4,
+    "p90": 57156.9
+   },
+   "count": {
+    "n": 102000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2137",
+    "title": "IT network professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 56590.9,
+    "mean": 64051.4,
+    "p10": 35250.1,
+    "p25": 45627.9,
+    "p75": 71353.6
+   },
+   "count": {
+    "n": 25000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median, mean and 25th percentile: reasonably precise (coefficient of variation 5–10%).",
+    "10th percentile and 75th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "pharmacist",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2251",
+    "title": "Pharmacists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 55409.9,
+    "mean": 55195.7,
+    "p10": 33939.8,
+    "p25": 44992.2,
+    "p75": 64792.5
+   },
+   "count": {
+    "n": 46000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile and 75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "physical-therapist",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2221",
+    "title": "Physiotherapists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 46302.8,
+    "mean": 46834.6,
+    "p10": 33025.8,
+    "p25": 39341.9,
+    "p75": 53486.4
+   },
+   "count": {
+    "n": 43000,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "plumber",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "5315",
+    "title": "Plumbers & heating and ventilating installers and repairers"
+   },
+   "match": "broader",
+   "matchNote": "Plumbers and heating and ventilating installers and repairers: heating engineers and ventilation installers are counted here too.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 39178.9,
+    "mean": 40360.4,
+    "p10": 26510.3,
+    "p25": 32720.6,
+    "p75": 47095.9
+   },
+   "count": {
+    "n": 51000,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "primary-teacher",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2314",
+    "title": "Primary education teaching professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 47206.7,
+    "mean": 47034.3,
+    "p10": 32012.4,
+    "p25": 39451.3,
+    "p75": 52931.7,
+    "p90": 61869.4
+   },
+   "count": {
+    "n": 255000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "project-manager",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2440",
+    "title": "Business and financial project management professionals"
+   },
+   "match": "related",
+   "matchNote": "Business and financial project management professionals, including scrum masters; IT project managers (2131), engineering project managers (2127) and construction project managers (2455) are separate SOC units and not in these figures.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 63046.4,
+    "mean": 74796.3,
+    "p10": 36445.9,
+    "p25": 48091.7,
+    "p75": 83712.3,
+    "p90": 108651.2
+   },
+   "count": {
+    "n": 283000,
+    "of": "employment"
+   },
+   "flags": [
+    "Mean and 90th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "qa-tester",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2136",
+    "title": "IT quality and testing professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 45165.4,
+    "mean": 47938.1
+   },
+   "count": {
+    "n": 20000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median: reasonably precise (coefficient of variation 5–10%).",
+    "Mean: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "receptionist",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "4216",
+    "title": "Receptionists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 25865.2,
+    "mean": 26935.7,
+    "p10": 20483.6,
+    "p25": 23228.8,
+    "p75": 30077.3,
+    "p90": 34624.7
+   },
+   "count": {
+    "n": 72000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "223",
+    "title": "Nursing Professionals"
+   },
+   "match": "broader",
+   "matchNote": "Nursing professionals: every registered nurse (community, specialist, mental health, children's, nurse practitioners and others), plus midwives.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 44928,
+    "mean": 45793.6,
+    "p10": 32198,
+    "p25": 38160.8,
+    "p75": 52469.7,
+    "p90": 59919.1
+   },
+   "count": {
+    "n": 705000,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "sales-representative",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "3552",
+    "title": "Business sales executives"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 41693.6,
+    "mean": 50661.8,
+    "p10": 27370,
+    "p25": 32358.9,
+    "p75": 55620.2
+   },
+   "count": {
+    "n": 146000,
+    "of": "employment"
+   },
+   "flags": [
+    "75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "secondary-teacher",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2313",
+    "title": "Secondary education teaching professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 49491.8,
+    "mean": 48962.4,
+    "p10": 33297,
+    "p25": 40183.8,
+    "p75": 56330.5,
+    "p90": 65267.7
+   },
+   "count": {
+    "n": 344000,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2135",
+    "title": "Cyber security professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 55372.7,
+    "mean": 65521.6,
+    "p10": 35843,
+    "p25": 45758.3,
+    "p75": 74299.1
+   },
+   "count": {
+    "n": 42000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median, mean, 10th percentile and 25th percentile: reasonably precise (coefficient of variation 5–10%).",
+    "75th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "security-guard",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "9231",
+    "title": "Security guards and related occupations"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 35335.8,
+    "mean": 35587.1,
+    "p10": 25628.2,
+    "p25": 30148.1,
+    "p75": 41040,
+    "p90": 46652.5
+   },
+   "count": {
+    "n": 81000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "shop-salesperson",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "7111",
+    "title": "Sales and retail assistants"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 26123.6,
+    "mean": 27838.6,
+    "p10": 19791.9,
+    "p25": 23065.9,
+    "p75": 30842.3,
+    "p90": 38036.1
+   },
+   "count": {
+    "n": 214000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "software-developer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2134",
+    "title": "Programmers and software development professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 59862.5,
+    "mean": 69120.6,
+    "p10": 33352.4,
+    "p25": 43509.4,
+    "p75": 82148.7,
+    "p90": 114051.2
+   },
+   "count": {
+    "n": 362000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "systems-administrator",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "3131",
+    "title": "IT operations technicians"
+   },
+   "match": "broader",
+   "matchNote": "IT operations technicians run and administer computer systems and networks: systems and network administrators are counted here with IT operations and data centre staff.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 38188.9,
+    "mean": 42935,
+    "p10": 26980.1,
+    "p25": 30762.4,
+    "p75": 48947.1
+   },
+   "count": {
+    "n": 62000,
+    "of": "employment"
+   },
+   "flags": [
+    "75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "systems-analyst",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2133",
+    "title": "IT business analysts, architects and systems designers"
+   },
+   "match": "broader",
+   "matchNote": "IT business analysts, architects and systems designers: business analysts in IT and IT architects are counted with systems analysts.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 64325.7,
+    "mean": 73232.1,
+    "p10": 36576.8,
+    "p25": 47284.7,
+    "p75": 86010
+   },
+   "count": {
+    "n": 184000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile and 75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "8211",
+    "title": "Large goods vehicle drivers"
+   },
+   "match": "exact",
+   "matchNote": "Delivery drivers and couriers (8214) are a separate SOC unit and not in these figures.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 41735.3,
+    "mean": 42086.3,
+    "p10": 28996.7,
+    "p25": 34896.3,
+    "p75": 49026.7,
+    "p90": 55555.9
+   },
+   "count": {
+    "n": 183000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "university-lecturer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2311",
+    "title": "Higher education teaching professionals"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 53158.8,
+    "mean": 56382.7,
+    "p10": 30146,
+    "p25": 41724,
+    "p75": 67157.6,
+    "p90": 83059.5
+   },
+   "count": {
+    "n": 241000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile and 90th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "ux-designer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2141",
+    "title": "Web design professionals"
+   },
+   "match": "broader",
+   "matchNote": "Web design professionals design websites and apps: UX and UI designers are counted here with web designers and web producers.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 50962.6,
+    "mean": 54533.2,
+    "p25": 38633.5
+   },
+   "count": {
+    "n": 11000,
+    "of": "employment"
+   },
+   "flags": [
+    "Median and 25th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%).",
+    "Mean: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "waiter",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "9264",
+    "title": "Waiters and waitresses"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 24646.8,
+    "mean": 24411.1,
+    "p10": 14836.9,
+    "p25": 19954.7,
+    "p75": 29241.3
+   },
+   "count": {
+    "n": 39000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile, 25th percentile and 75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  },
+  {
+   "occupation": "web-developer",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "2134",
+    "title": "Programmers and software development professionals"
+   },
+   "match": "broader",
+   "matchNote": "Programmers and software development professionals of every kind: SOC 2020 codes web developers here together with software engineers, developers and programmers.",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 59862.5,
+    "mean": 69120.6,
+    "p10": 33352.4,
+    "p25": 43509.4,
+    "p75": 82148.7,
+    "p90": 114051.2
+   },
+   "count": {
+    "n": 362000,
+    "of": "employment"
+   },
+   "flags": [
+    "90th percentile: less precise, which ONS calls acceptable (coefficient of variation 10–20%)."
+   ]
+  },
+  {
+   "occupation": "welder",
+   "source": "ons-ashe-t14-2026provisional",
+   "code": {
+    "code": "5213",
+    "title": "Welding trades"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "GB",
+    "name": "United Kingdom"
+   },
+   "industry": null,
+   "definition": "ashe-annual-gross",
+   "per": "year",
+   "values": {
+    "median": 35976.8,
+    "mean": 37367.4,
+    "p10": 25874.2,
+    "p25": 30040.3,
+    "p75": 42629.5
+   },
+   "count": {
+    "n": 35000,
+    "of": "employment"
+   },
+   "flags": [
+    "10th percentile and 75th percentile: reasonably precise (coefficient of variation 5–10%)."
+   ]
+  }
+ ]
+}

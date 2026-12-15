@@ -73,6 +73,11 @@ describe("resolve", () => {
     expect(resolve("will I get a tax refund?").name).toBe("capitalism");
     expect(resolve("what did inflation do to my salary").name).toBe("capitalism");
     expect(resolve("/capitalism")).toEqual({ name: "capitalism", args: [] });
+    // what a job pays elsewhere is /underpaid; what survives tax is still /capitalism
+    expect(resolve("am I underpaid?").name).toBe("underpaid");
+    expect(resolve("how much does a nurse make").name).toBe("underpaid");
+    expect(resolve("how much does a nurse make").args).toEqual(["nurse"]);
+    expect(resolve("/underpaid accountant singapore")).toEqual({ name: "underpaid", args: ["accountant singapore"] });
     expect(resolve("when is payday?").name).toBe("payday");
     expect(resolve("/salary").name).toBe("payday");
     expect(resolve("flip a coin")).toEqual({ name: "decide", args: ["coin"] });

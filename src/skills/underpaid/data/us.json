@@ -1,0 +1,2278 @@
+{
+ "market": "US",
+ "currency": "USD",
+ "sources": [
+  {
+   "id": "bls-oews-2025",
+   "title": "Occupational Employment and Wage Statistics, May 2025",
+   "publisher": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/oes/2025/may/oes_nat.htm",
+   "data": [
+    "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+   ],
+   "licence": "Public domain (work of the U.S. federal government)",
+   "licenceUrl": "https://www.bls.gov/opub/copyright-information.htm",
+   "attribution": "Source: U.S. Bureau of Labor Statistics, Occupational Employment and Wage Statistics, May 2025. BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.",
+   "period": "2025-05",
+   "published": "2026-05-15",
+   "retrieved": "2026-12-15",
+   "classification": "SOC 2018 (Standard Occupational Classification), as used by OEWS",
+   "definitions": [
+    {
+     "id": "oews-wages",
+     "says": "Straight-time gross pay before deductions: the base rate, cost-of-living allowances, guaranteed pay, hazardous-duty pay, incentive pay including commissions and production bonuses, tips, and on-call pay. Overtime pay, shift differentials, nonproduction bonuses, back pay, jury duty pay, severance pay, tuition reimbursements and employer-paid benefits are left out.",
+     "includes": "base-allowances",
+     "bonuses": false,
+     "overtime": false,
+     "who": "Wage and salary workers in nonfarm establishments, full-time and part-time; the self-employed, owners and partners of unincorporated firms, household workers and unpaid family workers are not counted."
+    }
+   ],
+   "notes": [
+    "Annual wages are the hourly wage times 2,080 hours (52 weeks of 40 hours), whatever hours people actually work; for occupations that don't usually work year-round full time, such as teachers, BLS publishes an annual salary instead.",
+    "OEWS estimates come from six semiannual survey panels collected over three years; wages from the older panels are brought forward to the reference month with the Employment Cost Index.",
+    "Cross-industry figures: every industry, public and private, together.",
+    "Employment is the estimated number of jobs in the occupation, not people, and excludes the self-employed."
+   ]
+  }
+ ],
+ "records": [
+  {
+   "occupation": "accountant",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "13-2011",
+    "title": "Accountants and Auditors"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 56020,
+    "p25": 67020,
+    "median": 83680,
+    "p75": 109810,
+    "p90": 144090,
+    "mean": 94750
+   },
+   "count": {
+    "n": 1449500,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "administrative-assistant",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "43-6014",
+    "title": "Secretaries and Administrative Assistants, Except Legal, Medical, and Executive"
+   },
+   "match": "exact",
+   "matchNote": "Executive, legal and medical secretaries and assistants are separate SOC occupations and not in these figures.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 33280,
+    "p25": 38830,
+    "median": 47540,
+    "p75": 58000,
+    "p90": 66350,
+    "mean": 49350
+   },
+   "count": {
+    "n": 1706790,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "architect",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "17-1011",
+    "title": "Architects, Except Landscape and Naval"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 62300,
+    "p25": 77960,
+    "median": 99280,
+    "p75": 126550,
+    "p90": 161420,
+    "mean": 106260
+   },
+   "count": {
+    "n": 106770,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "bookkeeper",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "43-3031",
+    "title": "Bookkeeping, Accounting, and Auditing Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 36000,
+    "p25": 43520,
+    "median": 50670,
+    "p75": 61470,
+    "p90": 74550,
+    "mean": 53560
+   },
+   "count": {
+    "n": 1373680,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "caregiver",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "31-1120",
+    "title": "Home Health and Personal Care Aides"
+   },
+   "match": "exact",
+   "matchNote": "Nursing assistants in hospitals and care homes are a separate SOC occupation (31-1131) and not in these figures.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 27040,
+    "p25": 31920,
+    "median": 35800,
+    "p75": 39470,
+    "p90": 45040,
+    "mean": 36120
+   },
+   "count": {
+    "n": 4305810,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "carpenter",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "47-2031",
+    "title": "Carpenters"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 40410,
+    "p25": 48510,
+    "median": 60580,
+    "p75": 76830,
+    "p90": 99910,
+    "mean": 65630
+   },
+   "count": {
+    "n": 670090,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cashier",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "41-2011",
+    "title": "Cashiers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 24530,
+    "p25": 28720,
+    "median": 32880,
+    "p75": 36330,
+    "p90": 40410,
+    "mean": 33180
+   },
+   "count": {
+    "n": 3089410,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "17-2051",
+    "title": "Civil Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 68240,
+    "p25": 79930,
+    "median": 100840,
+    "p75": 129680,
+    "p90": 163220,
+    "mean": 108670
+   },
+   "count": {
+    "n": 367840,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cleaner",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "37-2011",
+    "title": "Janitors and Cleaners, Except Maids and Housekeeping Cleaners"
+   },
+   "match": "exact",
+   "matchNote": "Maids and housekeeping cleaners are a separate SOC occupation (37-2012) and not in these figures.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 28640,
+    "p25": 32240,
+    "median": 36840,
+    "p75": 44060,
+    "p90": 50270,
+    "mean": 38760
+   },
+   "count": {
+    "n": 2209760,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "cook",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "35-2014",
+    "title": "Cooks, Restaurant"
+   },
+   "match": "related",
+   "matchNote": "Cooks in restaurants; chefs and head cooks, fast food, institution and cafeteria, short-order and private-household cooks are separate SOC occupations.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 28700,
+    "p25": 34010,
+    "median": 37390,
+    "p75": 44620,
+    "p90": 47900,
+    "mean": 38730
+   },
+   "count": {
+    "n": 1409890,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "customer-service",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "43-4051",
+    "title": "Customer Service Representatives"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 31750,
+    "p25": 36870,
+    "median": 44770,
+    "p75": 51780,
+    "p90": 63590,
+    "mean": 46590
+   },
+   "count": {
+    "n": 2595750,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-scientist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-2051",
+    "title": "Data Scientists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-CA",
+    "name": "California"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 77480,
+    "p25": 103360,
+    "median": 141590,
+    "p75": 186820,
+    "p90": 224920,
+    "mean": 156000
+   },
+   "count": {
+    "n": 39310,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-scientist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-2051",
+    "title": "Data Scientists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-NY",
+    "name": "New York"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 73330,
+    "p25": 94880,
+    "median": 130460,
+    "p75": 171580,
+    "p90": 214080,
+    "mean": 137690
+   },
+   "count": {
+    "n": 23970,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-scientist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-2051",
+    "title": "Data Scientists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-TX",
+    "name": "Texas"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 64540,
+    "p25": 83880,
+    "median": 122090,
+    "p75": 146030,
+    "p90": 170780,
+    "mean": 119710
+   },
+   "count": {
+    "n": 25860,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-scientist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-2051",
+    "title": "Data Scientists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-WA",
+    "name": "Washington"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 79930,
+    "p25": 105240,
+    "median": 163350,
+    "p75": 208320,
+    "p90": 220040,
+    "mean": 158040
+   },
+   "count": {
+    "n": 9600,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "data-scientist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-2051",
+    "title": "Data Scientists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 67240,
+    "p25": 85660,
+    "median": 120230,
+    "p75": 158880,
+    "p90": 199130,
+    "mean": 126800
+   },
+   "count": {
+    "n": 262440,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "database-administrator",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1242",
+    "title": "Database Administrators"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 60230,
+    "p25": 79610,
+    "median": 104620,
+    "p75": 135460,
+    "p90": 163320,
+    "mean": 110090
+   },
+   "count": {
+    "n": 69990,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "doctor",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "29-1215",
+    "title": "Family Medicine Physicians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 76830,
+    "p25": 162420,
+    "median": 244180,
+    "p75": 334270,
+    "p90": 428550,
+    "mean": 255820
+   },
+   "count": {
+    "n": 107510,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "17-2071",
+    "title": "Electrical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 76550,
+    "p25": 92830,
+    "median": 120630,
+    "p75": 152950,
+    "p90": 184300,
+    "mean": 125100
+   },
+   "count": {
+    "n": 198750,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electrician",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "47-2111",
+    "title": "Electricians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 42640,
+    "p25": 49430,
+    "median": 63190,
+    "p75": 83940,
+    "p90": 108510,
+    "mean": 71490
+   },
+   "count": {
+    "n": 757220,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "electronics-engineer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "17-2072",
+    "title": "Electronics Engineers, Except Computer"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 81840,
+    "p25": 101680,
+    "median": 130220,
+    "p75": 167670,
+    "p90": 206960,
+    "mean": 137280
+   },
+   "count": {
+    "n": 96900,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "financial-analyst",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "13-2051",
+    "title": "Financial and Investment Analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 63720,
+    "p25": 79290,
+    "median": 102740,
+    "p75": 133340,
+    "p90": 180860,
+    "mean": 116800
+   },
+   "count": {
+    "n": 361980,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "27-1024",
+    "title": "Graphic Designers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 39520,
+    "p25": 49040,
+    "median": 62960,
+    "p75": 81830,
+    "p90": 104910,
+    "mean": 70560
+   },
+   "count": {
+    "n": 197830,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "hr-specialist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "13-1071",
+    "title": "Human Resources Specialists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 47180,
+    "p25": 58610,
+    "median": 75940,
+    "p75": 99380,
+    "p90": 128720,
+    "mean": 81990
+   },
+   "count": {
+    "n": 912430,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-manager",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "11-3021",
+    "title": "Computer and Information Systems Managers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-CA",
+    "name": "California"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 129970,
+    "p25": 170240,
+    "median": 218290,
+    "p75": 293470,
+    "p90": 325970,
+    "mean": 238440
+   },
+   "count": {
+    "n": 94720,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-manager",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "11-3021",
+    "title": "Computer and Information Systems Managers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-NY",
+    "name": "New York"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 134870,
+    "p25": 169720,
+    "median": 214300,
+    "p75": 288230,
+    "p90": 323670,
+    "mean": 223590
+   },
+   "count": {
+    "n": 48050,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-manager",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "11-3021",
+    "title": "Computer and Information Systems Managers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-TX",
+    "name": "Texas"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 106390,
+    "p25": 136870,
+    "median": 171530,
+    "p75": 213550,
+    "p90": 277160,
+    "mean": 181500
+   },
+   "count": {
+    "n": 73060,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-manager",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "11-3021",
+    "title": "Computer and Information Systems Managers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-WA",
+    "name": "Washington"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 130010,
+    "p25": 165670,
+    "median": 209370,
+    "p75": 287690,
+    "p90": 327300,
+    "mean": 222510
+   },
+   "count": {
+    "n": 16960,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-manager",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "11-3021",
+    "title": "Computer and Information Systems Managers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 107550,
+    "p25": 138060,
+    "median": 175140,
+    "p75": 220730,
+    "p90": 297510,
+    "mean": 192160
+   },
+   "count": {
+    "n": 670570,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "it-support",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1232",
+    "title": "Computer User Support Specialists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 40980,
+    "p25": 49000,
+    "median": 61860,
+    "p75": 79040,
+    "p90": 100540,
+    "mean": 67330
+   },
+   "count": {
+    "n": 717190,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "lawyer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "23-1011",
+    "title": "Lawyers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 78360,
+    "p25": 102990,
+    "median": 159670,
+    "p75": 221370,
+    "p90": 351600,
+    "mean": 185840
+   },
+   "count": {
+    "n": 754500,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "13-1161",
+    "title": "Market Research Analysts and Marketing Specialists"
+   },
+   "match": "broader",
+   "matchNote": "Market research analysts and marketing specialists research markets and plan marketing campaigns: market research analysts are counted here too.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 43390,
+    "p25": 58350,
+    "median": 78760,
+    "p75": 108310,
+    "p90": 155480,
+    "mean": 89490
+   },
+   "count": {
+    "n": 899580,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "17-2141",
+    "title": "Mechanical Engineers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 73990,
+    "p25": 84130,
+    "median": 104110,
+    "p75": 132590,
+    "p90": 164340,
+    "mean": 113610
+   },
+   "count": {
+    "n": 296810,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "medical-technologist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "29-2010",
+    "title": "Clinical Laboratory Technologists and Technicians"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 38910,
+    "p25": 47650,
+    "median": 62930,
+    "p75": 81450,
+    "p90": 100990,
+    "mean": 67350
+   },
+   "count": {
+    "n": 332940,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "49-3023",
+    "title": "Automotive Service Technicians and Mechanics"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 34660,
+    "p25": 38900,
+    "median": 50620,
+    "p75": 70430,
+    "p90": 81790,
+    "mean": 56420
+   },
+   "count": {
+    "n": 704640,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1241",
+    "title": "Computer Network Architects"
+   },
+   "match": "related",
+   "matchNote": "Computer network architects design and build data communication networks; network administrators who keep them running are counted with systems administrators (15-1244).",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 79900,
+    "p25": 104620,
+    "median": 134050,
+    "p75": 168200,
+    "p90": 202680,
+    "mean": 139580
+   },
+   "count": {
+    "n": 179740,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "pharmacist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "29-1051",
+    "title": "Pharmacists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 99290,
+    "p25": 129380,
+    "median": 140910,
+    "p75": 161840,
+    "p90": 174230,
+    "mean": 140920
+   },
+   "count": {
+    "n": 321970,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "physical-therapist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "29-1123",
+    "title": "Physical Therapists"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 77140,
+    "p25": 86160,
+    "median": 102760,
+    "p75": 121160,
+    "p90": 135140,
+    "mean": 105280
+   },
+   "count": {
+    "n": 267330,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "plumber",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "47-2152",
+    "title": "Plumbers, Pipefitters, and Steamfitters"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 44150,
+    "p25": 50190,
+    "median": 63800,
+    "p75": 85110,
+    "p90": 108420,
+    "mean": 72170
+   },
+   "count": {
+    "n": 465840,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "primary-teacher",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "25-2021",
+    "title": "Elementary School Teachers, Except Special Education"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 47960,
+    "p25": 57710,
+    "median": 63970,
+    "p75": 81450,
+    "p90": 104340,
+    "mean": 72650
+   },
+   "count": {
+    "n": 1388390,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "project-manager",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "13-1082",
+    "title": "Project Management Specialists"
+   },
+   "match": "related",
+   "matchNote": "Project management specialists coordinate a project's schedule, budget and staff across industries; project managers who are construction, IT or other functional managers are counted with those managers instead.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 61580,
+    "p25": 78440,
+    "median": 102320,
+    "p75": 133100,
+    "p90": 167970,
+    "mean": 110740
+   },
+   "count": {
+    "n": 1066670,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "qa-tester",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1253",
+    "title": "Software Quality Assurance Analysts and Testers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 61440,
+    "p25": 80310,
+    "median": 104300,
+    "p75": 133180,
+    "p90": 167010,
+    "mean": 111490
+   },
+   "count": {
+    "n": 186740,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "receptionist",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "43-4171",
+    "title": "Receptionists and Information Clerks"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 28760,
+    "p25": 33960,
+    "median": 38010,
+    "p75": 45130,
+    "p90": 49950,
+    "mean": 39460
+   },
+   "count": {
+    "n": 910180,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "29-1141",
+    "title": "Registered Nurses"
+   },
+   "match": "exact",
+   "matchNote": "Nurse practitioners, nurse anesthetists and nurse midwives are separate SOC occupations and not in these figures.",
+   "area": {
+    "level": "region",
+    "code": "US-CA",
+    "name": "California"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 101260,
+    "p25": 122440,
+    "median": 140270,
+    "p75": 173170,
+    "p90": 213320,
+    "mean": 150280
+   },
+   "count": {
+    "n": 338940,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "29-1141",
+    "title": "Registered Nurses"
+   },
+   "match": "exact",
+   "matchNote": "Nurse practitioners, nurse anesthetists and nurse midwives are separate SOC occupations and not in these figures.",
+   "area": {
+    "level": "region",
+    "code": "US-NY",
+    "name": "New York"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 79760,
+    "p25": 94840,
+    "median": 109440,
+    "p75": 129660,
+    "p90": 157090,
+    "mean": 113440
+   },
+   "count": {
+    "n": 205810,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "29-1141",
+    "title": "Registered Nurses"
+   },
+   "match": "exact",
+   "matchNote": "Nurse practitioners, nurse anesthetists and nurse midwives are separate SOC occupations and not in these figures.",
+   "area": {
+    "level": "region",
+    "code": "US-TX",
+    "name": "Texas"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 67120,
+    "p25": 79170,
+    "median": 95970,
+    "p75": 105100,
+    "p90": 127950,
+    "mean": 95380
+   },
+   "count": {
+    "n": 271380,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "29-1141",
+    "title": "Registered Nurses"
+   },
+   "match": "exact",
+   "matchNote": "Nurse practitioners, nurse anesthetists and nurse midwives are separate SOC occupations and not in these figures.",
+   "area": {
+    "level": "region",
+    "code": "US-WA",
+    "name": "Washington"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 89630,
+    "p25": 103100,
+    "median": 124200,
+    "p75": 134240,
+    "p90": 161910,
+    "mean": 121540
+   },
+   "count": {
+    "n": 69260,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "29-1141",
+    "title": "Registered Nurses"
+   },
+   "match": "exact",
+   "matchNote": "Nurse practitioners, nurse anesthetists and nurse midwives are separate SOC occupations and not in these figures.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 68940,
+    "p25": 80330,
+    "median": 97550,
+    "p75": 112350,
+    "p90": 137470,
+    "mean": 101420
+   },
+   "count": {
+    "n": 3379720,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "sales-representative",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "41-4012",
+    "title": "Sales Representatives, Wholesale and Manufacturing, Except Technical and Scientific Products"
+   },
+   "match": "related",
+   "matchNote": "Sales representatives who sell goods for wholesalers or manufacturers to businesses; those selling services, technical or scientific products, insurance, financial services or advertising are separate SOC occupations.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 39090,
+    "p25": 50470,
+    "median": 72080,
+    "p75": 99640,
+    "p90": 137550,
+    "mean": 82530
+   },
+   "count": {
+    "n": 1238190,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "secondary-teacher",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "25-2031",
+    "title": "Secondary School Teachers, Except Special and Career/Technical Education"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 48780,
+    "p25": 59980,
+    "median": 72040,
+    "p75": 92570,
+    "p90": 107600,
+    "mean": 76320
+   },
+   "count": {
+    "n": 1065210,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1212",
+    "title": "Information Security Analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-CA",
+    "name": "California"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 66070,
+    "p25": 101840,
+    "median": 138570,
+    "p75": 177890,
+    "p90": 221000,
+    "mean": 149090
+   },
+   "count": {
+    "n": 15570,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1212",
+    "title": "Information Security Analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-NY",
+    "name": "New York"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 83110,
+    "p25": 102930,
+    "median": 134660,
+    "p75": 173920,
+    "p90": 216220,
+    "mean": 144720
+   },
+   "count": {
+    "n": 10060,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1212",
+    "title": "Information Security Analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-TX",
+    "name": "Texas"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 77990,
+    "p25": 101380,
+    "median": 129890,
+    "p75": 160020,
+    "p90": 178550,
+    "mean": 130710
+   },
+   "count": {
+    "n": 16130,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1212",
+    "title": "Information Security Analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-WA",
+    "name": "Washington"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 96730,
+    "p25": 123590,
+    "median": 154940,
+    "p75": 178890,
+    "p90": 211720,
+    "mean": 156080
+   },
+   "count": {
+    "n": 6030,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1212",
+    "title": "Information Security Analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 75090,
+    "p25": 97810,
+    "median": 129180,
+    "p75": 163500,
+    "p90": 199850,
+    "mean": 132510
+   },
+   "count": {
+    "n": 190650,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "security-guard",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "33-9032",
+    "title": "Security Guards"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 30210,
+    "p25": 35210,
+    "median": 38020,
+    "p75": 46200,
+    "p90": 58840,
+    "mean": 42470
+   },
+   "count": {
+    "n": 1283470,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "shop-salesperson",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "41-2031",
+    "title": "Retail Salespersons"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 27210,
+    "p25": 29900,
+    "median": 35410,
+    "p75": 38670,
+    "p90": 47890,
+    "mean": 37310
+   },
+   "count": {
+    "n": 3897860,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "software-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1252",
+    "title": "Software Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-CA",
+    "name": "California"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 105060,
+    "p25": 136990,
+    "median": 174410,
+    "p75": 216670,
+    "p90": 272670,
+    "mean": 186770
+   },
+   "count": {
+    "n": 284390,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "software-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1252",
+    "title": "Software Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-NY",
+    "name": "New York"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 97430,
+    "p25": 127160,
+    "median": 166180,
+    "p75": 205540,
+    "p90": 224590,
+    "mean": 163820
+   },
+   "count": {
+    "n": 113510,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "software-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1252",
+    "title": "Software Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-TX",
+    "name": "Texas"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 82600,
+    "p25": 103350,
+    "median": 132150,
+    "p75": 162530,
+    "p90": 183680,
+    "mean": 136450
+   },
+   "count": {
+    "n": 163880,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "software-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1252",
+    "title": "Software Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-WA",
+    "name": "Washington"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 96810,
+    "p25": 132290,
+    "median": 166540,
+    "p75": 211860,
+    "p90": 255350,
+    "mean": 171040
+   },
+   "count": {
+    "n": 107030,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "software-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1252",
+    "title": "Software Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 82460,
+    "p25": 105210,
+    "median": 135980,
+    "p75": 171980,
+    "p90": 214670,
+    "mean": 148100
+   },
+   "count": {
+    "n": 1687890,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "systems-administrator",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1244",
+    "title": "Network and Computer Systems Administrators"
+   },
+   "match": "broader",
+   "matchNote": "Network and computer systems administrators install, configure and support an organization's networks and computer systems: network administrators are counted here too.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 62640,
+    "p25": 78010,
+    "median": 99130,
+    "p75": 126640,
+    "p90": 155050,
+    "mean": 103680
+   },
+   "count": {
+    "n": 314340,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "systems-analyst",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1211",
+    "title": "Computer Systems Analysts"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 67340,
+    "p25": 82860,
+    "median": 105850,
+    "p75": 134110,
+    "p90": 167710,
+    "mean": 114610
+   },
+   "count": {
+    "n": 519530,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "53-3032",
+    "title": "Heavy and Tractor-Trailer Truck Drivers"
+   },
+   "match": "exact",
+   "matchNote": "Light truck and delivery drivers are a separate SOC occupation (53-3033) and not in these figures.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 40140,
+    "p25": 47960,
+    "median": 58640,
+    "p75": 69120,
+    "p90": 79380,
+    "mean": 59710
+   },
+   "count": {
+    "n": 2062040,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "university-lecturer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "25-1000",
+    "title": "Postsecondary Teachers"
+   },
+   "match": "broader",
+   "matchNote": "Postsecondary teachers of every subject at universities, colleges and community colleges, including graduate teaching assistants.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 48230,
+    "p25": 62500,
+    "median": 82250,
+    "p75": 125700,
+    "p90": 177070,
+    "mean": 103470
+   },
+   "count": {
+    "n": 1370560,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "ux-designer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1255",
+    "title": "Web and Digital Interface Designers"
+   },
+   "match": "broader",
+   "matchNote": "Web and digital interface designers design websites and digital user interfaces, including UX/UI designers, web designers and some who optimise sites for search.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 53750,
+    "p25": 73290,
+    "median": 104000,
+    "p75": 158820,
+    "p90": 201550,
+    "mean": 117490
+   },
+   "count": {
+    "n": 113330,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "waiter",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "35-3031",
+    "title": "Waiters and Waitresses"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 18100,
+    "p25": 27750,
+    "median": 35230,
+    "p75": 47110,
+    "p90": 64720,
+    "mean": 40060
+   },
+   "count": {
+    "n": 2270910,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "web-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1254",
+    "title": "Web Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-CA",
+    "name": "California"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 44990,
+    "p25": 80620,
+    "median": 119570,
+    "p75": 159040,
+    "p90": 202850,
+    "mean": 122890
+   },
+   "count": {
+    "n": 7320,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "web-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1254",
+    "title": "Web Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-NY",
+    "name": "New York"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 32510,
+    "p25": 56320,
+    "median": 98580,
+    "p75": 132820,
+    "p90": 185610,
+    "mean": 102850
+   },
+   "count": {
+    "n": 3990,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "web-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1254",
+    "title": "Web Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-TX",
+    "name": "Texas"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 50060,
+    "p25": 61960,
+    "median": 85800,
+    "p75": 118980,
+    "p90": 158460,
+    "mean": 95560
+   },
+   "count": {
+    "n": 4910,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "web-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1254",
+    "title": "Web Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "region",
+    "code": "US-WA",
+    "name": "Washington"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 70520,
+    "p25": 98830,
+    "median": 130440,
+    "p75": 131030,
+    "p90": 172060,
+    "mean": 124290
+   },
+   "count": {
+    "n": 4430,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "web-developer",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "15-1254",
+    "title": "Web Developers"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 48100,
+    "p25": 64230,
+    "median": 92650,
+    "p75": 126230,
+    "p90": 162290,
+    "mean": 98770
+   },
+   "count": {
+    "n": 70190,
+    "of": "employment"
+   },
+   "flags": []
+  },
+  {
+   "occupation": "welder",
+   "source": "bls-oews-2025",
+   "code": {
+    "code": "51-4121",
+    "title": "Welders, Cutters, Solderers, and Brazers"
+   },
+   "match": "broader",
+   "matchNote": "Welders, cutters, solderers and brazers who join or cut metal by hand: cutters, solderers and brazers are counted here too.",
+   "area": {
+    "level": "national",
+    "code": "US",
+    "name": "United States"
+   },
+   "industry": null,
+   "definition": "oews-wages",
+   "per": "year",
+   "values": {
+    "p10": 39240,
+    "p25": 46790,
+    "median": 53750,
+    "p75": 63010,
+    "p90": 77530,
+    "mean": 56760
+   },
+   "count": {
+    "n": 416210,
+    "of": "employment"
+   },
+   "flags": []
+  }
+ ]
+}

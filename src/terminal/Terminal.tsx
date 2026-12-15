@@ -57,9 +57,9 @@ function routeBlock(location: PageLocation, prefs: Prefs, session: Session, id: 
 const GiftPage = lazy(() => import("@/skills/greet/Stage"));
 
 /** Skills that are a workspace of their own: the prompt collapses while they're the latest block. */
-const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick", "json", "capitalism"]);
+const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick", "json", "capitalism", "underpaid"]);
 // workshops long enough to scroll: their tucked prompt waits at the end of the page instead of floating over it
-const SETTLED = new Set(["capitalism"]);
+const SETTLED = new Set(["capitalism", "underpaid"]);
 
 const MOODS: Record<string, Expression> = {
   sudo: "brow",

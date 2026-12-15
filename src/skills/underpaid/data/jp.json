@@ -1,0 +1,3461 @@
+{
+ "market": "JP",
+ "currency": "JPY",
+ "sources": [
+  {
+   "id": "mhlw-wage-structure-2025",
+   "title": "令和7年賃金構造基本統計調査 (Basic Survey on Wage Structure 2025), occupation tables for ordinary workers",
+   "publisher": "Ministry of Health, Labour and Welfare (厚生労働省), Japan",
+   "url": "https://www.e-stat.go.jp/stat-search/files?page=1&toukei=00450091&tstat=000001011429&cycle=0&layout=datalist&tclass1=000001229845&tclass2=000001229849&tclass3=000001229855&tclass4val=0",
+   "data": [
+    "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4",
+    "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421132&fileKind=4",
+    "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421133&fileKind=4",
+    "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040463580&fileKind=4"
+   ],
+   "licence": "Government of Japan Standard Terms of Use (Version 2.0), as e-Stat's terms of use; compatible with CC BY 4.0",
+   "licenceUrl": "https://www.e-stat.go.jp/en/terms-of-use",
+   "attribution": "Source: Basic Survey on Wage Structure (Ministry of Health, Labour and Welfare), Portal Site of Official Statistics of Japan (https://www.e-stat.go.jp/). Created by editing the Basic Survey on Wage Structure (Ministry of Health, Labour and Welfare). 出典：「賃金構造基本統計調査」（厚生労働省）、政府統計の総合窓口(e-Stat)（https://www.e-stat.go.jp/）。「賃金構造基本統計調査」（厚生労働省）を加工して作成",
+   "period": "2025-06",
+   "published": "2026-03-24",
+   "retrieved": "2026-12-15",
+   "classification": "The survey's own occupation groups (集計職種区分, 144 occupations, with four-digit codes), MHLW",
+   "definitions": [
+    {
+     "id": "jp-scheduled",
+     "says": "所定内給与額 (scheduled cash earnings): what was paid for June 2025 under the employment contract or work rules, before tax and social insurance, without overtime, late-night, holiday, on-call and shift pay. Base pay and regular allowances (job, attendance, commuting, family) are in it; bonuses and pay in kind are not.",
+     "includes": "base-allowances",
+     "bonuses": false,
+     "overtime": false,
+     "who": "Ordinary (full-time) employees of private establishments in enterprises of 10 or more employees, both sexes, all ages, all industries surveyed; regular and non-regular staff alike, foreign workers included."
+    },
+    {
+     "id": "jp-contractual",
+     "says": "きまって支給する現金給与額 (contractual cash earnings): everything paid for June 2025 under the employment contract or work rules, before tax and social insurance: base pay, regular allowances and overtime, late-night, holiday, on-call and shift pay. Bonuses and pay in kind are not in it.",
+     "includes": "gross-cash",
+     "bonuses": false,
+     "overtime": true,
+     "who": "Ordinary (full-time) employees of private establishments in enterprises of 10 or more employees, both sexes, all ages, all industries surveyed; regular and non-regular staff alike, foreign workers included."
+    },
+    {
+     "id": "jp-bonus",
+     "says": "年間賞与その他特別給与額 (annual special cash earnings): only the bonuses, term-end allowances and other special payments made in calendar 2024, not a year's pay. For someone hired during 2024, the year from their start date (or to June 2025). Add it to twelve months of pay to see a year; MHLW publishes no annual total.",
+     "includes": "bonus-only",
+     "bonuses": true,
+     "overtime": false,
+     "who": "Ordinary (full-time) employees of private establishments in enterprises of 10 or more employees as of June, both sexes, all ages, all industries surveyed; regular and non-regular staff alike, foreign workers included."
+    }
+   ],
+   "notes": [
+    "Figures are means per worker, published in thousands of yen to one decimal (rounded to the nearest 100 yen) and stored here in yen (×1000, exact). The scheduled-earnings deciles, quartiles and median come from the same survey's distribution table (第17表) for the same workers.",
+    "Monthly figures are for June 2025; the bonus figure is for calendar 2024. MHLW publishes no annual total: twelve times a June month plus the bonus is an approximation of a year, not a published figure.",
+    "Private establishments only: the tables leave out public establishments, so teachers at public schools and staff of public hospitals, for example, are not in them. Enterprises of 5–9 employees are left out of the totals.",
+    "Ordinary workers are those on the establishment's general scheduled hours (part-time workers are left out), counted only if they worked at least 18 days in June at 5 or more scheduled hours a day and earned at least 50,000 yen in scheduled earnings.",
+    "Counts are MHLW's weighted estimates of workers (published in tens, rounded), not the number of people sampled. About 80,000 establishments and 1.7 million employees are sampled; small occupations carry large sampling errors, flagged from MHLW's standard error table.",
+    "Occupations are the survey's own groups (MHLW's 「役職及び職種解説」 says what each includes); English titles follow MHLW's own translation table where it reads well."
+   ]
+  }
+ ],
+ "records": [
+  {
+   "occupation": "accountant",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1181",
+    "title": "公認会計士，税理士 (Certified public accountants and licensed tax accountants)"
+   },
+   "match": "related",
+   "matchNote": "Licensed professionals only: certified public accountants and certified tax accountants. In-house accounting staff are counted as accounting clerks.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 26640,
+    "of": "employment"
+   },
+   "flags": [
+    "MHLW marks this estimate with \"*\": a very small sample, or a standard error of 10% or more on the mean scheduled earnings (11.19%)."
+   ],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1252500
+   }
+  },
+  {
+   "occupation": "accountant",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1181",
+    "title": "公認会計士，税理士 (Certified public accountants and licensed tax accountants)"
+   },
+   "match": "related",
+   "matchNote": "Licensed professionals only: certified public accountants and certified tax accountants. In-house accounting staff are counted as accounting clerks.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 26640,
+    "of": "employment"
+   },
+   "flags": [
+    "MHLW marks this estimate with \"*\": a very small sample, or a standard error of 10% or more on the mean scheduled earnings (11.19%)."
+   ],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 571300
+   }
+  },
+  {
+   "occupation": "accountant",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1181",
+    "title": "公認会計士，税理士 (Certified public accountants and licensed tax accountants)"
+   },
+   "match": "related",
+   "matchNote": "Licensed professionals only: certified public accountants and certified tax accountants. In-house accounting staff are counted as accounting clerks.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 26640,
+    "of": "employment"
+   },
+   "flags": [
+    "MHLW marks this estimate with \"*\": a very small sample, or a standard error of 10% or more on the mean scheduled earnings (11.19%)."
+   ],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 533700,
+    "p10": 289300,
+    "p25": 344300,
+    "median": 434100,
+    "p75": 593300,
+    "p90": 776500
+   }
+  },
+  {
+   "occupation": "administrative-assistant",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1257",
+    "title": "総合事務員 (General clerical workers)"
+   },
+   "match": "related",
+   "matchNote": "General office clerks who do a mix of clerical work. Secretaries are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 1277030,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1135900
+   }
+  },
+  {
+   "occupation": "administrative-assistant",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1257",
+    "title": "総合事務員 (General clerical workers)"
+   },
+   "match": "related",
+   "matchNote": "General office clerks who do a mix of clerical work. Secretaries are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 1277030,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 356500
+   }
+  },
+  {
+   "occupation": "administrative-assistant",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1257",
+    "title": "総合事務員 (General clerical workers)"
+   },
+   "match": "related",
+   "matchNote": "General office clerks who do a mix of clerical work. Secretaries are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 1277030,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 331900,
+    "p10": 201500,
+    "p25": 236800,
+    "median": 292900,
+    "p75": 383600,
+    "p90": 511800
+   }
+  },
+  {
+   "occupation": "architect",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1091",
+    "title": "建築技術者 (Architectural engineers)"
+   },
+   "match": "broader",
+   "matchNote": "Architects together with structural and building services engineers, construction managers and site supervisors.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 373320,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1316100
+   }
+  },
+  {
+   "occupation": "architect",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1091",
+    "title": "建築技術者 (Architectural engineers)"
+   },
+   "match": "broader",
+   "matchNote": "Architects together with structural and building services engineers, construction managers and site supervisors.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 373320,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 456200
+   }
+  },
+  {
+   "occupation": "architect",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1091",
+    "title": "建築技術者 (Architectural engineers)"
+   },
+   "match": "broader",
+   "matchNote": "Architects together with structural and building services engineers, construction managers and site supervisors.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 373320,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 407500,
+    "p10": 243900,
+    "p25": 292400,
+    "median": 368500,
+    "p75": 484400,
+    "p90": 604100
+   }
+  },
+  {
+   "occupation": "bookkeeper",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1261",
+    "title": "会計事務従事者 (Accounting clerks)"
+   },
+   "match": "broader",
+   "matchNote": "Accounting and bookkeeping clerks, together with cashiers' offices, bank and post-office counter clerks, procurement clerks and estimators. Payroll clerks are counted with general-affairs staff.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 466030,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1012400
+   }
+  },
+  {
+   "occupation": "bookkeeper",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1261",
+    "title": "会計事務従事者 (Accounting clerks)"
+   },
+   "match": "broader",
+   "matchNote": "Accounting and bookkeeping clerks, together with cashiers' offices, bank and post-office counter clerks, procurement clerks and estimators. Payroll clerks are counted with general-affairs staff.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 466030,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 342500
+   }
+  },
+  {
+   "occupation": "bookkeeper",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1261",
+    "title": "会計事務従事者 (Accounting clerks)"
+   },
+   "match": "broader",
+   "matchNote": "Accounting and bookkeeping clerks, together with cashiers' offices, bank and post-office counter clerks, procurement clerks and estimators. Payroll clerks are counted with general-affairs staff.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 466030,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 321300,
+    "p10": 209300,
+    "p25": 241600,
+    "median": 291100,
+    "p75": 367100,
+    "p90": 469700
+   }
+  },
+  {
+   "occupation": "caregiver",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1362",
+    "title": "訪問介護従事者 (Home-visit care workers)"
+   },
+   "match": "related",
+   "matchNote": "Home-visit care workers (home helpers). Care workers in hospitals and care homes, a much larger group, are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 83920,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 439700
+   }
+  },
+  {
+   "occupation": "caregiver",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1362",
+    "title": "訪問介護従事者 (Home-visit care workers)"
+   },
+   "match": "related",
+   "matchNote": "Home-visit care workers (home helpers). Care workers in hospitals and care homes, a much larger group, are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 83920,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 281600
+   }
+  },
+  {
+   "occupation": "caregiver",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1362",
+    "title": "訪問介護従事者 (Home-visit care workers)"
+   },
+   "match": "related",
+   "matchNote": "Home-visit care workers (home helpers). Care workers in hospitals and care homes, a much larger group, are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 83920,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 267300,
+    "p10": 197000,
+    "p25": 226800,
+    "median": 262300,
+    "p75": 299100,
+    "p90": 339400
+   }
+  },
+  {
+   "occupation": "carpenter",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1661",
+    "title": "大工 (Carpenters)"
+   },
+   "match": "related",
+   "matchNote": "Building carpenters (including temple carpenters); formwork carpenters, joiners and furniture makers are counted elsewhere.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 19310,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 531300
+   }
+  },
+  {
+   "occupation": "carpenter",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1661",
+    "title": "大工 (Carpenters)"
+   },
+   "match": "related",
+   "matchNote": "Building carpenters (including temple carpenters); formwork carpenters, joiners and furniture makers are counted elsewhere.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 19310,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 360300
+   }
+  },
+  {
+   "occupation": "carpenter",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1661",
+    "title": "大工 (Carpenters)"
+   },
+   "match": "related",
+   "matchNote": "Building carpenters (including temple carpenters); formwork carpenters, joiners and furniture makers are counted elsewhere.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 19310,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 326700,
+    "p10": 228100,
+    "p25": 262200,
+    "median": 324200,
+    "p75": 373400,
+    "p90": 429400
+   }
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1092",
+    "title": "土木技術者 (Civil engineers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 308050,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1234700
+   }
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1092",
+    "title": "土木技術者 (Civil engineers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 308050,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 417900
+   }
+  },
+  {
+   "occupation": "civil-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1092",
+    "title": "土木技術者 (Civil engineers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 308050,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 384100,
+    "p10": 242600,
+    "p25": 290100,
+    "median": 361300,
+    "p75": 447700,
+    "p90": 556000
+   }
+  },
+  {
+   "occupation": "cleaner",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1711",
+    "title": "ビル・建物清掃員 (Building cleaners)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 144900,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 210500
+   }
+  },
+  {
+   "occupation": "cleaner",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1711",
+    "title": "ビル・建物清掃員 (Building cleaners)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 144900,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 230300
+   }
+  },
+  {
+   "occupation": "cleaner",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1711",
+    "title": "ビル・建物清掃員 (Building cleaners)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 144900,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 217000,
+    "p10": 155700,
+    "p25": 177200,
+    "median": 204900,
+    "p75": 241600,
+    "p90": 285600
+   }
+  },
+  {
+   "occupation": "cook",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1391",
+    "title": "飲食物調理従事者 (Cooks)"
+   },
+   "match": "broader",
+   "matchNote": "Cooks and chefs, including school and canteen cooks, together with bartenders and kitchen apprentices.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 439320,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 351600
+   }
+  },
+  {
+   "occupation": "cook",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1391",
+    "title": "飲食物調理従事者 (Cooks)"
+   },
+   "match": "broader",
+   "matchNote": "Cooks and chefs, including school and canteen cooks, together with bartenders and kitchen apprentices.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 439320,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 286600
+   }
+  },
+  {
+   "occupation": "cook",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1391",
+    "title": "飲食物調理従事者 (Cooks)"
+   },
+   "match": "broader",
+   "matchNote": "Cooks and chefs, including school and canteen cooks, together with bartenders and kitchen apprentices.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 439320,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 262000,
+    "p10": 178300,
+    "p25": 202900,
+    "median": 242200,
+    "p75": 299700,
+    "p90": 372800
+   }
+  },
+  {
+   "occupation": "customer-service",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1256",
+    "title": "電話応接事務員 (Telephone receptionists)"
+   },
+   "match": "broader",
+   "matchNote": "Call centre operators and telemarketers, together with switchboard operators, telephone surveyors and telephone order takers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 206690,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 410200
+   }
+  },
+  {
+   "occupation": "customer-service",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1256",
+    "title": "電話応接事務員 (Telephone receptionists)"
+   },
+   "match": "broader",
+   "matchNote": "Call centre operators and telemarketers, together with switchboard operators, telephone surveyors and telephone order takers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 206690,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 305000
+   }
+  },
+  {
+   "occupation": "customer-service",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1256",
+    "title": "電話応接事務員 (Telephone receptionists)"
+   },
+   "match": "broader",
+   "matchNote": "Call centre operators and telemarketers, together with switchboard operators, telephone surveyors and telephone order takers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 206690,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 278100,
+    "p10": 190600,
+    "p25": 215500,
+    "median": 256700,
+    "p75": 316100,
+    "p90": 390900
+   }
+  },
+  {
+   "occupation": "doctor",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1121",
+    "title": "医師 (Physicians)"
+   },
+   "match": "broader",
+   "matchNote": "All physicians, generalists and specialists, including hospital and clinic directors who are physicians.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 145170,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1164100
+   }
+  },
+  {
+   "occupation": "doctor",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1121",
+    "title": "医師 (Physicians)"
+   },
+   "match": "broader",
+   "matchNote": "All physicians, generalists and specialists, including hospital and clinic directors who are physicians.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 145170,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 1163200
+   }
+  },
+  {
+   "occupation": "doctor",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1121",
+    "title": "医師 (Physicians)"
+   },
+   "match": "broader",
+   "matchNote": "All physicians, generalists and specialists, including hospital and clinic directors who are physicians.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 145170,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 1027700,
+    "p10": 377000,
+    "p25": 666600,
+    "median": 971300,
+    "p75": 1338000,
+    "p90": 1730100
+   }
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1072",
+    "title": "電気・電子・電気通信技術者（通信ネットワーク技術者を除く） (Electrical, electronic and telecommunications engineers (except network engineers))"
+   },
+   "match": "broader",
+   "matchNote": "Electrical engineers together with electronics and telecommunications equipment engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 334680,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1656200
+   }
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1072",
+    "title": "電気・電子・電気通信技術者（通信ネットワーク技術者を除く） (Electrical, electronic and telecommunications engineers (except network engineers))"
+   },
+   "match": "broader",
+   "matchNote": "Electrical engineers together with electronics and telecommunications equipment engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 334680,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 448600
+   }
+  },
+  {
+   "occupation": "electrical-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1072",
+    "title": "電気・電子・電気通信技術者（通信ネットワーク技術者を除く） (Electrical, electronic and telecommunications engineers (except network engineers))"
+   },
+   "match": "broader",
+   "matchNote": "Electrical engineers together with electronics and telecommunications equipment engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 334680,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 398200,
+    "p10": 245100,
+    "p25": 289900,
+    "median": 364900,
+    "p75": 468800,
+    "p90": 587100
+   }
+  },
+  {
+   "occupation": "electrician",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1671",
+    "title": "電気工事従事者 (Electrical construction workers)"
+   },
+   "match": "broader",
+   "matchNote": "Electricians together with power line, underground cable and telecommunications line workers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 219610,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1343100
+   }
+  },
+  {
+   "occupation": "electrician",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1671",
+    "title": "電気工事従事者 (Electrical construction workers)"
+   },
+   "match": "broader",
+   "matchNote": "Electricians together with power line, underground cable and telecommunications line workers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 219610,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 411500
+   }
+  },
+  {
+   "occupation": "electrician",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1671",
+    "title": "電気工事従事者 (Electrical construction workers)"
+   },
+   "match": "broader",
+   "matchNote": "Electricians together with power line, underground cable and telecommunications line workers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 219610,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 361500,
+    "p10": 231400,
+    "p25": 272200,
+    "median": 342500,
+    "p75": 422400,
+    "p90": 526600
+   }
+  },
+  {
+   "occupation": "electronics-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1072",
+    "title": "電気・電子・電気通信技術者（通信ネットワーク技術者を除く） (Electrical, electronic and telecommunications engineers (except network engineers))"
+   },
+   "match": "broader",
+   "matchNote": "Electronics engineers together with electrical and telecommunications equipment engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 334680,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1656200
+   }
+  },
+  {
+   "occupation": "electronics-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1072",
+    "title": "電気・電子・電気通信技術者（通信ネットワーク技術者を除く） (Electrical, electronic and telecommunications engineers (except network engineers))"
+   },
+   "match": "broader",
+   "matchNote": "Electronics engineers together with electrical and telecommunications equipment engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 334680,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 448600
+   }
+  },
+  {
+   "occupation": "electronics-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1072",
+    "title": "電気・電子・電気通信技術者（通信ネットワーク技術者を除く） (Electrical, electronic and telecommunications engineers (except network engineers))"
+   },
+   "match": "broader",
+   "matchNote": "Electronics engineers together with electrical and telecommunications equipment engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 334680,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 398200,
+    "p10": 245100,
+    "p25": 289900,
+    "median": 364900,
+    "p75": 468800,
+    "p90": 587100
+   }
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1224",
+    "title": "デザイナー (Designers)"
+   },
+   "match": "broader",
+   "matchNote": "All designers: graphic and commercial artists together with industrial, fashion, interior, display and web designers and CG artists.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 91450,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 888600
+   }
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1224",
+    "title": "デザイナー (Designers)"
+   },
+   "match": "broader",
+   "matchNote": "All designers: graphic and commercial artists together with industrial, fashion, interior, display and web designers and CG artists.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 91450,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 375600
+   }
+  },
+  {
+   "occupation": "graphic-designer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1224",
+    "title": "デザイナー (Designers)"
+   },
+   "match": "broader",
+   "matchNote": "All designers: graphic and commercial artists together with industrial, fashion, interior, display and web designers and CG artists.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 91450,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 353400,
+    "p10": 227900,
+    "p25": 266100,
+    "median": 326500,
+    "p75": 421500,
+    "p90": 512300
+   }
+  },
+  {
+   "occupation": "hr-specialist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1251",
+    "title": "庶務・人事事務員 (General affairs and personnel clerks)"
+   },
+   "match": "related",
+   "matchNote": "Personnel and payroll staff counted together with general-affairs clerks; the survey has no category for HR professionals.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 787910,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1061800
+   }
+  },
+  {
+   "occupation": "hr-specialist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1251",
+    "title": "庶務・人事事務員 (General affairs and personnel clerks)"
+   },
+   "match": "related",
+   "matchNote": "Personnel and payroll staff counted together with general-affairs clerks; the survey has no category for HR professionals.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 787910,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 349200
+   }
+  },
+  {
+   "occupation": "hr-specialist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1251",
+    "title": "庶務・人事事務員 (General affairs and personnel clerks)"
+   },
+   "match": "related",
+   "matchNote": "Personnel and payroll staff counted together with general-affairs clerks; the survey has no category for HR professionals.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 787910,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 326100,
+    "p10": 203100,
+    "p25": 240200,
+    "median": 293500,
+    "p75": 378100,
+    "p90": 486400
+   }
+  },
+  {
+   "occupation": "lawyer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1173",
+    "title": "法務従事者 (Legal professionals)"
+   },
+   "match": "broader",
+   "matchNote": "Lawyers together with patent attorneys, judicial scriveners and land and house investigators.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 7230,
+    "of": "employment"
+   },
+   "flags": [
+    "Less precise: MHLW puts the standard error of the mean scheduled earnings at 8.28%."
+   ],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 2265500
+   }
+  },
+  {
+   "occupation": "lawyer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1173",
+    "title": "法務従事者 (Legal professionals)"
+   },
+   "match": "broader",
+   "matchNote": "Lawyers together with patent attorneys, judicial scriveners and land and house investigators.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 7230,
+    "of": "employment"
+   },
+   "flags": [
+    "Less precise: MHLW puts the standard error of the mean scheduled earnings at 8.28%."
+   ],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 628800
+   }
+  },
+  {
+   "occupation": "lawyer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1173",
+    "title": "法務従事者 (Legal professionals)"
+   },
+   "match": "broader",
+   "matchNote": "Lawyers together with patent attorneys, judicial scriveners and land and house investigators.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 7230,
+    "of": "employment"
+   },
+   "flags": [
+    "Less precise: MHLW puts the standard error of the mean scheduled earnings at 8.28%."
+   ],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 614500,
+    "p10": 286700,
+    "p25": 353300,
+    "median": 463100,
+    "p75": 725300,
+    "p90": 1189400
+   }
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1253",
+    "title": "企画事務員 (Planning clerical workers)"
+   },
+   "match": "related",
+   "matchNote": "Planning staff: planners, marketing researchers and product development staff.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 492930,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1794100
+   }
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1253",
+    "title": "企画事務員 (Planning clerical workers)"
+   },
+   "match": "related",
+   "matchNote": "Planning staff: planners, marketing researchers and product development staff.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 492930,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 464500
+   }
+  },
+  {
+   "occupation": "marketing-specialist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1253",
+    "title": "企画事務員 (Planning clerical workers)"
+   },
+   "match": "related",
+   "matchNote": "Planning staff: planners, marketing researchers and product development staff.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 492930,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 430500,
+    "p10": 253900,
+    "p25": 303100,
+    "median": 394000,
+    "p75": 522900,
+    "p90": 650100
+   }
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1073",
+    "title": "機械技術者 (Mechanical engineers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 395820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1533600
+   }
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1073",
+    "title": "機械技術者 (Mechanical engineers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 395820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 421400
+   }
+  },
+  {
+   "occupation": "mechanical-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1073",
+    "title": "機械技術者 (Mechanical engineers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 395820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 375900,
+    "p10": 235500,
+    "p25": 276700,
+    "median": 343100,
+    "p75": 440500,
+    "p90": 559000
+   }
+  },
+  {
+   "occupation": "medical-technologist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1143",
+    "title": "臨床検査技師 (Clinical laboratory technicians)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 90710,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 855100
+   }
+  },
+  {
+   "occupation": "medical-technologist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1143",
+    "title": "臨床検査技師 (Clinical laboratory technicians)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 90710,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 330400
+   }
+  },
+  {
+   "occupation": "medical-technologist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1143",
+    "title": "臨床検査技師 (Clinical laboratory technicians)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 90710,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 307400,
+    "p10": 227300,
+    "p25": 248000,
+    "median": 293400,
+    "p75": 344300,
+    "p90": 421300
+   }
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1553",
+    "title": "自動車整備・修理従事者 (Automobile maintenance and repair workers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 210280,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 964000
+   }
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1553",
+    "title": "自動車整備・修理従事者 (Automobile maintenance and repair workers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 210280,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 339500
+   }
+  },
+  {
+   "occupation": "motor-mechanic",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1553",
+    "title": "自動車整備・修理従事者 (Automobile maintenance and repair workers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 210280,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 305500,
+    "p10": 213000,
+    "p25": 248500,
+    "median": 297000,
+    "p75": 355800,
+    "p90": 407100
+   }
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1109",
+    "title": "その他の情報処理・通信技術者 (Other IT and communications engineers)"
+   },
+   "match": "broader",
+   "matchNote": "Telecommunications and LAN engineers, together with server administrators, system maintenance and information security engineers and IT service managers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 214820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1108000
+   }
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1109",
+    "title": "その他の情報処理・通信技術者 (Other IT and communications engineers)"
+   },
+   "match": "broader",
+   "matchNote": "Telecommunications and LAN engineers, together with server administrators, system maintenance and information security engineers and IT service managers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 214820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 415800
+   }
+  },
+  {
+   "occupation": "network-engineer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1109",
+    "title": "その他の情報処理・通信技術者 (Other IT and communications engineers)"
+   },
+   "match": "broader",
+   "matchNote": "Telecommunications and LAN engineers, together with server administrators, system maintenance and information security engineers and IT service managers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 214820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 379100,
+    "p10": 243600,
+    "p25": 280400,
+    "median": 339800,
+    "p75": 445500,
+    "p90": 565900
+   }
+  },
+  {
+   "occupation": "pharmacist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1124",
+    "title": "薬剤師 (Pharmacists)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 94850,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 883500
+   }
+  },
+  {
+   "occupation": "pharmacist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1124",
+    "title": "薬剤師 (Pharmacists)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 94850,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 398700
+   }
+  },
+  {
+   "occupation": "pharmacist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1124",
+    "title": "薬剤師 (Pharmacists)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 94850,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 369700,
+    "p10": 268500,
+    "p25": 301100,
+    "median": 356600,
+    "p75": 420000,
+    "p90": 493400
+   }
+  },
+  {
+   "occupation": "physical-therapist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1144",
+    "title": "理学療法士，作業療法士，言語聴覚士，視能訓練士 (Physical, occupational and speech therapists and orthoptists)"
+   },
+   "match": "broader",
+   "matchNote": "Physical therapists together with occupational therapists, speech therapists and orthoptists.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 279650,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 717200
+   }
+  },
+  {
+   "occupation": "physical-therapist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1144",
+    "title": "理学療法士，作業療法士，言語聴覚士，視能訓練士 (Physical, occupational and speech therapists and orthoptists)"
+   },
+   "match": "broader",
+   "matchNote": "Physical therapists together with occupational therapists, speech therapists and orthoptists.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 279650,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 309900
+   }
+  },
+  {
+   "occupation": "physical-therapist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1144",
+    "title": "理学療法士，作業療法士，言語聴覚士，視能訓練士 (Physical, occupational and speech therapists and orthoptists)"
+   },
+   "match": "broader",
+   "matchNote": "Physical therapists together with occupational therapists, speech therapists and orthoptists.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 279650,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 298200,
+    "p10": 232500,
+    "p25": 255600,
+    "median": 286000,
+    "p75": 328300,
+    "p90": 375000
+   }
+  },
+  {
+   "occupation": "plumber",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1666",
+    "title": "配管従事者 (Pipe fitters and plumbers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 93010,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 807500
+   }
+  },
+  {
+   "occupation": "plumber",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1666",
+    "title": "配管従事者 (Pipe fitters and plumbers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 93010,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 368600
+   }
+  },
+  {
+   "occupation": "plumber",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1666",
+    "title": "配管従事者 (Pipe fitters and plumbers)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 93010,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 335700,
+    "p10": 217700,
+    "p25": 264000,
+    "median": 317000,
+    "p75": 392800,
+    "p90": 470000
+   }
+  },
+  {
+   "occupation": "primary-teacher",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1192",
+    "title": "小・中学校教員 (Elementary and junior high school teachers)"
+   },
+   "match": "broader",
+   "matchNote": "Elementary and junior high school teachers together, principals and vice-principals included.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 25140,
+    "of": "employment"
+   },
+   "flags": [
+    "Private schools only: the survey's tables cover private establishments, so teachers at public schools are not in this figure."
+   ],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1814900
+   }
+  },
+  {
+   "occupation": "primary-teacher",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1192",
+    "title": "小・中学校教員 (Elementary and junior high school teachers)"
+   },
+   "match": "broader",
+   "matchNote": "Elementary and junior high school teachers together, principals and vice-principals included.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 25140,
+    "of": "employment"
+   },
+   "flags": [
+    "Private schools only: the survey's tables cover private establishments, so teachers at public schools are not in this figure."
+   ],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 461400
+   }
+  },
+  {
+   "occupation": "primary-teacher",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1192",
+    "title": "小・中学校教員 (Elementary and junior high school teachers)"
+   },
+   "match": "broader",
+   "matchNote": "Elementary and junior high school teachers together, principals and vice-principals included.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 25140,
+    "of": "employment"
+   },
+   "flags": [
+    "Private schools only: the survey's tables cover private establishments, so teachers at public schools are not in this figure."
+   ],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 447100,
+    "p10": 286000,
+    "p25": 336100,
+    "median": 432700,
+    "p75": 542100,
+    "p90": 622300
+   }
+  },
+  {
+   "occupation": "receptionist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1254",
+    "title": "受付・案内事務員 (Reception and guidance clerks)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 101540,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 486500
+   }
+  },
+  {
+   "occupation": "receptionist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1254",
+    "title": "受付・案内事務員 (Reception and guidance clerks)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 101540,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 254000
+   }
+  },
+  {
+   "occupation": "receptionist",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1254",
+    "title": "受付・案内事務員 (Reception and guidance clerks)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 101540,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 240900,
+    "p10": 180500,
+    "p25": 194900,
+    "median": 223300,
+    "p75": 270200,
+    "p90": 334100
+   }
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1133",
+    "title": "看護師 (Nurses)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 903060,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 856400
+   }
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1133",
+    "title": "看護師 (Nurses)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 903060,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 365900
+   }
+  },
+  {
+   "occupation": "registered-nurse",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1133",
+    "title": "看護師 (Nurses)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 903060,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 333200,
+    "p10": 250700,
+    "p25": 278800,
+    "median": 321500,
+    "p75": 376700,
+    "p90": 431900
+   }
+  },
+  {
+   "occupation": "secondary-teacher",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1194",
+    "title": "高等学校教員 (Senior high school teachers)"
+   },
+   "match": "related",
+   "matchNote": "Senior high school teachers only, principals and vice-principals included; junior high school teachers are counted with elementary teachers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 79050,
+    "of": "employment"
+   },
+   "flags": [
+    "Private schools only: the survey's tables cover private establishments, so teachers at public schools are not in this figure."
+   ],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1489000
+   }
+  },
+  {
+   "occupation": "secondary-teacher",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1194",
+    "title": "高等学校教員 (Senior high school teachers)"
+   },
+   "match": "related",
+   "matchNote": "Senior high school teachers only, principals and vice-principals included; junior high school teachers are counted with elementary teachers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 79050,
+    "of": "employment"
+   },
+   "flags": [
+    "Private schools only: the survey's tables cover private establishments, so teachers at public schools are not in this figure."
+   ],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 431000
+   }
+  },
+  {
+   "occupation": "secondary-teacher",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1194",
+    "title": "高等学校教員 (Senior high school teachers)"
+   },
+   "match": "related",
+   "matchNote": "Senior high school teachers only, principals and vice-principals included; junior high school teachers are counted with elementary teachers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 79050,
+    "of": "employment"
+   },
+   "flags": [
+    "Private schools only: the survey's tables cover private establishments, so teachers at public schools are not in this figure."
+   ],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 421500,
+    "p10": 269000,
+    "p25": 320000,
+    "median": 410900,
+    "p75": 505500,
+    "p90": 597800
+   }
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1109",
+    "title": "その他の情報処理・通信技術者 (Other IT and communications engineers)"
+   },
+   "match": "broader",
+   "matchNote": "Information security engineers, together with server administrators, system maintenance engineers, IT service managers and telecommunications engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 214820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1108000
+   }
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1109",
+    "title": "その他の情報処理・通信技術者 (Other IT and communications engineers)"
+   },
+   "match": "broader",
+   "matchNote": "Information security engineers, together with server administrators, system maintenance engineers, IT service managers and telecommunications engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 214820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 415800
+   }
+  },
+  {
+   "occupation": "security-analyst",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1109",
+    "title": "その他の情報処理・通信技術者 (Other IT and communications engineers)"
+   },
+   "match": "broader",
+   "matchNote": "Information security engineers, together with server administrators, system maintenance engineers, IT service managers and telecommunications engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 214820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 379100,
+    "p10": 243600,
+    "p25": 280400,
+    "median": 339800,
+    "p75": 445500,
+    "p90": 565900
+   }
+  },
+  {
+   "occupation": "security-guard",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1453",
+    "title": "警備員 (Security guards)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 246250,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 339800
+   }
+  },
+  {
+   "occupation": "security-guard",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1453",
+    "title": "警備員 (Security guards)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 246250,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 288300
+   }
+  },
+  {
+   "occupation": "security-guard",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1453",
+    "title": "警備員 (Security guards)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 246250,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 240600,
+    "p10": 180300,
+    "p25": 201100,
+    "median": 229400,
+    "p75": 266300,
+    "p90": 312900
+   }
+  },
+  {
+   "occupation": "shop-salesperson",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1321",
+    "title": "販売店員 (Shop sales staff)"
+   },
+   "match": "broader",
+   "matchNote": "Shop and department-store sales staff together with cashiers, petrol-station attendants and store managers who mostly buy and sell.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 1224470,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 463600
+   }
+  },
+  {
+   "occupation": "shop-salesperson",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1321",
+    "title": "販売店員 (Shop sales staff)"
+   },
+   "match": "broader",
+   "matchNote": "Shop and department-store sales staff together with cashiers, petrol-station attendants and store managers who mostly buy and sell.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 1224470,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 282000
+   }
+  },
+  {
+   "occupation": "shop-salesperson",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1321",
+    "title": "販売店員 (Shop sales staff)"
+   },
+   "match": "broader",
+   "matchNote": "Shop and department-store sales staff together with cashiers, petrol-station attendants and store managers who mostly buy and sell.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 1224470,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 265200,
+    "p10": 172600,
+    "p25": 202000,
+    "median": 247600,
+    "p75": 306700,
+    "p90": 378900
+   }
+  },
+  {
+   "occupation": "software-developer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1104",
+    "title": "ソフトウェア作成者 (Software creators)"
+   },
+   "match": "broader",
+   "matchNote": "Everyone who specifies, designs and programs software: programmers, in-house system engineers, technical specialists and CG programmers. System consultants and designers are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 817860,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1095100
+   }
+  },
+  {
+   "occupation": "software-developer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1104",
+    "title": "ソフトウェア作成者 (Software creators)"
+   },
+   "match": "broader",
+   "matchNote": "Everyone who specifies, designs and programs software: programmers, in-house system engineers, technical specialists and CG programmers. System consultants and designers are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 817860,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 390800
+   }
+  },
+  {
+   "occupation": "software-developer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1104",
+    "title": "ソフトウェア作成者 (Software creators)"
+   },
+   "match": "broader",
+   "matchNote": "Everyone who specifies, designs and programs software: programmers, in-house system engineers, technical specialists and CG programmers. System consultants and designers are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 817860,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 356800,
+    "p10": 243400,
+    "p25": 273700,
+    "median": 329500,
+    "p75": 403400,
+    "p90": 508800
+   }
+  },
+  {
+   "occupation": "systems-administrator",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1109",
+    "title": "その他の情報処理・通信技術者 (Other IT and communications engineers)"
+   },
+   "match": "broader",
+   "matchNote": "IT and telecommunications engineers who aren't system designers or software creators: server administrators and system maintenance engineers, together with information security engineers, IT service managers and telecommunications (including LAN) engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 214820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1108000
+   }
+  },
+  {
+   "occupation": "systems-administrator",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1109",
+    "title": "その他の情報処理・通信技術者 (Other IT and communications engineers)"
+   },
+   "match": "broader",
+   "matchNote": "IT and telecommunications engineers who aren't system designers or software creators: server administrators and system maintenance engineers, together with information security engineers, IT service managers and telecommunications (including LAN) engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 214820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 415800
+   }
+  },
+  {
+   "occupation": "systems-administrator",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1109",
+    "title": "その他の情報処理・通信技術者 (Other IT and communications engineers)"
+   },
+   "match": "broader",
+   "matchNote": "IT and telecommunications engineers who aren't system designers or software creators: server administrators and system maintenance engineers, together with information security engineers, IT service managers and telecommunications (including LAN) engineers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 214820,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 379100,
+    "p10": 243600,
+    "p25": 280400,
+    "median": 339800,
+    "p75": 445500,
+    "p90": 565900
+   }
+  },
+  {
+   "occupation": "systems-analyst",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1101",
+    "title": "システムコンサルタント・設計者 (System consultants and designers)"
+   },
+   "match": "broader",
+   "matchNote": "System consultants, system analysts and system designers, together with IT project managers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 174140,
+    "of": "employment"
+   },
+   "flags": [
+    "Less precise: MHLW puts the standard error of the mean scheduled earnings at 7.84%."
+   ],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 2385200
+   }
+  },
+  {
+   "occupation": "systems-analyst",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1101",
+    "title": "システムコンサルタント・設計者 (System consultants and designers)"
+   },
+   "match": "broader",
+   "matchNote": "System consultants, system analysts and system designers, together with IT project managers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 174140,
+    "of": "employment"
+   },
+   "flags": [
+    "Less precise: MHLW puts the standard error of the mean scheduled earnings at 7.84%."
+   ],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 542100
+   }
+  },
+  {
+   "occupation": "systems-analyst",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1101",
+    "title": "システムコンサルタント・設計者 (System consultants and designers)"
+   },
+   "match": "broader",
+   "matchNote": "System consultants, system analysts and system designers, together with IT project managers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 174140,
+    "of": "employment"
+   },
+   "flags": [
+    "Less precise: MHLW puts the standard error of the mean scheduled earnings at 7.84%."
+   ],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 506800,
+    "p10": 280700,
+    "p25": 344100,
+    "median": 445500,
+    "p75": 623700,
+    "p90": 831200
+   }
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1614",
+    "title": "営業用大型貨物自動車運転者 (Large truck drivers (for hire))"
+   },
+   "match": "related",
+   "matchNote": "Drivers of large trucks for hire (haulage companies); drivers of smaller trucks for hire and of a company's own trucks are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 471570,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 429600
+   }
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1614",
+    "title": "営業用大型貨物自動車運転者 (Large truck drivers (for hire))"
+   },
+   "match": "related",
+   "matchNote": "Drivers of large trucks for hire (haulage companies); drivers of smaller trucks for hire and of a company's own trucks are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 471570,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 386900
+   }
+  },
+  {
+   "occupation": "truck-driver",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1614",
+    "title": "営業用大型貨物自動車運転者 (Large truck drivers (for hire))"
+   },
+   "match": "related",
+   "matchNote": "Drivers of large trucks for hire (haulage companies); drivers of smaller trucks for hire and of a company's own trucks are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 471570,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 306300,
+    "p10": 211400,
+    "p25": 248000,
+    "median": 296200,
+    "p75": 354600,
+    "p90": 409000
+   }
+  },
+  {
+   "occupation": "university-lecturer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1198",
+    "title": "大学講師・助教（高専含む） (University lecturers and assistant professors (incl. colleges of technology))"
+   },
+   "match": "related",
+   "matchNote": "Lecturers and assistant professors at universities and colleges of technology; professors and associate professors are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 58690,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1255000
+   }
+  },
+  {
+   "occupation": "university-lecturer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1198",
+    "title": "大学講師・助教（高専含む） (University lecturers and assistant professors (incl. colleges of technology))"
+   },
+   "match": "related",
+   "matchNote": "Lecturers and assistant professors at universities and colleges of technology; professors and associate professors are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 58690,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 488900
+   }
+  },
+  {
+   "occupation": "university-lecturer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1198",
+    "title": "大学講師・助教（高専含む） (University lecturers and assistant professors (incl. colleges of technology))"
+   },
+   "match": "related",
+   "matchNote": "Lecturers and assistant professors at universities and colleges of technology; professors and associate professors are counted separately.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 58690,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 466100,
+    "p10": 337400,
+    "p25": 395600,
+    "median": 457000,
+    "p75": 523800,
+    "p90": 610600
+   }
+  },
+  {
+   "occupation": "ux-designer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1224",
+    "title": "デザイナー (Designers)"
+   },
+   "match": "broader",
+   "matchNote": "All designers, web designers and CG artists among them, together with industrial, fashion, interior and commercial designers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 91450,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 888600
+   }
+  },
+  {
+   "occupation": "ux-designer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1224",
+    "title": "デザイナー (Designers)"
+   },
+   "match": "broader",
+   "matchNote": "All designers, web designers and CG artists among them, together with industrial, fashion, interior and commercial designers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 91450,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 375600
+   }
+  },
+  {
+   "occupation": "ux-designer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1224",
+    "title": "デザイナー (Designers)"
+   },
+   "match": "broader",
+   "matchNote": "All designers, web designers and CG artists among them, together with industrial, fashion, interior and commercial designers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 91450,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 353400,
+    "p10": 227900,
+    "p25": 266100,
+    "median": 326500,
+    "p75": 421500,
+    "p90": 512300
+   }
+  },
+  {
+   "occupation": "waiter",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1403",
+    "title": "飲食物給仕従事者 (Food and drink service workers)"
+   },
+   "match": "broader",
+   "matchNote": "Waiting staff together with fast-food and family-restaurant counter staff and sommeliers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 198130,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 318600
+   }
+  },
+  {
+   "occupation": "waiter",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1403",
+    "title": "飲食物給仕従事者 (Food and drink service workers)"
+   },
+   "match": "broader",
+   "matchNote": "Waiting staff together with fast-food and family-restaurant counter staff and sommeliers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 198130,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 282600
+   }
+  },
+  {
+   "occupation": "waiter",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1403",
+    "title": "飲食物給仕従事者 (Food and drink service workers)"
+   },
+   "match": "broader",
+   "matchNote": "Waiting staff together with fast-food and family-restaurant counter staff and sommeliers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 198130,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 255100,
+    "p10": 170900,
+    "p25": 198200,
+    "median": 239100,
+    "p75": 293700,
+    "p90": 370900
+   }
+  },
+  {
+   "occupation": "web-developer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1104",
+    "title": "ソフトウェア作成者 (Software creators)"
+   },
+   "match": "broader",
+   "matchNote": "The survey has no web category: web developers who program are counted with all software creators (programmers, in-house system engineers); web designers are counted as designers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 817860,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 1095100
+   }
+  },
+  {
+   "occupation": "web-developer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1104",
+    "title": "ソフトウェア作成者 (Software creators)"
+   },
+   "match": "broader",
+   "matchNote": "The survey has no web category: web developers who program are counted with all software creators (programmers, in-house system engineers); web designers are counted as designers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 817860,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 390800
+   }
+  },
+  {
+   "occupation": "web-developer",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1104",
+    "title": "ソフトウェア作成者 (Software creators)"
+   },
+   "match": "broader",
+   "matchNote": "The survey has no web category: web developers who program are counted with all software creators (programmers, in-house system engineers); web designers are counted as designers.",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 817860,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 356800,
+    "p10": 243400,
+    "p25": 273700,
+    "median": 329500,
+    "p75": 403400,
+    "p90": 508800
+   }
+  },
+  {
+   "occupation": "welder",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1498",
+    "title": "金属溶接・溶断従事者 (Metal welders and flame cutters)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 94250,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-bonus",
+   "per": "year",
+   "values": {
+    "mean": 666400
+   }
+  },
+  {
+   "occupation": "welder",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1498",
+    "title": "金属溶接・溶断従事者 (Metal welders and flame cutters)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 94250,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-contractual",
+   "per": "month",
+   "values": {
+    "mean": 323400
+   }
+  },
+  {
+   "occupation": "welder",
+   "source": "mhlw-wage-structure-2025",
+   "code": {
+    "code": "1498",
+    "title": "金属溶接・溶断従事者 (Metal welders and flame cutters)"
+   },
+   "match": "exact",
+   "area": {
+    "level": "national",
+    "code": "JP",
+    "name": "Japan"
+   },
+   "industry": null,
+   "count": {
+    "n": 94250,
+    "of": "employment"
+   },
+   "flags": [],
+   "definition": "jp-scheduled",
+   "per": "month",
+   "values": {
+    "mean": 277200,
+    "p10": 190300,
+    "p25": 219600,
+    "median": 266200,
+    "p75": 321800,
+    "p90": 377400
+   }
+  }
+ ]
+}

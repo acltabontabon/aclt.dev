@@ -301,6 +301,45 @@ export const SKILLS: Skill[] = [
     ...view("capitalism/View"),
   },
   {
+    id: "loyalty-tax",
+    name: "The Loyalty Tax",
+    category: "life",
+    glyph: "~$",
+    line: "Discover the cost of being a team player",
+    command: "underpaid",
+    page: true,
+    wide: true,
+    raw: true,
+    argHint: "[occupation] [country]",
+    args: () => [
+      { value: "software developer", hint: "the usual suspects" },
+      { value: "nurse", hint: "and where it pays" },
+      { value: "accountant singapore", hint: "an occupation, elsewhere" },
+    ],
+    intents: [
+      {
+        pattern:
+          /\b(am i underpaid|underpaid|salary (benchmark|comparison|range)s?|market (rate|value|salary)|how much (do|does|should) (a |an )?[a-z ]+ (make|earn|get paid)|average salary (of|for)|median salary|what (do|does) [a-z ]+ earn|pay (gap|benchmark))\b/,
+        args: (text) => {
+          const m = /\b(?:a|an)\s+([a-z ]+?)\s+(?:make|earn|get paid)\b/.exec(text) ?? /\bsalary (?:of|for) (?:a |an )?([a-z ]+)$/.exec(text);
+          return m ? [m[1]] : [];
+        },
+      },
+    ],
+    cooking: [
+      "Retrieving evidence of your professional generosity.",
+      "Cross-referencing your loyalty with published statistics.",
+      "The spreadsheet has chosen violence.",
+      "Adjusting your optimism for available data.",
+    ],
+    seo: {
+      title: "The Loyalty Tax",
+      description:
+        "How a salary compares with published pay for the same occupation: official statistics from the Philippines, Singapore, Japan, Australia, Canada, the UK and the US, by region, industry and country. Runs in your browser.",
+    },
+    ...view("underpaid/View"),
+  },
+  {
     id: "meanwhile",
     name: "Meanwhile, Elsewhere",
     category: "life",

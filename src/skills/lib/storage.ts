@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * Everything this site keeps in localStorage (the /dsm journal uses IndexedDB), in one list. /privacy
  * shows it and clears it. Only preferences and timer history belong here,
  * plus the one line a visitor may write for their focus session and the last
- * few groups of candidates given to /decide, the place chosen in /sos, and /capitalism's amounts when the
- * visitor asks for them to be remembered: pasted payloads, tokens, other
+ * few groups of candidates given to /decide, the place chosen in /sos, and /capitalism's and /underpaid's
+ * amounts when the visitor asks for them to be remembered: pasted payloads, tokens, other
  * notes and greeting messages are never stored.
  */
 export const STORED: { key: string; label: string; what: string }[] = [
@@ -20,6 +20,11 @@ export const STORED: { key: string; label: string; what: string }[] = [
     key: "act.capitalism",
     label: "The Cost of Existing",
     what: "Salary, tax inputs, dates, region, work schedule and other calculator entries. Saved only if you turn on “Remember on this device”.",
+  },
+  {
+    key: "act.underpaid",
+    label: "The Loyalty Tax",
+    what: "Occupation, country and pay period. Your salary only if you turn on “Remember my salary on this device”. It reads /capitalism’s saved salary, never changes it.",
   },
   { key: "act.tz", label: "Meanwhile, Elsewhere", what: "The places you follow, and the working and waking hours they are judged by." },
   { key: "act.decide", label: "Delegated Accountability", what: "The last five groups of candidates you delegated, with their question, so a team can reuse its stand-up rota. Never the verdicts." },
