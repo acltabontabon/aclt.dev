@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * Everything this site keeps in the visitor's browser, in one list. /privacy
+ * Everything this site keeps in localStorage (the /dsm journal uses IndexedDB), in one list. /privacy
  * shows it and clears it. Only preferences and timer history belong here,
  * plus the one line a visitor may write for their focus session and the last
  * few groups of candidates given to /decide, the place chosen in /sos, and /capitalism's amounts when the

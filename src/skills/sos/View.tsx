@@ -596,7 +596,7 @@ function Utilities({ place, onClear }: { place: string | undefined; onClear?: ()
           </p>
           <p>
             Wrong or missing number?{" "}
-            <a href="https://github.com/acltabontabon/acltabontabon.github.io/issues/new?template=sos-correction.yml" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/acltabontabon/aclt.dev/issues/new?template=sos-correction.yml" target="_blank" rel="noopener noreferrer">
               Report it
             </a>{" "}
             with an official source. Outlines: NAMRIA and PSA via OCHA (CC BY-IGO).

@@ -3,7 +3,7 @@
   "private": true,
   "description": "after hours: a terminal-inspired corner of the internet. Free software, coping mechanisms that run in your browser, and a bowl of noodles.",
   "homepage": "https://aclt.dev",
-  "repository": "github:acltabontabon/acltabontabon.github.io",
+  "repository": "github:acltabontabon/aclt.dev",
   "type": "module",
   "engines": {
     "node": ">=26"
@@ -33,6 +33,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "fake-indexeddb": "^6.2.8",
     "globals": "^17.15.0",
     "jsdom": "^27.4.0",
     "sharp": "^0.35.6",

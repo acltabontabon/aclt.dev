@@ -5,6 +5,7 @@ import { renderToString } from "react-dom/server";
 import { expect, it } from "vitest";
 import { BlockContext, TerminalContext } from "@/terminal/context";
 import type { SkillViewProps } from "./catalog";
+import Journal from "./dsm/View";
 import Cron from "./cron/View";
 import Meanwhile from "./meanwhile/View";
 import Pay from "./payday/View";
@@ -61,6 +62,7 @@ const cases: [ComponentType<SkillViewProps>, string, string[]][] = [
   [Cron, "cron", ['"0 0 * * *" --spring']],
   [Pay, "payday", []],
   [Capitalism, "capitalism", []],
+  [Journal, "dsm", []],
   [Privacy, "privacy", []],
   [Pay, "payday", ["configure"]],
   [Json, "json", []],

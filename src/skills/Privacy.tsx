@@ -105,7 +105,7 @@ function Inventory() {
   return (
     <section>
       <div className={s.rule}>
-        <Heading ref={heading} tabIndex={-1}>Saved in this browser</Heading>
+        <Heading ref={heading} tabIndex={-1}>Local storage in this browser</Heading>
         {Array.isArray(items) && <span>{items.length} {items.length === 1 ? "entry" : "entries"} · {size(items.reduce((sum, item) => sum + item.bytes, 0))}</span>}
       </div>
       {items === "blocked" ? (
@@ -113,7 +113,7 @@ function Inventory() {
       ) : items === null ? (
         <p>Checking local storage…<noscript> Enable JavaScript or use your browser’s site data settings to review saved entries.</noscript></p>
       ) : items.length === 0 ? (
-        <p className={s.empty}><span aria-hidden="true">∅</span> No saved entries. The filing cabinet is purely ornamental.</p>
+        <p className={s.empty}><span aria-hidden="true">∅</span> No saved entries in local storage.</p>
       ) : (
         <>
           <ul>
@@ -133,12 +133,12 @@ function Inventory() {
           <div className={s.controls}>
             {confirm ? (
               <>
-                <p>Delete all saved entries above? This can’t be undone. The transcript and offline directory stay.</p>
+                <p>Delete all saved entries above? This can’t be undone. The work journal, transcript and offline directory stay.</p>
                 <button type="button" className={s.action} onClick={() => setConfirm(false)}>cancel</button>
                 <button type="button" className={s.remove} onClick={() => forget()}>yes, delete saved data</button>
               </>
             ) : (
-              <button type="button" className={s.remove} onClick={() => setConfirm(true)}>forget all saved data</button>
+              <button type="button" className={s.remove} onClick={() => setConfirm(true)}>forget all local storage</button>
             )}
           </div>
         </>
@@ -219,6 +219,10 @@ export default function PrivacyView() {
           <div>
             <dt>Shared devices</dt>
             <dd>Anyone using this browser profile can read saved data. That includes focus notes, decision groups and places you chose. Saving your salary is opt-in.</dd>
+          </div>
+          <div>
+            <dt>Work journal</dt>
+            <dd><Cmd to="/dsm">/dsm</Cmd> saves entries and their history separately in this browser’s IndexedDB. They aren’t encrypted by the site or synced. Clearing site data, private browsing or storage limits can erase them. In /dsm, delete individual entries or open “Journal data” to delete everything, export text or back up and restore JSON. Copies and files are plain text and survive deletion.</dd>
           </div>
           <div>
             <dt>Greeting links</dt>

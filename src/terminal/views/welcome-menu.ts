@@ -30,6 +30,7 @@ export const PICK_SAYS: Record<string, string> = {
   payday: "calculate when life becomes affordable again",
   capitalism: "see what survived payday",
   meanwhile: "find a meeting time nobody resents",
+  dsm: "remember what you did before standup",
   json: "make sense of curly fucking brackets",
   cron: "find out when that cron job actually runs",
   regex: "test a regex before it tests you",

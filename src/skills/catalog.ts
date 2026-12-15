@@ -360,6 +360,23 @@ export const SKILLS: Skill[] = [
     ...view("meanwhile/View"),
   },
   {
+    id: "proof-of-employment",
+    name: "Proof of Employment",
+    category: "engineering",
+    glyph: "≡",
+    line: "Remember what you did before someone asks.",
+    command: "dsm",
+    page: true,
+    plain: true,
+    intents: [{ pattern: /\b(daily stand ?up|stand ?up notes|work journal|proof of employment)\b/ }],
+    cooking: [],
+    seo: {
+      title: "Proof of Employment",
+      description: "Remember what you did before someone asks. A daily work journal with standup notes, carryover and searchable recaps, saved in this browser.",
+    },
+    ...view("dsm/View"),
+  },
+  {
     id: "json-rehabilitation",
     name: "JSON Rehabilitation Center",
     category: "engineering",

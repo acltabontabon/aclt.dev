@@ -142,10 +142,10 @@ describe("Privacy", () => {
     localStorage.setItem("act.json", '{"indent":"4"}');
     localStorage.setItem("other", "keep");
     await mount(block(createElement(PrivacyView)));
-    await click("forget all saved data");
+    await click("forget all local storage");
     await click("cancel");
     expect(localStorage.getItem("act.json")).not.toBeNull();
-    await click("forget all saved data");
+    await click("forget all local storage");
     localStorage.setItem("act.tz", "{}");
     await click("yes, delete saved data");
     expect(localStorage.getItem("act.json")).toBeNull();
