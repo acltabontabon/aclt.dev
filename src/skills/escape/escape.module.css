@@ -198,6 +198,8 @@
 }
 
 .bars {
+  position: relative;
+  margin-top: 1rem;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   border-radius: 2px;
@@ -1258,5 +1260,33 @@
   }
   & [data-k="pending"]::before {
     border: 1px dashed var(--fg-3);
+  }
+}
+
+/* the ruler's note, drawn on it: credits that buy nothing are hatched, the next jump arches over */
+.col[data-spare] .colBar {
+  background: repeating-linear-gradient(135deg, var(--terra) 0 1px, transparent 1px 4px);
+  color: var(--terra);
+  outline: 1px dashed color-mix(in srgb, var(--terra) 60%, transparent);
+}
+.col[data-target] .colNum {
+  color: var(--sage);
+}
+.leap {
+  position: absolute;
+  top: calc((1 - var(--h)) * 4.75rem - 0.9rem);
+  height: 0.6rem;
+  border: 1px dashed var(--sage);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  pointer-events: none;
+  & b {
+    position: absolute;
+    right: -0.3rem;
+    top: -1.05rem;
+    color: var(--sage);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    white-space: nowrap;
   }
 }

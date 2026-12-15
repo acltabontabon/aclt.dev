@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { toDay } from "../lib/days";
 import { monthAxis, monthsBetween, nextHoliday, weekShape } from "./calendar";
 import { runs } from "./marks";
-import { insight, spanLabel, workweekLabel } from "./words";
+import { insight, leap, spanLabel, workweekLabel } from "./words";
 import type { Window } from "./plan";
 
 const d = toDay;
@@ -69,5 +69,13 @@ describe("calendar drawing", () => {
 
   it("finds the next day off, skipping special working days", () => {
     expect(nextHoliday(d("2027-02-20"))?.name).toBe("Maundy Thursday");
+  });
+});
+
+describe("the ruler's leap", () => {
+  it("finds the credits that buy nothing and the next jump worth taking", () => {
+    const pts = [{ days: 0, spent: 0 }, { days: 4, spent: 1 }, { days: 4, spent: 1 }, { days: 5, spent: 3 }, { days: 12, spent: 4 }];
+    expect(leap(pts, 2)).toEqual({ spare: 1, to: 4, gain: 8 });
+    expect(leap(pts, 4)).toEqual({ spare: 0, to: null, gain: 0 });
   });
 });

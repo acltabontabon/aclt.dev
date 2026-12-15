@@ -35,6 +35,22 @@ export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n ==
 const WORDS = ["", "One", "Two", "Three", "Four"];
 
 /**
+ * What the ruler draws about the next credit, read off the same points as
+ * `insight`: how many of the budget's credits buy nothing, and the nearest
+ * jump (within four more credits) worth at least two days a credit.
+ */
+export function leap(points: readonly { days: number; spent: number }[], budget: number): { spare: number; to: number | null; gain: number } {
+  const here = points[budget];
+  if (!here) return { spare: 0, to: null, gain: 0 };
+  const spare = budget > 0 && here.spent < budget ? budget - here.spent : 0;
+  for (let k = 1; k <= 4 && budget + k < points.length; k++) {
+    const gain = points[budget + k].days - here.days;
+    if (gain >= 2 * k + 1) return { spare, to: budget + k, gain };
+  }
+  return { spare, to: null, gain: 0 };
+}
+
+/**
  * The one thing worth knowing about the next credit, or the last one. Never
  * more than two short sentences, and only facts read off the ruler.
  */

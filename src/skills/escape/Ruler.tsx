@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { insight, plural } from "./words";
+import { insight, leap, plural } from "./words";
 import s from "./escape.module.css";
 
 /**
@@ -48,6 +48,7 @@ export function Ruler({
 
   const shown = hover ?? (idle ? null : budget);
   const lines = idle ? ["Free days cost nothing. Touch a number to spend some."] : insight(points, budget);
+  const jump = idle ? null : leap(points, budget);
   return (
     <div className={s.ruler} data-idle={idle || undefined}>
       <p className={s.rulerHead}>
@@ -86,11 +87,21 @@ export function Ruler({
         onPointerCancel={() => (dragging.current = false)}
         onPointerLeave={() => setHover(null)}
       >
+        {jump?.to != null && (
+          <span
+            className={s.leap}
+            aria-hidden="true"
+            style={{ left: `${((budget - 0.5) / top) * 100}%`, width: `${((jump.to - budget) / top) * 100}%`, "--h": points[jump.to].days / max } as React.CSSProperties}
+          >
+            <b>+{jump.gain} days</b>
+          </span>
+        )}
         {points.slice(1).map((p, i) => {
           const b = i + 1;
           const state = idle ? "idle" : b === budget ? "on" : b < budget ? "below" : "above";
+          const spare = jump !== null && jump.spare > 0 && b > budget - jump.spare && b <= budget;
           return (
-            <span key={b} className={s.col} data-state={state} data-hover={hover === b || undefined} aria-hidden="true">
+            <span key={b} className={s.col} data-state={state} data-hover={hover === b || undefined} data-spare={spare || undefined} data-target={jump?.to === b || undefined} aria-hidden="true">
               <span className={s.colWell}>
                 <span className={s.colBar} style={{ "--h": p.days / max } as React.CSSProperties} />
               </span>
