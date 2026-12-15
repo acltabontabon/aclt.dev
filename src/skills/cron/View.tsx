@@ -8,6 +8,7 @@ import { findPlace } from "../timezone/cities";
 import { DAY, hhmm, hhmmss, localZone, transitionWalls, wallTime, zoneAbbrev, type Transition } from "../timezone/zones";
 import { Button, Choice, Flavor, Note, Stepper, TextField } from "../ui";
 import { describe, fieldMeaning } from "./describe";
+import { Panel } from "./Panel";
 import { hourGrid, localDay, nextRuns, type DstEvent, type Run } from "./next";
 import { detectDialect, DIALECT_LABEL, FIELD_ORDER, isWildcardJob, parseCron, SPECS, unquote, type Cron, type CronError, type Dialect } from "./parse";
 import k from "../skills.module.css";
@@ -291,7 +292,8 @@ export default function CronView({ args }: SkillViewProps) {
         {cron.dialect === "unix" && depth >= 1 && " · runs in the machine's time zone"}
       </p>
       {summary.dayNote && <Note tone={cron.dialect === "unix" && summary.dayNote.includes("EITHER") ? "warn" : "info"}>{summary.dayNote}</Note>}
-      {showFields && <FieldTable cron={cron} />}
+      {showFields && <Panel cron={cron} />}
+      {showFields && depth >= 2 && <FieldTable cron={cron} />}
     </section>
   );
 

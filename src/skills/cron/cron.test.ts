@@ -1,5 +1,6 @@
 import { describe as group, expect, it } from "vitest";
 import { describe } from "./describe";
+import { page, ticks } from "./dials";
 import { civil, hourGrid, nextRuns, type Run } from "./next";
 import { detectDialect, parseCron, unquote, type Cron, type Dialect } from "./parse";
 
@@ -251,5 +252,22 @@ group("daylight saving", () => {
     expect(row.cells[2]).toBe(-1);
     expect(row.cells[1]).toBe(1);
     expect(row.cells[3]).toBe(1);
+  });
+});
+
+group("the instruments", () => {
+  it("puts the first tick at the top and goes clockwise", () => {
+    const t = ticks(60, 40, 36, 5);
+    expect(t[0]).toMatchObject({ value: 0, major: true, x2: 40, y2: 4 });
+    expect(t[15].x2).toBeCloseTo(76, 5);
+    expect(t[15].y2).toBeCloseTo(40, 5);
+    expect(t.filter((k) => k.major)).toHaveLength(12);
+  });
+
+  it("lays the month's days out seven to a row", () => {
+    const days = page();
+    expect(days).toHaveLength(31);
+    expect(days[7]).toEqual({ day: 8, x: 0, y: 1 });
+    expect(days[30]).toEqual({ day: 31, x: 2, y: 4 });
   });
 });

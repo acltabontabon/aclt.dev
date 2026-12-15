@@ -215,3 +215,86 @@
   color: var(--fg-3);
   font-size: var(--fs-s);
 }
+
+/* the fields as instruments */
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 1rem 1.2rem;
+  margin: 0.8rem 0 0.4rem;
+}
+.instrument {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  & svg {
+    width: 100%;
+    max-width: 7.5rem;
+    height: auto;
+    font-family: inherit;
+  }
+  & svg text {
+    fill: var(--fg-3);
+    font-size: 6px;
+  }
+  & svg text[data-big] {
+    font-size: 8px;
+  }
+  & figcaption {
+    display: grid;
+    gap: 0.1rem;
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
+  }
+  & figcaption code {
+    color: var(--tint);
+    font: inherit;
+    font-size: var(--fs-s);
+  }
+  & figcaption small {
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
+  }
+}
+.rim {
+  fill: none;
+  stroke: var(--hair);
+}
+.night {
+  fill: color-mix(in srgb, var(--fg-3) 14%, transparent);
+}
+.minor {
+  stroke: var(--fg-3);
+  stroke-width: 0.7;
+  opacity: 0.5;
+}
+.major {
+  stroke: var(--fg-3);
+  stroke-width: 1;
+}
+.lit {
+  stroke: var(--tint);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.instrument[data-all] .lit {
+  stroke-width: 1.3;
+  opacity: 0.75;
+}
+.cell {
+  fill: none;
+  stroke: var(--hair);
+  stroke-width: 0.6;
+}
+.litCell {
+  fill: color-mix(in srgb, var(--tint) 30%, transparent);
+  stroke: var(--tint);
+  stroke-width: 0.8;
+}
+.instrument svg .litText {
+  fill: var(--fg);
+}
+.instrument svg .count {
+  fill: var(--fg-2);
+  font-size: 8px;
+}
