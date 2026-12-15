@@ -885,6 +885,39 @@ ol.notesList {
   white-space: nowrap;
 }
 
+.eggTimer {
+  display: block;
+  width: 7rem;
+  height: auto;
+  margin: 0.4rem 0;
+}
+.eggFace {
+  fill: color-mix(in srgb, var(--tint) 8%, transparent);
+  stroke: var(--fg-3);
+}
+.eggTick {
+  stroke: var(--fg-3);
+  stroke-width: 0.8;
+}
+.eggTarget {
+  stroke: var(--fg);
+  stroke-width: 1.6;
+}
+.eggBest {
+  fill: none;
+  stroke: var(--sage);
+  stroke-width: 3;
+  opacity: 0.6;
+}
+.eggHand {
+  stroke: var(--tint);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.eggPin {
+  fill: var(--tint);
+}
+
 .gameButton {
   composes: chip;
   padding: 0.5rem 1.4rem;

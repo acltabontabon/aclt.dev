@@ -140,11 +140,46 @@ function Game() {
       <button type="button" className={s.gameButton} onClick={press} autoFocus>
         {state === "running" ? "eat" : state === "done" ? "pour again" : "pour hot water"}
       </button>
+      {state === "done" && <Timer seconds={seconds} best={best} />}
       <p role="status" className={s.p}>
         {state === "done" && `Stopped at ${clock}. ${verdict(seconds)}`}
       </p>
       {best !== null && <P dim>Best this session: off by {best.toFixed(1)}s.</P>}
     </div>
+  );
+}
+
+/**
+ * The attempt on a kitchen timer's face, only once it's over (so the dark
+ * stretch stays dark): five minutes round the dial, 3:00 notched, this
+ * attempt's hand, and the session's best as a window either side of 3:00.
+ */
+function Timer({ seconds, best }: { seconds: number; best: number | null }) {
+  const c = 40;
+  const r = 32;
+  const point = (t: number, radius: number) => {
+    const a = (t / 300) * Math.PI * 2 - Math.PI / 2;
+    return [c + Math.cos(a) * radius, c + Math.sin(a) * radius] as const;
+  };
+  const [hx, hy] = point(seconds, r - 5);
+  const [tx1, ty1] = point(TARGET, r - 7);
+  const [tx2, ty2] = point(TARGET, r + 3);
+  const win = best !== null && best > 0.05 ? best : null;
+  const [w1x, w1y] = point(TARGET - (win ?? 0), r);
+  const [w2x, w2y] = point(TARGET + (win ?? 0), r);
+  return (
+    <svg className={s.eggTimer} viewBox="0 0 80 80" aria-hidden="true">
+      <circle className={s.eggFace} cx={c} cy={c} r={r} />
+      {Array.from({ length: 30 }, (_, i) => {
+        const [x1, y1] = point(i * 10, r - (i % 6 === 0 ? 5 : 2.5));
+        const [x2, y2] = point(i * 10, r);
+        return <line key={i} className={s.eggTick} x1={x1} y1={y1} x2={x2} y2={y2} />;
+      })}
+      {win !== null && <path className={s.eggBest} d={`M${w1x} ${w1y}A${r} ${r} 0 0 1 ${w2x} ${w2y}`} />}
+      <line className={s.eggTarget} x1={tx1} y1={ty1} x2={tx2} y2={ty2} />
+      <line className={s.eggHand} x1={c} y1={c} x2={hx} y2={hy} />
+      <circle className={s.eggPin} cx={c} cy={c} r="2" />
+    </svg>
   );
 }
 
