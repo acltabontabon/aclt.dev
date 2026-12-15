@@ -9,6 +9,7 @@ import { rulesOn } from "./rules";
 import { cleanInputs, EMPTY_INPUTS } from "./state";
 import { clock, shifts, stretch, wall } from "./workday";
 import { balance, funnel, jar, TILT } from "./vessel-core";
+import { bite, seats } from "./margin-core";
 
 const R = rulesOn("2026-12-14");
 
@@ -182,5 +183,20 @@ describe("the raise's funnel", () => {
     expect(s[1].width).toBeCloseTo(0.78, 9);
     expect(s[2].width).toBeCloseTo(0.603, 9);
     expect(funnel(2_000, 1_560, null)).toHaveLength(2);
+  });
+});
+
+describe("the small pictures", () => {
+  it("bites a coin by its share, clockwise from the top", () => {
+    expect(bite(0, 10, 10, 5)).toBe("");
+    expect(bite(0.25, 10, 10, 5)).toBe("M10 10L10 5A5 5 0 0 1 15 10Z");
+    expect(bite(0.75, 10, 10, 5)).toContain("A5 5 0 1 1");
+  });
+
+  it("seats everyone round the table, the first at its head", () => {
+    const s = seats(4, 90, 34, 70, 26);
+    expect(s[0]).toEqual({ x: 20, y: 34 });
+    expect(s[2]).toEqual({ x: 160, y: 34 });
+    expect(s).toHaveLength(4);
   });
 });

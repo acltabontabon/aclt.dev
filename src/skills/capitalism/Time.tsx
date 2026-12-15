@@ -6,6 +6,7 @@ import { clock, shifts, stretch, type Shift } from "./workday";
 import type { Year } from "./year";
 import { NAMES, partsOf } from "./parts";
 import { pickLine, TIME } from "./words";
+import { MeetingTable } from "./Margins";
 import c from "./capitalism.module.css";
 
 /**
@@ -192,6 +193,11 @@ export function Time({
         </div>
       </div>
 
+      <MeetingTable
+        people={n}
+        price={peso(once * times * n, { cents: once * times * n < 100 })}
+        hours={often !== "once" ? `${count((minutes * times) / 60)} hours a year${n > 1 ? " each" : ""}` : null}
+      />
       <p className={c.meeting}>
         One{" "}
         <Word value={length} shown={MEETING.find((m) => m.id === length)!.label} options={MEETING} label="Meeting length" onChoose={setLength} /> meeting,{" "}
@@ -200,11 +206,6 @@ export function Time({
         <strong className={c.meetingFigure}>{peso(once * times * n, { cents: once * times * n < 100 })}</strong>{" "}
         {often === "once" ? "of working life" : "of working life a year"}
         {n > 1 && <span className={c.dim}> (if everyone is paid like you, which is an assumption)</span>}.{" "}
-        {often !== "once" && (
-          <span className={c.dim}>
-            That's {count((minutes * times) / 60)} hours a year{n > 1 ? " each" : ""}.{" "}
-          </span>
-        )}
         <span className={c.dim}>{once * n >= 500 ? "It could have been an email." : pickLine(TIME, seed)}</span>
       </p>
       <p className={c.small}>Priced at {gross ? "your salary's" : "your take-home's"} hourly rate, {peso(hourly)}.</p>

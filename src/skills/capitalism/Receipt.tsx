@@ -4,6 +4,7 @@ import { DEDUCTIONS, LABELS, partsOf } from "./parts";
 import type { Rules } from "./rules";
 import type { Year } from "./year";
 import { SUBTRACTION, TAKE_HOME_ONLY } from "./words";
+import { Coins, PriceTag, Snip } from "./Margins";
 import c from "./capitalism.module.css";
 
 /**
@@ -153,25 +154,28 @@ export function Receipt({
         </div>
 
         <aside className={c.margins}>
-          <p className={c.margin}>
+          <div className={c.margin}>
             <span className={c.marginFigure}>{peso(employer, { cents: false })}</span>
+            <PriceTag gross={slip.gross} employer={employer} />
             <span className={c.marginText}>
-              more a month is what your employer pays SSS, PhilHealth and Pag-IBIG on your behalf (including {peso(slip.sss.ec, { cents: false })} for Employees’ Compensation). It isn't on your
-              payslip: you cost about {peso(slip.gross + employer, { cents: false })} a month before anyone buys you a chair.
+              more a month your employer pays SSS, PhilHealth and Pag-IBIG (including {peso(slip.sss.ec, { cents: false })} for Employees’ Compensation). Not on your payslip; still you,
+              before anyone buys you a chair.
             </span>
-          </p>
-          <p className={c.margin}>
+          </div>
+          <div className={c.margin}>
             <span className={c.marginFigure}>{percent(slip.marginal, 0)}</span>
+            {slip.marginal > 0 && <Coins marginal={slip.marginal} effective={effective} />}
             <span className={c.marginText}>
               {slip.marginal === 0
                 ? "income tax on your next peso: the first ₱20,833 of taxable pay a month is withheld at nothing."
-                : `on your next peso, but only ${percent(effective)} of the whole gross goes to tax. Only the top slice pays that rate. A contribution step can still reduce take-home.`}
+                : "on your next peso; your average one loses far less. Only the top slice pays the top rate."}
             </span>
-          </p>
-          <p className={c.margin}>
+          </div>
+          <div className={c.margin}>
             <span className={c.marginFigure}>{peso(slip.taxable, { cents: false })}</span>
-            <span className={c.marginText}>is what the withholding table sees: the gross, less the three contributions, which are taken before tax.</span>
-          </p>
+            <Snip gross={slip.gross} contributions={slip.contributions} />
+            <span className={c.marginText}>is what the withholding table sees: the three contributions come off before tax.</span>
+          </div>
         </aside>
       </div>
     </div>

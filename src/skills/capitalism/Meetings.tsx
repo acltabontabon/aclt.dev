@@ -7,6 +7,7 @@ import { workdaysPerYear, type Workweek } from "./pay";
 import { amountOf, type Inputs } from "./state";
 import { wall, type Wall } from "./workday";
 import { AFFORD, SUBSCRIPTION } from "./words";
+import { TwoClocks } from "./Margins";
 import c from "./capitalism.module.css";
 
 /**
@@ -128,7 +129,8 @@ export function Meetings({ takeHome, week, inputs, set }: { takeHome: number; we
               <strong>
                 {count(result.monthsOfLeft ?? 0, 1)} month{(result.monthsOfLeft ?? 0) === 1 ? "" : "s"}
               </strong>
-              , if nothing else claims it first. Earning it and saving it are different clocks.
+              , if nothing else claims it first.
+              {!inputs.recurring && <TwoClocks earn={result.days / (workdaysPerYear(week) / 12)} save={result.monthsOfLeft ?? 0} />}
             </>
           ) : (
             <>, nothing is left over in a normal month to set against it. That's a fact about prices, not about you.</>
