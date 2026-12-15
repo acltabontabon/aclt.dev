@@ -350,6 +350,9 @@ export function directoryVersion(datasets: Dataset[] = DATASETS): string {
   return (h >>> 0).toString(36);
 }
 
+// The bundled directory stays fixed for the life of the page.
+export const DIRECTORY_VERSION = directoryVersion();
+
 /** "14 Dec 2026", the same on the server and in every browser. */
 export function day(date: string): string {
   const [y, m, d] = date.split("-").map(Number);

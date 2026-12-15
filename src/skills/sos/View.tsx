@@ -16,7 +16,7 @@ import {
   contactById,
   coverageOf,
   day,
-  directoryVersion,
+  DIRECTORY_VERSION,
   essentials,
   forSituation,
   NATIONAL_EMERGENCY_ID,
@@ -88,7 +88,7 @@ export default function SosView({ args }: SkillViewProps) {
       <link rel="manifest" href="/sos.webmanifest" />
       <link rel="apple-touch-icon" href="/images/sos/icon-180.png" />
       {/* which directory this page holds: the offline copy compares it to offer a newer one */}
-      <meta name="sos-directory" content={directoryVersion()} />
+      <meta name="sos-directory" content={DIRECTORY_VERSION} />
       <Title className="visually-hidden">Emergency numbers, Philippines</Title>
 
       <Strip />

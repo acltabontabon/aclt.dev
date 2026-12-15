@@ -39,14 +39,22 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// A host fallback or interrupted deploy can return HTTP 200 without a usable directory.
+function directoryVersion(html) {
+  if (!html.includes('href="tel:911"') || !/<\/html>\s*$/i.test(html)) return null;
+  return /<meta[^>]+name="sos-directory"[^>]+content="([a-z0-9]{1,7})"/.exec(html)?.[1] ?? null;
+}
+
 /** Fetches the page and everything it names, and keeps them. */
 async function keepPage(cache) {
   const response = await fetch(PAGE, { cache: "no-cache" });
-  if (!response.ok) throw new Error(`page: HTTP ${response.status}`);
+  if (response.status !== 200) throw new Error(`page: HTTP ${response.status}`);
+  if (!/^text\/html(?:\s*;|$)/i.test(response.headers.get("content-type") || "")) throw new Error("Expected HTML");
   const html = await response.clone().text();
-  await cache.put(PAGE, response);
+  if (!directoryVersion(html)) throw new Error("Incomplete SOS directory");
   const assets = assetsIn(html);
   await keep(cache, assets);
+  await cache.put(PAGE, response);
   await prune(cache, assets);
   return html;
 }
@@ -95,9 +103,8 @@ self.addEventListener("message", (event) => {
     event.waitUntil(
       (async () => {
         const page = await (await caches.open(CACHE)).match(PAGE);
-        const html = page ? await page.clone().text() : "";
-        const version = /<meta[^>]+name="sos-directory"[^>]+content="([^"]+)"/.exec(html)?.[1] ?? null;
-        event.source.postMessage({ type: "status", cached: Boolean(page), date: page ? page.headers.get("date") : null, version });
+        const version = page ? directoryVersion(await page.text()) : null;
+        event.source.postMessage({ type: "status", cached: Boolean(version), date: page ? page.headers.get("date") : null, version });
       })(),
     );
   }
@@ -127,7 +134,7 @@ self.addEventListener("fetch", (event) => {
 async function refreshPage() {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(PAGE);
-  const before = cached ? await cached.clone().text() : null;
+  const before = cached ? await cached.text() : null;
   const html = await keepPage(cache);
   if (before !== null && before !== html) {
     // nothing changes under the visitor's finger: they choose when

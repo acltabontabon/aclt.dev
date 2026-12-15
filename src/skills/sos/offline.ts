@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { OFFLINE_CHANGE, SW_SCOPE, SW_URL } from "./offline-copy";
-import { directoryVersion } from "./registry/registry";
+import { DIRECTORY_VERSION } from "./registry/registry";
 
 /**
  * Keeping /sos for offline use: a service worker (public/sos-sw.js) with the
@@ -96,7 +96,7 @@ export function useOfflineCopy(): { offline: Offline; online: boolean; updated: 
     (async () => {
       try {
         // the directory's fingerprint versions the copy: new numbers, a new cache, the old one dropped
-        const registration = await navigator.serviceWorker.register(`${SW_URL}?v=${directoryVersion()}`, { scope: SW_SCOPE });
+        const registration = await navigator.serviceWorker.register(`${SW_URL}?v=${DIRECTORY_VERSION}`, { scope: SW_SCOPE });
         const worker = await activeWorker(registration);
         if (!worker) throw new Error("no worker");
         window.dispatchEvent(new Event(OFFLINE_CHANGE));
@@ -108,7 +108,7 @@ export function useOfflineCopy(): { offline: Offline; online: boolean; updated: 
         if (cancelled) return;
         setOffline(status?.cached ? { kind: "saved", date: status.date } : { kind: "failed" });
         // this page came from the saved copy, and the copy has since been refreshed with a different directory
-        if (status?.version && status.version !== directoryVersion()) setUpdated(true);
+        if (status?.version && status.version !== DIRECTORY_VERSION) setUpdated(true);
         // back online after a while away: look for a newer copy, without holding anything up
         onlineAgain = () => worker.postMessage({ type: "refresh" });
         window.addEventListener("online", onlineAgain);
