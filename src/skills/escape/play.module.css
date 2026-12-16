@@ -999,3 +999,131 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── the forecast's suggestions ───────────────────────────────────────── */
+
+/* the line in the toolbar: a way in, not an announcement */
+.discovery {
+  &[data-alarm] {
+    color: var(--alarm);
+  }
+}
+
+.discoverButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tint);
+  font: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--tint) 70%, transparent);
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration-style: solid;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--fg);
+    outline-offset: 2px;
+  }
+}
+
+/* a suggestion at the top of the inspector: set apart by a dotted rule in the effort's tint, nothing heavier */
+.chance {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0 0 0.85rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--tint) 60%, transparent);
+}
+
+.chanceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 2ch;
+  margin: 0;
+}
+
+.chanceName {
+  color: var(--tint);
+  font-size: var(--fs-s);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chanceNav {
+  display: inline-flex;
+  gap: 1.5ch;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.chanceSky {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+  list-style: none;
+
+  & > li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2ch;
+  }
+}
+
+.chanceDay {
+  min-width: 10ch;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.chanceCost {
+  color: color-mix(in srgb, var(--leave) 75%, var(--fg-3));
+  font-weight: 400;
+}
+
+/* the way out: present, never competing with the action next to it */
+.quiet {
+  min-height: 2.25rem;
+  padding: 0.35rem 1ch;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  font-size: var(--fs-s);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--fg-2);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--fg);
+    outline-offset: 2px;
+  }
+}
+
+/* a forecast hazard: plain, in the one red, no jokes */
+.hazardNote {
+  margin: 0;
+  padding-left: 1.2ch;
+  border-left: 2px solid var(--alarm);
+  color: var(--fg);
+  font-size: var(--fs-s);
+}
+
+/* the four numbers of a suggestion: two columns at most, so a phone doesn't stack them into a tower */
+.chance .tally {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15ch), 1fr));
+  gap: 0.5rem 2ch;
+}

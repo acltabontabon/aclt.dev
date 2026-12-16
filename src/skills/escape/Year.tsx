@@ -40,6 +40,21 @@ export interface Peek {
   band?: { start: number; end: number };
   /** One line about it, for the readout. */
   text: ReactNode;
+  /** Dates a change would turn into leave, and dates it would give back: drawn while it is looked at. */
+  add?: readonly number[];
+  release?: readonly number[];
+}
+
+/**
+ * What the weather marks on a date, permanently: only what deserves it. A
+ * hazard in the forecast, and the few suggested dates (`great`: excellent
+ * weather in the next three days). Ordinary weather waits for a pointer.
+ */
+export interface Signal {
+  hazard?: string;
+  chance?: "good" | "great";
+  /** For the date's accessible name: what the suggestion is. */
+  label?: string;
 }
 
 export function Year({
@@ -66,6 +81,9 @@ export function Year({
   inspector,
   legend,
   label,
+  signals,
+  pending,
+  fresh,
 }: {
   byDay: ReadonlyMap<number, DayInfo>;
   rows: readonly MonthRow[];
@@ -102,6 +120,12 @@ export function Year({
   inspector?: ReactNode;
   legend?: ReactNode;
   label?: string;
+  /** Weather hazards and suggested dates. */
+  signals?: ReadonlyMap<number, Signal>;
+  /** The change being looked at in the inspector (a suggestion), drawn until it is accepted or let go. */
+  pending?: Pick<Peek, "band" | "add" | "release">;
+  /** Dates just taken: a brief acknowledgement, once. */
+  fresh?: ReadonlySet<number>;
 }) {
   const id = useId();
   const [hover, setHover] = useState<number | null>(null);
@@ -128,7 +152,11 @@ export function Year({
   }, [chosen, holidaysOnly]);
 
   const looked = useMemo(() => (pointed === null || holidaysOnly || !peek ? undefined : peek(pointed)), [pointed, holidaysOnly, peek]);
-  const preview = looked?.band;
+  // what the pointer is on wins; otherwise the suggestion open in the inspector stays drawn
+  const shown = looked?.band || looked?.add ? looked : pending;
+  const preview = shown?.band;
+  const adding = useMemo(() => new Set(shown?.add ?? []), [shown]);
+  const releasing = useMemo(() => new Set(shown?.release ?? []), [shown]);
 
   // a drag stretches the selection as it goes; letting go anywhere ends it
   const live: Selection | null | undefined = drag ? { start: Math.min(drag.anchor, drag.at), end: Math.max(drag.anchor, drag.at), anchor: drag.anchor } : selection;
@@ -278,7 +306,9 @@ export function Year({
             const prev = band && day - 1 >= band.start && dateOf(day) !== 1;
             const next = band && day + 1 <= band.end && n < count - 1;
             const inSel = !!live && day >= live.start && day <= live.end;
-            const opportunity = !holidaysOnly && (mark === "work" || mark === "leave") && day >= today && !!opportunities?.has(day);
+            const signal = holidaysOnly ? undefined : signals?.get(day);
+            // a suggestion outranks the best-deal dot on the same date: one mark per cell
+            const opportunity = !holidaysOnly && !signal?.chance && (mark === "work" || mark === "leave") && day >= today && !!opportunities?.has(day);
             cells.push(
               <span
                 key={day}
@@ -302,8 +332,18 @@ export function Year({
                 data-cursor={active && cursor === day ? "" : undefined}
                 data-c={(offset + n) % 7}
                 data-today={day === today || undefined}
+                data-chance={signal?.chance}
+                data-hazard={signal?.hazard ? "" : undefined}
+                data-add={adding.has(day) || undefined}
+                data-release={releasing.has(day) || undefined}
+                data-fresh={fresh?.has(day) || undefined}
                 style={band ? ({ "--k": day - band.start } as CSSProperties) : undefined}
-                aria-label={describeDay(info, mark, restWord, kind) + (pins?.has(day) ? ", fixed by you" : guards?.has(day) ? ", kept free of leave" : "")}
+                aria-label={
+                  describeDay(info, mark, restWord, kind) +
+                  (pins?.has(day) ? ", fixed by you" : guards?.has(day) ? ", kept free of leave" : "") +
+                  (signal?.hazard ? `, forecast: ${signal.hazard}` : "") +
+                  (signal?.label ? `, suggested: ${signal.label}` : "")
+                }
                 aria-selected={editable ? inSel : band?.kind === "focus" || undefined}
                 onPointerEnter={(event) => {
                   if (event.pointerType === "mouse") setHover(day);
@@ -328,6 +368,11 @@ export function Year({
                 }}
               >
                 {dateOf(day)}
+                {(signal?.hazard || signal?.chance === "great") && (
+                  <span className={s.cellSign} data-sign={signal.hazard ? "hazard" : "great"} aria-hidden="true">
+                    {signal.hazard ? "!" : "*"}
+                  </span>
+                )}
               </span>,
             );
           }
@@ -392,6 +437,8 @@ export function Legend({
   plan = true,
   pinned = false,
   guarded = false,
+  chance = false,
+  hazard = false,
 }: {
   marks: ReadonlySet<Mark>;
   heavy: boolean;
@@ -401,6 +448,10 @@ export function Legend({
   plan?: boolean;
   pinned?: boolean;
   guarded?: boolean;
+  /** Suggested dates are on screen. */
+  chance?: boolean;
+  /** A forecast hazard is on screen. */
+  hazard?: boolean;
 }) {
   const leaveItems: [Mark, string, Category?][] =
     kinds.length > 1 || (kinds.length === 1 && kinds[0] !== "vacation") ? kinds.map((k) => ["leave", CATEGORY[k].name.toLowerCase(), k] as [Mark, string, Category]) : [["leave", "file leave"]];
@@ -457,6 +508,22 @@ export function Legend({
             8
           </span>{" "}
           one of the year's best deals
+        </span>
+      )}
+      {chance && (
+        <span>
+          <span className={s.swatch} data-mark="work" data-chance="good" aria-hidden="true">
+            8
+          </span>{" "}
+          suggested by the forecast
+        </span>
+      )}
+      {hazard && (
+        <span>
+          <span className={s.swatch} data-mark="work" data-hazard="" aria-hidden="true">
+            8<span className={s.cellSign} data-sign="hazard">!</span>
+          </span>{" "}
+          severe weather forecast
         </span>
       )}
       {window && (

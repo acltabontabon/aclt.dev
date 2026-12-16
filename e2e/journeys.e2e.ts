@@ -140,6 +140,70 @@ test.describe("/escape", () => {
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(year.getByRole("gridcell", { name: `${label}, working day` })).toBeVisible();
   });
+
+  /** Sixteen days of a cool, grey, gently rainy forecast from Manila's today: Bed Rot weather, every day. */
+  const drizzle = () => {
+    const start = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" }));
+    const time = Array.from({ length: 16 }, (_, i) => {
+      const d = new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate() + i));
+      return d.toISOString().slice(0, 10);
+    });
+    const col = (v: number) => time.map(() => v);
+    return {
+      daily: {
+        time,
+        weather_code: col(61),
+        temperature_2m_max: col(20),
+        temperature_2m_min: col(15),
+        apparent_temperature_max: col(20),
+        precipitation_sum: col(6),
+        precipitation_hours: col(8),
+        precipitation_probability_max: col(80),
+        sunshine_duration: col(3600),
+        wind_speed_10m_max: col(10),
+        wind_gusts_10m_max: col(20),
+      },
+    };
+  };
+  const bedRot = (page: import("@playwright/test").Page) =>
+    page.addInitScript(() => {
+      if (!localStorage.getItem("act.escape")) localStorage.setItem("act.escape", JSON.stringify({ weather: { where: "baguio", activity: "bedrot" } }));
+    });
+
+  test("the forecast suggests a date, accepting it is one undoable edit, and it survives a reload", async ({ page }) => {
+    await bedRot(page);
+    await page.route(/api\.open-meteo\.com\/v1\/forecast/, (route) => route.fulfill({ json: drizzle() }));
+    await open(page, "/escape");
+    const discover = page.getByRole("button", { name: /suspiciously convenient opportunit/ });
+    await expect(discover).toBeVisible();
+    await discover.click();
+    const suggestion = page.getByRole("group", { name: /^Suggestion: / });
+    await expect(suggestion).toBeVisible();
+    // the four numbers, kept apart
+    for (const term of ["days off in a row", "working days made days off", "days away, whole plan", "credits"]) await expect(suggestion.getByText(term, { exact: true })).toBeVisible();
+    await expect(suggestion).toContainText(/3-day forecast|7-day forecast|extended outlook/);
+    const year = page.getByRole("grid", { name: /The year, a row per month/ });
+    const suggested = year.getByRole("gridcell", { name: /, suggested: / }).first();
+    const label = (await suggested.getAttribute("aria-label"))!.replace(/, (working day|file \w+ leave).*$/, "");
+    await suggestion.getByRole("button", { name: /^(Take|Move my leave)/ }).click();
+    const fixed = year.getByRole("gridcell", { name: new RegExp(`^${label}, file \\w+ leave, fixed by you`) });
+    await expect(fixed).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(fixed).toHaveCount(0);
+    await page.getByRole("button", { name: "Redo" }).click();
+    await expect(fixed).toBeVisible();
+    await page.reload();
+    await expect(year.getByRole("gridcell", { name: new RegExp(`^${label}, file \\w+ leave, fixed by you`) })).toBeVisible();
+  });
+
+  test("a forecast that can't be had leaves a whole plan and suggests nothing", async ({ page }) => {
+    await bedRot(page);
+    await page.route(/api\.open-meteo\.com/, (route) => route.abort("internetdisconnected"));
+    await open(page, "/escape");
+    await expect(page.getByRole("grid", { name: /The year, a row per month/ })).toBeVisible();
+    await expect(page.getByText(/days away/).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /suspiciously convenient/ })).toHaveCount(0);
+  });
 });
 
 test.describe("every page is its own deep link", () => {

@@ -1,3 +1,4 @@
+import type { DayWeather } from "./weather/suitability";
 import { dateOf, MONTHS, monthOf, WEEKDAYS, weekday, yearOf } from "../lib/days";
 import type { StrategyId } from "./optimize";
 
@@ -155,4 +156,47 @@ export function deltaParts(
   const breaks = after.breaks - before.breaks;
   if (breaks) out.push({ text: `${breaks > 0 ? "+" : "−"}${Math.abs(breaks)} ${Math.abs(breaks) === 1 ? "break" : "breaks"}`, up: breaks > 0 });
   return out;
+}
+
+/* ------------------------------------------------------------ the weather, briefly */
+
+const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Wed 10 Mar", with the year when it isn't `today`'s. Spelled by hand: never Intl in anything prerendered. */
+export function shortDay(day: number, today: number): string {
+  return `${WEEKDAY_SHORT[weekday(day)]} ${dateOf(day)} ${MONTH_SHORT[monthOf(day) - 1]}${yearOf(day) === yearOf(today) ? "" : ` ${yearOf(day)}`}`;
+}
+
+/** "Wed 10–Fri 12 Mar" */
+export function shortSpan(start: number, end: number, today: number): string {
+  if (start === end) return shortDay(start, today);
+  const same = monthOf(start) === monthOf(end) && yearOf(start) === yearOf(end);
+  return `${same ? `${WEEKDAY_SHORT[weekday(start)]} ${dateOf(start)}` : shortDay(start, today)}–${shortDay(end, today)}`;
+}
+
+const num = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
+
+/**
+ * A day of forecast in a few plain words: "23 °C, gentle rain most of the
+ * day". Only what the figures say; a hazard is named first, plainly.
+ */
+export function skyWords(w: DayWeather | undefined, hazard?: string): string | undefined {
+  if (!w) return undefined;
+  const parts: string[] = [];
+  if (num(w.tmax)) parts.push(`${Math.round(w.tmax)} °C`);
+  if (hazard) parts.push(hazard);
+  else {
+    const hours = num(w.rainHours) ? w.rainHours : null;
+    const mm = num(w.rain) ? w.rain : null;
+    if (mm !== null && mm >= 20) parts.push("heavy rain");
+    else if (hours !== null && hours >= 6) parts.push("gentle rain most of the day");
+    else if (hours !== null && hours >= 2) parts.push("some rain");
+    else if ((mm ?? 0) > 0.2 || (hours ?? 0) > 0) parts.push("a little rain");
+    else if (num(w.sun) && w.sun >= 7) parts.push("sunny");
+    else if (num(w.sun) && w.sun >= 3) parts.push("some sun");
+    else if (num(w.sun)) parts.push("grey");
+    else if (mm !== null || hours !== null) parts.push("dry");
+  }
+  return parts.length ? parts.join(", ") : undefined;
 }

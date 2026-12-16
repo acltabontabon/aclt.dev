@@ -10,6 +10,9 @@ import { fromLeave, planOf, setup, solve, type LeaveDay, type Plan, type Setup, 
  *           credit of their kind, kept-back ones included (keeping credits
  *           back only stops the *optimizer* from placing them).
  *   guard   a working date the visitor wants no leave on.
+ *   capped  pins that were the plan's own (a date the optimizer chose, fixed
+ *           where it stands, or an accepted suggestion): they draw only on
+ *           what the preset lets the plan place, never on credits kept back.
  *   held    the optimizer's own dates, frozen when the visitor edits, so an
  *           edit never rearranges unrelated dates. `null` means "optimize
  *           the rest": the optimizer places them again around the pins.
@@ -44,16 +47,26 @@ const sourceOf = (category: Category, shared: readonly Category[]) => (shared.in
  * kind, which matches as many dates as can be matched at all. Pins that
  * can't be covered are returned as conflicts, never silently dropped.
  */
-export function allocate(pins: readonly LeaveDay[], pools: readonly Pool[], shared: readonly Category[]): { placed: LeaveDay[]; used: Map<Pool, number>; short: Conflict[] } {
+export function allocate(
+  pins: readonly LeaveDay[],
+  pools: readonly Pool[],
+  shared: readonly Category[],
+  capped: ReadonlySet<number> = new Set(),
+): { placed: LeaveDay[]; used: Map<Pool, number>; usedCapped: Map<Pool, number>; short: Conflict[] } {
   const used = new Map<Pool, number>();
+  const usedCapped = new Map<Pool, number>();
   const placed: LeaveDay[] = [];
   const short: Conflict[] = [];
-  for (const pin of [...pins].sort((a, b) => a.day - b.day)) {
+  // capped pins first: they may only use what the plan may place, so they are the more constrained
+  const order = [...pins].sort((a, b) => Number(capped.has(b.day)) - Number(capped.has(a.day)) || a.day - b.day);
+  for (const pin of order) {
     const source = sourceOf(pin.category, shared);
+    const isCapped = capped.has(pin.day);
     const eligible = pools.filter((p) => p.category === source && p.first <= pin.day && pin.day <= p.last);
     let best: Pool | undefined;
     for (const p of eligible) {
       if (totalOf(p) - (used.get(p) ?? 0) <= 0) continue;
+      if (isCapped && p.count - (usedCapped.get(p) ?? 0) <= 0) continue;
       if (!best || p.last < best.last || (p.last === best.last && p.first < best.first)) best = p;
     }
     if (!best) {
@@ -61,9 +74,11 @@ export function allocate(pins: readonly LeaveDay[], pools: readonly Pool[], shar
       continue;
     }
     used.set(best, (used.get(best) ?? 0) + 1);
+    if (isCapped) usedCapped.set(best, (usedCapped.get(best) ?? 0) + 1);
     placed.push(pin);
   }
-  return { placed, used, short };
+  placed.sort((a, b) => a.day - b.day);
+  return { placed, used, usedCapped, short };
 }
 
 /** What a pinned date is on this calendar: usable, or a conflict. */
@@ -86,9 +101,20 @@ export interface Ground {
   used: Map<Pool, number>;
   /** The pools the optimizer may still draw on, counts reduced by the pins. */
   pools: Pool[];
+  /** The fixed dates that count against the cap. */
+  capped: ReadonlySet<number>;
 }
 
-export function groundFor(base: Setup, pools: readonly Pool[], shared: readonly Category[], k: number, pins: ReadonlyMap<number, Category>, guards: ReadonlySet<number>, weather?: WeatherInput): Ground {
+export function groundFor(
+  base: Setup,
+  pools: readonly Pool[],
+  shared: readonly Category[],
+  k: number,
+  pins: ReadonlyMap<number, Category>,
+  guards: ReadonlySet<number>,
+  weather?: WeatherInput,
+  cappedPins: ReadonlySet<number> = new Set(),
+): Ground {
   const conflicts: Conflict[] = [];
   const valid: LeaveDay[] = [];
   for (const [day, category] of pins) {
@@ -96,21 +122,27 @@ export function groundFor(base: Setup, pools: readonly Pool[], shared: readonly 
     if (conflict) conflicts.push(conflict);
     else valid.push({ day, category });
   }
-  const { placed, used, short } = allocate(valid, pools, shared);
+  const capped = new Set([...cappedPins].filter((d) => pins.has(d)));
+  // the primary pool's count is the ruler's k: that is the cap capped pins are held to
+  const limited = pools.map((p) => (p.primary ? { ...p, count: Math.min(k, totalOf(p)) } : p));
+  const { placed: placedL, used: usedL, usedCapped, short } = allocate(valid, limited, shared, capped);
+  const back = new Map(limited.map((p, i) => [p, pools[i]]));
+  const used = new Map([...usedL].map(([p, n]) => [back.get(p)!, n]));
+  const placed = placedL;
   conflicts.push(...short);
   conflicts.sort((a, b) => a.day - b.day);
-  const left = pools.map((p) => {
-    const rest = totalOf(p) - (used.get(p) ?? 0);
-    return { ...p, total: rest, count: Math.max(0, Math.min(p.primary ? k : p.count, rest)) };
+  const left = limited.map((p, i) => {
+    const rest = totalOf(p) - (usedL.get(p) ?? 0);
+    return { ...pools[i], total: rest, count: Math.max(0, Math.min(p.count - (usedCapped.get(p) ?? 0), rest)) };
   });
   const k2 = left.find((p) => p.primary)?.count ?? 0;
   const liveGuards = [...guards].filter((d) => d >= base.from && d <= base.to && !pins.has(d));
-  if (placed.length === 0 && liveGuards.length === 0) return { st: base, k, fixed: [], conflicts, used, pools: left };
+  if (placed.length === 0 && liveGuards.length === 0) return { st: base, k, fixed: [], conflicts, used, pools: left, capped };
   const overrides: Record<string, "off" | "work"> = { ...(base.rules.overrides ?? {}) };
   for (const p of placed) overrides[fromDay(p.day)] = "off";
   const rules = { ...base.rules, overrides, blocked: [...(base.rules.blocked ?? []), ...liveGuards] };
   const st = setup(rules, base.from, base.to, left, k2, weather);
-  return { st, k: k2, fixed: placed.sort((a, b) => a.day - b.day), conflicts, used, pools: left };
+  return { st, k: k2, fixed: placed, conflicts, used, pools: left, capped };
 }
 
 export interface Arranged {
@@ -165,9 +197,17 @@ export interface Balance {
   kept: number;
 }
 
-export function balances(pools: readonly Pool[], shared: readonly Category[], k: number, fixed: readonly LeaveDay[], auto: readonly LeaveDay[]): Partial<Record<Category, Balance>> {
+export function balances(
+  pools: readonly Pool[],
+  shared: readonly Category[],
+  k: number,
+  fixed: readonly LeaveDay[],
+  auto: readonly LeaveDay[],
+  capped: ReadonlySet<number> = new Set(),
+): Partial<Record<Category, Balance>> {
   const out: Partial<Record<Category, Balance>> = {};
   const count = (list: readonly LeaveDay[], c: Category) => list.filter((l) => l.category === c).length;
+  const cappedFixed = fixed.filter((l) => capped.has(l.day));
   for (const p of pools) {
     const b = (out[p.category] ??= { total: 0, cap: 0, fixed: 0, auto: 0, unallocated: 0, kept: 0 });
     b.total += totalOf(p);
@@ -178,9 +218,48 @@ export function balances(pools: readonly Pool[], shared: readonly Category[], k:
     const sharedFixed = category === "vacation" ? shared.reduce((n, c) => n + count(fixed, c), 0) : 0;
     b.fixed = count(fixed, category) + sharedFixed;
     b.auto = count(auto, category);
-    const room = Math.max(0, Math.min(b.cap, b.total - b.fixed));
+    const cappedHere = count(cappedFixed, category) + (category === "vacation" ? shared.reduce((n, c) => n + count(cappedFixed, c), 0) : 0);
+    // what the plan may still place: the cap less the capped pins, and never more than is left at all
+    const room = Math.max(0, Math.min(b.cap - cappedHere, b.total - b.fixed));
     b.unallocated = Math.max(0, room - b.auto);
     b.kept = Math.max(0, b.total - b.fixed - b.auto - b.unallocated);
   }
   return out;
+}
+
+/* ------------------------------------------------- what is still spare */
+
+/**
+ * Whether the plan's own dates (`auto`, less `release`) plus `extra` fit the
+ * credits the optimizer may place (`pools` as `groundFor` left them: pins
+ * already taken out, counts capped by the preset, so kept-back credits are
+ * never reached). Each kind separately, points into intervals by earliest
+ * deadline, which is exact. Pure and cheap: called for every candidate date.
+ */
+export function placeable(pools: readonly Pool[], auto: readonly LeaveDay[], extra: readonly LeaveDay[] = [], release: ReadonlySet<number> = new Set()): boolean {
+  const items = [...auto.filter((l) => !release.has(l.day)), ...extra];
+  const kinds = new Set(items.map((l) => l.category));
+  for (const c of kinds) {
+    const own = pools.filter((p) => p.category === c);
+    const left = new Map(own.map((p) => [p, p.count]));
+    for (const l of items.filter((x) => x.category === c).sort((a, b) => a.day - b.day)) {
+      let best: Pool | undefined;
+      for (const p of own) if ((left.get(p) ?? 0) > 0 && p.first <= l.day && l.day <= p.last && (!best || p.last < best.last)) best = p;
+      if (!best) return false;
+      left.set(best, left.get(best)! - 1);
+    }
+  }
+  return true;
+}
+
+/** The kinds with a credit the plan may still place on `day`, as things stand (less `release`): never a kept-back one. */
+export function spareKinds(day: number, pools: readonly Pool[], auto: readonly LeaveDay[], release: ReadonlySet<number> = new Set()): Category[] {
+  const kinds = [...new Set(pools.filter((p) => p.count > 0 && p.first <= day && day <= p.last).map((p) => p.category))];
+  return kinds.filter((category) => placeable(pools, auto, [{ day, category }], release));
+}
+
+/** The last day a credit of this kind usable on `day` may be used: how soon it would lapse. */
+export function deadlineOf(day: number, category: Category, pools: readonly Pool[]): number | undefined {
+  const own = pools.filter((p) => p.category === category && p.count > 0 && p.first <= day && day <= p.last);
+  return own.length ? Math.min(...own.map((p) => p.last)) : undefined;
 }

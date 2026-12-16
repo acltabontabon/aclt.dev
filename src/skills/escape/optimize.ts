@@ -166,11 +166,15 @@ export interface Setup {
 }
 
 /**
- * Weather, as the optimizer sees it: one seasonal judgement per calendar
- * day, the same basis for every candidate (never the forecast, which only
- * reaches 16 days and would favour whatever is near). It only ever breaks
- * ties between plans that are equal on everything a strategy optimises,
- * except for the Fair Weather Fugitive, which makes it the objective.
+ * Weather, as the optimizer sees it: one judgement per calendar day. A fresh
+ * forecast where it reaches and knows the day (planLevels in weather/model.ts),
+ * the historical record everywhere else; stale forecasts never. Excellent
+ * only ever comes from the forecast's first week, so near evidence weighs
+ * more than an average with the same word, while the averages keep far dates
+ * comparable with each other. It only ever breaks ties between plans that are
+ * equal on everything a strategy optimises, except for the Fair Weather
+ * Fugitive, which makes it the objective. The forecast a plan is made with is
+ * chosen by the page (a newer one never rearranges a plan on its own).
  */
 export interface WeatherInput {
   /** What it depends on (destination and activity), for caches. */
@@ -180,7 +184,7 @@ export interface WeatherInput {
 
 interface WeatherTable {
   id: string;
-  /** Prefix sums over `days`: SCORE (0–3) and fair days (0/1). */
+  /** Prefix sums over `days`: SCORE (0–4) and fair days (0/1). */
   score: Int32Array;
   fair: Int32Array;
 }
@@ -450,8 +454,9 @@ function walkChain(st: Setup, c: Chain, s0: number, value: (w: Window) => number
  * Values are exact integers. Lexicographic objectives are packed into one
  * number. A plan never has more than about 451 days or 1000 credits, so
  * days × 1001 − credits is under 451,452; without weather the packings stay
- * inside 2³¹. With weather each is multiplied by WX and the window's seasonal
- * score (at most 3 a day, so under 4096) added: still exact in a Float64.
+ * inside 2³¹. With weather each is multiplied by WX and the window's weather
+ * score added (at most MAX_SCORE = 4 a day, so a whole plan's is at most
+ * 451 × 4 = 1,804, under 4096): still exact in a Float64.
  */
 const D = 1001;
 const B = 512;
@@ -803,7 +808,7 @@ interface WeekTable {
   g: Float64Array;
 }
 
-/** Four-day weeks: weeks, then fewer credits, then the days joined, then (×1024, under a year of weeks' weather) the weather. */
+/** Four-day weeks: weeks, then fewer credits, then the days joined, then (×1024: at most 3 leave days × 4 a week, 66 weeks, is 792) the weather. */
 const WEEK = 1e6;
 const WEEK_CREDIT = 1e3;
 const weekValue = (o: WeekOption) => (WEEK - o.days.length * WEEK_CREDIT + o.local) * 1024 + o.weather;

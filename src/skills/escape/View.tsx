@@ -16,17 +16,20 @@ import { Top } from "../ui";
 import { Almanac, type AlmanacLocal } from "./Almanac";
 import { Allocation } from "./Allocation";
 import { arrange, balances as balancesOf, groundFor } from "./around";
+import { APPETITE, chances as findChances, verify, type Chance } from "./chances";
+import { ChanceBlock, HazardNote, type ChanceActions } from "./Chance";
 import { monthsBetween, nextHoliday } from "./calendar";
 import { Advisory, Respawn, Review, type RealWeather } from "./Editorial";
 import { Destination } from "./Destination";
-import { fromStored, historyOf, NO_EDITS, record, redo, release, toStored, undo, type Edit, type History, type StoredEdits } from "./edits";
+import { apply, fromStored, historyOf, NO_EDITS, record, redo, release, toStored, undo, type Edit, type History, type StoredEdits } from "./edits";
 import { cleanWeather, NO_WEATHER, type WeatherChoice } from "./weather/choice";
 import { destinationOf } from "./weather/climate";
-import { rounded, FORECAST_DAYS } from "./weather/forecast";
-import { breakWeather, dayView, LEVEL_BLOCK, seasonalLevels, skyGlyph, skyOf } from "./weather/model";
-import { judgeRun, LEVEL_WORD, PREFERENCES, RANK, type Activity, type Level } from "./weather/suitability";
+import { isFresh, msToManilaMidnight, rounded, FRESH_MS, TIER_WORD, type Forecast } from "./weather/forecast";
+import { breakWeather, dayView, LEVEL_BLOCK, planLevels, seasonalLevels, skyGlyph, skyOf, type DayView } from "./weather/model";
+import { gainOf } from "./playground";
+import { hazardOf, judgeRun, LEVEL_WORD, PREFERENCES, RANK, type Activity, type Level } from "./weather/suitability";
 import { useForecast, useHere } from "./weather/useWeather";
-import { BETTER_LINES, breakNames, COMMENTARY, editRemark, INSIGHT_LINES, ledgerLine, TAGLINE, voice, type WeatherFacts } from "./flavor";
+import { BETTER_LINES, breakNames, chanceLine, chanceNames, COMMENTARY, dismissWord, editRemark, INSIGHT_LINES, ledgerLine, TAGLINE, voice, type ChanceFlavor, type WeatherFacts } from "./flavor";
 import { Exports } from "./Exports";
 import { awayOf, baselineOf, discoveries, everyBreak, ledger as ledgerOf, shift, shiftText, type DiscoveryId } from "./tally";
 import { Ledger } from "./Ledger";
@@ -37,6 +40,7 @@ import { Lens } from "./Lens";
 import { markOf, mondayIndex, type Mark } from "./marks";
 import { Brief } from "./Brief";
 import { betterWindows, curve, fromLeave, parseStrategy, setup, solve, STRATEGIES, strategyInfo, tradeOffs, type LeaveDay, type Plan, type StrategyId, type WeatherInput } from "./optimize";
+import { weekday as weekdayOf } from "../lib/days";
 import { classify, returnDay, type CalendarRules, type Window } from "./plan";
 import { autoSplit, fits, freeByKind, look, lookRange, opportunities } from "./playground";
 import { DayInspector, RangeInspector, type InspectorActions, type KindChoice } from "./Inspector";
@@ -53,8 +57,8 @@ import { collisions, crowded, diminishing, government, incident, managementMonth
 import { DISRUPTIONS, disruptionsFor, linksFor } from "./disruptions";
 import { liquidity, PAY_CHOICES, payBasis, paydaysIn, type PayChoice } from "./payday";
 import { breaksOf } from "./plan";
-import { dayTitle, deltaParts, plural, workweekLabel } from "./words";
-import { Legend, Year, type Peek, type Selection } from "./Year";
+import { dayTitle, deltaParts, plural, shortDay, shortSpan, skyWords, workweekLabel } from "./words";
+import { Legend, Year, type Peek, type Selection, type Signal } from "./Year";
 import s from "./escape.module.css";
 import p from "./play.module.css";
 
@@ -288,26 +292,82 @@ export default function EscapeView({ args }: SkillViewProps) {
   const top = rulerTop(k);
   // the primary pool's count is the ruler's business, so it isn't part of what the setup depends on
   const shapeKey = JSON.stringify(planned.map((x) => (x.primary ? { ...x, count: 0, total: 0 } : x)));
-  // where to, and what for: only ever a tie-breaker (or the Fugitive's objective), on the seasonal record
+  // where to, and what for
   const choice = settings.weather;
   const located = (choice.where === "here" || choice.where === "home") && here.status === "found" ? here : null;
-  const destination = destinationOf(choice.where) ?? located?.near;
+  // staying home: the nearest public record remembered from a location shared on an earlier visit, never the position itself
+  const remembered = choice.where === "home" && !located ? destinationOf(choice.home) : undefined;
+  const destination = destinationOf(choice.where) ?? located?.near ?? remembered;
   const activity: Activity | null = choice.where !== "none" && choice.activity !== "none" ? choice.activity : null;
   const weatherOn = !!activity && (!!destination || !!located);
+  const placeName = choice.where === "home" ? (located?.place ?? (remembered ? `home (${remembered.name}'s record)` : "home")) : destination && choice.where !== "here" ? destination.name : (located?.place ?? destination?.name ?? "");
+  useEffect(() => {
+    // remember home as the nearest public record, once a location was shared for it
+    if (choice.where === "home" && here.status === "found" && here.near && choice.home !== here.near.id) update({ weather: { ...choice, home: here.near.id } });
+    // update only reads what is passed to it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [here, choice.where, choice.home]);
+
+  // time moves on while the page is open: Manila's midnight, a forecast going stale, a tab coming back after a while
+  const [clock, setClock] = useState(0);
+  useEffect(() => {
+    if (!mounted) return;
+    let hiddenAt = 0;
+    let dayAtHide = todayIn("Asia/Manila");
+    const timer = window.setTimeout(() => setClock((c) => c + 1), msToManilaMidnight(Date.now()) + 1_000);
+    const onVisibility = () => {
+      if (document.hidden) {
+        hiddenAt = Date.now();
+        dayAtHide = todayIn("Asia/Manila");
+        return;
+      }
+      if (hiddenAt && (Date.now() - hiddenAt >= 30 * 60_000 || todayIn("Asia/Manila") !== dayAtHide)) setClock((c) => c + 1);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [mounted, clock]);
+
+  // the forecast: whenever a place and a weather preference are known (never for "I just hate working")
+  const point = located?.point ?? (destination ? rounded(destination, 2) : null);
+  const forecastState = useForecast(point, !!activity && today !== null, located === null, clock);
+  const forecast = forecastState.status === "ready" ? forecastState.forecast : null;
+  const now = useMemo(() => (mounted ? Date.now() : 0), [mounted, clock, forecastState]); // eslint-disable-line react-hooks/exhaustive-deps
+  const freshForecast = forecastState.status === "ready" && !forecastState.stale && isFresh(forecast, now) ? forecast : null;
+  useEffect(() => {
+    // a fresh forecast stops being fresh on its own: look again then
+    if (!freshForecast) return;
+    const timer = window.setTimeout(() => setClock((c) => c + 1), Math.max(1_000, freshForecast.at + FRESH_MS - Date.now() + 1_000));
+    return () => window.clearTimeout(timer);
+  }, [freshForecast]);
+
+  /**
+   * The forecast the plan is made with. Chosen when the question is asked
+   * (the first plan, a new strategy, preset, balance, calendar or place) and
+   * when the visitor asks for it; a forecast that arrives or changes later
+   * never rearranges a plan already on the page. It only suggests.
+   */
+  const weatherKey = activity && destination ? `${destination.id}:${activity}` : "";
+  const planKey = `${k}|${strategy}|${preset}|${range?.from}|${range?.to}|${rulesKey}|${shapeKey}|${weatherKey}`;
+  const [basisFor, setBasisFor] = useState<{ q: string; f: Forecast | null } | null>(null);
+  if (today !== null && (basisFor === null || basisFor.q !== planKey)) setBasisFor({ q: planKey, f: freshForecast });
+  const planBasis = basisFor && basisFor.q === planKey ? basisFor.f : freshForecast;
   const weatherInput: WeatherInput | undefined = useMemo(
-    () => (activity && destination ? { id: `${destination.id}:${activity}`, levelOf: seasonalLevels(destination.id, activity) } : undefined),
-    [activity, destination],
+    () => (activity && destination ? { id: `${destination.id}:${activity}:${planBasis?.at ?? "seasonal"}`, levelOf: today !== null ? planLevels(destination.id, activity, today, planBasis) : seasonalLevels(destination.id, activity) } : undefined),
+    [activity, destination, planBasis, today],
   );
-  const placeName = destination && choice.where !== "here" && choice.where !== "home" ? destination.name : (located?.place ?? destination?.name ?? "");
   const st = useMemo(() => (range && pools && !localWaiting ? setup(rules, range.from, range.to, planned, top, weatherInput) : null), [range, rules, shapeKey, top, weatherInput, localWaiting]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the calendar the rest of the plan is made on: the visitor's own dates first
   const pinsKey = [...edits.pins].map(([d, c]) => `${d}${c[0]}`).join();
   const guardsKey = [...edits.guards].join();
+  const cappedKey = [...edits.capped].join();
   const totalsKey = JSON.stringify(planned.map((x) => [x.category, x.first, x.last, x.total, x.count]));
   const ground = useMemo(
-    () => (st && pools ? groundFor(st, planned, pools.shared, k, edits.pins, edits.guards, weatherInput) : null),
-    [st, totalsKey, pinsKey, guardsKey, k, weatherInput], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (st && pools ? groundFor(st, planned, pools.shared, k, edits.pins, edits.guards, weatherInput, edits.capped) : null),
+    [st, totalsKey, pinsKey, guardsKey, cappedKey, k, weatherInput], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const plannable = k + otherPlanned + (ground?.fixed.length ?? 0);
@@ -327,7 +387,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   const plan: Plan | undefined = arranged?.plan;
 
   // a new question gets a new answer: the optimizer's own dates are placed again (the fixed ones stay)
-  const questionKey = `${k}|${effective}|${preset}|${range?.from}|${range?.to}|${rulesKey}|${shapeKey}|${weatherInput?.id ?? ""}`;
+  const questionKey = `${k}|${effective}|${preset}|${range?.from}|${range?.to}|${rulesKey}|${shapeKey}|${weatherKey}`;
   useEffect(() => {
     setHistory((h) => release(h));
     setFeedback(null);
@@ -343,7 +403,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   const points = useMemo(() => (st ? curve(st, effective === "government" ? lastPaid : effective) : []), [st, effective, lastPaid]);
   const byDay = useMemo(() => new Map((st?.days ?? []).map((d) => [d.day, d])), [st]);
   const categoryOf = useCallback((day: number) => leaveKinds.get(day), [leaveKinds]);
-  const balances = useMemo(() => (pools && arranged ? balancesOf(planned, pools.shared, k, arranged.fixed, arranged.auto) : {}), [planned, pools, k, arranged]);
+  const balances = useMemo(() => (pools && arranged ? balancesOf(planned, pools.shared, k, arranged.fixed, arranged.auto, ground?.capped) : {}), [planned, pools, k, arranged, ground]);
   const totalCredits = Object.values(balances).reduce((n, b) => n + (b?.total ?? 0), 0);
 
   // the rest of the plan as the optimizer sees it (pins as days off): what its suggestions are checked against
@@ -400,6 +460,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     setHistory(next);
     update({ fixed: toStored(next.present) });
     setPlayed(true);
+    setNotice(null);
     if (label) setFeedback({ label, before: snapshot(), n: (feedback?.n ?? 0) + 1 });
   };
   const edit = (e: Edit, label: string) => commit(record(history, e), label);
@@ -444,7 +505,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   };
 
   const actions: InspectorActions = {
-    assign: (leave, label) => edit({ type: "assign", leave, auto }, label),
+    assign: (leave, label, capped) => edit({ type: "assign", leave, auto, capped }, label),
     remove: (days, label) => edit({ type: "remove", days, auto }, label),
     unlock: (days, label) => edit({ type: "unlock", days, auto }, label),
     allow: (days, label) => edit({ type: "allow", days, auto }, label),
@@ -455,15 +516,197 @@ export default function EscapeView({ args }: SkillViewProps) {
     },
   };
 
+  // the forecast's suggestions: a few dates worth taking because of the weather, each checked against the plan it would make
+  const viewOf = useMemo(() => {
+    const cache = new Map<number, DayView>();
+    return (day: number) => {
+      let v = cache.get(day);
+      if (!v) {
+        v = dayView(destination?.id, activity ?? "grass", day, today ?? 0, freshForecast);
+        cache.set(day, v);
+      }
+      return v;
+    };
+  }, [destination, activity, today, freshForecast]);
+  const sickRecovery = arsenal.leave.sick.on && !arsenal.leave.sick.shared && arsenal.leave.sick.recovery === true;
+  /** What committing a suggestion would really make: the same path a real edit takes. */
+  const simulate = useCallback(
+    (take: readonly LeaveDay[], release: readonly number[]) => {
+      const e = apply(edits, { type: "accept", take, release, auto: arranged?.auto.map((l) => l.day) ?? [] });
+      const g = groundFor(st!, planned, pools!.shared, k, e.pins, e.guards, weatherInput, e.capped);
+      const a = arrange(st!, g, effective, k, e.held);
+      return { leave: a.plan.leave, gaveWay: a.gaveWay, conflicts: g.conflicts.length };
+    },
+    [edits, arranged, st, planned, pools, k, weatherInput, effective],
+  );
+  const forecastPicks = useMemo(() => {
+    if (!activity || !st || !ground || !arranged || !plan || today === null || !freshForecast) return { list: [] as Chance[], already: undefined };
+    const raw = findChances({
+      st,
+      ground,
+      leave: leaveKinds,
+      auto: arranged.auto,
+      pins: pinSet,
+      guards: edits.guards,
+      today,
+      view: viewOf,
+      fresh: true,
+      activity,
+      preset,
+      recovery: sickRecovery,
+      birthday: birthdayDays,
+      paydays: new Set(paydays.map((x) => x.day)),
+      limit: APPETITE[preset].limit + 2,
+    });
+    const list = raw.list.filter((c) => verify(c, st, plan.leave, simulate) !== null).slice(0, APPETITE[preset].limit);
+    return { list, already: raw.already };
+  }, [activity, st, ground, arranged, plan, today, freshForecast, leaveKinds, pinSet, edits.guards, viewOf, preset, sickRecovery, birthdayDays, paydays, simulate]);
+
+  // a forecast that arrived after the plan was made: the plan it would have made instead, offered, never applied
+  const replan = useMemo((): Chance | null => {
+    if (!activity || !destination || !st || !ground || !arranged || !plan || !range || !pools || today === null || !freshForecast) return null;
+    if (edits.held !== null || (planBasis && planBasis.key === freshForecast.key && planBasis.at === freshForecast.at)) return null;
+    const wi: WeatherInput = { id: `${destination.id}:${activity}:${freshForecast.at}`, levelOf: planLevels(destination.id, activity, today, freshForecast) };
+    const st2 = setup(rules, range.from, range.to, planned, top, wi);
+    const g2 = groundFor(st2, planned, pools.shared, k, edits.pins, edits.guards, wi, edits.capped);
+    const ideal = arrange(st2, g2, effective, k, null).auto;
+    const current = new Map(arranged.auto.map((l) => [l.day, l.category]));
+    const next = new Map(ideal.map((l) => [l.day, l.category]));
+    if ([...next].some(([day, c]) => current.has(day) && current.get(day) !== c)) return null;
+    const take = ideal.filter((l) => !current.has(l.day));
+    const release = arranged.auto.filter((l) => !next.has(l.day));
+    if (take.length === 0) return null;
+    // only a change the forecast can speak for: every date in its reach, judged by it, no hazard
+    const views = take.map((l) => viewOf(l.day));
+    if ([...take, ...release].some((l) => l.day > today + 15 || l.day <= today) || views.some((v) => v.tier === "seasonal" || v.judgement.hazard)) return null;
+    const after = new Set(leaveSet);
+    for (const r of release) after.delete(r.day);
+    for (const t of take) after.add(t.day);
+    const levels = judgeRun(views.map((v) => v.judgement.level));
+    const c: Chance = {
+      id: `replan:${freshForecast.key}:${freshForecast.at}`,
+      kind: "rescue",
+      replan: true,
+      take,
+      release,
+      run: gainOf(st, new Set([...after].filter((d) => d !== take[0].day)), take[0].day).run,
+      away: awayOf(st, after) - awayOf(st, leaveSet),
+      credits: take.length - release.length,
+      funding: [],
+      losses: [],
+      level: levels.level,
+      worst: levels.worst,
+      tier: views.some((v) => v.tier === "outlook") ? "outlook" : views.some((v) => v.tier === "week") ? "week" : "now",
+      days: views,
+      known: views.length,
+      reasons: [],
+    };
+    return verify(c, st, plan.leave, simulate) ? c : null;
+  }, [activity, destination, st, ground, arranged, plan, range, pools, today, freshForecast, planBasis, edits, rules, planned, top, k, effective, viewOf, leaveSet, simulate]);
+
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() => new Set());
+  const picks = useMemo(() => [...(replan ? [replan] : []), ...forecastPicks.list].filter((c) => !dismissed.has(c.id)), [replan, forecastPicks, dismissed]);
+  const flavorOf = (c: Chance): ChanceFlavor => (c.kind === "rescue" ? "rescue" : c.kind === "standalone" ? "standalone" : c.reasons.includes("holiday") || c.reasons.includes("local") ? "bridge" : "extend");
+  const pickNames = useMemo(
+    () => (activity ? chanceNames(picks.map((c) => ({ id: c.id, flavor: c.replan ? ("rescue" as const) : flavorOf(c), weekday: c.take.length === 1 ? weekdayOf(c.take[0].day) : undefined })), activity) : []),
+    [picks, activity],
+  );
+  const chanceAt = useCallback((day: number) => picks.findIndex((c) => c.take.some((t) => t.day === day)), [picks]);
+  // forecast hazards: from any forecast on hand, labelled; never celebrated
+  const hazards = useMemo(() => {
+    const out = new Map<number, string>();
+    if (!activity || !forecast || today === null) return out;
+    for (const w of forecast.days) {
+      if (w.day < today) continue;
+      const h = hazardOf(w);
+      if (h) out.set(w.day, h);
+    }
+    return out;
+  }, [activity, forecast, today]);
+  const hazardBreak = useMemo(() => allBreaks.find((b) => [...hazards.keys()].some((d) => d >= b.start && d <= b.end)), [allBreaks, hazards]);
+  const hazardDay = hazardBreak ? [...hazards.keys()].find((d) => d >= hazardBreak.start && d <= hazardBreak.end) : undefined;
+  const signals = useMemo(() => {
+    const m = new Map<number, Signal>();
+    for (const [d, h] of hazards) m.set(d, { hazard: h });
+    picks.forEach((c, i) => {
+      for (const t of c.take) m.set(t.day, { ...m.get(t.day), chance: c.level === "excellent" && c.tier === "now" ? "great" : "good", label: pickNames[i] });
+    });
+    return m;
+  }, [hazards, picks, pickNames]);
+  const [freshDays, setFreshDays] = useState<ReadonlySet<number>>(() => new Set());
+  useEffect(() => {
+    if (freshDays.size === 0) return;
+    const timer = window.setTimeout(() => setFreshDays(new Set()), 1_200);
+    return () => window.clearTimeout(timer);
+  }, [freshDays]);
+  const [notice, setNotice] = useState<string | null>(null);
+  const acceptedAt = useRef<History | null>(null);
+  const openChance = (i: number) => {
+    const c = picks[i];
+    if (!c) return;
+    const day = c.take[0].day;
+    setRangeFrom(null);
+    setSelection({ start: day, end: day, anchor: day });
+    setPlayed(true);
+    scrollTo(yearRef.current);
+  };
+  const chanceActions: ChanceActions = {
+    accept: (c, label) => {
+      // one click, one edit: a second click on the same state does nothing
+      if (acceptedAt.current === history) return;
+      const live = picks.find((x) => x.id === c.id);
+      const stillFresh = isFresh(forecast, Date.now()) && !(forecastState.status === "ready" && forecastState.stale) && todayIn("Asia/Manila") === today;
+      if (!live || !stillFresh || !st || !plan || !verify(live, st, plan.leave, simulate)) {
+        setNotice("That one expired: the forecast or the plan changed under it.");
+        setClock((n) => n + 1);
+        return;
+      }
+      acceptedAt.current = history;
+      edit({ type: "accept", take: live.take, release: live.release.map((r) => r.day), auto }, label);
+      if (live.replan) setBasisFor({ q: planKey, f: freshForecast });
+      setFreshDays(new Set(live.take.map((t) => t.day)));
+    },
+    dismiss: (c) => {
+      setDismissed(new Set([...dismissed, c.id]));
+      setSelection(null);
+    },
+  };
+  /** What the forecast says about a date, in a few words, for the readout. Only where the forecast reaches. */
+  const skyLine = (day: number): string | undefined => {
+    if (!activity || !forecast || today === null || day < today) return undefined;
+    const v = dayView(destination?.id, activity, day, today, forecast);
+    if (!v.weather) return undefined;
+    const words = skyWords(v.weather, v.judgement.hazard);
+    if (!words) return undefined;
+    const known = v.tier !== "seasonal";
+    const stale = forecastState.status === "ready" && forecastState.stale;
+    return `${words} · ${known ? TIER_WORD[v.tier] : "forecast incomplete"}${stale ? " (an older copy)" : ""}${known ? ` · ${PREFERENCES.find((x) => x.id === activity)!.name}: ${LEVEL_WORD[v.judgement.level].toLowerCase()}` : ""}`;
+  };
+
   // what the calendar says about a date: cheap enough to follow the pointer
   const guards = edits.guards;
   // the year's best deals, measured against the dates fixed by hand only, so the overlay shows the ones the plan took as well as the ones left
   const opps = useMemo(() => (st && today !== null && showOpps ? opportunities(st, pinSet, guards, today, 10) : undefined), [st, today, pinSet, guards, showOpps]);
   const oppCount = opps ? new Set(opps.values()).size : 0;
   const oppTaken = opps ? [...new Set(opps.values())].filter((o) => o.days.every((d) => leaveSet.has(d))).length : 0;
-  const peek = useCallback(
+  const basePeek = useCallback(
     (day: number): Peek | undefined => {
       if (!st || today === null) return undefined;
+      const ci = chanceAt(day);
+      if (ci >= 0) {
+        const c = picks[ci];
+        return {
+          band: { start: c.run.start, end: c.run.end },
+          add: c.take.map((t) => t.day),
+          release: c.release.map((r) => r.day),
+          text: (
+            <span className={s.readPreview}>
+              {pickNames[ci]}: {c.kind === "rescue" ? `${shortSpan(c.run.start, c.run.end, today)}, ${c.credits === 0 ? "same leave" : plural(Math.abs(c.credits), c.credits > 0 ? "more credit" : "credit back", c.credits > 0 ? "more credits" : "credits back")}` : `${plural(c.take.length, "day")} of leave → ${plural(c.run.length, "day")} off`}
+              {c.release.length > 0 && c.kind !== "rescue" ? `, moved from ${c.release.map((r) => shortDay(r.day, today)).join(" and ")}` : ""}
+            </span>
+          ),
+        };
+      }
       const l = look(st, leaveSet, guards, day, today);
       const o = opps?.get(day);
       if (l.state === "leave" && o)
@@ -513,7 +756,18 @@ export default function EscapeView({ args }: SkillViewProps) {
       if (l.state === "blocked") return { text: "leave can't be filed" };
       return { text: "outside this plan's dates" };
     },
-    [st, today, leaveSet, guards, opps],
+    [st, today, leaveSet, guards, opps, chanceAt, picks, pickNames],
+  );
+  const peek = useCallback(
+    (day: number): Peek | undefined => {
+      const b = basePeek(day);
+      const sky = skyLine(day);
+      if (!b || !sky) return b;
+      return { ...b, text: <>{b.text}<span className={s.dim}> · {sky}</span></> };
+    },
+    // skyLine reads only what is listed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [basePeek, activity, forecast, today, destination, forecastState],
   );
 
   // the kinds a date picked by hand may use, and how many of each
@@ -548,8 +802,38 @@ export default function EscapeView({ args }: SkillViewProps) {
       const day = selection.start;
       const l = look(st, leaveSet, guards, day, today);
       const inBreak = allBreaks.find((w) => day >= w.start && day <= w.end);
+      const ci = chanceAt(day);
+      const hz = hazards.get(day);
+      const already = forecastPicks.already && ci < 0 && day >= forecastPicks.already.run.start && day <= forecastPicks.already.run.end ? forecastPicks.already : undefined;
+      const lead =
+        hz || ci >= 0 || already ? (
+          <>
+            {hz && <HazardNote what={hz} day={day} today={today} planned={leaveSet.has(day) || !!inBreak} />}
+            {ci >= 0 && activity && (
+              <ChanceBlock
+                chance={picks[ci]}
+                name={pickNames[ci]}
+                line={chanceLine(picks[ci].replan ? "rescue" : flavorOf(picks[ci]), activity, model.id, picks[ci].id)}
+                dismiss={dismissWord(picks[ci].replan ? "rescue" : flavorOf(picks[ci]), picks[ci].id)}
+                activity={activity}
+                today={today}
+                index={ci}
+                count={picks.length}
+                place={placeName}
+                fetched={forecast ? new Date(forecast.at).toTimeString().slice(0, 5) : undefined}
+                actions={{ ...chanceActions, next: picks.length > 1 ? () => openChance((ci + 1) % picks.length) : undefined }}
+              />
+            )}
+            {already && activity && !hz && (
+              <p className={p.inspNote}>
+                <span className={p.opp}>{chanceNames([{ id: already.id, flavor: "already" }], activity)[0]}:</span> the forecast calls this break {LEVEL_WORD[already.level].toLowerCase()} for {PREFERENCES.find((x) => x.id === activity)!.name}. “{chanceLine("already", activity, model.id, already.id)}”
+              </p>
+            )}
+          </>
+        ) : undefined;
       return (
         <DayInspector
+          lead={lead}
           key={`${day}|${leaveKinds.get(day) ?? ""}|${pinSet.has(day)}|${guards.has(day)}`}
           look={l}
           info={byDay.get(day)}
@@ -639,11 +923,6 @@ export default function EscapeView({ args }: SkillViewProps) {
   }, [focused, plan, today, range, leaveKinds, allBreaks]);
   const birthdayIn = focused?.leave.find((d) => leaveKinds.get(d) === "birthday");
 
-  // the forecast, only when a break is close enough for it to reach
-  const point = destination && choice.where !== "here" && choice.where !== "home" ? rounded(destination, 2) : (located?.point ?? null);
-  const forecastNeeded = weatherOn && today !== null && !!plan && [...allBreaks, ...(focused ? [focused] : [])].some((b) => b.end >= today && b.start < today + FORECAST_DAYS);
-  const forecastState = useForecast(point, forecastNeeded, located === null);
-  const forecast = forecastState.status === "ready" ? forecastState.forecast : null;
   const destId = destination?.id;
   const focusedWeather = useMemo(() => (activity && focused && today !== null ? breakWeather(destId, activity, focused.start, focused.end, today, forecast) : null), [activity, focused, today, destId, forecast]);
   const real: RealWeather | undefined =
@@ -940,13 +1219,19 @@ export default function EscapeView({ args }: SkillViewProps) {
     return items;
   };
 
+  // the suggestion open in the inspector stays drawn on the calendar until it is accepted or let go
+  const openPick = selection && selection.start === selection.end ? picks[chanceAt(selection.start)] : undefined;
+  const pendingChance = openPick ? { band: { start: openPick.run.start, end: openPick.run.end }, add: openPick.take.map((t) => t.day), release: openPick.release.map((r) => r.day) } : undefined;
+
   const ready = !!range && !!st && !!plan && !!pools && !localWaiting && !!arranged && !!ledgerData;
   const conflicts = ground?.conflicts ?? [];
   const pinnedCount = arranged?.fixed.length ?? 0;
   const toolbar = (
     <div className={p.toolbar}>
-      <p className={p.toolHint} aria-live="polite" data-news={rangeFrom !== null || feedback || !(played || pinnedCount > 0) ? "" : undefined}>
-        {rangeFrom !== null ? (
+      <p className={p.toolHint} aria-live="polite" data-news={rangeFrom !== null || feedback || notice || !(played || pinnedCount > 0) ? "" : undefined}>
+        {notice ? (
+          <b>{notice}</b>
+        ) : rangeFrom !== null ? (
           <>
             <b>Range from {dayTitle(rangeFrom, today!)}.</b> Now choose its last day.
           </>
@@ -982,6 +1267,26 @@ export default function EscapeView({ args }: SkillViewProps) {
             <span className={p.dim}> Drag across dates (or Shift-click) to plan a range.</span>
           </>
         )}
+        {hazardBreak && (
+          <span className={p.discovery} data-alarm>
+            {" "}
+            Severe weather in the forecast during one of your breaks.{" "}
+            <button type="button" className={p.link} onClick={() => showOnCalendar({ start: hazardDay!, end: hazardDay!, anchor: hazardDay! })}>
+              see
+            </button>
+          </span>
+        )}
+        {picks.length > 0 && (
+          <span className={p.discovery}>
+            {" "}
+            {freshForecast && !(planBasis && planBasis.key === freshForecast.key && planBasis.at === freshForecast.at) && !played ? <span className={p.dim}>The weather has other plans. </span> : null}
+            <button type="button" className={p.discoverButton} onClick={() => openChance(0)}>
+              <span aria-hidden="true">* </span>
+              {picks.length === 1 ? "1 suspiciously convenient opportunity" : `${picks.length} suspiciously convenient opportunities`}{" "}
+              {picks.every((c) => c.take[0].day <= today! + 6) ? "this week" : "in the next two weeks"}
+            </button>
+          </span>
+        )}
       </p>
       <p className={p.tools} role="toolbar" aria-label="Calendar tools">
         <button type="button" className={p.tool} disabled={history.past.length === 0} onClick={() => commit(undo(history), "Undone")} aria-label="Undo">
@@ -991,7 +1296,15 @@ export default function EscapeView({ args }: SkillViewProps) {
           ↷ redo
         </button>
         {idealGain && (
-          <button type="button" className={p.primarySmall} onClick={() => edit({ type: "optimize" }, "Optimized around your dates")}>
+          <button
+            type="button"
+            className={p.primarySmall}
+            onClick={() => {
+              edit({ type: "optimize" }, "Optimized around your dates");
+              // asked for: the plan is made again with the forecast on hand
+              setBasisFor({ q: planKey, f: freshForecast });
+            }}
+          >
             Optimize the rest
             {idealGain.away !== 0 && <span className={p.gain}>{idealGain.away > 0 ? ` +${idealGain.away}` : ` ${idealGain.away}`} days</span>}
           </button>
@@ -1052,7 +1365,7 @@ export default function EscapeView({ args }: SkillViewProps) {
 
           {effective === "fugitive" && trade.length > 1 && activity && (
             <div className={s.trade}>
-              <p className={s.dim}>Days away against days in historically favorable months for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName}, same leave. None of these is better at both.</p>
+              <p className={s.dim}>Days away against days in favorable conditions for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} ({planBasis ? "the forecast where it reaches, monthly averages beyond" : "monthly averages"}), same leave. None of these is better at both.</p>
               <table className={s.tradeTable}>
                 <thead>
                   <tr>
@@ -1169,7 +1482,7 @@ export default function EscapeView({ args }: SkillViewProps) {
               )}
               {weatherInput && plan.fair !== null && activity && allBreaks.length > 0 && (
                 <p className={s.dim}>
-                  {plan.fair} of these days fall in months that are historically favorable for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} (monthly averages, 1991–2020: a guide, not a forecast).
+                  {plan.fair} of these days look favorable for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} ({planBasis ? "the forecast for the next two weeks, then monthly averages, 1991–2020" : "monthly averages, 1991–2020"}: a guide, not a promise).
                 </p>
               )}
               {tentativeAny && <p className={s.dim}>† Leans on a holiday that isn't proclaimed yet.</p>}
@@ -1243,6 +1556,9 @@ export default function EscapeView({ args }: SkillViewProps) {
               workdays={settings.workdays}
               names
               inspector={inspector}
+              signals={signals}
+              pending={pendingChance}
+              fresh={freshDays}
               legend={
                 <Legend
                   marks={marks}
@@ -1252,6 +1568,8 @@ export default function EscapeView({ args }: SkillViewProps) {
                   window={birthdayDays.size > 0 && birthdayDays.size <= 31}
                   pinned={pinSet.size > 0}
                   guarded={guards.size > 0}
+                  chance={picks.length > 0}
+                  hazard={hazards.size > 0}
                 />
               }
             />
@@ -1346,17 +1664,17 @@ export default function EscapeView({ args }: SkillViewProps) {
                     <div className={s.better} aria-live="polite">
                       {alternatives.length === 0 ? (
                         <p className={s.dim}>
-                          No window with the same leave or less, about as long, in a historically better month for {PREFERENCES.find((x) => x.id === activity)!.name}. The atmosphere wins this round.
+                          No window with the same leave or less, about as long, in better conditions for {PREFERENCES.find((x) => x.id === activity)!.name}. The atmosphere wins this round.
                         </p>
                       ) : (
                         <>
-                          <p className={s.dim}>“{voice(BETTER_LINES, model.id, focused.start)}” Compared on monthly averages for {placeName}, the same basis for every date:</p>
+                          <p className={s.dim}>“{voice(BETTER_LINES, model.id, focused.start)}” Compared for {placeName} on {planBasis ? "the forecast where it reaches and monthly averages beyond" : "monthly averages, the same basis for every date"}:</p>
                           <ol className={s.betterList}>
                             {alternatives.map((a) => (
                               <li key={a.w.start}>
                                 <span className={s.betterSpan}>{rangeLabel(a.w.start, a.w.end)}</span>{" "}
                                 <span>
-                                  {a.w.length} days, {a.w.leave.length} leave: historically {LEVEL_WORD[a.level].toLowerCase()}, instead of {LEVEL_WORD[focusedSeasonal ?? "unknown"].toLowerCase()}.
+                                  {a.w.length} days, {a.w.leave.length} leave: {LEVEL_WORD[a.level].toLowerCase()}, instead of {LEVEL_WORD[focusedSeasonal ?? "unknown"].toLowerCase()}.
                                 </span>{" "}
                                 <span className={s.dim}>
                                   Whole plan: {a.days === 0 ? "same days away" : `${Math.abs(a.days)} ${a.days > 0 ? "more" : "fewer"} day${Math.abs(a.days) === 1 ? "" : "s"} away`}, {a.credits === 0 ? "same leave" : `${-a.credits} credit${a.credits === -1 ? "" : "s"} kept`}.

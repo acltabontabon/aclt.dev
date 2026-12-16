@@ -27,7 +27,8 @@ export interface KindChoice {
 }
 
 export interface InspectorActions {
-  assign: (leave: LeaveDay[], label: string) => void;
+  /** `capped`: the dates were the plan's own, so fixing them keeps them within what the preset lets the plan place. */
+  assign: (leave: LeaveDay[], label: string, capped?: boolean | readonly number[]) => void;
   remove: (days: number[], label: string) => void;
   unlock: (days: number[], label: string) => void;
   allow: (days: number[], label: string) => void;
@@ -56,7 +57,7 @@ function Choose({ kinds, current, onPick, exclude }: { kinds: readonly KindChoic
   );
 }
 
-function Shell({ title, kicker, onClose, children }: { title: ReactNode; kicker?: ReactNode; onClose: () => void; children: ReactNode }) {
+function Shell({ title, kicker, onClose, children, lead }: { title: ReactNode; kicker?: ReactNode; onClose: () => void; children: ReactNode; lead?: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     ref.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
@@ -72,6 +73,7 @@ function Shell({ title, kicker, onClose, children }: { title: ReactNode; kicker?
           ×
         </button>
       </header>
+      {lead}
       {children}
     </section>
   );
@@ -91,6 +93,7 @@ export function DayInspector({
   restWord,
   protective,
   actions,
+  lead,
 }: {
   look: DayLook;
   info?: DayInfo;
@@ -110,6 +113,8 @@ export function DayInspector({
   /** Sick or emergency leave is among the choices: one discreet reminder. */
   protective: boolean;
   actions: InspectorActions;
+  /** What the forecast says about this date, above everything else: a suggestion or a warning. */
+  lead?: ReactNode;
 }) {
   const day = look.day;
   const close = () => actions.select(null);
@@ -120,7 +125,7 @@ export function DayInspector({
     const run = look.run!;
     const [line, sub] = takeLine(day, run.length, look.away);
     return (
-      <Shell title={title} kicker="working day" onClose={close}>
+      <Shell title={title} kicker="working day" onClose={close} lead={lead}>
         <p className={p.inspLead}>{line}</p>
         <p className={p.inspFacts}>
           {run.length > 1 && <span>{daySpan(run.start, run.end, today)}</span>}
@@ -160,7 +165,7 @@ export function DayInspector({
   if (look.state === "leave" && category) {
     const lost = -look.away;
     return (
-      <Shell title={title} kicker={`${kindWord(category).toLowerCase()} · ${pinned ? "fixed by you" : "placed by the optimizer"}`} onClose={close}>
+      <Shell title={title} kicker={`${kindWord(category).toLowerCase()} · ${pinned ? "fixed by you" : "placed by the optimizer"}`} onClose={close} lead={lead}>
         {inBreak && (
           <p className={p.inspLead}>
             Part of {breakName ?? "a break"}: {plural(inBreak.length, "day")} away.
@@ -178,12 +183,12 @@ export function DayInspector({
               Unfix: let the optimizer decide
             </button>
           ) : (
-            <button type="button" className={p.secondary} onClick={() => actions.assign([{ day, category }], "Fixed")}>
+            <button type="button" className={p.secondary} onClick={() => actions.assign([{ day, category }], "Fixed", true)}>
               Fix this date
             </button>
           )}
           {breakAuto.length > 0 && (
-            <button type="button" className={p.secondary} onClick={() => actions.assign(breakAuto, "Break fixed")}>
+            <button type="button" className={p.secondary} onClick={() => actions.assign(breakAuto, "Break fixed", true)}>
               Fix the whole break
             </button>
           )}
@@ -200,7 +205,7 @@ export function DayInspector({
     const kind = info.holiday && info.holiday.type !== "special-working" ? (info.holiday.local ? `local special non-working day, ${info.holiday.local}` : TYPE_LABEL[info.holiday.type]) : info.kind === "company-off" ? "your employer's own day off" : `a ${restWord} day`;
     const run = look.run!;
     return (
-      <Shell title={title} kicker={kind} onClose={close}>
+      <Shell title={title} kicker={kind} onClose={close} lead={lead}>
         <p className={p.inspLead}>
           {name}
           {info.tentative ? ", expected but not proclaimed yet" : ""}.
@@ -236,7 +241,7 @@ export function DayInspector({
 
   if (look.state === "guarded")
     return (
-      <Shell title={title} kicker="working day · kept free by you" onClose={close}>
+      <Shell title={title} kicker="working day · kept free by you" onClose={close} lead={lead}>
         <p className={p.inspLead}>The optimizer won't put leave here.</p>
         <p className={p.inspFoot}>
           <button type="button" className={p.secondary} onClick={() => actions.allow([day], "Leave allowed again")}>
@@ -249,7 +254,7 @@ export function DayInspector({
   const why =
     look.state === "past" ? "Already behind you. Even this page can't file leave retroactively." : look.state === "blocked" ? "Your employer's exceptions say no leave on this day." : "Outside the dates this plan covers. Change the range in the settings to plan it.";
   return (
-    <Shell title={title} kicker={look.state === "blocked" ? "no leave allowed" : look.state} onClose={close}>
+    <Shell title={title} kicker={look.state === "blocked" ? "no leave allowed" : look.state} onClose={close} lead={lead}>
       <p className={p.inspLead}>{why}</p>
       {look.state === "past" && category && <p className={p.hint}>It was {kindWord(category).toLowerCase()}.</p>}
     </Shell>
@@ -366,7 +371,7 @@ export function RangeInspector({
       {need === 0 ? (
         <p className={p.inspFoot}>
           {plannedLeave.length > 0 ? (
-            <button type="button" className={p.primary} onClick={() => actions.assign(plannedLeave, "Break fixed")}>
+            <button type="button" className={p.primary} onClick={() => actions.assign(plannedLeave, "Break fixed", true)}>
               Fix these dates
             </button>
           ) : pinned.length > 0 ? (
@@ -445,11 +450,11 @@ export function RangeInspector({
           )}
           <p className={p.inspFoot}>
             {choosing ? (
-              <button type="button" className={p.primary} disabled={!mixOk} onClick={() => actions.assign([...mixLeave(), ...plannedLeave], label)}>
+              <button type="button" className={p.primary} disabled={!mixOk} onClick={() => actions.assign([...mixLeave(), ...plannedLeave], label, plannedLeave.map((l) => l.day))}>
                 Apply this mix
               </button>
             ) : (
-              <button type="button" className={p.primary} onClick={() => actions.assign([...split.leave, ...plannedLeave], label)}>
+              <button type="button" className={p.primary} onClick={() => actions.assign([...split.leave, ...plannedLeave], label, plannedLeave.map((l) => l.day))}>
                 Allocate automatically
               </button>
             )}

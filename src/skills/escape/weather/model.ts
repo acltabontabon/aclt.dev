@@ -1,6 +1,6 @@
 import { daysInMonth, monthOf, yearOf } from "../../lib/days";
 import { seasonalOf, type Seasonal } from "./climate";
-import { horizonOf, type Forecast, type Horizon } from "./forecast";
+import { horizonOf, tierOf, type Forecast, type Horizon, type Tier } from "./forecast";
 import { hazardOf, judgeDay, judgeMonth, judgeRun, RANK, type Activity, type DayWeather, type Judgement, type Level } from "./suitability";
 
 /**
@@ -10,11 +10,16 @@ import { hazardOf, judgeDay, judgeMonth, judgeRun, RANK, type Activity, type Day
 
 export interface DayView {
   day: number;
+  /** Where the judgement comes from: the forecast, or the averages when the forecast doesn't reach or doesn't know. */
   horizon: Horizon;
+  tier: Tier;
   judgement: Judgement;
-  /** The forecast's own figures, for days it covers. */
+  /** The forecast's own figures, for days it covers (even when they were too incomplete to judge). */
   weather?: DayWeather;
 }
+
+/** A day the forecast itself judged: the only kind of day a weather opportunity may rest on. */
+export const forecastKnown = (v: DayView) => v.tier !== "seasonal" && v.judgement.level !== "unknown";
 
 /** A day's seasonal standing: its month's averages, judged. The optimizer's one basis. */
 export function seasonalLevel(dest: string | undefined, activity: Activity, day: number): Level {
@@ -37,14 +42,40 @@ export function seasonalLevels(dest: string | undefined, activity: Activity): (d
   };
 }
 
+/**
+ * One day's evidence. Where the forecast covers the day and can judge it,
+ * that; where it can't (a missing key figure), the month's average instead,
+ * labelled as such (tier "seasonal"), so an average never passes for a
+ * forecast. A hazard in the forecast's figures is kept either way.
+ */
 export function dayView(dest: string | undefined, activity: Activity, day: number, today: number, forecast: Forecast | null): DayView {
   const horizon = horizonOf(day, today, forecast);
+  const month = monthOf(day);
+  const seasonal = () => judgeMonth(seasonalOf(dest, month)?.climate, daysInMonth(yearOf(day), month), activity);
   if (horizon !== "seasonal") {
     const weather = forecast!.days.find((d) => d.day === day)!;
-    return { day, horizon, weather, judgement: judgeDay(weather, activity, horizon === "outlook") };
+    const judgement = judgeDay(weather, activity, horizon === "outlook");
+    if (judgement.level !== "unknown") return { day, horizon, tier: tierOf(day, today, forecast), weather, judgement };
+    return { day, horizon: "seasonal", tier: "seasonal", weather, judgement: seasonal() };
   }
-  const month = monthOf(day);
-  return { day, horizon, judgement: judgeMonth(seasonalOf(dest, month)?.climate, daysInMonth(yearOf(day), month), activity) };
+  return { day, horizon, tier: "seasonal", judgement: seasonal() };
+}
+
+/**
+ * The optimizer's weather: a fresh forecast's judgement where it knows the
+ * day, the seasonal standing everywhere else (cached per month). Pass null
+ * for a stale forecast: a stale copy never plans anything.
+ */
+export function planLevels(dest: string | undefined, activity: Activity, today: number, forecast: Forecast | null): (day: number) => Level {
+  const seasonal = seasonalLevels(dest, activity);
+  if (!forecast) return seasonal;
+  const near = new Map<number, Level>();
+  for (const w of forecast.days) {
+    if (horizonOf(w.day, today, forecast) === "seasonal") continue;
+    const level = judgeDay(w, activity, horizonOf(w.day, today, forecast) === "outlook").level;
+    if (level !== "unknown") near.set(w.day, level);
+  }
+  return (day) => near.get(day) ?? seasonal(day);
 }
 
 export interface Segment {
@@ -60,8 +91,10 @@ export interface BreakWeather {
   worst: DayView | undefined;
   /** Runs of days with the same kind of evidence, each judged on its own. */
   segments: Segment[];
-  /** The first forecast day with a hazard, if any. */
+  /** The first forecast day with a hazard, if any: checked day by day, whatever the overall word says. */
   hazard?: { day: number; what: string };
+  /** Days the forecast itself judged, and days only the averages speak for. */
+  known: number;
   /** The same break judged on the seasonal basis alone, for comparing with others. */
   seasonal: Level;
 }
@@ -91,6 +124,7 @@ export function breakWeather(dest: string | undefined, activity: Activity, start
     worst: known[0],
     segments,
     hazard: hazardDay ? { day: hazardDay.day, what: hazardOf(hazardDay.weather!)! } : undefined,
+    known: days.filter(forecastKnown).length,
     seasonal,
   };
 }

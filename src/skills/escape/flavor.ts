@@ -4,6 +4,7 @@ import { dateOf, monthOf } from "../lib/days";
 import type { Category, Preset } from "./leave";
 import type { StrategyId } from "./optimize";
 import type { Window } from "./plan";
+import type { Activity } from "./weather/suitability";
 
 /**
  * The Strategic Disappearance Plan's jokes, as data. The numbers are never
@@ -525,3 +526,106 @@ export const INSIGHT_LINES: Record<InsightId, Voiced> = {
     unhinged: ["EDSA has requested that you reconsider.", "The road to the office is closed. The universe is telling you something."],
   },
 };
+
+/* ------------------------------------------------ weather opportunities */
+
+/**
+ * Names, remarks and dismissals for the forecast's suggestions (chances.ts).
+ * Chosen by the suggestion's id, so the same suggestion always says the same
+ * thing; two suggestions on the page never share a name. The action that
+ * does something is always said plainly elsewhere: these never describe what
+ * a button does, and nothing here is about anyone's health.
+ */
+export type ChanceFlavor = "standalone" | "extend" | "bridge" | "rescue" | "already";
+
+const NAMES: Record<ChanceFlavor, Partial<Record<Activity, readonly string[]>> & { any: readonly string[] }> = {
+  standalone: {
+    bedrot: ["Midweek System Maintenance", "Scheduled Decomposition", "Emergency Horizontal Meeting", "Prime Bed Rot Conditions"],
+    grass: ["Photosynthesis Break", "A Brief Suspension of Productivity", "Atmospheric Permission"],
+    any: ["A Brief Suspension of Productivity"],
+  },
+  extend: {
+    bedrot: ["Prime Bed Rot Conditions", "A Legally Questionable Amount of Rest", "Scheduled Decomposition"],
+    beach: ["Unauthorized Beach Episode", "Professional Unavailability", "Atmospheric Permission"],
+    mountain: ["Altitude Adjustment", "Professional Unavailability", "Atmospheric Permission"],
+    grass: ["Atmospheric Permission", "Professional Unavailability", "A Brief Suspension of Productivity"],
+    any: ["Professional Unavailability"],
+  },
+  bridge: { any: ["Calendar Malfunction in Your Favor", "An Act of Corporate Disobedience", "A Legally Questionable Amount of Rest"] },
+  rescue: { any: ["Change of Venue, Atmospherically", "The Forecast Has Objections", "Plan B, Meteorologically"] },
+  already: { any: ["Accidental Perfection"] },
+};
+
+/** Monday and Friday have names of their own, when they're the date taken. */
+const BY_WEEKDAY: Partial<Record<number, string>> = { 1: "The Great Monday Avoidance", 5: "The Strategic Friday Incident" };
+
+export function chanceNames(list: readonly { id: string; flavor: ChanceFlavor; weekday?: number }[], activity: Activity): string[] {
+  const used = new Set<string>();
+  return list.map((c) => {
+    const pool = [...(NAMES[c.flavor][activity] ?? NAMES[c.flavor].any)];
+    if (c.flavor === "extend" && c.weekday !== undefined && BY_WEEKDAY[c.weekday]) pool.unshift(BY_WEEKDAY[c.weekday]!);
+    const start = c.flavor === "extend" && c.weekday !== undefined && BY_WEEKDAY[c.weekday] ? 0 : hash(c.id) % pool.length;
+    for (let i = 0; i < pool.length; i++) {
+      const name = pool[(start + i) % pool.length];
+      if (!used.has(name)) {
+        used.add(name);
+        return name;
+      }
+    }
+    return pool[start];
+  });
+}
+
+const LINES: Record<Activity | "bridge" | "rescue" | "already", Voiced> = {
+  bedrot: {
+    crisgpt: ["Your blanket has filed a formal request for your presence.", "Rain outside. No meetings inside. Civilization can wait.", "An unusually promising day to contribute absolutely nothing."],
+    architect: ["Atmospheric conditions favor becoming furniture.", "Excellent conditions for an extended horizontal meeting.", "Maintenance window identified: indoors, horizontal, unreachable."],
+    unhinged: ["The rain has done its part. The rest is up to you.", "Productivity has been postponed due to atmospheric circumstances.", "Ulan sa labas. Kumot sa loob. Teams, wala."],
+  },
+  beach: {
+    crisgpt: ["The sun is out. Your out-of-office should be too.", "The quarterly targets can experience character development without you."],
+    architect: ["Three consecutive days of questionable financial decisions, forecast-backed.", "Sea state nominal. Inbox state irrelevant."],
+    unhinged: ["Your laptop has no business being this close to the ocean.", "Microsoft Teams will have to process this loss independently."],
+  },
+  mountain: {
+    crisgpt: ["Altitude is cheaper than character development.", "Go somewhere your manager's voice cannot reach."],
+    architect: ["Elevation gain: high. Availability: low. Weather: cooperating."],
+    unhinged: ["Touch a mountain. Reset your personality.", "No signal up there. Allegedly."],
+  },
+  grass: {
+    crisgpt: ["Your screen time has become a cry for help.", "Local vegetation would like to reconnect."],
+    architect: ["Outdoor conditions within tolerance. Indoor conditions: a calendar."],
+    unhinged: ["Photosynthesis is accepting walk-ins.", "Lumabas ka. Hindi ka halaman, pero subukan mo."],
+  },
+  bridge: {
+    crisgpt: ["An administrative oversight in your favor.", "Your calendar has discovered a loophole."],
+    architect: ["A holiday and a forecast, aligned. Rare. Exploitable."],
+    unhinged: ["The Republic and the sky agree. Who are you to argue.", "Your employer will survive this."],
+  },
+  rescue: {
+    crisgpt: ["The forecast has filed an objection to your current plans.", "Same leave, better sky. Your break deserves a change of venue."],
+    architect: ["Original window degraded by weather. Equivalent window available."],
+    unhinged: ["Your break is developing into a documentary about precipitation.", "Same credits. Fewer clouds. Obvious."],
+  },
+  already: {
+    crisgpt: ["You accidentally made an excellent decision.", "The forecast agrees with you. Enjoy it while it lasts."],
+    architect: ["Planned window confirmed by the forecast. No action required."],
+    unhinged: ["Look at you, planning in harmony with the atmosphere.", "Swerte. Don't touch anything."],
+  },
+};
+
+export function chanceLine(flavor: ChanceFlavor, activity: Activity, model: ModelId, id: string): string {
+  const key = flavor === "bridge" ? "bridge" : flavor === "rescue" ? "rescue" : flavor === "already" ? "already" : activity;
+  return voice(LINES[key], model, id);
+}
+
+/** The quiet way out: never in the way of the plain action next to it. */
+export const DISMISS: Record<ChanceFlavor, readonly string[]> = {
+  standalone: ["Continue deteriorating", "Remain employed"],
+  extend: ["Remain employed", "I fear management"],
+  bridge: ["Behave", "Remain employed"],
+  rescue: ["Keep my plans"],
+  already: [],
+};
+
+export const dismissWord = (flavor: ChanceFlavor, id: string) => choose(DISMISS[flavor], id);

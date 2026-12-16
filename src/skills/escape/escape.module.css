@@ -2594,6 +2594,49 @@
     background: var(--gift);
   }
 
+  /* suggested by the forecast: a fine dotted line under the date, in the effort's tint; nothing louder */
+  &[data-chance]::after {
+    width: 1.15em;
+    height: 0;
+    border-bottom: 2px dotted var(--tint);
+    background: none;
+  }
+
+  &[data-chance][data-mark="work"] {
+    color: var(--fg-2);
+  }
+
+  /* a change being looked at: the dates it would take, and the ones it would give back */
+  &[data-add] {
+    color: var(--fg);
+  }
+
+  &[data-add]::before {
+    border: 1px dashed var(--leave);
+    background: color-mix(in srgb, var(--leave) 22%, transparent);
+  }
+
+  &[data-mark][data-release] {
+    color: var(--fg-2);
+    text-decoration: line-through;
+    text-decoration-color: var(--fg-2);
+  }
+
+  &[data-mark][data-release]::before {
+    background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--kc, var(--leave)) 45%, transparent) 0 2px, transparent 2px 5px);
+  }
+
+  /* just taken: the tile settles in once */
+  &[data-fresh]::before {
+    animation: taken 0.9s var(--ease) 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-fresh]::before {
+      animation: none;
+    }
+  }
+
   /* chosen dates: an ivory frame above everything else */
   &[data-sel] {
     color: var(--fg);
@@ -3248,5 +3291,40 @@
 
   &[open] > summary {
     margin-bottom: 1.2rem;
+  }
+}
+
+/* a mark in the corner of a date: a forecast hazard (!) or an exceptional suggestion (*) */
+.cellSign {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 0.62em;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+
+  &[data-sign="hazard"] {
+    color: var(--alarm);
+  }
+
+  &[data-sign="great"] {
+    color: var(--tint);
+  }
+}
+
+@keyframes taken {
+  0% {
+    opacity: 0.2;
+    scale: 0.6;
+  }
+
+  60% {
+    scale: 1.12;
+  }
+
+  100% {
+    opacity: 1;
+    scale: 1;
   }
 }

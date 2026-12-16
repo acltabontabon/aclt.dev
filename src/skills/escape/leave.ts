@@ -64,6 +64,12 @@ export interface CategoryConfig {
   renews: number;
   /** Sick and emergency leave: comes out of vacation leave's balance, not its own. */
   shared: boolean;
+  /**
+   * Sick leave only: the employer lets it be used for recovery days, so a
+   * suggested day for staying in may use it (within the preset's share).
+   * Off unless the visitor says so; it never changes what the optimizer plans.
+   */
+  recovery?: boolean;
 }
 
 export type BirthdayPolicy = "day" | "week" | "month" | "year";
@@ -199,6 +205,7 @@ function cleanCategory(category: Category, raw: unknown, fallback: CategoryConfi
     expires: typeof r.expires === "string" && isISODate(r.expires) ? r.expires : "",
     renews: category === "birthday" ? 0 : int(r.renews, 0, MAX_CREDITS, 0),
     shared: (category === "sick" || category === "emergency") && r.shared === true,
+    ...(category === "sick" && r.recovery === true ? { recovery: true } : {}),
   };
 }
 

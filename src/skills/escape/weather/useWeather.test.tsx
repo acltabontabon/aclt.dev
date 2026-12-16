@@ -73,6 +73,12 @@ describe("the stored weather choice", () => {
     expect(cleanWeather("garbage")).toEqual({ where: "none", activity: "none" });
     expect(cleanWeather({ where: "here", activity: "bedrot" })).toEqual({ where: "here", activity: "bedrot" });
   });
+
+  it("remembers home only as the nearest public record, and only a real one", () => {
+    expect(cleanWeather({ where: "home", activity: "bedrot", home: "baguio" })).toEqual({ where: "home", activity: "bedrot", home: "baguio" });
+    expect(cleanWeather({ where: "home", activity: "bedrot", home: "16.41,120.59" })).toEqual({ where: "home", activity: "bedrot" });
+    expect(cleanWeather({ where: "home", activity: "bedrot" })).toEqual({ where: "home", activity: "bedrot" });
+  });
 });
 
 describe("forecast storage", () => {
@@ -106,3 +112,48 @@ describe("forecast storage", () => {
     }
   });
 });
+
+describe("asking for the forecast", () => {
+  function Probe({ refresh, needed = true }: { refresh: number; needed?: boolean }) {
+    const state = useForecast({ lat: 16.41, lon: 120.6 }, needed, true, refresh);
+    return <span>{state.status === "ready" ? `ready ${state.forecast.at}` : state.status}</span>;
+  }
+
+  it("uses a fresh copy on this device from the very first render, and a refresh only asks once it has expired", async () => {
+    const at = Date.now() - 60_000;
+    const storage = window.localStorage;
+    storage.setItem(CACHE_KEY, JSON.stringify({ version: 2, entries: [{ key: "16.41,120.60", at, days: [{ day: toDayOf("2026-12-15"), rain: 2, rainHours: 3, tmax: 22 }] }] }));
+    const fetcher = vi.fn(async () => Response.json({ daily: { time: ["2026-12-15"], precipitation_sum: [1] } }));
+    vi.stubGlobal("fetch", fetcher);
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    try {
+      act(() => root.render(<Probe refresh={0} />));
+      expect(host.textContent).toBe(`ready ${at}`);
+      await act(async () => root.render(<Probe refresh={1} />));
+      expect(host.textContent).toBe(`ready ${at}`);
+      expect(fetcher).not.toHaveBeenCalled();
+    } finally {
+      act(() => root.unmount());
+      vi.unstubAllGlobals();
+      storage.clear();
+    }
+  });
+
+  it("asks for nothing when no weather is wanted", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    try {
+      await act(async () => root.render(<Probe refresh={0} needed={false} />));
+      expect(host.textContent).toBe("idle");
+      expect(fetcher).not.toHaveBeenCalled();
+    } finally {
+      act(() => root.unmount());
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+const toDayOf = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 86_400_000;

@@ -513,9 +513,9 @@ describe("pools from the arsenal", () => {
 /* ------------------------------------------------------------- weather */
 
 import { betterWindows, fairOf, planOf, tradeOffs, type WeatherInput } from "./optimize";
-import { isFair, RANK, SCORE, type Level } from "./weather/suitability";
+import { isFair, MAX_SCORE, RANK, SCORE, type Level } from "./weather/suitability";
 
-const LEVELS: Level[] = ["favorable", "mixed", "unfavorable", "poor", "unknown"];
+const LEVELS: Level[] = ["excellent", "favorable", "mixed", "unfavorable", "poor", "unknown"];
 
 function weatherFor(seed: number, from: number, to: number): WeatherInput & { table: Map<number, Level> } {
   const r = rng(seed * 7919);
@@ -552,7 +552,7 @@ describe("weather in the optimizer", () => {
       // the reference: among plans with the most days for the fewest credits, the best seasonal score
       const filable = sunny.days.filter((x) => !x.off && !x.blocked && x.day >= c.from && x.day <= c.to).map((x) => x.day);
       let best = [-1, 0, -1];
-      let fug = [-1, -1, 0];
+      let fug = [-1, -1, 0, -1];
       for (let mask = 0; mask < 1 << filable.length; mask++) {
         const leave = filable.filter((_, i) => mask & (1 << i));
         if (!feasible(c.pools, leave)) continue;
@@ -560,16 +560,27 @@ describe("weather in the optimizer", () => {
         const days = long.reduce((s, b) => s + b.length, 0);
         const cand = [days, -leave.length, scoreOf(weather, long)];
         if (cand[0] > best[0] || (cand[0] === best[0] && (cand[1] > best[1] || (cand[1] === best[1] && cand[2] > best[2])))) best = cand;
-        const f = [fairDays(weather, long), days, -leave.length];
-        if (f[0] > fug[0] || (f[0] === fug[0] && (f[1] > fug[1] || (f[1] === fug[1] && f[2] > fug[2])))) fug = f;
+        const f = [fairDays(weather, long), days, -leave.length, scoreOf(weather, long)];
+        for (let i = 0; i < f.length; i++) {
+          if (f[i] === fug[i]) continue;
+          if (f[i] > fug[i]) fug = f;
+          break;
+        }
       }
       const annual = solve(sunny, "annual", k);
       expect([annual.days, -annual.credits, scoreOf(weather, annual.breaks)]).toEqual(best);
       const fugitive = solve(sunny, "fugitive", k);
-      expect([fugitive.fair, fugitive.days, -fugitive.credits]).toEqual(fug);
+      // Excellent outweighs Favorable below the Fugitive's own keys
+      expect([fugitive.fair, fugitive.days, -fugitive.credits, scoreOf(weather, fugitive.breaks.filter((b) => b.full >= LONG))]).toEqual(fug);
       expect(feasible(c.pools, fugitive.leave.map((l) => l.day))).toBe(true);
     });
   }
+
+  it("packs the weather score below everything else even at its largest", () => {
+    // a whole plan's weather is at most 451 days × MAX_SCORE: it must stay under the packing factor
+    expect(451 * MAX_SCORE).toBeLessThan(4096);
+    expect(SCORE.excellent).toBeGreaterThan(SCORE.favorable);
+  });
 
   it("changes nothing at all when the weather is the same every day", () => {
     const from = d("2026-12-15");

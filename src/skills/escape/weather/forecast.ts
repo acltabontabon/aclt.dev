@@ -3,10 +3,11 @@ import { FORECAST_URL } from "../endpoints";
 import type { DayWeather } from "./suitability";
 
 /**
- * The forecast, asked for only when it's needed: a destination is chosen,
- * a weather preference is on, and the plan has a break within the next 16
- * days. One request per place covers every break (the whole 16 days at
- * once), so candidates never cause requests of their own.
+ * The forecast, asked for only when it's needed: a place is known (a
+ * destination, a shared location, or the nearest record remembered for
+ * "staying home") and a weather preference is on. One request per place
+ * covers every break and every candidate date (the whole 16 days at once),
+ * so nothing on the page causes requests of its own.
  *
  * What is sent: a latitude and longitude rounded to the destination (two
  * decimals, about a kilometre) or, for "my location", to one decimal (about
@@ -202,10 +203,40 @@ export async function loadForecast(
 
 export type Horizon = "forecast" | "outlook" | "seasonal";
 
+/**
+ * How persuasive a day's evidence is: the first three days of a fresh
+ * forecast (now), the rest of its first week (week), its second week, the
+ * extended outlook (outlook), or the historical record (seasonal). Day 1 is
+ * today, so "days 1–3" are offsets 0–2.
+ */
+export type Tier = "now" | "week" | "outlook" | "seasonal";
+
+/** For ranking: the more persuasive the evidence, the higher. */
+export const TRUST: Record<Tier, number> = { now: 3, week: 2, outlook: 1, seasonal: 0 };
+
+export const TIER_WORD: Record<Tier, string> = { now: "3-day forecast", week: "7-day forecast", outlook: "extended outlook, less certain", seasonal: "historical average" };
+
+/** A forecast still fresh enough to plan with and to recommend from: never a stale copy. */
+export const isFresh = (forecast: Forecast | null | undefined, now: number): forecast is Forecast => !!forecast && forecast.at <= now && now - forecast.at < FRESH_MS;
+
 /** Which kind of evidence a day gets: the forecast's first week, its second, or the historical record. */
 export function horizonOf(day: number, today: number, forecast: Forecast | null): Horizon {
   const offset = day - today;
   const covered = !!forecast && forecast.days.some((d) => d.day === day);
   if (!covered || offset < 0) return "seasonal";
   return offset < NEAR_DAYS ? "forecast" : offset < FORECAST_DAYS ? "outlook" : "seasonal";
+}
+
+/** The tier of a day's evidence, from the same coverage as `horizonOf`. */
+export function tierOf(day: number, today: number, forecast: Forecast | null): Tier {
+  const h = horizonOf(day, today, forecast);
+  if (h === "seasonal") return "seasonal";
+  if (h === "outlook") return "outlook";
+  return day - today < 3 ? "now" : "week";
+}
+
+/** Milliseconds until the next midnight in Manila (UTC+8 all year, no daylight saving): when "today" turns over. */
+export function msToManilaMidnight(now: number): number {
+  const day = 86_400_000;
+  return day - ((now + 8 * 3_600_000) % day);
 }

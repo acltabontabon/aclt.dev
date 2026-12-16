@@ -6,6 +6,12 @@ import type { LeaveDay } from "./optimize";
  * What the visitor did to the calendar, as data with an undo history. Pure.
  *
  *   pins    dates fixed by hand, with their kind of leave
+ *   capped  the pins that were the plan's own before they were fixed (an
+ *           optimizer date fixed where it stands, or an accepted
+ *           suggestion): they count against what the preset lets the plan
+ *           place, so fixing a date never unlocks credits kept back. A date
+ *           the visitor picks by hand may use any credit, kept-back ones
+ *           included, as before.
  *   guards  working dates kept free of leave
  *   held    the optimizer's other dates, frozen while editing so nothing the
  *           visitor didn't touch moves; null lets the optimizer place them
@@ -18,15 +24,24 @@ import type { LeaveDay } from "./optimize";
 
 export interface Edits {
   pins: ReadonlyMap<number, Category>;
+  /** Pins that count against the preset's cap (always a subset of `pins`). */
+  capped: ReadonlySet<number>;
   guards: ReadonlySet<number>;
   held: readonly number[] | null;
 }
 
-export const NO_EDITS: Edits = { pins: new Map(), guards: new Set(), held: null };
+export const NO_EDITS: Edits = { pins: new Map(), capped: new Set(), guards: new Set(), held: null };
 
 export type Edit =
-  /** Fix these dates with these kinds: a new choice, a change of kind, or locking the optimizer's own. */
-  | { type: "assign"; leave: readonly LeaveDay[]; auto: readonly number[] }
+  /** Fix these dates with these kinds: a new choice, a change of kind, or locking the optimizer's own (`capped`). */
+  | { type: "assign"; leave: readonly LeaveDay[]; auto: readonly number[]; capped?: boolean | readonly number[] }
+  /**
+   * A suggestion accepted, as one step: `take` becomes fixed (capped, with
+   * exactly these kinds), `release` stops being leave and is kept free, so
+   * it doesn't come back on a reload or "optimize the rest" unless allowed
+   * again. Every other date stays where it is.
+   */
+  | { type: "accept"; take: readonly LeaveDay[]; release: readonly number[]; auto: readonly number[] }
   /** Take leave off these dates and keep it off. */
   | { type: "remove"; days: readonly number[]; auto: readonly number[] }
   /** Let the optimizer decide these dates again; they stay where they are until it does. */
@@ -47,39 +62,65 @@ export function apply(e: Edits, edit: Edit): Edits {
   switch (edit.type) {
     case "assign": {
       const pins = new Map(e.pins);
+      const capped = new Set(e.capped);
       const guards = new Set(e.guards);
+      const cap = (day: number) => (Array.isArray(edit.capped) ? edit.capped.includes(day) : edit.capped === true);
       for (const l of edit.leave) {
+        // a capped pin whose kind is only being confirmed stays capped; a kind chosen by hand is a hand choice
+        const keep = capped.has(l.day) && pins.get(l.day) === l.category;
         pins.set(l.day, l.category);
+        if (cap(l.day) || keep) capped.add(l.day);
+        else capped.delete(l.day);
         guards.delete(l.day);
       }
-      return { pins, guards, held: without(edit.auto, edit.leave.map((l) => l.day)) };
+      return { pins, capped, guards, held: without(edit.auto, edit.leave.map((l) => l.day)) };
+    }
+    case "accept": {
+      const pins = new Map(e.pins);
+      const capped = new Set(e.capped);
+      const guards = new Set(e.guards);
+      for (const d of edit.release) {
+        pins.delete(d);
+        capped.delete(d);
+        guards.add(d);
+      }
+      for (const l of edit.take) {
+        pins.set(l.day, l.category);
+        capped.add(l.day);
+        guards.delete(l.day);
+      }
+      return { pins, capped, guards, held: without(edit.auto, [...edit.release, ...edit.take.map((l) => l.day)]) };
     }
     case "remove": {
       const pins = new Map(e.pins);
+      const capped = new Set(e.capped);
       const guards = new Set(e.guards);
       for (const d of edit.days) {
         pins.delete(d);
+        capped.delete(d);
         guards.add(d);
       }
-      return { pins, guards, held: without(edit.auto, edit.days) };
+      return { pins, capped, guards, held: without(edit.auto, edit.days) };
     }
     case "unlock": {
       const pins = new Map(e.pins);
+      const capped = new Set(e.capped);
       const held = new Set(edit.auto);
       for (const d of edit.days) {
         if (!pins.has(d)) continue;
         pins.delete(d);
+        capped.delete(d);
         held.add(d);
       }
-      return { pins, guards: e.guards, held: [...held].sort((a, b) => a - b) };
+      return { pins, capped, guards: e.guards, held: [...held].sort((a, b) => a - b) };
     }
     case "allow": {
       const guards = new Set(e.guards);
       for (const d of edit.days) guards.delete(d);
-      return { pins: e.pins, guards, held: [...edit.auto] };
+      return { pins: e.pins, capped: e.capped, guards, held: [...edit.auto] };
     }
     case "adopt":
-      return { pins: e.pins, guards: e.guards, held: without(edit.days, [...e.pins.keys()]) };
+      return { pins: e.pins, capped: e.capped, guards: e.guards, held: without(edit.days, [...e.pins.keys()]) };
     case "optimize":
       return { ...e, held: null };
     case "reset":
@@ -90,6 +131,8 @@ export function apply(e: Edits, edit: Edit): Edits {
 export const sameEdits = (a: Edits, b: Edits) =>
   a.pins.size === b.pins.size &&
   [...a.pins].every(([d, c]) => b.pins.get(d) === c) &&
+  a.capped.size === b.capped.size &&
+  [...a.capped].every((d) => b.capped.has(d)) &&
   a.guards.size === b.guards.size &&
   [...a.guards].every((d) => b.guards.has(d)) &&
   (a.held === null) === (b.held === null) &&
@@ -129,12 +172,13 @@ export const release = (h: History): History => (h.present.held === null ? h : {
 /* ------------------------------------------------------------- storage */
 
 export interface StoredEdits {
-  pins: [string, Category][];
+  /** [date, kind] for a date picked by hand, [date, kind, "c"] for a capped one. */
+  pins: ([string, Category] | [string, Category, "c"])[];
   guards: string[];
 }
 
 export const toStored = (e: Edits): StoredEdits => ({
-  pins: [...e.pins].sort((a, b) => a[0] - b[0]).map(([d, c]) => [fromDay(d), c]),
+  pins: [...e.pins].sort((a, b) => a[0] - b[0]).map(([d, c]) => (e.capped.has(d) ? [fromDay(d), c, "c"] : [fromDay(d), c])),
   guards: [...e.guards].sort((a, b) => a - b).map(fromDay),
 });
 
@@ -143,12 +187,14 @@ export function fromStored(raw: unknown): Edits {
   if (typeof raw !== "object" || raw === null) return NO_EDITS;
   const r = raw as Record<string, unknown>;
   const pins = new Map<number, Category>();
+  const capped = new Set<number>();
   if (Array.isArray(r.pins))
     for (const item of r.pins.slice(0, 400)) {
       if (!Array.isArray(item) || typeof item[0] !== "string" || !isISODate(item[0]) || !CATEGORIES.includes(item[1] as Category)) continue;
       pins.set(toDay(item[0]), item[1] as Category);
+      if (item[2] === "c") capped.add(toDay(item[0]));
     }
   const guards = new Set<number>();
   if (Array.isArray(r.guards)) for (const g of r.guards.slice(0, 400)) if (typeof g === "string" && isISODate(g) && !pins.has(toDay(g))) guards.add(toDay(g));
-  return { pins, guards, held: null };
+  return { pins, capped, guards, held: null };
 }

@@ -51,7 +51,8 @@ export function Destination({
   const on = value.where !== "none";
   const choosePlace = (where: Where) => {
     const activity = value.activity === "none" ? (where === "home" ? "bedrot" : "grass") : value.activity;
-    onChange({ where, activity: where === "none" ? value.activity : activity });
+    // the remembered home goes with "staying home": choosing anything else forgets it
+    onChange(where === "home" && value.home ? { where, activity, home: value.home } : { where, activity: where === "none" ? value.activity : activity });
   };
   const onKeyDown = (event: KeyboardEvent, index: number) => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
@@ -63,6 +64,7 @@ export function Destination({
     refs.current[next]?.focus();
   };
   const located = (value.where === "here" || value.where === "home") && here.status === "found" ? here : null;
+  const rememberedHome = value.where === "home" ? DESTINATIONS.find((d) => d.id === value.home)?.name : undefined;
   return (
     <div className={s.where}>
       <p className={s.whereRow}>
@@ -108,16 +110,28 @@ export function Destination({
           {(value.where === "here" || value.where === "home") && here.status !== "found" && here.status !== "idle" && <span>{HERE_WORDS[here.status]} </span>}
           {(value.where === "here" || value.where === "home") && (here.status === "idle" || here.status === "denied" || here.status === "timeout" || here.status === "unavailable") && (
             <button type="button" className={s.action} onClick={onAsk}>
-              {here.status === "idle" ? "share my approximate location" : "try again"}
+              {here.status === "idle" ? (rememberedHome ? "use my location instead" : "share my approximate location") : "try again"}
             </button>
           )}
-          {(value.where === "here" || value.where === "home") && !located && <span> Open-Meteo receives coordinates rounded to about 11 km for nearby forecasts. </span>}
+          {(value.where === "here" || value.where === "home") && !located && !rememberedHome && <span> Open-Meteo receives coordinates rounded to about 11 km for nearby forecasts. </span>}
+          {rememberedHome && !located && (
+            <span>
+              Home: {rememberedHome}'s record and forecast, remembered on this device (a public place, never your position).{" "}
+              <button type="button" className={s.action} onClick={() => onChange({ where: value.where, activity: value.activity })}>
+                forget it
+              </button>{" "}
+            </span>
+          )}
           {located && (
             <span>
               {value.where === "home" ? "Home: " : ""}
               {located.place}
               {located.near ? `, using ${located.near.name}'s record` : ""}
-              <span className={s.dim}> · rounded to about 11 km, kept in memory only</span>{" "}
+              <span className={s.dim}>
+                {" "}
+                · rounded to about 11 km, kept in memory only
+                {value.where === "home" ? (located.near ? `; only "${located.near.name}" is remembered for next time` : "; no public record close enough to remember for next time") : ""}
+              </span>{" "}
             </span>
           )}
           {value.activity === "none" ? (
@@ -132,7 +146,10 @@ export function Destination({
             </span>
           )}
           <span className={s.dim}>
-            Weather breaks ties unless you choose Fair Weather Fugitive. Your holidays stay your employer's.{" "}
+            {value.activity === "none"
+              ? ""
+              : "The forecast for the next two weeks, and monthly averages beyond it, break ties between equally good plans (Fair Weather Fugitive plans for them), and the forecast marks a few dates worth taking on the calendar. A newer forecast never moves your dates: it only suggests. "}
+            Your holidays stay your employer's.{" "}
             <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
               Weather data by Open-Meteo.com
             </a>{" "}

@@ -24,6 +24,11 @@
  *            read as a probability.
  *     heat   the feels-like maximum (apparent temperature), else the maximum.
  *     sun    sunshine hours: only for the beach, which is about the sun.
+ *            For Bed Rot, the sky instead, from the forecast's weather code
+ *            (clear, partly cloudy, overcast or wet): a grey day is a cosier
+ *            one. Not sunshine hours, which the model reports generously even
+ *            under all-day drizzle; not a key facet, since rain says most of
+ *            it; and averages have no code, so a month is never judged on it.
  *     wind   the strongest gust, else the strongest wind.
  *
  *   Each activity has its own bands and its *key* facets (the ones that make
@@ -62,7 +67,7 @@ export const PREFERENCES: ActivityInfo[] = [
   { id: "grass", name: "Touch Grass", plain: "comfortable, mostly dry days outdoors" },
   { id: "beach", name: "Beach Episode", plain: "sunshine, little rain, not too much wind" },
   { id: "mountain", name: "Mountain Retreat", plain: "cool, without much disruptive rain" },
-  { id: "bedrot", name: "Bed Rot", plain: "cool, gently rainy days indoors" },
+  { id: "bedrot", name: "Bed Rot", plain: "cool, grey, gently rainy days indoors" },
   { id: "none", name: "I Just Hate Working", plain: "no weather at all: the calendar only" },
 ];
 
@@ -139,7 +144,7 @@ const FACETS: Record<Activity, Facet[]> = {
   grass: ["rain", "heat", "wind"],
   beach: ["rain", "sun", "heat", "wind"],
   mountain: ["rain", "heat", "wind"],
-  bedrot: ["rain", "heat"],
+  bedrot: ["rain", "heat", "sun"],
 };
 
 const num = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
@@ -190,6 +195,12 @@ function sunOf(hours: number | null): Rating {
   return hours >= 7 ? 3 : hours >= 4 ? 2 : hours >= 2 ? 1 : 0;
 }
 
+/** For staying in: a grey sky is good, a clear one less so. WMO codes: 0 clear, 1 mainly clear, 2 partly cloudy, 3 overcast, 45+ fog, drizzle, rain. */
+function skyOfCode(code: number | null): Rating {
+  if (code === null) return null;
+  return code <= 0 ? 1 : code === 1 ? 2 : 3;
+}
+
 function windOf(gust: number | null, activity: Activity): Rating {
   if (gust === null) return null;
   return activity === "beach" ? band(gust, [[30, 3], [45, 2], [55, 1]], 0) : band(gust, [[40, 3], [50, 2], [61, 1]], 0);
@@ -198,7 +209,7 @@ function windOf(gust: number | null, activity: Activity): Rating {
 const REASON: Record<Facet, (r: 0 | 1 | 2 | 3, activity: Activity) => string> = {
   rain: (r, a) => (a === "bedrot" ? ["rain too heavy to be cosy", "barely any rain", "a little rain", "steady, gentle rain"][r] : ["rain most of the day", "a lot of rain", "some rain", "mostly dry"][r]),
   heat: (r, a) => (a === "mountain" || a === "bedrot" ? ["far too hot", "warm", "mild", "cool"][r] : a === "beach" ? ["dangerously hot", "very hot or too cool", "warm", "beach-warm"][r] : ["dangerously hot", "very hot", "warm", "comfortable"][r]),
-  sun: (r) => ["almost no sun", "little sun", "some sun", "plenty of sun"][r],
+  sun: (r, a) => (a === "bedrot" ? ["glaringly sunny", "clear skies", "mostly clear", "grey skies"][r] : ["almost no sun", "little sun", "some sun", "plenty of sun"][r]),
   wind: (r) => ["very windy", "windy", "breezy", "calm enough"][r],
 };
 
@@ -237,7 +248,7 @@ export function judgeDay(w: DayWeather, activity: Activity, outlook = false): Ju
   const ratings: Partial<Record<Facet, Rating>> = {};
   for (const f of FACETS[activity]) {
     ratings[f] =
-      f === "rain" ? rainOfDay(w, activity) : f === "heat" ? heatOf(feels, activity) : f === "sun" ? sunOf(num(w.sun) ? w.sun : null) : windOf(num(w.gusts) ? w.gusts : num(w.wind) ? w.wind : null, activity);
+      f === "rain" ? rainOfDay(w, activity) : f === "heat" ? heatOf(feels, activity) : f === "sun" ? (activity === "bedrot" ? skyOfCode(num(w.code) ? w.code : null) : sunOf(num(w.sun) ? w.sun : null)) : windOf(num(w.gusts) ? w.gusts : num(w.wind) ? w.wind : null, activity);
   }
   return combine(ratings, activity, outlook ? "favorable" : null);
 }
@@ -260,7 +271,7 @@ export function judgeMonth(m: MonthClimate | undefined, days: number, activity: 
         }
       }
     } else if (f === "heat") ratings.heat = heatOf(num(m.feelsMax) ? m.feelsMax : num(m.tmax) ? m.tmax : null, activity);
-    else if (f === "sun") ratings.sun = sunOf(num(m.sun) ? m.sun : null);
+    else if (f === "sun") ratings.sun = activity === "bedrot" ? null : sunOf(num(m.sun) ? m.sun : null);
     else ratings.wind = windOf(num(m.gusts) ? m.gusts : null, activity);
   }
   return combine(ratings, activity, "favorable");
@@ -280,8 +291,15 @@ export function judgeRun(levels: readonly Level[]): { level: Level; worst: Level
   return { level: known[Math.floor((known.length - 1) / 2)], worst: known[0], unknown };
 }
 
-/** For tie-breaking and the Fair Weather Fugitive: a day's seasonal standing as a small integer. */
-export const SCORE: Record<Level, number> = { excellent: 3, favorable: 3, mixed: 2, unfavorable: 1, poor: 0, unknown: 0 };
+/**
+ * For tie-breaking and the Fair Weather Fugitive: a day's standing as a small
+ * integer. Excellent is worth more than Favorable, and only a fresh forecast
+ * for the next week can say Excellent (the outlook and the averages stop at
+ * Favorable), so the score already carries how persuasive the evidence is.
+ * At most 4 a day: optimize.ts packs it below everything else on that bound.
+ */
+export const SCORE: Record<Level, number> = { excellent: 4, favorable: 3, mixed: 2, unfavorable: 1, poor: 0, unknown: 0 };
+export const MAX_SCORE = 4;
 
 /** A day "in fair weather": seasonally Favorable or better. */
 export const isFair = (level: Level) => RANK[level] >= RANK.favorable;

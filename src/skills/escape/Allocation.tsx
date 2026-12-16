@@ -172,6 +172,13 @@ function Rules({ category, config, onChange }: { category: Category; config: Cat
           <span>Comes out of vacation leave's balance (one shared count)</span>
         </label>
       )}
+      {category === "sick" && !config.shared && (
+        <label className={p.rule}>
+          <input type="checkbox" checked={config.recovery === true} onChange={(e) => onChange({ recovery: e.target.checked })} />
+          <span>Can also be used for recovery days</span>
+          <span className={p.hint}>only if your employer's policy says so; suggestions stay within the plan's share.</span>
+        </label>
+      )}
     </div>
   );
 }
