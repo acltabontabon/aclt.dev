@@ -351,7 +351,7 @@ export function findCommand(word: string): CommandDef | undefined {
 }
 
 /** The commands found by typing in the menu, by group. Shortcuts are only offered once typed. */
-const GROUP_ORDER = ["explore", "coping", "runtime", "session"];
+const GROUP_ORDER = ["coping", "explore", "runtime", "session"];
 export const VISIBLE = list
   .filter((def) => def.group !== "hidden" && def.group !== "shortcut")
   .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));

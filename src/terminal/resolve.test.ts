@@ -198,7 +198,7 @@ describe("resolve", () => {
 describe("the command menu", () => {
   it("browses everything listed, and never what's hidden", () => {
     const items = complete("/", DEFAULT_PREFS).items.map((item) => item.label);
-    expect(items.slice(0, 3)).toEqual(["/contraband", "/about", "/contact"]);
+    expect(items.slice(0, 3)).toEqual(["/coping", "/escape", "/focus"]);
     expect(items).not.toContain("/noodles");
     expect(items).not.toContain("/writing");
     expect(items).toContain("/regex");

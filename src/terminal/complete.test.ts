@@ -57,7 +57,7 @@ describe("complete: the / menu", () => {
     }
     // groups stay together, in reading order
     const groups = items.map((item) => item.group).filter((group, i, all) => group !== all[i - 1]);
-    expect(groups).toEqual(["explore", "coping mechanisms", "preferences", "session"]);
+    expect(groups).toEqual(["coping mechanisms", "explore", "preferences", "session"]);
     // nothing hidden, and no shortcut, is listed
     expect(items.some((item) => ["/noodles", "/holidays", "/sudo"].includes(item.insert))).toBe(false);
   });

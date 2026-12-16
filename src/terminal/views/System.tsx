@@ -13,16 +13,9 @@ import s from "../terminal.module.css";
 /** The visible half of the command list. Hidden commands are for the curious. */
 const HELP: { group: "explore" | "coping" | "session"; rows: [string, string][] }[] = [
   {
-    group: "explore",
-    rows: [
-      ["/contraband", "Free software, no questions asked"],
-      ["/coping", "Every tool, for problems you inherited"],
-      ["/about", "The human responsible for all this"],
-    ],
-  },
-  {
     group: "coping",
     rows: [
+      ["/coping", "Every tool, for problems you inherited"],
       ["/escape", "Plan your leave to work fewer days, legally"],
       ["/focus", "Focus timer. Results not guaranteed"],
       ["/capitalism", "What survives tax and deductions"],
@@ -33,6 +26,13 @@ const HELP: { group: "explore" | "coping" | "session"; rows: [string, string][] 
       ["/decide", "Let chance decide, then blame it"],
       ["/greet", "Feelings, delivered as a link"],
       ["/sos", "Emergency numbers, Philippines. No joke"],
+    ],
+  },
+  {
+    group: "explore",
+    rows: [
+      ["/contraband", "Free software, no questions asked"],
+      ["/about", "The human responsible for all this"],
     ],
   },
   {
