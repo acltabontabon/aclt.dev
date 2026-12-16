@@ -5,9 +5,10 @@ import s from "./escape.module.css";
 /**
  * The only thing /escape asks, as one sentence: "I have [15] vacation days
  * left." The number is the input, set large and already filled in. Under
- * it, everything else the plan assumes, as one quiet line of words that can
- * be changed but never have to be; then what the days are for, as cards
- * that already show what each would give you.
+ * it, everything else the plan assumes, as a row of labelled controls that
+ * can be changed but never have to be; how committed the visitor is to
+ * being unavailable; then what the days are for, as cards that already show
+ * what each would give you.
  */
 
 function Days({ value, onChange, max }: { value: number; onChange: (n: number) => void; max: number }) {
@@ -59,7 +60,7 @@ export function Brief({
   assumptions,
   open,
   onOpen,
-  note,
+  presets,
 }: {
   days: number;
   onDays: (n: number) => void;
@@ -70,19 +71,16 @@ export function Brief({
   assumptions: SetupItem[];
   open: string | null;
   onOpen: (id: string | null) => void;
-  /** A line under it all: what the other leave does, when there is any. */
-  note?: ReactNode;
+  /** How much of the protective leave the plan may use. */
+  presets?: ReactNode;
 }) {
   return (
     <section className={s.brief} aria-label="Your situation">
       <p className={s.pitch}>
         <span>I have</span> <Days value={days} onChange={onDays} max={max} /> <span>vacation {days === 1 ? "day" : "days"} left.</span>
       </p>
-      <div className={s.assume}>
-        <span className={s.assumeLabel}>assuming</span>
-        <SetupLine items={assumptions} open={open} onOpen={onOpen} />
-      </div>
-      {note && <p className={s.briefNote}>{note}</p>}
+      <SetupLine items={assumptions} open={open} onOpen={onOpen} />
+      {presets}
       <p className={s.wantsHead}>Spend them on</p>
       {wants}
     </section>

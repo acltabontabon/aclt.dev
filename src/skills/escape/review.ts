@@ -1,4 +1,4 @@
-import type { Mode } from "./leave";
+import type { Preset } from "./leave";
 import { monthsWithBreaks, type Plan, type Setup } from "./optimize";
 import { breaksOf, LONG } from "./plan";
 import { rating, type ReviewFacts } from "./flavor";
@@ -16,8 +16,6 @@ export interface Review extends ReviewFacts {
   months: number;
   weeksShort: number;
   weeksBase: number;
-  /** Conditional credits never touched. */
-  conditional: number;
 }
 
 /** The longest stretch of the plan with no break of three days or more in it, edges included. */
@@ -30,7 +28,11 @@ export function drought(st: Pick<Setup, "days" | "from" | "to">, plan: Pick<Plan
   return Math.max(max, Math.max(0, st.to - long[long.length - 1].end));
 }
 
-export function review(st: Setup, plan: Plan, mode: Mode, available: number, conditional: number): Review {
+/**
+ * `available` is every credit the visitor has; `fixed` the dates they placed by
+ * hand. Days away and breaks are the plan's own (every break, free ones too).
+ */
+export function review(st: Setup, plan: Plan, preset: Preset, available: number, fixed = 0): Review {
   const longest = plan.breaks.reduce((m, b) => Math.max(m, b.length), 0);
   const engineered = plan.breaks.filter((b) => b.leave.length > 0 && b.length >= LONG && b.length <= 4).length;
   return {
@@ -49,9 +51,11 @@ export function review(st: Setup, plan: Plan, mode: Mode, available: number, con
     birthday: (plan.byCategory.birthday ?? 0) > 0,
     average: plan.breaks.length ? Math.round((plan.days / plan.breaks.length) * 10) / 10 : 0,
     months: monthsWithBreaks(plan),
-    conditional,
-    mode,
+    preset,
     strategy: plan.strategy,
+    kept: Math.max(0, available - plan.credits),
+    fixed,
+    byCategory: plan.byCategory,
   };
 }
 

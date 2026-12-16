@@ -120,6 +120,26 @@ test.describe("/escape", () => {
     await page.getByRole("checkbox").first().uncheck();
     await expect(page.locator("section[aria-label='What else the plan turned up']")).not.toContainText(/Pasig adds/);
   });
+
+  test("the year is editable: take a date, see what it did, undo it, and fixed dates survive a change of strategy", async ({ page }) => {
+    await open(page, "/escape");
+    const year = page.getByRole("grid", { name: /The year, a row per month/ });
+    await expect(year).toBeVisible();
+    // a working day well ahead, not already in the plan
+    const day = year.getByRole("gridcell", { name: /^Wednesday \d+ \w+ \d{4}, working day$/ }).nth(20);
+    const label = (await day.getAttribute("aria-label"))!.replace(/, working day$/, "");
+    await day.click();
+    const inspector = page.getByRole("region", { name: "Selected dates" });
+    await expect(inspector).toContainText(/working day/);
+    await inspector.getByRole("button", { name: /Vacation leave/ }).click();
+    await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();
+    await expect(page.getByText(/ taken\./)).toBeVisible();
+    // a new strategy plans around it
+    await page.getByRole("radio", { name: /one long break/ }).click();
+    await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(year.getByRole("gridcell", { name: `${label}, working day` })).toBeVisible();
+  });
 });
 
 test.describe("every page is its own deep link", () => {

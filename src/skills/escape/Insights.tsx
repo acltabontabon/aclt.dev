@@ -29,6 +29,8 @@ export interface InsightActions {
   onBreak: (start: number) => void;
   /** Show any break the credits can buy. */
   onWindow: (w: Window) => void;
+  /** Choose a stretch of dates on the calendar. */
+  onDays: (from: number, to: number) => void;
   /** Adopt a different plan, made of exactly these leave days. */
   onUse: (plan: Plan, around: number) => void;
 }
@@ -83,9 +85,13 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
             {b && ` Moving ${plural(b.moved.leave.length, "credit")} from ${span(b.moved)} to ${span(b.into)} cuts it to ${b.days} days (${trade!.join(", ")}).`}
           </>
         ),
-        action: b && (
+        action: b ? (
           <button type="button" className={s.action} onClick={() => act.onUse(b.plan, b.into.start)}>
-            use this
+            move it
+          </button>
+        ) : (
+          <button type="button" className={s.action} onClick={() => act.onDays(i.from, i.to)}>
+            break the streak
           </button>
         ),
       };
@@ -133,6 +139,14 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
             show me
           </button>
         ),
+      };
+    case "reserve":
+      return {
+        text: `You're keeping ${andList(i.kinds.map(([c, n]) => `${plural(n, `${CATEGORY[c].short} credit`)}`))} out of the plan. Nothing schedules them unless you say so.`,
+      };
+    case "diminishing":
+      return {
+        text: `The plan's last ${plural(i.credits, "credit")} add only ${plural(i.days, "day")} away between them: past this point, leave buys the day it's filed on and little else.`,
       };
     case "disruption":
       return {
@@ -182,7 +196,7 @@ export function Insights({ lead, more, restWord, model, seed, actions }: { lead:
       {left > 0 && (
         <p className={s.footnote}>
           <button type="button" className={s.action} onClick={() => setShown(shown + 1)}>
-            {shown === 0 ? "Tell me something else HR wouldn't." : left === 1 ? "One more. The last one." : "Another."}
+            {shown === 0 ? "Tell me something else HR wouldn't" : left === 1 ? "One last loophole" : "Find another loophole"} <span aria-hidden="true">↓</span>
           </button>
         </p>
       )}

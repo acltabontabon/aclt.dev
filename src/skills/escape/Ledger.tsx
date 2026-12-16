@@ -55,7 +55,7 @@ export function Ledger({
   available,
   range,
   restWord,
-  possible,
+  protectedCredits = 0,
   tentative,
   remark,
   ribbon,
@@ -70,8 +70,8 @@ export function Ledger({
   /** "the next 12 months" */
   range: string;
   restWord: string;
-  /** Conditional days on top: never in the totals. */
-  possible?: number;
+  /** Credits the plan leaves alone on purpose (kept back, or not worth spending). */
+  protectedCredits?: number;
   tentative: boolean;
   remark?: string;
   /** The year, drawn. */
@@ -109,7 +109,7 @@ export function Ledger({
           <Num value={spent} kind="leave" />
           <span className={s.eqUnit}>
             <span className={s.sr}>{spent} </span>
-            {spent < available ? `of ${available} leave days` : spent === 1 ? "leave day" : "leave days"}
+            {spent === 1 ? "leave day" : "leave days"}
           </span>
         </span>
         <span className={s.eqArrow} aria-hidden="true">
@@ -125,18 +125,35 @@ export function Ledger({
                 †
               </sup>
             )}
-            {possible !== undefined && possible > 0 && <span className={s.eqMaybe}> +{possible} if things happen</span>}
           </span>
         </span>
       </p>
       {ribbon}
       {breaks > 0 && (
         <p className={s.across}>
-          {breaks === 1 ? `One unbroken stretch ${over}` : `${breaks} separate breaks ${over}`}
-          {data.ratio !== null && paid.breaks > 0 && (
+          {breaks === 1 ? `One unbroken stretch ${over}` : `${breaks} breaks ${over}`}
+          {data.baseline > 0 && (
             <>
               <span className={s.sep}> · </span>
-              <b>{data.ratio.toFixed(1)}</b> days away for every leave day
+              {data.baseline} of the days were yours anyway
+            </>
+          )}
+          {data.perCredit !== null && spent > 0 && (
+            <>
+              <span className={s.sep}> · </span>
+              each leave day added <b>{data.perCredit.toFixed(1)}</b>
+            </>
+          )}
+          {protectedCredits > 0 && (
+            <>
+              <span className={s.sep}> · </span>
+              {protectedCredits} {protectedCredits === 1 ? "credit" : "credits"} protected
+            </>
+          )}
+          {available > spent + protectedCredits && (
+            <>
+              <span className={s.sep}> · </span>
+              {available - spent - protectedCredits} unused
             </>
           )}
         </p>
@@ -160,12 +177,13 @@ export function Ledger({
               <span className={s.dim}>every date counted once</span>
             </p>
           </div>
-          {data.ratio !== null && paid.breaks > 0 && (
+          {data.perCredit !== null && spent > 0 && (
             <p className={s.ratio}>
-              <b>{data.ratio.toFixed(1)}</b> = {paid.days} ÷ {spent}
+              <b>{data.perCredit.toFixed(1)}</b> = ({total} days away − {data.baseline} you'd have anyway) ÷ {spent} leave {spent === 1 ? "day" : "days"}
               <span className={s.dim}>
                 {" "}
-                (over the {paid.breaks === 1 ? "break" : `${paid.breaks} breaks`} you file for{free.breaks > 0 ? "; the free long weekends aren't in it" : ""})
+                A plain weekend is two days off but not a break; join a Friday to it and all three count, which is why a leave day can add more than itself.
+                {data.ratio !== null && data.ratio.toFixed(1) !== data.perCredit.toFixed(1) && ` Counted over the breaks you file for alone it would be ${data.ratio.toFixed(1)}, but some of those days were in long weekends you had anyway.`}
               </span>
             </p>
           )}

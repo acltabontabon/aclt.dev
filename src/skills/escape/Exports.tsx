@@ -5,12 +5,14 @@ import { CopyAction } from "./Lens";
 import type { LeaveDay } from "./optimize";
 import type { Window } from "./plan";
 import s from "./escape.module.css";
+import p from "./play.module.css";
 
 /**
  * Two things leave the page: the dates as words (ready for a leave request)
- * and the dates as a calendar file. For this break or the whole plan; the
+ * and the dates as a calendar file. First what (the dates chosen on the
+ * calendar, this break, or the whole plan), then what to do with it. The
  * calendar can hold just the days to file or the whole time away, titled
- * however discreetly you like. Never a joke, a break name, a what-if or
+ * "Out of Office" unless asked otherwise. Never a joke, a break name or
  * anything medical; planned leave is marked tentative until someone
  * approves it.
  */
@@ -19,6 +21,7 @@ export function Exports({
   oneLeave,
   all,
   allLeave,
+  selected,
   backOf,
 }: {
   /** The break in view, or none. */
@@ -26,39 +29,50 @@ export function Exports({
   oneLeave: readonly LeaveDay[];
   all: readonly Window[];
   allLeave: readonly LeaveDay[];
+  /** A range chosen on the calendar: its breaks and leave can be exported on their own. */
+  selected?: { start: number; end: number };
   backOf: (w: Window) => number | undefined;
 }) {
-  const [scope, setScope] = useState<"one" | "all">("one");
+  const [scope, setScope] = useState<"selected" | "one" | "all">("one");
   const [events, setEvents] = useState<"leave" | "breaks">("leave");
-  const [titles, setTitles] = useState<TitleStyle>("kind");
+  const [titles, setTitles] = useState<TitleStyle>("ooo");
   const [options, setOptions] = useState(false);
-  const whole = scope === "all" || !one;
-  const breaks = whole ? all : [one!];
-  const leave = whole ? allLeave : oneLeave;
+  const pickedBreaks = selected ? all.filter((w) => w.end >= selected.start && w.start <= selected.end) : [];
+  const current = scope === "selected" && pickedBreaks.length > 0 ? "selected" : scope === "one" && one ? "one" : "all";
+  const breaks = current === "selected" ? pickedBreaks : current === "one" ? [one!] : all;
+  const leave = current === "selected" ? allLeave.filter((l) => breaks.some((w) => l.day >= w.start && l.day <= w.end)) : current === "one" ? oneLeave : allLeave;
   // a break with nothing to file can only be exported as time away
   const kind = leave.length === 0 ? "breaks" : events;
   if (breaks.length === 0) return null;
+  const scopes: ["selected" | "one" | "all", string, boolean][] = [
+    ["selected", "chosen dates", pickedBreaks.length > 0],
+    ["one", "this break", !!one],
+    ["all", "the whole plan", all.length > 0],
+  ];
   return (
     <div className={s.exports}>
-      <p className={s.actions}>
-        {one && all.length > 1 && (
-          <span className={s.scope} role="group" aria-label="What to export">
-            <button type="button" className={s.rangeChoice} aria-pressed={!whole} onClick={() => setScope("one")}>
-              this break
-            </button>
-            <button type="button" className={s.rangeChoice} aria-pressed={whole} onClick={() => setScope("all")}>
-              the whole plan
-            </button>
-          </span>
-        )}
-        <CopyAction text={requestText(breaks, leave, backOf)}>copy dates</CopyAction>
-        <button type="button" className={s.action} onClick={() => download(icsName(kind, breaks), icsFor(kind, breaks, leave, titles, Date.now()), "text/calendar;charset=utf-8")}>
-          add to calendar
-        </button>
-        <button type="button" className={s.quietAction} aria-expanded={options} onClick={() => setOptions(!options)}>
-          calendar options
-        </button>
-      </p>
+      <div className={p.exportRow}>
+        <span className={p.seg} role="radiogroup" aria-label="What to export">
+          {scopes
+            .filter(([, , shown]) => shown)
+            .map(([id, label]) => (
+              <button key={id} type="button" role="radio" className={p.segItem} aria-checked={current === id} onClick={() => setScope(id)}>
+                {label}
+              </button>
+            ))}
+        </span>
+        <span className={p.exportActions}>
+          <CopyAction text={requestText(breaks, leave, backOf)} className={p.secondary}>
+            Copy dates
+          </CopyAction>
+          <button type="button" className={p.primarySmall} onClick={() => download(icsName(kind, breaks), icsFor(kind, breaks, leave, titles, Date.now()), "text/calendar;charset=utf-8")}>
+            Add to calendar <span className={p.dim}>.ics</span>
+          </button>
+          <button type="button" className={p.disclosure} aria-expanded={options} onClick={() => setOptions(!options)}>
+            options <span aria-hidden="true">⌄</span>
+          </button>
+        </span>
+      </div>
       {options && (
         <p className={s.actions} data-options>
           <span className={s.dim}>Events for</span>
@@ -78,6 +92,7 @@ export function Exports({
               </button>
             ))}
           </span>
+          {titles === "kind" && kind === "leave" && <span className={s.dim}>Titles will say which kind of leave each day is.</span>}
         </p>
       )}
     </div>

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBlock } from "@/terminal/context";
 import { Cmd, Next } from "@/terminal/present";
 import { pick as pickOne } from "@/terminal/lib/seed";
@@ -14,54 +14,66 @@ import { cleanRule } from "../payday/cycle";
 import type { Rule as PayRule } from "../payday/schedule";
 import { Top } from "../ui";
 import { Almanac, type AlmanacLocal } from "./Almanac";
-import { Arsenal } from "./Arsenal";
+import { Allocation } from "./Allocation";
+import { arrange, balances as balancesOf, groundFor } from "./around";
 import { monthsBetween, nextHoliday } from "./calendar";
 import { Advisory, Respawn, Review, type RealWeather } from "./Editorial";
 import { Destination } from "./Destination";
+import { fromStored, historyOf, NO_EDITS, record, redo, release, toStored, undo, type Edit, type History, type StoredEdits } from "./edits";
 import { cleanWeather, NO_WEATHER, type WeatherChoice } from "./weather/choice";
 import { destinationOf } from "./weather/climate";
 import { rounded, FORECAST_DAYS } from "./weather/forecast";
 import { breakWeather, dayView, LEVEL_BLOCK, seasonalLevels, skyGlyph, skyOf } from "./weather/model";
 import { judgeRun, LEVEL_WORD, PREFERENCES, RANK, type Activity, type Level } from "./weather/suitability";
 import { useForecast, useHere } from "./weather/useWeather";
-import { BETTER_LINES, breakNames, COMMENTARY, INSIGHT_LINES, ledgerLine, TAGLINE, voice, type WeatherFacts } from "./flavor";
+import { BETTER_LINES, breakNames, COMMENTARY, editRemark, INSIGHT_LINES, ledgerLine, TAGLINE, voice, type WeatherFacts } from "./flavor";
 import { Exports } from "./Exports";
-import { discoveries, ledger as ledgerOf, shift, shiftText, type DiscoveryId } from "./tally";
+import { awayOf, baselineOf, discoveries, everyBreak, ledger as ledgerOf, shift, shiftText, type DiscoveryId } from "./tally";
 import { Ledger } from "./Ledger";
 import { Ribbon } from "./Ribbon";
 import { Strategies } from "./Strategies";
-import { CATEGORIES, CATEGORY, cleanArsenal, conditionalPools, defaultArsenal, isConditional, plannedPools, poolsFor, type Arsenal as ArsenalValue, type Category, type Mode } from "./leave";
+import { CATEGORIES, CATEGORY, cleanArsenal, defaultArsenal, isPreset, poolsFor, withPreset, type Arsenal as ArsenalValue, type Category, type Preset } from "./leave";
 import { Lens } from "./Lens";
 import { markOf, mondayIndex, type Mark } from "./marks";
 import { Brief } from "./Brief";
-import { betterWindows, curve, explore, extend, leftoverPools, opportunity, parseStrategy, planOf, replanScenario, scenario, setup, solve, STRATEGIES, strategyInfo, tradeOffs, type Plan, type StrategyId, type WeatherInput } from "./optimize";
+import { betterWindows, curve, fromLeave, parseStrategy, setup, solve, STRATEGIES, strategyInfo, tradeOffs, type LeaveDay, type Plan, type StrategyId, type WeatherInput } from "./optimize";
 import { classify, returnDay, type CalendarRules, type Window } from "./plan";
+import { autoSplit, fits, freeByKind, look, lookRange, opportunities } from "./playground";
+import { DayInspector, RangeInspector, type InspectorActions, type KindChoice } from "./Inspector";
+import { Presets } from "./Presets";
 import { rangeChoices, rangeFor } from "./range";
 import { review } from "./review";
 import { Ruler } from "./Ruler";
-import { Scenario } from "./Scenario";
 import { Settings as CalendarPanel, type CalendarSettings } from "./Settings";
 import { Choices, type SetupItem } from "./Setup";
 import { Workplace } from "./Workplace";
 import { Insights } from "./Insights";
 import { Sources } from "./Sources";
-import { collisions, crowded, government, incident, managementMonth, oneCredit, partTimer, paydayAligned, rank, reentry, rescue, sabbatical, sentence, softReentries, unclaimed } from "./intel";
+import { collisions, crowded, diminishing, government, incident, managementMonth, oneCredit, partTimer, paydayAligned, rank, reentry, rescue, reserves, sabbatical, sentence, softReentries, unclaimed } from "./intel";
 import { DISRUPTIONS, disruptionsFor, linksFor } from "./disruptions";
 import { liquidity, PAY_CHOICES, payBasis, paydaysIn, type PayChoice } from "./payday";
 import { breaksOf } from "./plan";
-import { workweekLabel } from "./words";
-import { Legend, Year } from "./Year";
+import { dayTitle, deltaParts, plural, workweekLabel } from "./words";
+import { Legend, Year, type Peek, type Selection } from "./Year";
 import s from "./escape.module.css";
+import p from "./play.module.css";
 
 /**
  * The Strategic Disappearance Plan. One calendar, seen three ways: what your
  * leave buys (the plan), what costs nothing (free days only, which is what
- * /longweekends opens), and the holidays themselves (/holidays). The
- * arithmetic is in optimize.ts; this file only decides what to show.
+ * /longweekends opens), and the holidays themselves (/holidays). The plan's
+ * year is also where it is edited: dates fixed by hand survive every change
+ * of strategy or preset, and the optimizer plans the rest around them. The
+ * arithmetic is in optimize.ts, around.ts and playground.ts; this file only
+ * decides what to show.
  */
 
 interface Stored extends CalendarSettings {
   arsenal: ArsenalValue;
+  /** How much sick and emergency leave the optimizer may place. */
+  preset: Preset;
+  /** Dates fixed by hand and dates kept free: ISO dates, never anything else. */
+  fixed: StoredEdits;
   /** Where to and what for: never coordinates, only the choice. */
   weather: WeatherChoice;
   /** Where you work, for its local days off (holidays/local.json): an id, never a position. */
@@ -72,15 +84,44 @@ interface Stored extends CalendarSettings {
   pay: PayChoice;
 }
 
-const DEFAULTS: Stored = { arsenal: defaultArsenal(5), weather: NO_WEATHER, workplace: null, localOff: [], pay: "auto", workdays: [1, 2, 3, 4, 5], blocked: "", companyOff: "", companyWork: "", tentative: false };
+const DEFAULTS: Stored = {
+  arsenal: defaultArsenal(5),
+  preset: "strategic",
+  fixed: { pins: [], guards: [] },
+  weather: NO_WEATHER,
+  workplace: null,
+  localOff: [],
+  pay: "auto",
+  workdays: [1, 2, 3, 4, 5],
+  blocked: "",
+  companyOff: "",
+  companyWork: "",
+  tentative: false,
+};
 
-/** Whatever is stored, as valid settings: older visits stored only `budget` and the calendar. */
+/**
+ * Whatever is stored, as valid settings. Older visits stored only `budget`
+ * and the calendar, and before presets, sick and emergency leave were never
+ * planned: a returning visitor keeps exactly that (Model Employee, or Custom
+ * with everything protective kept back) until they choose otherwise.
+ */
 function clean(raw: unknown): Stored | undefined {
   if (!isRecord(raw)) return undefined;
   const text = (value: unknown) => (typeof value === "string" ? value.slice(0, 2000) : "");
   const workdays = Array.isArray(raw.workdays) ? raw.workdays.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6) : DEFAULTS.workdays;
+  let arsenal = cleanArsenal(raw.arsenal, raw.budget);
+  let preset: Preset = isPreset(raw.preset) ? raw.preset : "strategic";
+  if (!isPreset(raw.preset) && isRecord(raw.arsenal)) {
+    const leaveRaw = isRecord(raw.arsenal.leave) ? raw.arsenal.leave : {};
+    const wasConditional = (["wellness", "compensatory", "other"] as const).some((c) => isRecord(leaveRaw[c]) && (leaveRaw[c] as Record<string, unknown>).conditional === true);
+    preset = wasConditional ? "custom" : "model";
+    if (preset === "custom") arsenal = withPreset(arsenal, "model");
+  }
+  const fixed = toStored(fromStored(raw.fixed));
   return {
-    arsenal: cleanArsenal(raw.arsenal, raw.budget),
+    arsenal,
+    preset,
+    fixed,
     workdays: workdays.length > 0 ? [...new Set(workdays)].sort() : DEFAULTS.workdays,
     blocked: text(raw.blocked),
     companyOff: text(raw.companyOff),
@@ -113,15 +154,23 @@ const rulerTop = (budget: number) => (budget <= 15 ? 15 : Math.min(60, Math.ceil
 
 /** The discoveries, as the words that choose them. */
 const DISCOVERY_WORDS: Record<DiscoveryId, string> = {
-  next: "your next escape",
+  move: "your next move",
+  next: "your next break",
   longest: "the longest",
   best: "the best return",
   one: "the one-credit miracle",
 };
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const EMPTY_MAP = new Map<number, Category>();
 
 type Focus = { kind: "plan"; start: number } | { kind: "alt"; w: Window };
+
+/** What an edit is measured against: the numbers before it. */
+interface Snapshot {
+  away: number;
+  credits: Partial<Record<string, number>>;
+  breaks: number;
+}
 
 export default function EscapeView({ args }: SkillViewProps) {
   const { block, depth, model } = useBlock();
@@ -141,7 +190,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   const vacationArg = budgetArg !== undefined && !touched.current.has("budget");
   const settings: Stored = {
     ...stored,
-    arsenal: vacationArg ? { ...stored.arsenal, leave: { ...stored.arsenal.leave, vacation: { ...stored.arsenal.leave.vacation, credits: Math.min(60, budgetArg + stored.arsenal.leave.vacation.reserved) } } } : stored.arsenal,
+    arsenal: vacationArg ? { ...stored.arsenal, leave: { ...stored.arsenal.leave, vacation: { ...stored.arsenal.leave.vacation, credits: budgetArg, reserved: Math.min(stored.arsenal.leave.vacation.reserved, budgetArg) } } } : stored.arsenal,
     workdays: workweekArg && !touched.current.has("workdays") ? workweekArg : stored.workdays,
   };
   const update = (patch: Partial<Stored>) => {
@@ -150,28 +199,35 @@ export default function EscapeView({ args }: SkillViewProps) {
     setStored((current) => ({ ...current, ...patch }));
   };
   const arsenal = settings.arsenal;
-  /*
-   * No modes to choose any more: whatever leave you add is used. Leave you can
-   * file in advance is planned; sick and emergency leave never are, and only
-   * show up as "if you need it" days next to the breaks.
-   */
-  const mode: Mode = CATEGORIES.some((c) => arsenal.leave[c].on && isConditional(c, arsenal.leave[c])) ? "boss" : "quiet";
+  const preset = settings.preset;
 
   const [rangeWord, setRangeWord] = useState<string | null>(null);
   /** Which word of the settings line is open. */
   const [panel, setPanel] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ key: string; f: Focus } | null>(null);
-  /** The strategy chooser under the numbers, and the strategy compared against after a change. */
+  /** The strategy compared against after a change. */
   const [previous, setPrevious] = useState<StrategyId | null>(null);
-  const [picks, setPicks] = useState<Map<number, Category>>(new Map());
-  const [picking, setPicking] = useState(false);
-  const [pickKind, setPickKind] = useState<Category>("sick");
-  const [replan, setReplan] = useState<string | null>(null);
   const [here, askHere] = useHere();
   const [better, setBetter] = useState<string | null>(null);
-  /** A break the visitor moved by hand: kept until they undo it or the plan itself changes. */
-  const [swap, setSwap] = useState<{ key: string; days: number[]; start: number } | null>(null);
+  const [selection, setSelection] = useState<Selection | null>(null);
+  /** The first date of a range being chosen one tap at a time. */
+  const [rangeFrom, setRangeFrom] = useState<number | null>(null);
+  const [showOpps, setShowOpps] = useState(true);
+  const [played, setPlayed] = useState(false);
+  const [feedback, setFeedback] = useState<{ label: string; before: Snapshot; n: number } | null>(null);
   const lensRef = useRef<HTMLDivElement>(null);
+  const yearRef = useRef<HTMLElement>(null);
+
+  // the visitor's own dates, with an undo history; the fixed ones are saved
+  const [history, setHistory] = useState<History>(() => historyOf(NO_EDITS));
+  const storedFixed = JSON.stringify(stored.fixed);
+  const presentFixed = JSON.stringify(toStored(history.present));
+  useEffect(() => {
+    // stored dates arrived (or another tab changed them): they are the starting point
+    if (storedFixed !== presentFixed) setHistory(historyOf(fromStored(JSON.parse(storedFixed))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storedFixed]);
+  const edits = history.present;
 
   // a Philippine calendar: today is Manila's today, wherever the visitor's clock is
   const today = mounted ? todayIn("Asia/Manila") : null;
@@ -183,7 +239,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   // the workplace's local days: loaded only once one is named (or the chooser opens)
   const localState = useLocal(!!settings.workplace || panel === "calendar");
   const localData = localState.status === "ready" ? localState.data : null;
-  const workplace = localData?.places.find((p) => p.id === settings.workplace) ?? null;
+  const workplace = localData?.places.find((x) => x.id === settings.workplace) ?? null;
   const localWaiting = !!settings.workplace && (localState.status === "idle" || localState.status === "loading");
   const localKey = `${settings.workplace}|${settings.localOff.join()}|${localData ? "y" : "n"}`;
   const local = useMemo(
@@ -210,7 +266,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   }, [baseKey0]);
   const rules: CalendarRules = useMemo(() => (local && local.holidays.length > 0 ? { ...nationalRules, holidays: [...HOLIDAYS, ...local.holidays] } : nationalRules), [nationalRules, local]);
 
-  // the arsenal as pools of credits with the days they may be used on
+  // the arsenal as pools of credits with the days they may be used on, under the preset
   const arsenalKey = JSON.stringify(arsenal);
   const poolsWith = useCallback(
     (r: CalendarRules) => {
@@ -220,18 +276,18 @@ export default function EscapeView({ args }: SkillViewProps) {
         const info = base[day - base[0].day];
         return info ? !info.off : r.workdays.includes(weekday(day));
       };
-      return poolsFor(arsenal, range.from, range.to, working);
+      return poolsFor(arsenal, range.from, range.to, working, preset);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [range, arsenalKey],
+    [range, arsenalKey, preset],
   );
   const pools = useMemo(() => poolsWith(rules), [poolsWith, rules]);
-  const planned = useMemo(() => (pools ? plannedPools(pools.pools, mode) : []), [pools, mode]);
-  const k = planned.find((p) => p.primary)?.count ?? 0;
-  const otherPlanned = planned.filter((p) => !p.primary).reduce((sum, p) => sum + p.count, 0);
+  const planned = useMemo(() => pools?.pools ?? [], [pools]);
+  const k = planned.find((x) => x.primary)?.count ?? 0;
+  const otherPlanned = planned.filter((x) => !x.primary).reduce((sum, x) => sum + x.count, 0);
   const top = rulerTop(k);
   // the primary pool's count is the ruler's business, so it isn't part of what the setup depends on
-  const shapeKey = JSON.stringify(planned.map((p) => (p.primary ? { ...p, count: 0 } : p)));
+  const shapeKey = JSON.stringify(planned.map((x) => (x.primary ? { ...x, count: 0, total: 0 } : x)));
   // where to, and what for: only ever a tie-breaker (or the Fugitive's objective), on the seasonal record
   const choice = settings.weather;
   const located = (choice.where === "here" || choice.where === "home") && here.status === "found" ? here : null;
@@ -245,28 +301,62 @@ export default function EscapeView({ args }: SkillViewProps) {
   const placeName = destination && choice.where !== "here" && choice.where !== "home" ? destination.name : (located?.place ?? destination?.name ?? "");
   const st = useMemo(() => (range && pools && !localWaiting ? setup(rules, range.from, range.to, planned, top, weatherInput) : null), [range, rules, shapeKey, top, weatherInput, localWaiting]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const plannable = k + otherPlanned;
+  // the calendar the rest of the plan is made on: the visitor's own dates first
+  const pinsKey = [...edits.pins].map(([d, c]) => `${d}${c[0]}`).join();
+  const guardsKey = [...edits.guards].join();
+  const totalsKey = JSON.stringify(planned.map((x) => [x.category, x.first, x.last, x.total, x.count]));
+  const ground = useMemo(
+    () => (st && pools ? groundFor(st, planned, pools.shared, k, edits.pins, edits.guards, weatherInput) : null),
+    [st, totalsKey, pinsKey, guardsKey, k, weatherInput], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  const plannable = k + otherPlanned + (ground?.fixed.length ?? 0);
   const effective: StrategyId = plannable === 0 ? "government" : strategy === "fugitive" && !weatherInput ? "annual" : strategy;
-  const options = useMemo(() => (st ? STRATEGIES.filter((info) => !info.weather || !!st.weather).map((info) => ({ ...info, plan: solve(st, info.id, k) })) : []), [st, k]);
-  const basePlan: Plan | undefined = options.find((o) => o.id === effective)?.plan;
-  const baseKey = `${k}|${effective}|${mode}|${range?.from}|${range?.to}|${rulesKey}|${shapeKey}|${weatherInput?.id ?? ""}`;
-  // a hand-moved break, revalidated as a whole plan on every render; dropped if it no longer fits
-  const swapped = useMemo(() => (st && swap && swap.key === baseKey ? planOf(st, effective, k, swap.days) : null), [st, swap, baseKey, effective, k]);
-  const plan: Plan | undefined = swapped ?? basePlan;
+  const options = useMemo(
+    () =>
+      st && ground
+        ? STRATEGIES.filter((info) => !info.weather || !!st.weather).map((info) => {
+            const plan = arrange(st, ground, info.id, k, null).plan;
+            const away = awayOf(st, new Set(plan.leave.map((l) => l.day)));
+            return { ...info, plan, perCredit: plan.credits > 0 ? (away - baselineOf(st)) / plan.credits : null };
+          })
+        : [],
+    [st, ground, k],
+  );
+  const arranged = useMemo(() => (st && ground ? arrange(st, ground, effective, k, edits.held) : null), [st, ground, effective, k, edits.held]);
+  const plan: Plan | undefined = arranged?.plan;
+
+  // a new question gets a new answer: the optimizer's own dates are placed again (the fixed ones stay)
+  const questionKey = `${k}|${effective}|${preset}|${range?.from}|${range?.to}|${rulesKey}|${shapeKey}|${weatherInput?.id ?? ""}`;
+  useEffect(() => {
+    setHistory((h) => release(h));
+    setFeedback(null);
+  }, [questionKey]);
+
+  const leaveKinds = useMemo(() => new Map((plan?.leave ?? []).map((l) => [l.day, l.category])), [plan]);
+  const leaveSet = useMemo(() => new Set(leaveKinds.keys()), [leaveKinds]);
+  const pinSet = useMemo(() => new Set(arranged?.fixed.map((f) => f.day) ?? []), [arranged]);
+  // every break the plan's dates make, free long weekends included: what every number counts
+  const allBreaks = useMemo(() => (st ? everyBreak(st, leaveSet) : []), [st, leaveSet]);
+  const baseline = st ? baselineOf(st) : 0;
+  const ledgerData = useMemo(() => (plan && st ? ledgerOf({ breaks: allBreaks, credits: plan.credits }, st.days, baseline) : null), [plan, st, allBreaks, baseline]);
   const points = useMemo(() => (st ? curve(st, effective === "government" ? lastPaid : effective) : []), [st, effective, lastPaid]);
-  const value = useMemo(() => (st ? opportunity(st, k) : new Map<number, number>()), [st, k]);
   const byDay = useMemo(() => new Map((st?.days ?? []).map((d) => [d.day, d])), [st]);
-  const exploreAt = useCallback((day: number) => (st ? explore(st, k, day) : undefined), [st, k]);
+  const categoryOf = useCallback((day: number) => leaveKinds.get(day), [leaveKinds]);
+  const balances = useMemo(() => (pools && arranged ? balancesOf(planned, pools.shared, k, arranged.fixed, arranged.auto) : {}), [planned, pools, k, arranged]);
+  const totalCredits = Object.values(balances).reduce((n, b) => n + (b?.total ?? 0), 0);
+
+  // the rest of the plan as the optimizer sees it (pins as days off): what its suggestions are checked against
+  const autoPlan = useMemo(() => (ground && arranged ? (ground.st === st ? plan : fromLeave(ground.st, effective, ground.k, arranged.auto)) : undefined), [ground, arranged, st, plan, effective]);
 
   // the same plan on national holidays only: what the workplace's local days are really worth
   const localInRange = range && local ? local.days.filter((d) => d.day >= range.from && d.day <= range.to).length : 0;
-  const baseline = useMemo(() => {
-    if (!range || localInRange === 0 || rules === nationalRules) return null;
-    const p = poolsWith(nationalRules);
-    if (!p) return null;
-    const plannedN = plannedPools(p.pools, mode);
-    return solve(setup(nationalRules, range.from, range.to, plannedN, top, weatherInput), effective, plannedN.find((x) => x.primary)?.count ?? 0);
-  }, [range, localInRange, rules, nationalRules, poolsWith, mode, top, weatherInput, effective]);
+  const nationalPlan = useMemo(() => {
+    if (!range || localInRange === 0 || rules === nationalRules || edits.pins.size > 0) return null;
+    const pn = poolsWith(nationalRules);
+    if (!pn) return null;
+    return solve(setup(nationalRules, range.from, range.to, pn.pools, top, weatherInput), effective, pn.pools.find((x) => x.primary)?.count ?? 0);
+  }, [range, localInRange, rules, nationalRules, poolsWith, top, weatherInput, effective, edits.pins.size]);
 
   // paydays: /payday's own rule when there is one, or a common schedule, or none
   const [payRule] = useStored<PayRule | null>("act.payday", null, cleanRule);
@@ -274,73 +364,50 @@ export default function EscapeView({ args }: SkillViewProps) {
   const basisKey = basis ? JSON.stringify(basis.rule) : "";
   const paydays = useMemo(() => (basis && range ? paydaysIn(basis.rule, range.from - 5, range.to + 40) : []), [basisKey, range]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // conditional leave: only ever a what-if, only for HR's Final Boss
-  const conditionalKinds = useMemo(() => (arsenal ? (["sick", "emergency"] as Category[]).concat(["wellness", "compensatory", "other"] as Category[]).filter((c) => arsenal.leave[c].on && isConditional(c, arsenal.leave[c])) : []), [arsenal]);
-  const condPools = useMemo(() => {
-    if (!st || !plan || !pools || mode !== "boss") return [];
-    return [...conditionalPools(pools.pools, mode), ...(pools.shared.length > 0 ? leftoverPools(st, plan, pools.shared[0], k) : [])];
-  }, [st, plan, pools, mode, k]);
-  const extension = useMemo(() => (st && plan && mode === "boss" ? extend(st, plan, condPools) : null), [st, plan, condPools, mode]);
-  const balance = useMemo(() => {
-    const out: Partial<Record<Category, number>> = {};
-    for (const p of condPools) out[p.category] = (out[p.category] ?? 0) + p.count;
-    return out;
-  }, [condPools]);
-  const kind = conditionalKinds.includes(pickKind) ? pickKind : (conditionalKinds[0] ?? "sick");
-  const what = useMemo(() => {
-    if (!st || !plan || mode !== "boss" || !pools || !picks.size) return null;
-    const marked = [...picks].map(([day, category]) => ({ day, category })).filter((p) => conditionalKinds.includes(p.category));
-    return marked.length ? scenario(st, plan, marked, conditionalPools(pools.pools, mode), pools.shared) : null;
-  }, [st, plan, mode, picks, pools, conditionalKinds]);
-  const replanKey = what ? JSON.stringify(what.counted) : "";
-  const replanned = useMemo(
-    () => st && what?.released && replan === replanKey ? replanScenario(st, effective, what, weatherInput) : null,
-    [st, what, replan, replanKey, effective, weatherInput],
-  );
-
-  const maybe = useMemo(() => {
-    const map = new Map<number, Category>();
-    if (mode !== "boss") return map;
-    for (const l of extension?.leave ?? []) map.set(l.day, l.category);
-    for (const p of what?.counted ?? []) map.set(p.day, p.category);
-    return map;
-  }, [extension, what, mode]);
-
-  const leaveKinds = useMemo(() => new Map((plan?.leave ?? []).map((l) => [l.day, l.category])), [plan]);
-  const categoryOf = useCallback((day: number) => leaveKinds.get(day), [leaveKinds]);
   const birthdayDays = useMemo(() => {
     const set = new Set<number>();
-    for (const p of planned) if (p.category === "birthday") for (let d = p.first; d <= p.last; d++) set.add(d);
+    for (const x of planned) if (x.category === "birthday") for (let d = x.first; d <= x.last; d++) set.add(d);
     return set;
   }, [planned]);
 
-  const key = `${baseKey}|${swapped ? swap!.days.join() : ""}`;
-  const f = focus && focus.key === key ? focus.f : null;
-  const longestBreak = plan?.breaks.reduce<Window | undefined>((best, b) => (!best || b.length > best.length ? b : best), undefined);
-  // the opening close-up is the next escape, not the best one a year away
-  const found = useMemo(() => (plan && today !== null ? discoveries(plan.breaks, today) : []), [plan, today]);
+  const fkey = `${questionKey}|${leaveKinds.size ? [...leaveKinds.keys()].join() : ""}`;
+  const f = focus && focus.key === fkey ? focus.f : null;
+  const longestBreak = allBreaks.reduce<Window | undefined>((best, b) => (!best || b.length > best.length ? b : best), undefined);
+  // the opening close-up is the next thing to do, not the best break a year away
+  const found = useMemo(() => (today !== null ? discoveries(allBreaks, today) : []), [allBreaks, today]);
   const pick = found[0]?.w ?? longestBreak;
-  const focused: Window | undefined = f?.kind === "alt" ? f.w : (plan?.breaks.find((w) => w.start === (f?.kind === "plan" ? f.start : -1)) ?? pick);
+  const focused: Window | undefined = f?.kind === "alt" ? f.w : (allBreaks.find((w) => w.start === (f?.kind === "plan" ? f.start : -1)) ?? pick);
   const alternative = f?.kind === "alt";
   const restWord = workweekLabel(settings.workdays) === "Mon–Fri" ? "weekend" : "rest day";
 
   const names = useMemo(
     () =>
       breakNames(
-        (plan?.breaks ?? []).map((w) => ({
+        allBreaks.map((w) => ({
           w,
           holidays: w.holidays.map((h) => h.name),
           birthday: w.leave.some((d) => leaveKinds.get(d) === "birthday"),
           longest: w === longestBreak,
         })),
       ),
-    [plan, leaveKinds, longestBreak],
+    [allBreaks, leaveKinds, longestBreak],
   );
-  const nameOf = (w: Window) => names[plan?.breaks.indexOf(w) ?? -1] ?? "What if, instead";
+  const nameOf = (w: Window) => names[allBreaks.findIndex((b) => b.start === w.start && b.end === w.end)] ?? "What if, instead";
+
+  const snapshot = (): Snapshot => ({ away: ledgerData?.total ?? 0, credits: { ...(plan?.byCategory ?? {}) }, breaks: allBreaks.length });
+  const commit = (next: History, label?: string) => {
+    if (next === history) return;
+    setHistory(next);
+    update({ fixed: toStored(next.present) });
+    setPlayed(true);
+    if (label) setFeedback({ label, before: snapshot(), n: (feedback?.n ?? 0) + 1 });
+  };
+  const edit = (e: Edit, label: string) => commit(record(history, e), label);
+  const auto = arranged?.auto.map((l) => l.day) ?? [];
 
   const setVacation = (n: number) => {
     const v = arsenal.leave.vacation;
-    update({ arsenal: { ...arsenal, leave: { ...arsenal.leave, vacation: { ...v, credits: Math.min(60, n + v.reserved) } } } });
+    update({ arsenal: { ...arsenal, leave: { ...arsenal.leave, vacation: { ...v, credits: Math.min(60, n), reserved: Math.min(v.reserved, n) } } } });
   };
   const changeBudget = (b: number) => {
     setPrevious(null);
@@ -353,44 +420,186 @@ export default function EscapeView({ args }: SkillViewProps) {
     if (id !== "government") setLastPaid(id);
     if (id !== "government" && plannable === 0) setVacation(1);
   };
-  const showLens = () => {
-    const el = lensRef.current;
+  const scrollTo = (el: HTMLElement | null) => {
     if (!el) return;
     const rect = el.getBoundingClientRect();
     if (rect.top < 0 || rect.top > window.innerHeight * 0.6) el.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
   };
-  const onPick = (day: number) => {
-    if (!plan) return;
-    if (picking && mode === "boss" && conditionalKinds.length) {
-      if (today !== null && day < today) return;
-      setPicks((current) => {
-        const next = new Map(current);
-        if (next.has(day)) next.delete(day);
-        else next.set(day, kind);
-        return next;
-      });
-      setReplan(null);
-      return;
-    }
-    const inside = plan.breaks.find((w) => day >= w.start && day <= w.end);
-    if (inside) setFocus({ key, f: { kind: "plan", start: inside.start } });
-    else {
-      const alt = exploreAt(day);
-      if (!alt) return;
-      setFocus({ key, f: { kind: "alt", w: alt } });
-    }
-    showLens();
+  /** Choose dates on the calendar, from anywhere on the page. */
+  const showOnCalendar = (sel: Selection) => {
+    setSelection(sel);
+    scrollTo(yearRef.current);
   };
+  const onSelect = (picked: Selection | null) => {
+    // a range started from the inspector ends at the next date chosen
+    const sel = picked && rangeFrom !== null && picked.start === picked.end && picked.start !== rangeFrom ? { start: Math.min(rangeFrom, picked.start), end: Math.max(rangeFrom, picked.start), anchor: rangeFrom } : picked;
+    setRangeFrom(null);
+    setSelection(sel);
+    if (sel) setPlayed(true);
+    // a date inside a break of the plan shows that break in the close-up too
+    if (sel && sel.start === sel.end) {
+      const inside = allBreaks.find((w) => sel.start >= w.start && sel.start <= w.end);
+      if (inside) setFocus({ key: fkey, f: { kind: "plan", start: inside.start } });
+    }
+  };
+
+  const actions: InspectorActions = {
+    assign: (leave, label) => edit({ type: "assign", leave, auto }, label),
+    remove: (days, label) => edit({ type: "remove", days, auto }, label),
+    unlock: (days, label) => edit({ type: "unlock", days, auto }, label),
+    allow: (days, label) => edit({ type: "allow", days, auto }, label),
+    select: onSelect,
+    startRange: (day) => {
+      setRangeFrom(day);
+      setSelection({ start: day, end: day, anchor: day });
+    },
+  };
+
+  // what the calendar says about a date: cheap enough to follow the pointer
+  const guards = edits.guards;
+  // the year's best deals, measured against the dates fixed by hand only, so the overlay shows the ones the plan took as well as the ones left
+  const opps = useMemo(() => (st && today !== null && showOpps ? opportunities(st, pinSet, guards, today, 10) : undefined), [st, today, pinSet, guards, showOpps]);
+  const oppCount = opps ? new Set(opps.values()).size : 0;
+  const oppTaken = opps ? [...new Set(opps.values())].filter((o) => o.days.every((d) => leaveSet.has(d))).length : 0;
+  const peek = useCallback(
+    (day: number): Peek | undefined => {
+      if (!st || today === null) return undefined;
+      const l = look(st, leaveSet, guards, day, today);
+      const o = opps?.get(day);
+      if (l.state === "leave" && o)
+        return {
+          band: { start: o.run.start, end: o.run.end },
+          text: (
+            <span className={s.readPreview}>
+              one of the year's best deals: {plural(o.cost, "credit")} → {plural(o.run.length, "consecutive day")}. Already in your plan.
+            </span>
+          ),
+        };
+      if (l.state === "work" && o && o.cost > 1)
+        return {
+          band: { start: o.run.start, end: o.run.end },
+          text: (
+            <span className={s.readPreview}>
+              opportunity: {o.cost} credits → +{o.away} days away, {plural(o.run.length, "consecutive day")}. Choose it to see.
+            </span>
+          ),
+        };
+      if (l.state === "work") {
+        const run = l.run!;
+        return {
+          band: run.length > 1 ? { start: run.start, end: run.end } : undefined,
+          text: (
+            <span className={s.readPreview}>
+              1 credit → {plural(run.length, "consecutive day")} away{l.away !== run.length ? ` (+${l.away} to the plan)` : ""}
+              {l.joins === 2 ? ", bridging two breaks" : ""}. Choose it to take it.
+            </span>
+          ),
+        };
+      }
+      if (l.state === "leave") {
+        const run = l.run!;
+        return { band: { start: run.start, end: run.end }, text: `part of ${plural(run.length, "day")} away; giving it back costs ${plural(-l.away, "day")}` };
+      }
+      if (l.state === "off") {
+        const run = l.run!;
+        const edge = l.edges.reduce<(typeof l.edges)[number] | undefined>((b, e) => (!b || e.away > b.away ? e : b), undefined);
+        return {
+          band: run.length >= 3 || leaveSet.has(run.start) ? { start: run.start, end: run.end } : undefined,
+          text: edge ? `take ${dayTitle(edge.day, today)} and it becomes ${plural(edge.run.length, "day")} off` : run.length >= 3 ? `${plural(run.length, "day")} off already` : "no leave needed",
+        };
+      }
+      if (l.state === "guarded") return { text: "choose it to allow leave again" };
+      if (l.state === "past") return { text: "already behind you" };
+      if (l.state === "blocked") return { text: "leave can't be filed" };
+      return { text: "outside this plan's dates" };
+    },
+    [st, today, leaveSet, guards, opps],
+  );
+
+  // the kinds a date picked by hand may use, and how many of each
+  const taken = useMemo(() => ground?.used ?? new Map<never, number>(), [ground]);
+  const free = useMemo(() => (pools ? freeByKind(planned, pools.shared, taken) : {}), [planned, pools, taken]);
+  const kinds: KindChoice[] = CATEGORIES.filter((c) => arsenal.leave[c].on && (c !== "birthday" || (free.birthday ?? 0) > 0 || leaveKinds.size > 0)).map((c) => {
+    const b = balances[arsenal.leave[c].shared ? "vacation" : c];
+    return { category: c, free: free[c] ?? 0, spare: b ? Math.max(0, b.total - b.fixed - b.auto) : 0 };
+  });
+  const protectiveOn = arsenal.leave.sick.on || arsenal.leave.emergency.on;
+  const protect = useMemo(() => new Set<Category>(["sick", "emergency"]), []);
+  const can = useCallback(
+    (leave: LeaveDay[]) => {
+      if (!pools) return false;
+      // the same rules a pin is held to: whichever grant of its kind is free on its date
+      const want = new Map<number, Category>(leave.map((l) => [l.day, l.category]));
+      const left = planned.map((x) => ({ x, n: (x.total ?? x.count) - (taken.get(x) ?? 0) }));
+      for (const [day, category] of [...want].sort((a, b) => a[0] - b[0])) {
+        const source = pools.shared.includes(category) ? "vacation" : category;
+        const grant = left.filter((g) => g.x.category === source && g.n > 0 && g.x.first <= day && day <= g.x.last).sort((a, b) => a.x.last - b.x.last)[0];
+        if (!grant) return false;
+        grant.n--;
+      }
+      return true;
+    },
+    [pools, planned, taken],
+  );
+
+  const inspector = (() => {
+    if (!selection || !st || today === null || !plan) return null;
+    if (selection.start === selection.end) {
+      const day = selection.start;
+      const l = look(st, leaveSet, guards, day, today);
+      const inBreak = allBreaks.find((w) => day >= w.start && day <= w.end);
+      return (
+        <DayInspector
+          key={`${day}|${leaveKinds.get(day) ?? ""}|${pinSet.has(day)}|${guards.has(day)}`}
+          look={l}
+          info={byDay.get(day)}
+          today={today}
+          category={leaveKinds.get(day)}
+          pinned={pinSet.has(day)}
+          inBreak={inBreak}
+          breakName={inBreak ? nameOf(inBreak) : undefined}
+          breakAuto={inBreak ? (arranged?.auto ?? []).filter((x) => x.day >= inBreak.start && x.day <= inBreak.end) : []}
+          opportunity={l.state === "work" ? opps?.get(day) : undefined}
+          kinds={kinds}
+          restWord={restWord}
+          protective={protectiveOn}
+          actions={actions}
+        />
+      );
+    }
+    const r = lookRange(st, leaveSet, selection.start, selection.end, today);
+    const split = autoSplit(r.work, planned, taken, protect);
+    const ok = (days: number[]) => autoSplit(days, planned, taken, protect).missing.length === 0;
+    const alt = split.missing.length > 0 ? fits(r, ok) : {};
+    const back = returnDay({ end: r.run.end }, st.days, new Set([...leaveSet, ...r.work]), dayOf(coveredYears()[coveredYears().length - 1], 12, 31));
+    return (
+      <RangeInspector
+        key={`${selection.start}-${selection.end}-${r.work.length}`}
+        range={r}
+        today={today}
+        back={back?.day}
+        split={split}
+        kinds={kinds}
+        plannedLeave={r.planned.filter((d) => !pinSet.has(d)).map((d) => ({ day: d, category: leaveKinds.get(d)! }))}
+        pinned={r.planned.filter((d) => pinSet.has(d))}
+        can={can}
+        shorter={alt.shorter}
+        later={alt.later}
+        protective={protectiveOn}
+        actions={actions}
+      />
+    );
+  })();
+
   const leaveIn = (breaks: readonly Window[]) => (plan?.leave ?? []).filter((l) => breaks.some((b) => l.day >= b.start && l.day <= b.end));
   const altLeave = (w: Window) => w.leave.map((day) => ({ day, category: leaveKinds.get(day) ?? ("vacation" as Category) }));
 
   // what qualifies the numbers sits under them; the rest waits at the bottom
   const caveats = range?.caveats ?? [];
   const pending = range?.notes ?? [];
-  const tentativeAny = !!plan?.breaks.some((w) => w.tentative);
+  const tentativeAny = allBreaks.some((w) => w.tentative);
   const hasTentative = HOLIDAYS.some((h) => h.status === "tentative");
   const info = strategyInfo(effective);
-  const ratio = plan?.ratio ? plan.ratio.num / plan.ratio.den : null;
   const kindsSpent = plan ? CATEGORIES.filter((c) => (plan.byCategory[c] ?? 0) > 0).map((c) => [c, plan.byCategory[c]!] as [Category, number]) : [];
   const composition = kindsSpent.length > 1 ? kindsSpent.map(([c, n]) => `${n} ${CATEGORY[c].short}`).join(" + ") : undefined;
 
@@ -398,9 +607,9 @@ export default function EscapeView({ args }: SkillViewProps) {
   const rows = useMemo(() => {
     if (!range) return [];
     let last = range.to;
-    for (const w of [...(plan?.breaks ?? []), ...(focused ? [focused] : [])]) last = Math.max(last, w.end);
+    for (const w of [...allBreaks, ...(focused ? [focused] : [])]) last = Math.max(last, w.end);
     return monthsBetween(Math.min(range.from, focused?.start ?? range.from), last);
-  }, [range, plan, focused]);
+  }, [range, allBreaks, focused]);
   const weeks = useMemo(() => {
     if (!range) return { first: 0, count: 0 };
     const first = range.from - mondayIndex(range.from);
@@ -418,21 +627,21 @@ export default function EscapeView({ args }: SkillViewProps) {
 
   const weather: WeatherFacts | null = useMemo(() => {
     if (!focused || !plan || today === null) return null;
-    const previous = plan.breaks.filter((b) => b.end < focused.start).pop();
+    const before = allBreaks.filter((b) => b.end < focused.start).pop();
     return {
       w: focused,
-      before: focused.start - (previous ? previous.end + 1 : (range?.from ?? today)),
+      before: focused.start - (before ? before.end + 1 : (range?.from ?? today)),
       holidays: focused.holidays.map((h) => h.name),
       birthday: focused.leave.some((d) => leaveKinds.get(d) === "birthday"),
       soon: focused.start - today,
       monday: focused.leave.some((d) => weekday(d) === 1),
     };
-  }, [focused, plan, today, range, leaveKinds]);
+  }, [focused, plan, today, range, leaveKinds, allBreaks]);
   const birthdayIn = focused?.leave.find((d) => leaveKinds.get(d) === "birthday");
 
   // the forecast, only when a break is close enough for it to reach
   const point = destination && choice.where !== "here" && choice.where !== "home" ? rounded(destination, 2) : (located?.point ?? null);
-  const forecastNeeded = weatherOn && today !== null && !!plan && [...plan.breaks, ...(focused ? [focused] : [])].some((b) => b.end >= today && b.start < today + FORECAST_DAYS);
+  const forecastNeeded = weatherOn && today !== null && !!plan && [...allBreaks, ...(focused ? [focused] : [])].some((b) => b.end >= today && b.start < today + FORECAST_DAYS);
   const forecastState = useForecast(point, forecastNeeded, located === null);
   const forecast = forecastState.status === "ready" ? forecastState.forecast : null;
   const destId = destination?.id;
@@ -456,7 +665,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     const map = new Map<string, { block: string; level: string; word: string }>();
     for (const row of monthsBetween(range?.from ?? 0, (range?.to ?? 0) + 40)) {
       const level = levels(dayOf(row.year, row.month, 15));
-      map.set(`${row.year}-${row.month}`, { block: LEVEL_BLOCK[level], level, word: `${MONTHS[row.month - 1]}: historically ${LEVEL_WORD[level].toLowerCase()} for ${PREFERENCES.find((p) => p.id === activity)!.name}` });
+      map.set(`${row.year}-${row.month}`, { block: LEVEL_BLOCK[level], level, word: `${MONTHS[row.month - 1]}: historically ${LEVEL_WORD[level].toLowerCase()} for ${PREFERENCES.find((x) => x.id === activity)!.name}` });
     }
     return map;
   }, [activity, destId, range]);
@@ -471,79 +680,85 @@ export default function EscapeView({ args }: SkillViewProps) {
     [weatherInput],
   );
   const focusedSeasonal = focused && weatherInput ? seasonalOfWindow(focused) : null;
-  const canImprove = !!weatherInput && !!focused && !alternative && focused.leave.length > 0 && focusedSeasonal !== null && RANK[focusedSeasonal] <= RANK.mixed;
+  // "find a better window" moves the optimizer's dates only: with dates fixed by hand it steps aside
+  const canImprove = !!weatherInput && !!focused && !alternative && focused.leave.length > 0 && edits.pins.size === 0 && focusedSeasonal !== null && RANK[focusedSeasonal] <= RANK.mixed;
   const alternatives = useMemo(
-    () => (better === key && canImprove && st && plan && focused ? betterWindows(st, plan, k, focused, seasonalOfWindow, (l) => RANK[l]) : null),
-    [better, key, canImprove, st, plan, k, focused, seasonalOfWindow],
+    () => (better === fkey && canImprove && st && plan && focused ? betterWindows(st, plan, k, focused, seasonalOfWindow, (l) => RANK[l]) : null),
+    [better, fkey, canImprove, st, plan, k, focused, seasonalOfWindow],
   );
   const trade = useMemo(() => (st && st.weather && effective === "fugitive" ? tradeOffs(st, k) : []), [st, effective, k]);
   const reviewData = useMemo(
-    () => (st && plan ? review(st, plan, mode, plannable, condPools.reduce((sum, p) => sum + p.count, 0)) : null),
-    [st, plan, mode, plannable, condPools],
+    () => (st && plan && ledgerData ? review(st, { ...plan, breaks: allBreaks, days: ledgerData.total }, preset, totalCredits, arranged?.fixed.length ?? 0) : null),
+    [st, plan, allBreaks, ledgerData, preset, totalCredits, arranged],
   );
 
   // what else the plan turned up: computed from what is already on the page, nothing new asked
   const kept = useMemo(() => {
     const out: Partial<Record<Category, { count: number; last: number }>> = {};
     if (!range) return out;
+    const eff = withPreset(arsenal, preset);
     for (const c of CATEGORIES) {
-      const config = arsenal.leave[c];
+      const config = eff.leave[c];
       if (!config.on || config.reserved <= 0 || !config.expires) continue;
       const last = Math.min(range.to, toDay(config.expires));
       if (last >= range.from) out[c] = { count: config.reserved, last };
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [arsenalKey, range]);
+  }, [arsenalKey, preset, range]);
   const common = useMemo(() => (range ? breaksOf(classify({ workdays: [1, 2, 3, 4, 5], holidays: HOLIDAYS }, range.from - 7, range.to + 7), new Set(), range.from, range.to, true) : []), [range]);
   const tripTo = choice.where !== "none" && choice.where !== "here" && choice.where !== "home" ? destinationOf(choice.where)?.id : undefined;
   const radar = useMemo(() => {
     if (!plan || !range || today === null) return [];
     const working = (day: number) => {
-      const info = byDay.get(day);
-      return !!info && !info.off;
+      const x = byDay.get(day);
+      return !!x && !x.off;
     };
-    return disruptionsFor(DISRUPTIONS.events, { workplace: settings.workplace ?? undefined, destination: tripTo }, plan.breaks, working, range.from, range.to, today);
-  }, [plan, range, today, byDay, settings.workplace, tripTo]);
+    return disruptionsFor(DISRUPTIONS.events, { workplace: settings.workplace ?? undefined, destination: tripTo }, allBreaks, working, range.from, range.to, today);
+  }, [plan, allBreaks, range, today, byDay, settings.workplace, tripTo]);
   const intel = useMemo(() => {
-    if (!st || !plan || today === null) return null;
+    if (!st || !plan || !ground || !autoPlan || today === null) return null;
+    const gst = ground.st;
+    const shown = { ...plan, breaks: allBreaks };
     return rank([
-      workplace && baseline ? unclaimed(st, plan, baseline, workplace.name) : null,
-      k + otherPlanned > 0 ? oneCredit(st, plan, k) : null,
-      ...rescue(st, plan, k, planned, kept, today),
-      depth >= 1 ? sentence(st, plan, k) : null,
+      workplace && nationalPlan ? unclaimed(st, plan, nationalPlan, workplace.name) : null,
+      ground.k + otherPlanned > 0 ? oneCredit(gst, autoPlan, ground.k) : null,
+      ...rescue(gst, autoPlan, ground.k, ground.pools, kept, today),
+      depth >= 1 ? sentence(gst, autoPlan, ground.k) : null,
       collisions(st),
-      softReentries(st, plan),
-      paydays.length > 0 ? paydayAligned(plan, paydays) : null,
-      crowded(plan, common),
+      softReentries(st, shown),
+      paydays.length > 0 ? paydayAligned(shown, paydays) : null,
+      crowded(shown, common),
+      reserves(balances),
+      edits.pins.size === 0 ? diminishing(points, k) : null,
       ...radar,
-      plan.strategy !== "government" ? government(solve(st, "government", k), plan) : null,
+      plan.strategy !== "government" ? government(solve(gst, "government", ground.k), { ...plan, days: ledgerData?.total ?? plan.days }) : null,
       partTimer(plan),
       managementMonth(plan),
       depth >= 1 ? incident(st, plan) : null,
-      k > 0 ? sabbatical(solve(st, "witness", k), plan) : null,
+      ground.k > 0 ? sabbatical(solve(gst, "witness", ground.k), shown) : null,
     ]);
-  }, [st, plan, today, workplace, baseline, k, otherPlanned, planned, kept, depth, paydays, common, radar]);
+  }, [st, plan, ground, autoPlan, today, workplace, nationalPlan, otherPlanned, kept, depth, paydays, common, radar, allBreaks, balances, points, k, edits.pins.size, ledgerData]);
   const metro = workplace?.area === "Metro Manila" || tripTo === "manila";
 
-  const ledgerData = useMemo(() => (plan && st ? ledgerOf(plan, st.days) : null), [plan, st]);
-  const leaveSet = useMemo(() => new Set(leaveKinds.keys()), [leaveKinds]);
   const lastCovered = dayOf(coveredYears()[coveredYears().length - 1], 12, 31);
   const backOf = useCallback((w: Window) => (st ? returnDay(w, st.days, leaveSet, lastCovered)?.day : undefined), [st, leaveSet, lastCovered]);
   const backOfFocused = st && focused ? returnDay(focused, st.days, new Set(alternative ? focused.leave : leaveKinds.keys()), lastCovered) : undefined;
   const describe = useCallback(
     (n: number) => {
       if (!st || n < 0 || n > st.top) return undefined;
-      const p = solve(st, effective === "government" ? lastPaid : effective, n);
-      return { days: p.days, spent: p.credits, breaks: p.breaks.length, longest: p.breaks.reduce((m, b) => Math.max(m, b.length), 0) };
+      const x = solve(st, effective === "government" ? lastPaid : effective, n);
+      return { days: x.days, spent: x.credits, breaks: x.breaks.length, longest: x.breaks.reduce((m, b) => Math.max(m, b.length), 0) };
     },
     [st, effective, lastPaid],
   );
-  // after a change of strategy: what the new one gains and gives up against the old, same budget
+  // after a change of strategy: what the new one gains and gives up against the old, same budget, same fixed dates
   const shiftNote = useMemo(() => {
-    if (!st || !plan || !previous || previous === effective || !options.some((o) => o.id === previous)) return null;
-    return shiftText(shift(solve(st, previous, k), plan), strategyInfo(previous).name);
-  }, [st, plan, previous, effective, options, k]);
+    if (!plan || !previous || previous === effective) return null;
+    const before = options.find((o) => o.id === previous);
+    if (!before) return null;
+    return shiftText(shift(before.plan, arrange(st!, ground!, effective, k, null).plan), strategyInfo(previous).name);
+  }, [plan, previous, effective, options, st, ground, k]);
   const partial = !!range && (dayOf(yearOf(range.from), Number(fromDay(range.from).slice(5, 7)), 1) !== range.from || fromDay(range.to + 1).slice(8) !== "01");
 
   const holidaysYear = (() => {
@@ -564,19 +779,52 @@ export default function EscapeView({ args }: SkillViewProps) {
   const almanacRules = useMemo(() => (yearLocal && yearLocal.holidays.length > 0 ? { ...nationalRules, holidays: [...HOLIDAYS, ...yearLocal.holidays] } : nationalRules), [yearLocal, nationalRules]);
   const almanacLocal = workplace && yearLocal && localData ? { place: workplace.name, holidays: yearLocal.holidays, notCounted: yearLocal.notCounted, verified: localData.version } : undefined;
 
-  const paySet = useMemo(() => new Set(paydays.map((p) => p.day)), [paydays]);
+  const paySet = useMemo(() => new Set(paydays.map((x) => x.day)), [paydays]);
   const liquid = focused && !alternative ? liquidity(focused.start, paydays) : null;
   const backInfo = st && focused ? reentry(focused, st.days, new Set(alternative ? focused.leave : leaveKinds.keys())) : undefined;
   const backNote = backInfo && backInfo.workdays > 0 && backInfo.workdays <= 3 ? `${plural(backInfo.workdays, "working day")}, then a day off` : undefined;
   const lensRadar = focused && !alternative ? radar.filter((d) => toDay(d.event.start) <= (backInfo?.back ?? focused.end) && toDay(d.event.end) >= focused.start - 1) : [];
   const exceptions = companyOff.days.length + companyWork.days.length + blocked.days.length > 0;
-  const prefName = activity ? PREFERENCES.find((p) => p.id === activity)!.name : "no weather";
+  const prefName = activity ? PREFERENCES.find((x) => x.id === activity)!.name : "no weather";
+
+  // the change an edit made, said once, from real numbers
+  const deltas = feedback && ledgerData && plan ? deltaParts(feedback.before, snapshot(), (kind) => CATEGORY[kind as Category]?.short ?? kind) : [];
+  const idealGain = useMemo(() => {
+    if (!st || !arranged || edits.held === null) return null;
+    const ideal = new Set([...arranged.fixed, ...arranged.ideal].map((x) => x.day));
+    const same = ideal.size === leaveSet.size && [...ideal].every((d) => leaveSet.has(d));
+    if (same) return null;
+    return { away: everyBreak(st, ideal).reduce((n, b) => n + b.length, 0) - (ledgerData?.total ?? 0), credits: ideal.size - leaveSet.size };
+  }, [st, arranged, edits.held, leaveSet, ledgerData]);
+
+  // the preset, in credits: what the optimizer may place and what stays protected
+  const presetSummary = (() => {
+    const parts = CATEGORIES.filter((c) => (balances[c]?.cap ?? 0) > 0).map((c) => `${balances[c]!.cap} ${CATEGORY[c].short}`);
+    const cap = CATEGORIES.reduce((n, c) => n + (balances[c]?.cap ?? 0), 0);
+    const kept2 = (["sick", "emergency"] as Category[]).filter((c) => arsenal.leave[c].on && !arsenal.leave[c].shared && (balances[c]?.total ?? 0) - (balances[c]?.cap ?? 0) > 0);
+    const keptText = kept2.map((c) => `${balances[c]!.total - balances[c]!.cap} ${CATEGORY[c].short}`).join(" and ");
+    if (!protectiveOn)
+      return (
+        <>
+          Up to {plural(cap, "credit")}: {parts.join(" + ") || "none"}.{" "}
+          <button type="button" className={p.link} onClick={() => setPanel("leave")}>
+            Add sick or emergency leave
+          </button>{" "}
+          and this decides how much of it joins in.
+        </>
+      );
+    return (
+      <>
+        The plan may use up to {plural(cap, "credit")}: {parts.join(" + ") || "none"}.{keptText ? ` ${keptText} stay protected.` : ""}
+      </>
+    );
+  })();
+
   const destinationPanel = (
     <Destination
       value={choice}
       onChange={(w) => {
         update({ weather: w });
-        setSwap(null);
         setBetter(null);
       }}
       here={here}
@@ -603,49 +851,13 @@ export default function EscapeView({ args }: SkillViewProps) {
   );
   const setupItems = (r: NonNullable<typeof range>): SetupItem[] => {
     const holidayWords = workplace ? `${workplace.name}'s holidays too` : "Philippine holidays";
-    const others = CATEGORIES.filter((c) => c !== "vacation" && arsenal.leave[c].on);
-    const otherWords = others.length === 0 ? "vacation leave only" : `vacation + ${others.map((c) => CATEGORY[c].short).join(", ")}`;
+    const leaveWords = CATEGORIES.filter((c) => arsenal.leave[c].on && (c === "vacation" || (balances[c]?.total ?? 0) > 0 || c === "birthday"))
+      .map((c) => (c === "birthday" ? "birthday" : arsenal.leave[c].shared ? `${CATEGORY[c].short} (shared)` : `${arsenal.leave[c].credits} ${CATEGORY[c].short}`))
+      .join(" · ");
     const items: SetupItem[] = [
       {
-        id: "calendar",
-        label: (
-          <>
-            you work {workweekLabel(settings.workdays)} · {holidayWords}
-            {exceptions ? " · your exceptions" : ""}
-          </>
-        ),
-        name: `Work week and holidays: ${workweekLabel(settings.workdays)}, ${holidayWords}`,
-        panel: (
-          <>
-            {localData ? (
-              <Workplace
-                data={localData}
-                value={settings.workplace}
-                onChange={(id) => {
-                  update({ workplace: id, localOff: [] });
-                  setSwap(null);
-                }}
-                days={local?.days.filter((d) => d.day >= r.from && d.day <= r.to) ?? []}
-                notCounted={local?.notCounted.filter((d) => d.day >= r.from && d.day <= r.to) ?? []}
-                excluded={local?.excluded.filter((d) => d.day >= r.from && d.day <= r.to) ?? []}
-                onExclude={(id, out) => update({ localOff: out ? [...new Set([...settings.localOff, id])] : settings.localOff.filter((x) => x !== id) })}
-                suggestion={suggested ? workplaceFrom(localData.places, suggested.codes, suggested.names) : undefined}
-              />
-            ) : (
-              <p className={s.footnote}>{localState.status === "failed" ? "Couldn't load the local calendars just now; national holidays still apply. It tries again when you're back online." : "Reading the local calendars…"}</p>
-            )}
-            <CalendarPanel value={settings} onChange={update} invalid={invalid} hasTentative={hasTentative} />
-          </>
-        ),
-      },
-      {
-        id: "leave",
-        label: otherWords,
-        name: `Other leave you get: ${others.length === 0 ? "none" : others.map((c) => CATEGORY[c].name).join(", ")}`,
-        panel: <Arsenal bare value={arsenal} onChange={(a) => update({ arsenal: a })} used={plan?.byCategory ?? {}} mode={mode} notes={pools?.notes ?? []} />,
-      },
-      {
         id: "range",
+        kicker: "planning",
         label: r.label,
         name: `Planning range: ${r.label}`,
         panel: (
@@ -661,15 +873,62 @@ export default function EscapeView({ args }: SkillViewProps) {
           </p>
         ),
       },
+      {
+        id: "calendar",
+        kicker: "calendar",
+        label: (
+          <>
+            {workweekLabel(settings.workdays)} · {holidayWords}
+            {exceptions ? " · your exceptions" : ""}
+          </>
+        ),
+        name: `Work week and holidays: ${workweekLabel(settings.workdays)}, ${holidayWords}`,
+        panel: (
+          <>
+            {localData ? (
+              <Workplace
+                data={localData}
+                value={settings.workplace}
+                onChange={(id) => update({ workplace: id, localOff: [] })}
+                days={local?.days.filter((d) => d.day >= r.from && d.day <= r.to) ?? []}
+                notCounted={local?.notCounted.filter((d) => d.day >= r.from && d.day <= r.to) ?? []}
+                excluded={local?.excluded.filter((d) => d.day >= r.from && d.day <= r.to) ?? []}
+                onExclude={(id, out) => update({ localOff: out ? [...new Set([...settings.localOff, id])] : settings.localOff.filter((x) => x !== id) })}
+                suggestion={suggested ? workplaceFrom(localData.places, suggested.codes, suggested.names) : undefined}
+              />
+            ) : (
+              <p className={s.footnote}>{localState.status === "failed" ? "Couldn't load the local calendars just now; national holidays still apply. It tries again when you're back online." : "Reading the local calendars…"}</p>
+            )}
+            <CalendarPanel value={settings} onChange={update} invalid={invalid} hasTentative={hasTentative} />
+          </>
+        ),
+      },
+      {
+        id: "leave",
+        kicker: "leave",
+        label: leaveWords,
+        name: `Your leave: ${leaveWords}`,
+        panel: (
+          <Allocation
+            value={arsenal}
+            onChange={(a) => update({ arsenal: a })}
+            preset={preset}
+            onCustom={(a) => update({ arsenal: a, preset: "custom" })}
+            balances={balances}
+            notes={pools?.notes ?? []}
+          />
+        ),
+      },
     ];
     const weatherShown = choice.where !== "none";
-    if (weatherShown) items.push({ id: "weather", label: `${placeName || "your location"} · ${prefName}`, name: `Weather: ${placeName || "your location"}, ${prefName}`, panel: destinationPanel });
-    if (basis) items.push({ id: "pay", label: basis.source === "payday" ? "paydays from /payday" : `paid ${PAY_CHOICES.find((c) => c.id === settings.pay)!.label}`, name: "Paydays", panel: payPanel });
+    if (weatherShown) items.push({ id: "weather", kicker: "destination", label: `${placeName || "your location"} · ${prefName}`, name: `Weather: ${placeName || "your location"}, ${prefName}`, panel: destinationPanel });
+    if (basis) items.push({ id: "pay", kicker: "paydays", label: basis.source === "payday" ? "from /payday" : PAY_CHOICES.find((c) => c.id === settings.pay)!.label, name: "Paydays", panel: payPanel });
     if (!weatherShown || !basis)
       items.push({
         id: "more",
-        label: "weather & payday",
-        name: "Fine-tune: weather and paydays",
+        kicker: "more",
+        label: [!weatherShown && "destination & weather", !basis && "paydays"].filter(Boolean).join(" · "),
+        name: "More: destination, weather and paydays",
         quiet: true,
         panel: (
           <>
@@ -680,6 +939,80 @@ export default function EscapeView({ args }: SkillViewProps) {
       });
     return items;
   };
+
+  const ready = !!range && !!st && !!plan && !!pools && !localWaiting && !!arranged && !!ledgerData;
+  const conflicts = ground?.conflicts ?? [];
+  const pinnedCount = arranged?.fixed.length ?? 0;
+  const toolbar = (
+    <div className={p.toolbar}>
+      <p className={p.toolHint} aria-live="polite" data-news={rangeFrom !== null || feedback || !(played || pinnedCount > 0) ? "" : undefined}>
+        {rangeFrom !== null ? (
+          <>
+            <b>Range from {dayTitle(rangeFrom, today!)}.</b> Now choose its last day.
+          </>
+        ) : feedback ? (
+          <>
+            <b>{feedback.label}.</b>{" "}
+            {deltas.length > 0 ? (
+              <span className={p.deltas}>
+                {deltas.map((d) => (
+                  <span key={d.text} data-sign={d.up ? "up" : "down"}>
+                    {d.text}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span className={p.dim}>Same totals.</span>
+            )}
+            {arranged && arranged.gaveWay.length > 0 && (
+              <span className={p.dim}>
+                {" "}
+                {arranged.gaveWay.length === 1 ? `The optimizer's ${dayTitle(arranged.gaveWay[0], today!)} gave way: its credit went here.` : `${arranged.gaveWay.length} of the optimizer's dates gave way: their credits went here.`}
+              </span>
+            )}
+            {deltas.length > 0 && <span className={p.remark}> {editRemark(feedback.before, snapshot(), feedback.n)}</span>}
+          </>
+        ) : played || pinnedCount > 0 ? (
+          <>
+            {pinnedCount > 0 ? `${plural(pinnedCount, "date")} fixed by you; the optimizer plans around ${pinnedCount === 1 ? "it" : "them"}.` : "Choose a date to edit it, or drag across a few to plan a range."}
+          </>
+        ) : (
+          <>
+            <b>Your year is editable.</b> Pick a date. Let's see what we can get away with.
+            <span className={p.dim}> Drag across dates (or Shift-click) to plan a range.</span>
+          </>
+        )}
+      </p>
+      <p className={p.tools} role="toolbar" aria-label="Calendar tools">
+        <button type="button" className={p.tool} disabled={history.past.length === 0} onClick={() => commit(undo(history), "Undone")} aria-label="Undo">
+          ↶ undo
+        </button>
+        <button type="button" className={p.tool} disabled={history.future.length === 0} onClick={() => commit(redo(history), "Redone")} aria-label="Redo">
+          ↷ redo
+        </button>
+        {idealGain && (
+          <button type="button" className={p.primarySmall} onClick={() => edit({ type: "optimize" }, "Optimized around your dates")}>
+            Optimize the rest
+            {idealGain.away !== 0 && <span className={p.gain}>{idealGain.away > 0 ? ` +${idealGain.away}` : ` ${idealGain.away}`} days</span>}
+          </button>
+        )}
+        {(edits.pins.size > 0 || edits.guards.size > 0 || edits.held !== null) && (
+          <button type="button" className={p.tool} onClick={() => edit({ type: "reset" }, "Back to the recommended plan")}>
+            reset
+          </button>
+        )}
+        <button
+          type="button"
+          className={p.toggleTool}
+          aria-pressed={showOpps}
+          aria-label={`Best deals: dates where a credit buys the most days away${showOpps && opps ? `, ${oppCount} marked, ${oppTaken} already in the plan` : ""}`}
+          onClick={() => setShowOpps(!showOpps)}
+        >
+          <span className={p.oppDot} aria-hidden="true" /> best deals{showOpps && opps ? <span className={p.gain}> {oppTaken}/{oppCount} taken</span> : null}
+        </button>
+      </p>
+    </div>
+  );
 
   return (
     <div className={s.escape} data-escape>
@@ -700,33 +1033,26 @@ export default function EscapeView({ args }: SkillViewProps) {
             setPerspective("plan");
           }}
         />
-      ) : !range || !st || !plan || !pools || localWaiting ? (
+      ) : !ready ? (
         <div className={s.waiting} aria-busy="true">
           <p className={s.kicker}>Reading the calendar…</p>
         </div>
       ) : (
         <>
           <Brief
-            days={k}
+            days={arsenal.leave.vacation.credits}
             onDays={changeBudget}
             max={60}
             assumptions={setupItems(range)}
             open={panel}
             onOpen={setPanel}
+            presets={<Presets value={preset} onChange={(x) => update({ preset: x, arsenal: x === "custom" ? withPreset(arsenal, preset) : arsenal })} summary={presetSummary} />}
             wants={<Strategies options={options} value={effective} onChange={changeStrategy} weeks={weeks} />}
-            note={
-              conditionalKinds.length > 0 ? (
-                <>
-                  {conditionalKinds.map((c) => CATEGORY[c].name).join(" and ")}: never scheduled, because nobody can plan being sick.{" "}
-                  {extension && extension.days > 0 ? `If you ever need ${conditionalKinds.length === 1 ? "it" : "them"}, ${extension.days} more ${extension.days === 1 ? "day" : "days"} could join these breaks.` : ""}
-                </>
-              ) : undefined
-            }
           />
 
           {effective === "fugitive" && trade.length > 1 && activity && (
             <div className={s.trade}>
-              <p className={s.dim}>Days away against days in historically favorable months for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName}, same leave. None of these is better at both.</p>
+              <p className={s.dim}>Days away against days in historically favorable months for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName}, same leave. None of these is better at both.</p>
               <table className={s.tradeTable}>
                 <thead>
                   <tr>
@@ -749,27 +1075,34 @@ export default function EscapeView({ args }: SkillViewProps) {
               </table>
             </div>
           )}
+
           <section className={s.result} aria-label={info.name}>
-            <p className={s.kicker}>{info.name}</p>
+            <p className={s.kicker}>
+              {info.name}
+              {pinnedCount > 0 && <span className={p.dim}> · around {plural(pinnedCount, "date")} you fixed</span>}
+            </p>
             <Ledger
-              data={ledgerData!}
+              data={ledgerData}
               spent={plan.credits}
-              available={plannable}
+              available={totalCredits}
               range={range.label}
               restWord={restWord}
               tentative={tentativeAny}
-              possible={mode === "boss" ? (extension?.days ?? 0) : undefined}
-              remark={depth >= 1 ? ledgerLine({ days: plan.days, credits: plan.credits, breaks: plan.breaks.length, ratio, longest: longestBreak?.length ?? 0 }, model.id) : undefined}
+              protectedCredits={CATEGORIES.reduce((n, c) => n + (balances[c]?.kept ?? 0), 0)}
+              remark={depth >= 1 ? ledgerLine({ days: ledgerData.total, credits: plan.credits, breaks: allBreaks.length, ratio: ledgerData.perCredit, longest: longestBreak?.length ?? 0 }, model.id) : undefined}
               ribbon={
-                plan.breaks.length > 0 && (
+                allBreaks.length > 0 && (
                   <Ribbon
                     days={st.days}
                     from={range.from}
                     to={range.to}
-                    breaks={plan.breaks}
+                    breaks={allBreaks}
                     leave={leaveSet}
                     selected={alternative || !focused ? undefined : focused.start}
-                    onSelect={(start) => setFocus({ key, f: { kind: "plan", start } })}
+                    onSelect={(startDay) => {
+                      setFocus({ key: fkey, f: { kind: "plan", start: startDay } });
+                      showOnCalendar({ start: startDay, end: startDay, anchor: startDay });
+                    }}
                     names={nameOf}
                     today={today!}
                   />
@@ -779,19 +1112,11 @@ export default function EscapeView({ args }: SkillViewProps) {
                 <>
                   <dl>
                     <div>
-                      <dt>Credits available</dt>
+                      <dt>Credits</dt>
                       <dd>
-                        {plannable}
-                        {otherPlanned > 0 && ` (${k} vacation + ${otherPlanned} other)`}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Spent</dt>
-                      <dd>
-                        {plan.credits}
-                        {composition ? `: ${composition}` : ""}
-                        {plannable > plan.credits && `, ${plannable - plan.credits} left over`}
-                        {arsenal.leave.vacation.reserved > 0 && `, plus ${arsenal.leave.vacation.reserved} vacation kept back`}
+                        {totalCredits} in all; the plan uses {plan.credits}
+                        {composition ? ` (${composition})` : ""}
+                        {pinnedCount > 0 ? `, ${pinnedCount} of them on dates you fixed` : ""}
                       </dd>
                     </div>
                     <div>
@@ -801,65 +1126,50 @@ export default function EscapeView({ args }: SkillViewProps) {
                     <div>
                       <dt>Days away</dt>
                       <dd>
-                        {plan.days} unique dates in {plural(plan.breaks.length, "break")} of three days or more{plan.breaks.some((b) => b.length < 3) ? " (or a shorter one with leave)" : ""}
+                        {ledgerData.total} unique dates in {plural(allBreaks.length, "break")}: every long weekend (three days or more) and every run of days off with leave in it
+                        {ledgerData.single.days > 0 ? `, including ${plural(ledgerData.single.days, "day")} of leave on ${ledgerData.single.days === 1 ? "its" : "their"} own` : ""}
                       </dd>
                     </div>
                     <div>
-                      <dt>In breaks with leave</dt>
-                      <dd>
-                        {ledgerData!.paid.days}: {ledgerData!.paid.leave} leave + {ledgerData!.paid.rest + ledgerData!.paid.holidays + ledgerData!.paid.company} days already off, joined to it
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Free long weekends</dt>
-                      <dd>{ledgerData!.free.days === 0 ? "none listed by this strategy" : `${ledgerData!.free.days}, in ${plural(ledgerData!.free.breaks, "long weekend")} that need no leave`}</dd>
+                      <dt>Yours anyway</dt>
+                      <dd>{ledgerData.baseline} days in long weekends that need no leave at all. Weekends and holidays were always days off; one counts here only once it's part of a break.</dd>
                     </div>
                     {plan.credits > 0 && (
                       <div>
-                        <dt>Days per credit</dt>
+                        <dt>Added per credit</dt>
                         <dd>
-                          {ledgerData!.paid.days} ÷ {plan.credits} = {ratio!.toFixed(2)}, over the breaks with leave only
+                          ({ledgerData.total} − {ledgerData.baseline}) ÷ {plan.credits} = {ledgerData.perCredit!.toFixed(2)} days away per leave day, the leave day itself included
                         </dd>
                       </div>
                     )}
-                    {mode === "boss" && (
-                      <div>
-                        <dt>What-ifs (not counted)</dt>
-                        <dd>{extension && extension.days > 0 ? `+${extension.days} days if ${plural(extension.leave.length, "conditional day")} happened next to these breaks` : "none"}</dd>
-                      </div>
-                    )}
                   </dl>
-                  <Ruler
-                    points={points}
-                    budget={k}
-                    onChange={changeBudget}
-                    idle={effective === "government" && k > 0}
-                    label={`What ${k === 0 ? "a few" : "more or fewer"} vacation days would get you${otherPlanned > 0 ? `, with your ${plural(otherPlanned, "other leave day")}` : ""}`}
-                    maybe={mode === "boss" ? (extension?.days ?? 0) : 0}
-                    describe={describe}
-                  />
+                  {pinnedCount === 0 ? (
+                    <Ruler
+                      points={points}
+                      budget={k}
+                      onChange={(n) => changeBudget(n + (arsenal.leave.vacation.credits - k))}
+                      idle={effective === "government" && k > 0}
+                      label={`What ${k === 0 ? "a few" : "more or fewer"} vacation days would get you${otherPlanned > 0 ? `, with your ${plural(otherPlanned, "other leave day")}` : ""}`}
+                      maybe={0}
+                      describe={describe}
+                    />
+                  ) : (
+                    <p className={s.footnote}>The credit ruler steps aside while you have dates fixed by hand.</p>
+                  )}
                 </>
               }
             >
-              {plan.breaks.length === 0 && (
+              {allBreaks.length === 0 && (
                 <p className={s.caveat}>{effective === "government" ? "No long weekends in that range. The calendar has been unkind." : "Nothing fits those credits in that range. One more usually does it."}</p>
               )}
-              {effective === "fourday" && plan.breaks.length > 0 && (
+              {effective === "fourday" && allBreaks.length > 0 && (
                 <p className={s.dim}>
                   {plural(plan.weeks.total, "short week")}: {plan.weeks.base} already short thanks to holidays, {plan.weeks.total - plan.weeks.base} made with leave.
                 </p>
               )}
-              {weatherInput && plan.fair !== null && activity && plan.breaks.length > 0 && (
+              {weatherInput && plan.fair !== null && activity && allBreaks.length > 0 && (
                 <p className={s.dim}>
-                  {plan.fair} of these days fall in months that are historically favorable for {PREFERENCES.find((p) => p.id === activity)!.name} in {placeName} (monthly averages, 1991–2020: a guide, not a forecast).
-                </p>
-              )}
-              {swapped && (
-                <p className={s.caveat}>
-                  You moved a break by hand; this is that plan, checked again from scratch.{" "}
-                  <button type="button" className={s.action} onClick={() => setSwap(null)}>
-                    back to the optimizer's plan
-                  </button>
+                  {plan.fair} of these days fall in months that are historically favorable for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} (monthly averages, 1991–2020: a guide, not a forecast).
                 </p>
               )}
               {tentativeAny && <p className={s.dim}>† Leans on a holiday that isn't proclaimed yet.</p>}
@@ -878,6 +1188,74 @@ export default function EscapeView({ args }: SkillViewProps) {
             </p>
           )}
 
+          <section ref={yearRef} className={p.playground} aria-label="The year">
+            <p className={s.sectionHead}>
+              <span>the year, editable</span>
+              <span className={s.dim}>
+                {rangeLabel(range.from, range.to)} · {range.to - range.from + 1} days
+                {partial ? " · the first and last months are partial" : ""}
+                {workplace ? ` · ${workplace.name}'s local days included` : ""}
+              </span>
+            </p>
+            {toolbar}
+            {conflicts.length > 0 && (
+              <div className={p.conflicts} role="status">
+                <p>
+                  {plural(conflicts.length, "date you fixed doesn't", "dates you fixed don't")} fit the plan as it is now:
+                </p>
+                <ul>
+                  {conflicts.map((c) => (
+                    <li key={c.day}>
+                      <button type="button" className={p.link} onClick={() => showOnCalendar({ start: c.day, end: c.day, anchor: c.day })}>
+                        {dayTitle(c.day, today!)}
+                      </button>{" "}
+                      ({CATEGORY[c.category].short}):{" "}
+                      {c.why === "off" ? "it's a day off now, so it needs no leave" : c.why === "outside" ? "outside this plan's dates" : c.why === "blocked" ? "your employer's exceptions block leave on it" : c.why === "window" ? `${CATEGORY[c.category].name.toLowerCase()} can't be used on it` : `not enough ${CATEGORY[c.category].name.toLowerCase()} for it`}
+                      .
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  <button type="button" className={p.secondary} onClick={() => edit({ type: "remove", days: conflicts.map((c) => c.day), auto }, "Conflicts cleared")}>
+                    Unfix {conflicts.length === 1 ? "it" : "them"}
+                  </button>
+                </p>
+              </div>
+            )}
+            <Year
+              byDay={byDay}
+              rows={rows}
+              chosen={allBreaks}
+              leaveKinds={leaveKinds}
+              windowDays={birthdayDays.size > 0 && birthdayDays.size <= 31 ? birthdayDays : undefined}
+              seasons={seasons}
+              focused={focused}
+              peek={peek}
+              opportunities={opps}
+              pins={pinSet}
+              guards={guards}
+              today={today!}
+              from={range.from}
+              to={range.to}
+              selection={selection}
+              onSelect={onSelect}
+              restWord={restWord}
+              workdays={settings.workdays}
+              names
+              inspector={inspector}
+              legend={
+                <Legend
+                  marks={marks}
+                  heavy={!!opps && opps.size > 0}
+                  restWord={restWord}
+                  kinds={kindsSpent.map(([c]) => c)}
+                  window={birthdayDays.size > 0 && birthdayDays.size <= 31}
+                  pinned={pinSet.size > 0}
+                  guarded={guards.size > 0}
+                />
+              }
+            />
+          </section>
 
           <div ref={lensRef} className={s.lensWrap}>
             {focused ? (
@@ -890,7 +1268,6 @@ export default function EscapeView({ args }: SkillViewProps) {
                 restWord={restWord}
                 onBack={() => setFocus(null)}
                 categoryOf={categoryOf}
-                maybe={maybe}
                 sky={skyMap}
                 paydays={paySet}
                 backNote={backNote}
@@ -899,7 +1276,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                   found.length > 1 && (
                     <p className={s.discover} role="group" aria-label="Which escape to look at">
                       {found.map((d) => (
-                        <button key={d.id} type="button" className={s.discoverWord} aria-pressed={!alternative && focused.start === d.w.start} onClick={() => setFocus({ key, f: { kind: "plan", start: d.w.start } })}>
+                        <button key={d.id} type="button" className={s.discoverWord} aria-pressed={!alternative && focused.start === d.w.start} onClick={() => setFocus({ key: fkey, f: { kind: "plan", start: d.w.start } })}>
                           {DISCOVERY_WORDS[d.id]}
                         </button>
                       ))}
@@ -909,7 +1286,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                 annotation={
                   <>
                     {birthdayIn !== undefined && arsenal.birthday && !alternative && <Respawn day={birthdayIn} birthday={arsenal.birthday} model={model.id} />}
-                    {depth >= 1 && weather && !alternative && (mode === "boss" || real) && <Advisory facts={weather} model={model.id} real={real} />}
+                    {depth >= 1 && weather && !alternative && real && <Advisory facts={weather} model={model.id} real={real} />}
                     {liquid && basis && (
                       <p className={s.lensNote}>
                         <span className={s.lensGlyph} aria-hidden="true">
@@ -935,10 +1312,27 @@ export default function EscapeView({ args }: SkillViewProps) {
                 }
                 actions={
                   <>
-                    <Exports one={focused} oneLeave={alternative ? altLeave(focused) : leaveIn([focused])} all={plan.breaks} allLeave={plan.leave} backOf={backOf} />
+                    <p className={p.lensTools}>
+                      <button type="button" className={p.secondary} onClick={() => showOnCalendar({ start: focused.leave[0] ?? focused.start, end: focused.leave[0] ?? focused.start, anchor: focused.leave[0] ?? focused.start })}>
+                        Show on calendar
+                      </button>
+                      {alternative && focused.leave.length > 0 && (
+                        <button type="button" className={p.primarySmall} onClick={() => showOnCalendar({ start: focused.start, end: focused.end, anchor: focused.start })}>
+                          Plan these dates
+                        </button>
+                      )}
+                    </p>
+                    <Exports
+                      one={focused}
+                      oneLeave={alternative ? altLeave(focused) : leaveIn([focused])}
+                      all={allBreaks}
+                      allLeave={plan.leave}
+                      selected={selection && selection.end > selection.start ? { start: selection.start, end: selection.end } : undefined}
+                      backOf={backOf}
+                    />
                     {canImprove && (
                       <p className={s.actions}>
-                        <button type="button" className={s.action} aria-expanded={better === key} onClick={() => setBetter(better === key ? null : key)}>
+                        <button type="button" className={s.action} aria-expanded={better === fkey} onClick={() => setBetter(better === fkey ? null : fkey)}>
                           find a better window ↗
                         </button>
                       </p>
@@ -952,7 +1346,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                     <div className={s.better} aria-live="polite">
                       {alternatives.length === 0 ? (
                         <p className={s.dim}>
-                          No window with the same leave or less, about as long, in a historically better month for {PREFERENCES.find((p) => p.id === activity)!.name}. The atmosphere wins this round.
+                          No window with the same leave or less, about as long, in a historically better month for {PREFERENCES.find((x) => x.id === activity)!.name}. The atmosphere wins this round.
                         </p>
                       ) : (
                         <>
@@ -971,9 +1365,8 @@ export default function EscapeView({ args }: SkillViewProps) {
                                   type="button"
                                   className={s.action}
                                   onClick={() => {
-                                    setSwap({ key: baseKey, days: a.plan.leave.map((l) => l.day), start: a.w.start });
+                                    edit({ type: "adopt", days: a.plan.leave.map((l) => l.day) }, "Moved to better weather");
                                     setBetter(null);
-                                    setFocus({ key: `${baseKey}|${a.plan.leave.map((l) => l.day).join()}`, f: { kind: "plan", start: a.plan.breaks.find((b) => b.start <= a.w.start && b.end >= a.w.end)?.start ?? a.w.start } });
                                   }}
                                 >
                                   use this
@@ -1000,88 +1393,18 @@ export default function EscapeView({ args }: SkillViewProps) {
               model={model.id}
               seed={block.seed}
               actions={{
-                onBreak: (start) => {
-                  setFocus({ key, f: { kind: "plan", start } });
-                  showLens();
+                onBreak: (startDay) => {
+                  setFocus({ key: fkey, f: { kind: "plan", start: startDay } });
+                  showOnCalendar({ start: startDay, end: startDay, anchor: startDay });
                 },
-                onWindow: (w) => {
-                  setFocus({ key, f: { kind: "alt", w } });
-                  showLens();
-                },
-                onUse: (next, around) => {
-                  const days = next.leave.map((l) => l.day);
-                  setSwap({ key: baseKey, days, start: around });
-                  setFocus({ key: `${baseKey}|${days.join()}`, f: { kind: "plan", start: next.breaks.find((b) => b.start <= around && b.end >= around)?.start ?? around } });
-                  showLens();
-                },
+                onWindow: (w) => showOnCalendar({ start: w.start, end: w.end, anchor: w.start }),
+                onDays: (from, to) => showOnCalendar({ start: from, end: to, anchor: from }),
+                onUse: (next) => edit({ type: "adopt", days: next.leave.map((l) => l.day) }, "Suggestion adopted"),
               }}
             />
           )}
 
-          {mode === "boss" && depth >= 2 && (
-            <Scenario
-              kinds={conditionalKinds}
-              kind={kind}
-              onKind={setPickKind}
-              picking={picking}
-              onPicking={setPicking}
-              result={what}
-              extension={extension}
-              replanned={replanned}
-              onReplan={() => setReplan(replanKey)}
-              onReset={() => {
-                setPicks(new Map());
-                setPicking(false);
-                setReplan(null);
-              }}
-              shared={pools.shared}
-              balance={balance}
-            />
-          )}
-
-          <section className={s.section} aria-label="The year">
-            <p className={s.sectionHead}>
-              <span>the year</span>
-              <span className={s.dim}>
-                {rangeLabel(range.from, range.to)} · {range.to - range.from + 1} days
-                {partial ? " · the first and last months are partial" : ""}
-                {workplace ? ` · ${workplace.name}'s local days included` : ""}
-              </span>
-            </p>
-            {picking && mode === "boss" && <p className={s.picking}>Marking what-if {CATEGORY[kind].short} days: choose working days on the calendar. Choose one again to unmark it.</p>}
-            <Year
-              byDay={byDay}
-              rows={rows}
-              chosen={plan.breaks}
-              leaveKinds={leaveKinds}
-              maybe={maybe}
-              windowDays={birthdayDays.size > 0 && birthdayDays.size <= 31 ? birthdayDays : undefined}
-              seasons={seasons}
-              picking={picking && mode === "boss"}
-              focused={focused}
-              explore={exploreAt}
-              opportunity={value}
-              today={today!}
-              from={range.from}
-              to={range.to}
-              onPick={onPick}
-              restWord={restWord}
-              workdays={settings.workdays}
-              names
-              legend={
-                <Legend
-                  marks={marks}
-                  heavy={[...value.values()].some((v) => v >= 4)}
-                  restWord={restWord}
-                  kinds={kindsSpent.map(([c]) => c)}
-                  whatIfs={[...new Set(maybe.values())]}
-                  window={birthdayDays.size > 0 && birthdayDays.size <= 31}
-                />
-              }
-            />
-          </section>
-
-          {depth >= 1 && reviewData && plan.breaks.length > 0 && (
+          {depth >= 1 && reviewData && allBreaks.length > 0 && (
             <details className={s.fold}>
               <summary>your Annual Performance Review</summary>
               <Review data={reviewData} model={model.id} depth={depth} period={rangeLabel(range.from, range.to)} />
@@ -1107,7 +1430,14 @@ export default function EscapeView({ args }: SkillViewProps) {
               />
             )}
             <p className={s.footnote}>
-              <button type="button" className={s.action} onClick={() => { setAlmanacYear(range.year ?? null); setPerspective("holidays"); }}>
+              <button
+                type="button"
+                className={s.action}
+                onClick={() => {
+                  setAlmanacYear(range.year ?? null);
+                  setPerspective("holidays");
+                }}
+              >
                 every holiday, with its proclamation
               </button>
             </p>
@@ -1161,8 +1491,6 @@ function HolidaysPerspective({
     return new Set(days.map((d) => markOf(d, none)));
   }, [days]);
   const known = holidaysIn(year).length > 0;
-  const none = useCallback(() => undefined, []);
-  const empty = useMemo(() => new Map<number, Category>(), []);
   return (
     <>
       <div className={s.top} data-single>
@@ -1194,7 +1522,12 @@ function HolidaysPerspective({
             </div>
           </div>
         ) : (
-          <p className={s.footnote}>No more confirmed national days off in the {year} calendar. <button type="button" className={s.action} onClick={onPlan}>back to the plan</button></p>
+          <p className={s.footnote}>
+            No more confirmed national days off in the {year} calendar.{" "}
+            <button type="button" className={s.action} onClick={onPlan}>
+              back to the plan
+            </button>
+          </p>
         )}
       </div>
       <section className={s.section} aria-label={`The holidays of ${year}`}>
@@ -1212,14 +1545,10 @@ function HolidaysPerspective({
             byDay={byDay}
             rows={monthsBetween(from, to)}
             chosen={[]}
-            leaveKinds={empty}
-            maybe={empty}
-            explore={none}
-            opportunity={new Map()}
+            leaveKinds={EMPTY_MAP}
             today={today}
             from={from}
             to={to}
-            onPick={() => undefined}
             restWord={restWord}
             workdays={workdays}
             names={false}

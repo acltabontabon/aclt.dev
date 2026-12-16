@@ -1,7 +1,7 @@
 import { dateOf, MONTH_NAMES, monthOf, weekday, yearOf } from "../lib/days";
 import type { Category } from "./leave";
-import type { Plan } from "./optimize";
-import { breakdown, type DayInfo, type Window } from "./plan";
+import type { Plan, Setup } from "./optimize";
+import { breakdown, breaksOf, LONG, type DayInfo, type Window } from "./plan";
 
 /**
  * What the opening of /escape says, worked out before anyone says it. Pure
@@ -37,6 +37,14 @@ export interface Ledger {
   free: Parts;
   /** Days away per credit, over the breaks with leave only; null when nothing is spent. */
   ratio: number | null;
+  /** Days in long weekends with no leave at all: what the calendar gives anyway. */
+  baseline: number;
+  /** `total` less `baseline`: what the leave added. Never negative (leave only joins and lengthens breaks). */
+  unlocked: number;
+  /** `unlocked` per credit: the honest return; null when nothing is spent. */
+  perCredit: number | null;
+  /** Leave in runs shorter than a long weekend: a lone Wednesday, say. Counted in `total`, kept apart here. */
+  single: { days: number; breaks: number };
 }
 
 function partsOf(breaks: readonly Window[], days: readonly DayInfo[]): Parts {
@@ -60,7 +68,28 @@ function partsOf(breaks: readonly Window[], days: readonly DayInfo[]): Parts {
   return p;
 }
 
-export function ledger(plan: Pick<Plan, "breaks" | "credits">, days: readonly DayInfo[]): Ledger {
+/**
+ * Every break a set of leave days makes, whatever the strategy listed: runs
+ * with leave in them (any length) and long weekends that need none. The one
+ * set of breaks every number on the page is counted from.
+ */
+export function everyBreak(st: Pick<Setup, "days" | "from" | "to">, leave: ReadonlySet<number>): Window[] {
+  return breaksOf(st.days, leave, st.from, st.to, true);
+}
+
+/** Days in long weekends that need no leave at all, cached per calendar. */
+export function baselineOf(st: Pick<Setup, "days" | "from" | "to" | "cache">): number {
+  const cached = st.cache.get("baseline") as number | undefined;
+  if (cached !== undefined) return cached;
+  const days = everyBreak(st, new Set()).reduce((n, b) => n + b.length, 0);
+  st.cache.set("baseline", days);
+  return days;
+}
+
+/** Days away for a set of leave days: every date in every break, once. */
+export const awayOf = (st: Pick<Setup, "days" | "from" | "to">, leave: ReadonlySet<number>) => everyBreak(st, leave).reduce((n, b) => n + b.length, 0);
+
+export function ledger(plan: Pick<Plan, "breaks" | "credits">, days: readonly DayInfo[], baseline = 0): Ledger {
   const paid = partsOf(
     plan.breaks.filter((b) => b.leave.length > 0),
     days,
@@ -69,12 +98,24 @@ export function ledger(plan: Pick<Plan, "breaks" | "credits">, days: readonly Da
     plan.breaks.filter((b) => b.leave.length === 0),
     days,
   );
-  return { total: paid.days + free.days, paid, free, ratio: plan.credits > 0 ? paid.days / plan.credits : null };
+  const total = paid.days + free.days;
+  const short = plan.breaks.filter((b) => b.leave.length > 0 && b.full < LONG);
+  const unlocked = Math.max(0, total - baseline);
+  return {
+    total,
+    paid,
+    free,
+    ratio: plan.credits > 0 ? paid.days / plan.credits : null,
+    baseline,
+    unlocked,
+    perCredit: plan.credits > 0 ? unlocked / plan.credits : null,
+    single: { days: short.reduce((n, b) => n + b.length, 0), breaks: short.length },
+  };
 }
 
 /* ------------------------------------------------------------ discoveries */
 
-export type DiscoveryId = "next" | "longest" | "best" | "one";
+export type DiscoveryId = "move" | "next" | "longest" | "best" | "one";
 
 export interface Discovery {
   id: DiscoveryId;
@@ -90,8 +131,12 @@ export interface Discovery {
 export function discoveries(breaks: readonly Window[], today: number): Discovery[] {
   const ahead = breaks.filter((b) => b.end >= today);
   if (ahead.length === 0) return [];
-  const out: Discovery[] = [{ id: "next", w: ahead[0] }];
+  const out: Discovery[] = [];
   const taken = (w: Window) => out.some((d) => d.w.start === w.start);
+  // what to do next: the next break that needs leave filed, ahead of the free one that needs nothing
+  const move = ahead.find((b) => b.leave.some((d) => d >= today));
+  if (move) out.push({ id: "move", w: move });
+  if (!taken(ahead[0])) out.push({ id: "next", w: ahead[0] });
   const longest = ahead.reduce((a, b) => (b.length > a.length ? b : a));
   if (!taken(longest)) out.push({ id: "longest", w: longest });
   const paid = ahead.filter((b) => b.leave.length > 0);
@@ -162,7 +207,11 @@ export function backLabel(day: number, sameYearAs?: number): string {
 
 /** How far away a break is, said the way a person would: "starts today", "in 3 days", "in 5 weeks", "in 11 months". */
 export function distance(today: number, w: Pick<Window, "start" | "end" | "begun">): string {
-  if (w.begun < today || w.start <= today) return w.end >= today ? (w.start === today && w.begun === today ? "starts today" : "under way") : "behind you";
+  if (w.end < today) return "behind you";
+  // a break is under way only once its first day (wherever the plan starts counting it) has come
+  const first = Math.min(w.begun, w.start);
+  if (first === today) return "starts today";
+  if (first < today) return "under way";
   const n = w.start - today;
   if (n === 1) return "starts tomorrow";
   if (n < 14) return `in ${n} days`;

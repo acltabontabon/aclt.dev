@@ -20,6 +20,8 @@ export interface StrategyOption {
   label: string;
   objective: string;
   plan: Plan;
+  /** Days away the plan adds over the long weekends the calendar gives anyway, per leave day: the same figure as the result's. */
+  perCredit: number | null;
 }
 
 /** What each want is best at, as a number and its unit. */
@@ -30,7 +32,7 @@ function figureOf(option: StrategyOption): [string, string] {
     case "witness":
       return [String(headline(plan)), "days in one go"];
     case "return":
-      return plan.ratio ? [(plan.ratio.num / plan.ratio.den).toFixed(1), "days per leave day"] : ["–", "nothing fits"];
+      return option.perCredit !== null ? [option.perCredit.toFixed(1), "days added per leave day"] : ["–", "nothing fits"];
     case "intermittent":
       return [String(headline(plan)), headline(plan) === 1 ? "month with a break" : "months with a break"];
     case "fourday":

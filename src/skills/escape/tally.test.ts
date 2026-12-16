@@ -71,11 +71,12 @@ describe("the ledger", () => {
 });
 
 describe("discoveries", () => {
-  it("leads with the next break, never one already behind", () => {
+  it("leads with the next leave to file, then the next break, never one already behind", () => {
     const plan = solve(st, "annual", 15);
     const found = discoveries(plan.breaks, FROM);
-    expect(found[0].id).toBe("next");
-    expect(found[0].w.start).toBe(plan.breaks[0].start);
+    expect(found[0].id).toBe("move");
+    expect(found[0].w.start).toBe(plan.breaks.find((b) => b.leave.length > 0)!.start);
+    expect(found.find((f) => f.id === "next")?.w.start ?? found[0].w.start).toBe(plan.breaks[0].start);
     expect(fromDay(found[0].w.start) >= "2026-12-15").toBe(true);
     // each break once, under the first question it answers
     expect(new Set(found.map((f) => f.w.start)).size).toBe(found.length);
@@ -91,8 +92,8 @@ describe("discoveries", () => {
     const breaks = [win("2027-01-01", "2027-01-03"), win("2027-01-28", "2027-02-07", ["2027-02-01", "2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05"]), win("2027-03-25", "2027-03-29", ["2027-03-29"])];
     const ids = discoveries(breaks, d("2026-12-20")).map((f) => [f.id, fromDay(f.w.start)]);
     expect(ids).toEqual([
+      ["move", "2027-01-28"],
       ["next", "2027-01-01"],
-      ["longest", "2027-01-28"],
       ["best", "2027-03-25"],
     ]);
   });

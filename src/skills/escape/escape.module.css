@@ -561,16 +561,7 @@
   &[data-plan] {
     margin-top: -0.4rem;
   }
-}
-
-.verdict {
-  margin: -0.4rem 0 0;
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  font-style: italic;
-}
-
-/* ── sections ──────────────────────────────────────────────────────────── */
+}/* ── sections ──────────────────────────────────────────────────────────── */
 
 .section {
   display: grid;
@@ -950,130 +941,17 @@
   color: var(--kc);
 }
 
-/* ── the setup: mode and arsenal ──────────────────────────────────────── */
-
-.arsenal {
-  display: grid;
-  gap: 0.6rem;
-  padding: 0.6rem 0;
-  border-block: 1px solid var(--line);
-}
-
-.arsenalHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 2.5ch;
-  font-size: var(--fs-s);
-}
-
-.arsenalTitle {
-  margin: 0;
-  color: var(--fg-2);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.arsenalSum {
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--fg-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.ledger {
+/* ── the setup: mode and arsenal ──────────────────────────────────────── */.ledger {
   display: grid;
   gap: 0.15rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.line {
-  display: grid;
-  grid-template-columns: 2ch minmax(16ch, 1.2fr) auto minmax(10ch, 1fr) minmax(14ch, 1.1fr) auto;
-  align-items: center;
-  column-gap: 2ch;
-  row-gap: 0.4rem;
-  padding: 0.35rem 0;
-  font-size: var(--fs-s);
-}
-
-.lineGlyph {
-  align-self: start;
-  color: var(--kc, var(--leave));
-  text-align: center;
-
-  [data-conditional] > & {
-    outline: 1px dotted var(--kc);
-    outline-offset: 1px;
-  }
-}
-
-.lineName {
-  display: grid;
-  align-self: start;
-  min-width: 0;
-  color: var(--fg);
-}
-
-.lineLine {
-  color: var(--fg-3);
-  font-style: italic;
-}
-
-.lineToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75ch;
-  color: var(--fg-2);
-}
-
-.lineStatus {
-  min-width: 0;
-  color: var(--fg-3);
-}
-
-.lineTools {
-  display: inline-flex;
-  gap: 2ch;
-  justify-self: end;
-}
-
-.lineNote {
-  grid-column: 2 / -1;
-  color: var(--sand);
-}
-
-.count {
+}.count {
   display: inline-flex;
   align-items: center;
   border-bottom: 1px solid var(--hair);
-}
-
-.step {
-  min-width: 2rem;
-  min-height: 2rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg-3);
-  font: inherit;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    color: var(--fg);
-  }
-
-  &:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-}
-
-.countInput {
+}.countInput {
   width: 3ch;
   padding: 0.2rem 0;
   border: 0;
@@ -1088,59 +966,7 @@
     outline: 1px solid var(--fg-3);
     outline-offset: 2px;
   }
-}
-
-.segments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  min-width: 0;
-
-  & > i {
-    width: 5px;
-    height: 0.8rem;
-    border: 1px solid color-mix(in srgb, var(--kc, var(--leave)) 55%, transparent);
-    border-radius: 1px;
-  }
-
-  & > i[data-state="used"] {
-    background: var(--kc, var(--leave));
-    border-color: var(--kc, var(--leave));
-  }
-
-  & > i[data-state="reserved"] {
-    background: repeating-linear-gradient(-45deg, var(--fg-3) 0 1px, transparent 1px 3px);
-    border-color: var(--hair);
-  }
-
-  &[data-conditional] > i {
-    border-style: dotted;
-    border-color: var(--kc);
-  }
-}
-
-.segMore {
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-}
-
-.more {
-  grid-column: 2 / -1;
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.6rem 0 0.4rem 2ch;
-  border-left: 1px solid var(--line);
-  color: var(--fg-2);
-}
-
-.moreRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 1.5ch;
-}
-
-.select,
+}.select,
 .date {
   min-height: 2rem;
   padding: 0.15rem 0.5ch;
@@ -1186,51 +1012,14 @@
   }
 }
 
-@container (max-width: 52rem) {
-  .line {
-    grid-template-columns: 2ch minmax(0, 1fr) auto;
-  }
-
-  .segments {
-    grid-column: 2;
-  }
-
-  .lineStatus {
-    grid-column: 2 / -1;
-  }
-
-  .lineTools {
-    grid-column: 3;
-    grid-row: 1;
-    align-self: start;
-  }
-
-  .line > .count,
+@container (max-width: 52rem) {  .line > .count,
   .line > .lineToggle,
   .line > .dim {
     grid-column: 3;
     grid-row: 2;
-  }
+  }}
 
-  .more,
-  .lineNote {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ── the hero's extras ─────────────────────────────────────────────────── */
-
-.composition {
-  display: contents;
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-
-  & > span:last-child {
-    margin: -0.2rem 0 0.4rem;
-  }
-}
-
-.figure[data-kind="maybe"] {
+/* ── the hero's extras ─────────────────────────────────────────────────── */.figure[data-kind="maybe"] {
   & > .num {
     color: transparent;
     font-size: clamp(1.8rem, 5cqi, 3rem);
@@ -1427,43 +1216,7 @@
   color: var(--terra);
 }
 
-/* ── what if ───────────────────────────────────────────────────────────── */
-
-.whatif {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.whatLine {
-  margin: 0;
-  color: var(--fg-2);
-  font-size: var(--fs-s);
-
-  & b {
-    color: var(--terra);
-    font-weight: 500;
-  }
-}
-
-.whatResult {
-  display: grid;
-  gap: 0.4rem;
-  padding: 0.6rem 0 0.6rem 2ch;
-  border-left: 1px dotted var(--terra);
-  font-size: var(--fs-s);
-
-  & p {
-    margin: 0;
-  }
-}
-
-.picking {
-  margin: 0;
-  color: var(--terra);
-  font-size: var(--fs-s);
-}
-
-/* ── the review ───────────────────────────────────────────────────────── */
+/* ── what if ───────────────────────────────────────────────────────────── *//* ── the review ───────────────────────────────────────────────────────── */
 
 .review {
   display: grid;
@@ -1761,60 +1514,76 @@
 .configLine {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 1.5ch;
+  align-items: flex-end;
+  gap: 0.6rem 1ch;
   margin: 0;
   color: var(--fg-3);
   font-size: var(--fs-s);
-  line-height: 1.6;
+  line-height: 1.4;
 }
 
+/* each assumption is a labelled control: a word for what it's about, then its value in a hairline box */
 .configItem {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 1.5ch;
+  display: inline-grid;
+  gap: 0.25rem;
   min-width: 0;
-
-  &[data-quiet] {
-    margin-left: 1.5ch;
-  }
 }
 
-.configSep {
+.configKicker {
   color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .configWord {
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
   min-width: 0;
-  padding: 0;
-  border: 0;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.9ch 0.3rem 1.2ch;
+  border: 1px solid var(--hair);
+  border-radius: 5px;
   text-align: start;
   background: none;
-  color: var(--fg-2);
+  color: var(--fg);
   font: inherit;
   cursor: pointer;
-  text-decoration: underline dotted;
-  text-decoration-color: var(--hair);
-  text-underline-offset: 0.32em;
+  transition: border-color 0.15s, background-color 0.15s;
 
-  &:hover,
-  &[aria-expanded="true"] {
-    color: var(--fg);
-    text-decoration-color: var(--fg-3);
+  &:hover {
+    border-color: var(--fg-3);
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
   }
 
   &[aria-expanded="true"] {
-    text-decoration-style: solid;
+    border-color: var(--leave);
+    background: color-mix(in srgb, var(--leave) 8%, transparent);
   }
 
   &[data-quiet] {
-    color: var(--fg-3);
-    font-style: italic;
+    border-style: dashed;
+    color: var(--fg-2);
   }
 
   &:focus-visible {
-    outline: 1px solid var(--accent);
-    outline-offset: 3px;
+    outline: 1px solid var(--fg);
+    outline-offset: 2px;
+  }
+}
+
+.configValue {
+  min-width: 0;
+}
+
+.chevron {
+  color: var(--fg-3);
+  transition: rotate 0.2s var(--ease);
+
+  [aria-expanded="true"] > & {
+    rotate: 180deg;
+    color: var(--leave);
   }
 }
 
@@ -2034,22 +1803,7 @@
   color: var(--fg-3);
   font-size: var(--fs-s);
   font-style: italic;
-}
-
-.unsolicited {
-  font-size: var(--fs-s);
-
-  & > summary {
-    width: fit-content;
-    color: var(--fg-2);
-    cursor: pointer;
-    text-decoration: underline dotted;
-    text-decoration-color: var(--hair);
-    text-underline-offset: 0.32em;
-  }
-}
-
-/* ------------------------------------------------- lens additions */
+}/* ------------------------------------------------- lens additions */
 
 .lensNote {
   max-width: 72ch;
@@ -2345,32 +2099,7 @@
     opacity: 0.35;
     cursor: default;
   }
-}
-
-.stepInput {
-  width: 3ch;
-  padding: 0 0 0.05rem;
-  border: 0;
-  border-bottom: 1px solid var(--hair);
-  background: none;
-  color: var(--leave);
-  font: inherit;
-  font-size: 1.35rem;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-
-  &:focus {
-    border-bottom-color: var(--leave);
-    outline: none;
-  }
-}
-
-.stepLabel {
-  margin-left: 0.6ch;
-  color: var(--fg-3);
-}
-
-.rulerRead {
+}.rulerRead {
   & b {
     color: var(--fg);
     font-weight: 500;
@@ -2601,23 +2330,7 @@
   display: inline-flex;
   gap: 0 1.6ch;
   margin-right: 1ch;
-}
-
-.quietAction {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg-3);
-  font: inherit;
-  cursor: pointer;
-
-  &:hover,
-  &[aria-expanded="true"] {
-    color: var(--fg-2);
-  }
-}
-
-@container (max-width: 44rem) {
+}@container (max-width: 44rem) {
   .exports {
     justify-items: start;
 
@@ -2837,11 +2550,110 @@
     border-radius: 0.3rem;
   }
 
-  &:hover,
   &[data-cursor] {
     box-shadow: inset 0 0 0 1px var(--fg);
     border-radius: 0.3rem;
   }
+
+  /* only a real pointer hovers: a finger leaves no ring behind */
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: inset 0 0 0 1px var(--fg);
+      border-radius: 0.3rem;
+    }
+  }
+
+  /* fixed by hand: the tile gets a ring, so it reads apart from the optimizer's */
+  &[data-pin]::before {
+    box-shadow:
+      0 0 0 1px var(--bg),
+      0 0 0 2px var(--fg);
+  }
+
+  /* kept free of leave by the visitor: struck through, quietly */
+  &[data-guard] {
+    color: var(--fg-3);
+    text-decoration: line-through;
+    text-decoration-color: var(--fg-2);
+  }
+
+  /* the year's best deals: a brass ring and dot, only the best few, taken or not */
+  &[data-heavy]::before {
+    border: 1px dashed color-mix(in srgb, var(--gift) 65%, transparent);
+  }
+
+  &[data-heavy][data-mark="leave"]::before {
+    border: 0;
+    outline: 1px dashed var(--gift);
+    outline-offset: 1px;
+  }
+
+  &[data-heavy]::after {
+    width: 4px;
+    height: 4px;
+    background: var(--gift);
+  }
+
+  /* chosen dates: an ivory frame above everything else */
+  &[data-sel] {
+    color: var(--fg);
+    background-image: linear-gradient(color-mix(in srgb, var(--fg) 14%, transparent), color-mix(in srgb, var(--fg) 14%, transparent));
+    box-shadow:
+      inset 0 1px 0 var(--fg),
+      inset 0 -1px 0 var(--fg);
+  }
+
+  &[data-sel][data-sl] {
+    box-shadow:
+      inset 0 1px 0 var(--fg),
+      inset 0 -1px 0 var(--fg),
+      inset 1px 0 0 var(--fg);
+    border-top-left-radius: 0.3rem;
+    border-bottom-left-radius: 0.3rem;
+  }
+
+  &[data-sel][data-sr] {
+    box-shadow:
+      inset 0 1px 0 var(--fg),
+      inset 0 -1px 0 var(--fg),
+      inset -1px 0 0 var(--fg);
+    border-top-right-radius: 0.3rem;
+    border-bottom-right-radius: 0.3rem;
+  }
+
+  &[data-sel][data-sl][data-sr] {
+    box-shadow: inset 0 0 0 1px var(--fg);
+  }
+
+  @media (hover: hover) {
+    [data-editable] &:not([data-past]):not([data-out]):hover {
+      background-color: color-mix(in srgb, var(--fg) 7%, transparent);
+    }
+  }
+
+  [data-editable] &[data-past],
+  [data-editable] &[data-out] {
+    cursor: default;
+  }
+}
+
+[data-dragging] {
+  user-select: none;
+}
+
+/* the inspector opens right under the month it's about, the full width of the year */
+.inspectRow {
+  display: block;
+
+  &[data-stale] {
+    opacity: 0.35;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+}
+
+.inspectCell {
+  display: block;
 }
 
 .swatch {
@@ -3168,48 +2980,7 @@
   width: 2.1rem;
   height: 2.1rem;
   font-size: 1.1rem;
-}
-
-/* everything else the plan takes for granted: quiet, one line, never required */
-.assume {
-  color: var(--fg-3);
-  font-size: var(--fs-s);
-  line-height: 1.6;
-
-  & > div {
-    display: contents;
-  }
-
-  & .configLine {
-    display: inline;
-  }
-
-  & .configItem {
-    display: inline;
-  }
-
-  & .configSep {
-    margin: 0 0.9ch;
-  }
-
-  & .configPanel {
-    margin-top: 0.8rem;
-  }
-}
-
-.assumeLabel {
-  margin-right: 1.2ch;
-  color: var(--fg-3);
-}
-
-.briefNote {
-  margin: 0;
-  max-width: 88ch;
-  color: var(--fg-2);
-  font-size: var(--fs-s);
-}
-
-.wantsHead {
+}.wantsHead {
   margin: 0.8rem 0 -0.4rem;
   color: var(--fg-3);
   font-size: var(--fs-xs);
@@ -3383,16 +3154,7 @@
   [data-out] > & {
     color: var(--fg);
   }
-}
-
-.eqMaybe {
-  display: block;
-  color: var(--terra);
-  font-size: var(--fs-s);
-  letter-spacing: 0;
-}
-
-/* a dotted line that becomes an arrow: leave in, time away out */
+}/* a dotted line that becomes an arrow: leave in, time away out */
 .eqArrow {
   position: relative;
   height: 1rem;

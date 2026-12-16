@@ -2,15 +2,18 @@ import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import s from "./escape.module.css";
 
 /**
- * Everything the plan was made with, as one line of words: "5 vacation
- * credits · Model Employee · Mon–Fri, national holidays · the next 12
- * months · fine-tune". Each word is a control; it opens its own panel right
- * under the line, one at a time, and Escape folds it back to the word. A new
- * visitor never has to touch any of it: the plan is already made.
+ * Everything the plan was made with, as one row of labelled controls:
+ * "planning · the next 12 months", "calendar · Mon–Fri · Philippine
+ * holidays", "leave · 15 vacation · 10 sick", "more". Each is a button with a
+ * chevron that opens its own panel right under the row, one at a time, and
+ * Escape folds it back. A new visitor never has to touch any of it: the plan
+ * is already made, and the row says what it was made with.
  */
 
 export interface SetupItem {
   id: string;
+  /** What the control is about, set small above it: "calendar", "leave". */
+  kicker?: string;
   /** What is in use, as words. */
   label: ReactNode;
   /** For a screen reader: what the word opens ("leave credits: 5 vacation"). */
@@ -33,11 +36,11 @@ export function SetupLine({ items, open, onOpen }: { items: SetupItem[]; open: s
   return (
     <div className={s.config} onKeyDown={close}>
       <p className={s.configLine}>
-        {items.map((item, i) => (
+        {items.map((item) => (
           <span key={item.id} className={s.configItem} data-quiet={item.quiet || undefined}>
-            {i > 0 && !item.quiet && (
-              <span className={s.configSep} aria-hidden="true">
-                ·
+            {item.kicker && (
+              <span className={s.configKicker} aria-hidden="true">
+                {item.kicker}
               </span>
             )}
             <button
@@ -52,7 +55,10 @@ export function SetupLine({ items, open, onOpen }: { items: SetupItem[]; open: s
               aria-label={item.name}
               onClick={() => onOpen(open === item.id ? null : item.id)}
             >
-              {item.label}
+              <span className={s.configValue}>{item.label}</span>
+              <span className={s.chevron} aria-hidden="true">
+                ⌄
+              </span>
             </button>
           </span>
         ))}

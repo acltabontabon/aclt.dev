@@ -19,18 +19,19 @@ import s from "./escape.module.css";
 
 const CONTEXT = 2;
 
-function Action({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+function Action({ onClick, children, className }: { onClick: () => void; children: ReactNode; className?: string }) {
   return (
-    <button type="button" className={s.action} onClick={onClick}>
+    <button type="button" className={className ?? s.action} onClick={onClick}>
       {children}
     </button>
   );
 }
 
-export function CopyAction({ text, children }: { text: string; children: ReactNode }) {
+export function CopyAction({ text, children, className }: { text: string; children: ReactNode; className?: string }) {
   const [done, setDone] = useState<null | boolean>(null);
   return (
     <Action
+      className={className}
       onClick={async () => {
         setDone(await copyText(text));
         window.setTimeout(() => setDone(null), 1600);
@@ -40,6 +41,8 @@ export function CopyAction({ text, children }: { text: string; children: ReactNo
     </Action>
   );
 }
+
+const NONE: ReadonlyMap<number, Category> = new Map();
 
 const kindWord = (category: Category, n: number) => `${n} ${CATEGORY[category].short}`;
 
@@ -51,7 +54,7 @@ export function Lens({
   restWord,
   onBack,
   categoryOf,
-  maybe,
+  maybe: maybeDays,
   back,
   backNote,
   paydays,
@@ -72,7 +75,7 @@ export function Lens({
   onBack: () => void;
   categoryOf: (day: number) => Category | undefined;
   /** Hypothetical days near the break, by kind: drawn dotted, never counted. */
-  maybe: ReadonlyMap<number, Category>;
+  maybe?: ReadonlyMap<number, Category>;
   /** The day back at work. */
   back?: { day: number; known: boolean };
   /** How the way back goes: "1 working day, then a day off". */
@@ -99,6 +102,7 @@ export function Lens({
   }
   const parts = breakdown(w, shown, categoryOf);
   const hovered = hover === null ? undefined : byDay.get(hover);
+  const maybe = maybeDays ?? NONE;
   const caption = hovered
     ? maybe.has(hovered.day)
       ? `${describeDay(hovered, markOf(hovered, leave), restWord)}: a what-if ${CATEGORY[maybe.get(hovered.day)!].short} day, not in the plan`
@@ -163,7 +167,12 @@ export function Lens({
           )}
           {" = "}
           <span data-part="total">{w.length} days</span>
-          {w.begun < w.start && <span className={s.dim}> (under way since {shortDate(w.begun)}; counted from today)</span>}
+          {w.begun < w.start && (
+            <span className={s.dim}>
+              {" "}
+              ({w.begun <= today ? "under way since" : "begins"} {shortDate(w.begun)}; counted from {w.start === today ? "today" : `${shortDate(w.start)}, where this plan starts`})
+            </span>
+          )}
         </p>
         {back && (
           <p className={s.backLine}>

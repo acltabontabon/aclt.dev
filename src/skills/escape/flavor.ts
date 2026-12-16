@@ -1,7 +1,7 @@
 import { hash } from "@/terminal/lib/seed";
 import type { ModelId } from "@/terminal/types";
 import { dateOf, monthOf } from "../lib/days";
-import type { Mode } from "./leave";
+import type { Category, Preset } from "./leave";
 import type { StrategyId } from "./optimize";
 import type { Window } from "./plan";
 
@@ -235,27 +235,36 @@ export interface ReviewFacts {
   /** Longest stretch between breaks of three days or more. */
   drought: number;
   birthday: boolean;
-  mode: Mode;
+  preset: Preset;
   strategy: StrategyId;
   /** Months with a long weekend or better starting in them. */
   months: number;
+  /** Credits never placed: kept back or simply not needed. */
+  kept: number;
+  /** Dates fixed by hand. */
+  fixed: number;
+  /** Leave by kind. */
+  byCategory: Partial<Record<Category, number>>;
 }
 
 /** The overall rating: what kind of absence this plan is, never a judgement of a person. */
 export function rating(f: ReviewFacts): string {
   if (f.days === 0) return "Suspiciously Available";
-  if (f.mode === "boss" && f.days >= 30) return "Human Resources' Final Boss";
+  if (f.preset === "boss" && f.days >= 30) return "Human Resources' Final Boss";
   if (f.credits === 0) return "Meets Minimum Presence";
+  if (f.fixed >= 5) return "Calendar Manipulator";
   if (f.longest >= 21) return "Operationally Missing";
-  if (f.longest >= 14) return "Calendar Fugitive";
-  if (f.strategy === "fourday" && f.weeksAdded >= 6) return "Technically Still Employed";
-  if (f.strategy === "intermittent") return f.breaks >= 10 ? "Professionally Intermittent" : "Exceptionally Unavailable";
+  if (f.longest >= 14) return "A Flight Risk With Benefits";
+  if (f.strategy === "fourday" && f.weeksAdded >= 6) return "Legally Still Employed";
+  if (f.strategy === "intermittent") return f.breaks >= 10 ? "Professionally Intermittent" : "Selectively Available";
   if (f.ratio !== null && f.ratio >= 4) return "An Out-of-Office Visionary";
   if (f.birthday) return "Employee of the Month, Pending Location";
+  if ((f.byCategory.sick ?? 0) + (f.byCategory.emergency ?? 0) >= 3) return "Operational Liability";
   if (f.breaks >= 10) return "Exceptionally Unavailable";
   if (f.days >= 40) return "Exceeds Absence Expectations";
-  if (f.available > f.credits) return "A Strategic Liability to Attendance";
-  return "Exceeds Absence Expectations";
+  if (f.kept >= 10) return "Employee of the Month";
+  if (f.available > f.credits) return "Attendance Consultant";
+  return "Professionally Distant";
 }
 
 /** The stamp across the review: the strategy, as a filing clerk would mark it. */
@@ -282,6 +291,8 @@ export function satire(f: ReviewFacts): [string, string][] {
     ["Knowledge transfer", f.longest >= 9 ? "Strongly recommended" : "Optional, for now"],
     ["Availability forecast", f.strategy === "fourday" ? "Four days out of five" : f.breaks >= 10 ? "Partly employed" : "Mostly present"],
     ["Outlook status", f.days >= 40 ? "Permanently yellow" : f.days >= 15 ? "Frequently yellow" : "Green, suspiciously"],
+    ["Contingency planning", f.kept >= 10 ? "Alarmingly responsible" : f.kept > 0 ? "A modest rainy-day fund" : "Living dangerously"],
+    ["Calendar tampering", f.fixed >= 5 ? "Extensive" : f.fixed > 0 ? "Detected" : "None on record"],
   ];
 }
 
@@ -386,9 +397,28 @@ export const BETTER_LINES: Voiced = {
   unhinged: ["Your original itinerary has been rejected by the atmosphere.", "Same leave, better sky. Don't waste a vacation on a monsoon."],
 };
 
+/* ------------------------------------------------------ calendar edits */
+
+/** One line after an edit, chosen by what it did: rare, short, never about the numbers themselves. */
+const EDIT_LINES = {
+  more: ["Your manager has lost another Friday.", "Business continuity will be tested.", "You have successfully outsourced Friday to the weekend.", "Your attendance is becoming a seasonal event.", "You are now a recurring scheduling conflict."],
+  long: ["Three-day weekend secured.", "A suspiciously efficient use of the Gregorian calendar.", "Your Outlook status is developing a personality."],
+  fewer: ["Corporate exposure increased.", "Operational availability remains a concern. For you.", "Management would like to thank you for your presence."],
+  credit: ["One credit recovered.", "Your remaining credits thank you for your restraint."],
+  same: ["This meeting could have been annual leave."],
+} as const;
+
+export function editRemark(before: { away: number; credits: Partial<Record<string, number>> }, after: { away: number; credits: Partial<Record<string, number>> }, n: number): string {
+  const spent = (x: Partial<Record<string, number>>) => Object.values(x).reduce((a: number, b) => a + (b ?? 0), 0);
+  const away = after.away - before.away;
+  const credits = spent(after.credits) - spent(before.credits);
+  const kind = away >= 3 ? "long" : away > 0 ? "more" : away < 0 ? "fewer" : credits < 0 ? "credit" : "same";
+  return choose(EDIT_LINES[kind], n + away * 7);
+}
+
 /* ------------------------------------------------------------ insights */
 
-export type InsightId = "local" | "one-credit" | "rescue" | "sentence" | "collision" | "reentry" | "payday" | "crowd" | "disruption" | "government" | "parttimer" | "month" | "incident" | "sabbatical";
+export type InsightId = "local" | "one-credit" | "rescue" | "sentence" | "collision" | "reentry" | "payday" | "crowd" | "disruption" | "government" | "parttimer" | "month" | "incident" | "sabbatical" | "reserve" | "diminishing";
 
 /** Each insight's heading: the label on the fact, never the fact. */
 export const INSIGHT_HEADS: Record<InsightId, readonly string[]> = {
@@ -406,6 +436,8 @@ export const INSIGHT_HEADS: Record<InsightId, readonly string[]> = {
   month: ["The month management will remember"],
   incident: ["The productivity incident"],
   sabbatical: ["The almost sabbatical"],
+  reserve: ["Reserve intelligence"],
+  diminishing: ["Diminishing returns"],
 };
 
 export const heading = (id: InsightId, seed: number) => choose(INSIGHT_HEADS[id], seed);
@@ -476,6 +508,16 @@ export const INSIGHT_LINES: Record<InsightId, Voiced> = {
     crisgpt: ["Your manager is typing.", "An unusually efficient use of contractual benefits."],
     architect: ["Single long outage available on request. Same budget.", "Alternative topology: one long break instead of many short ones."],
     unhinged: ["Long enough for a reorg to happen without you.", "Sulitin ang leave. Hindi naman convertible sa youth."],
+  },
+  reserve: {
+    crisgpt: ["An unusually responsible decision.", "A rainy-day fund, measured in days."],
+    architect: ["Contingency capacity retained. Not allocated, not forgotten.", "Buffer preserved for unplanned incidents."],
+    unhinged: ["Saving them for a rainy day. Bold, in this economy.", "Responsible. Suspiciously so."],
+  },
+  diminishing: {
+    crisgpt: ["Your remaining credits are currently underperforming.", "Past a point, a leave day is just a day."],
+    architect: ["Marginal return has flattened. Consider holding the last credits.", "Yield per credit falls off a cliff here."],
+    unhinged: ["Those last credits are doing the bare minimum. Relatable.", "Mid-tier leave days. They can wait."],
   },
   disruption: {
     crisgpt: ["Your physical presence in the office has become an increasingly expensive philosophical question.", "Your commute has acquired a side quest.", "Your employer remains optimistic about your arrival."],

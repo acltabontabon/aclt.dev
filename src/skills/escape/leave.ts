@@ -7,9 +7,11 @@ import { dayOf, daysInMonth, fromDay, isISODate, isLeapYear, toDay, weekday, yea
  *
  * None of these is assumed to exist: only vacation leave is on for a new
  * visitor, and every other kind is the employer's business, entered by hand.
- * A kind is either *planned* (it can be filed in advance, so the optimizer may
- * place it) or *conditional* (sick and emergency leave: used when something
- * happens, so it is only ever explored as a hypothetical, never scheduled).
+ * Every kind can take part in a plan: how many of its credits the optimizer
+ * may place is the kind's *plan cap* (credits less what is kept back), and a
+ * *preset* decides the caps for sick and emergency leave unless the visitor
+ * sets them by hand (`Custom`). Credits kept back are never placed
+ * automatically, but a date the visitor picks by hand may still use them.
  *
  * Credits are whole days. Half days aren't supported; a fraction is never
  * rounded quietly (`wholeCredits` says what it did).
@@ -25,22 +27,20 @@ export interface CategoryInfo {
   short: string;
   /** The ledger's dry description. */
   line: string;
-  /** Conditional by nature. */
-  conditional: boolean;
-  /** Whether the visitor may say it is conditional (or planned) at their employer. */
-  switchable: boolean;
+  /** Kept back by default: the presets decide how much of it is planned. */
+  protective: boolean;
   /** One glyph for the ledger and the calendar key: block elements and box drawing, which Geist Mono has. */
   glyph: string;
 }
 
 export const CATEGORY: Record<Category, CategoryInfo> = {
-  vacation: { name: "Vacation leave", short: "vacation", line: "Legally sanctioned disappearance.", conditional: false, switchable: false, glyph: "█" },
-  birthday: { name: "Birthday leave", short: "birthday", line: "Annual system anniversary.", conditional: false, switchable: false, glyph: "▚" },
-  wellness: { name: "Wellness leave", short: "wellness", line: "Preventive maintenance.", conditional: false, switchable: true, glyph: "▞" },
-  compensatory: { name: "Compensatory leave", short: "comp", line: "Previously stolen weekends.", conditional: false, switchable: true, glyph: "▙" },
-  other: { name: "Other leave", short: "other", line: "Contractual anomalies.", conditional: false, switchable: true, glyph: "▛" },
-  sick: { name: "Sick leave", short: "sick", line: "Biological contingencies.", conditional: true, switchable: false, glyph: "┊" },
-  emergency: { name: "Emergency leave", short: "emergency", line: "Unscheduled plot development.", conditional: true, switchable: false, glyph: "╎" },
+  vacation: { name: "Vacation leave", short: "vacation", line: "Legally sanctioned disappearance.", protective: false, glyph: "█" },
+  birthday: { name: "Birthday leave", short: "birthday", line: "Annual system anniversary.", protective: false, glyph: "▚" },
+  wellness: { name: "Wellness leave", short: "wellness", line: "Preventive maintenance.", protective: false, glyph: "▞" },
+  compensatory: { name: "Compensatory leave", short: "comp", line: "Previously stolen weekends.", protective: false, glyph: "▙" },
+  other: { name: "Other leave", short: "other", line: "Contractual anomalies.", protective: false, glyph: "▛" },
+  sick: { name: "Sick leave", short: "sick", line: "Biological contingencies.", protective: true, glyph: "┊" },
+  emergency: { name: "Emergency leave", short: "emergency", line: "Unscheduled plot development.", protective: true, glyph: "╎" },
 };
 
 /**
@@ -48,7 +48,7 @@ export const CATEGORY: Record<Category, CategoryInfo> = {
  * constrained ones are used first and vacation leave last: it is usually the
  * most flexible, and the one people most want left over.
  */
-export const PRIORITY: readonly Category[] = ["compensatory", "birthday", "wellness", "other", "vacation"];
+export const PRIORITY: readonly Category[] = ["compensatory", "birthday", "wellness", "other", "vacation", "sick", "emergency"];
 
 export const MAX_CREDITS = 60;
 
@@ -56,14 +56,12 @@ export interface CategoryConfig {
   on: boolean;
   /** Whole days available now. Birthday leave: 1 if this year's is still unused. */
   credits: number;
-  /** Kept back for later: never planned. */
+  /** Kept back: never placed automatically (a date picked by hand may still use it). */
   reserved: number;
   /** Can't be used after this date. */
   expires: ISODate | "";
   /** More credits granted every 1 January that falls inside the plan. */
   renews: number;
-  /** For the switchable kinds: only usable when something happens. */
-  conditional: boolean;
   /** Sick and emergency leave: comes out of vacation leave's balance, not its own. */
   shared: boolean;
 }
@@ -99,7 +97,7 @@ export const BIRTHDAY_FALLBACKS: { id: BirthdayFallback; label: string }[] = [
   { id: "previous", label: "the working day before" },
 ];
 
-const off = (): CategoryConfig => ({ on: false, credits: 0, reserved: 0, expires: "", renews: 0, conditional: false, shared: false });
+const off = (): CategoryConfig => ({ on: false, credits: 0, reserved: 0, expires: "", renews: 0, shared: false });
 
 export function defaultArsenal(vacation = 5): Arsenal {
   const leave = Object.fromEntries(CATEGORIES.map((c) => [c, off()])) as Record<Category, CategoryConfig>;
@@ -107,10 +105,64 @@ export function defaultArsenal(vacation = 5): Arsenal {
   return { leave, birthday: null };
 }
 
-/** What a kind of leave is at this employer: planned or conditional. */
-export function isConditional(category: Category, config: CategoryConfig): boolean {
-  const info = CATEGORY[category];
-  return info.switchable ? config.conditional : info.conditional;
+/* ---------------------------------------------------------------- presets */
+
+/**
+ * How committed the visitor is to being unavailable: how many sick and
+ * emergency credits the optimizer may place. Every other kind is planned up
+ * to its credits less what the visitor keeps back, under every preset.
+ * Shares are rounded down to whole days: a preset never spends more than it
+ * says. `custom` uses the visitor's own numbers for every kind.
+ */
+export type Preset = "model" | "strategic" | "boss" | "custom";
+
+export interface PresetInfo {
+  id: Preset;
+  name: string;
+  line: string;
+  /** Share of each protective kind the optimizer may place. */
+  share: Partial<Record<Category, number>>;
+}
+
+export const PRESETS: readonly PresetInfo[] = [
+  { id: "model", name: "Model Employee", line: "Still operating under the assumption that effort gets rewarded.", share: { sick: 0, emergency: 0 } },
+  { id: "strategic", name: "Strategic Absence", line: "A healthy relationship with the out-of-office button.", share: { sick: 0.3, emergency: 0 } },
+  { id: "boss", name: "HR's Final Boss", line: "Your calendar has entered its villain arc.", share: { sick: 0.7, emergency: 0.5 } },
+  { id: "custom", name: "Custom", line: "Personally negotiating the terms of my disappearance.", share: {} },
+];
+
+export const presetInfo = (id: Preset) => PRESETS.find((p) => p.id === id)!;
+
+export const isPreset = (value: unknown): value is Preset => PRESETS.some((p) => p.id === value);
+
+/** The share a preset gives a kind, or undefined when the kind's own numbers decide. */
+const shareOf = (preset: Preset, category: Category) => presetInfo(preset).share[category];
+
+/** Whole days of `n` at a share, rounded down. */
+const part = (n: number, share: number) => Math.floor(n * share + 1e-9);
+
+/** How many of a kind's current credits the optimizer may place. */
+export function planCap(category: Category, config: CategoryConfig, preset: Preset): number {
+  if (!config.on || config.shared) return 0;
+  const share = shareOf(preset, category);
+  if (share !== undefined) return part(config.credits, share);
+  return Math.max(0, config.credits - config.reserved);
+}
+
+/**
+ * The arsenal as a preset sees it: every protective kind's `reserved` set to
+ * what the preset keeps back. What switching to `custom` starts from, so
+ * nothing moves when someone begins adjusting by hand.
+ */
+export function withPreset(arsenal: Arsenal, preset: Preset): Arsenal {
+  if (preset === "custom") return arsenal;
+  const leave = { ...arsenal.leave };
+  for (const category of CATEGORIES) {
+    const config = leave[category];
+    if (shareOf(preset, category) === undefined || config.shared) continue;
+    leave[category] = { ...config, reserved: config.credits - planCap(category, config, preset) };
+  }
+  return { ...arsenal, leave };
 }
 
 /**
@@ -138,13 +190,14 @@ function cleanCategory(category: Category, raw: unknown, fallback: CategoryConfi
   if (typeof raw !== "object" || raw === null) return fallback;
   const r = raw as Record<string, unknown>;
   const credits = int(r.credits, 0, category === "birthday" ? 1 : MAX_CREDITS, fallback.credits);
+  // older visits could mark wellness, compensatory or other leave "only when something happens": that is all of it kept back
+  const wasConditional = (category === "wellness" || category === "compensatory" || category === "other") && r.conditional === true;
   return {
     on: category === "vacation" ? true : r.on === true,
     credits,
-    reserved: Math.min(int(r.reserved, 0, MAX_CREDITS, 0), credits),
+    reserved: wasConditional ? credits : Math.min(int(r.reserved, 0, MAX_CREDITS, 0), credits),
     expires: typeof r.expires === "string" && isISODate(r.expires) ? r.expires : "",
     renews: category === "birthday" ? 0 : int(r.renews, 0, MAX_CREDITS, 0),
-    conditional: CATEGORY[category].switchable ? r.conditional === true : CATEGORY[category].conditional,
     shared: (category === "sick" || category === "emergency") && r.shared === true,
   };
 }
@@ -218,10 +271,14 @@ const monthOfDay = (day: number) => Number(fromDay(day).slice(5, 7));
  */
 export interface Pool {
   category: Category;
+  /** Credits the optimizer may place. */
   count: number;
+  /** Every credit of the grant, kept-back ones included: what dates picked by hand draw on. Defaults to `count`. */
+  total?: number;
   first: number;
   last: number;
-  conditional: boolean;
+  /** Legacy: older plans kept sick and emergency leave apart. Nothing reads it. */
+  conditional?: boolean;
   /** For credits granted later, or a year's birthday leave. */
   year?: number;
   /** Vacation leave available now: the one the credit ruler moves. */
@@ -243,9 +300,11 @@ export interface Pools {
 /**
  * Every pool the arsenal gives inside [from, to]. Windows are clipped to the
  * plan, so a pool whose days are all outside it simply isn't there (and a
- * note says why, when it isn't obvious).
+ * note says why, when it isn't obvious). Each pool carries both numbers: how
+ * many credits the optimizer may place under the preset (`count`) and how
+ * many exist (`total`), which is what a date picked by hand may use.
  */
-export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (day: number) => boolean): Pools {
+export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (day: number) => boolean, preset: Preset = "custom"): Pools {
   const pools: Pool[] = [];
   const notes: PoolNote[] = [];
   const shared: Category[] = [];
@@ -253,11 +312,10 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
   for (const category of CATEGORIES) {
     const config = arsenal.leave[category];
     if (!config.on) continue;
-    const conditional = isConditional(category, config);
     if (category === "birthday") {
       const b = arsenal.birthday;
       if (!b || !b.month || !b.day) {
-        notes.push({ category, text: "needs your birthday first (rules)" });
+        notes.push({ category, text: "needs your birthday first" });
         continue;
       }
       for (let year = yearOf(from); year <= yearOf(to); year++) {
@@ -270,7 +328,7 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
         }
         const { first, last } = clip(window.first, window.last);
         if (first > last) continue;
-        pools.push({ category, count, first, last, conditional: false, year });
+        pools.push({ category, count, total: count, first, last, year });
       }
       continue;
     }
@@ -278,17 +336,18 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
       shared.push(category);
       continue;
     }
-    const now = Math.max(0, config.credits - config.reserved);
+    const cap = planCap(category, config, preset);
+    const share = shareOf(preset, category);
     const expiry = config.expires ? toDay(config.expires) : Infinity;
-    if (now > 0) {
+    if (config.credits > 0) {
       const { first, last } = clip(from, Math.min(to, expiry));
-      if (first <= last) pools.push({ category, count: now, first, last, conditional, primary: category === "vacation" || undefined });
+      if (first <= last) pools.push({ category, count: cap, total: config.credits, first, last, primary: category === "vacation" || undefined });
       else notes.push({ category, text: "expires before the plan starts" });
     }
     if (config.renews > 0) {
       for (let year = yearOf(from) + 1; year <= yearOf(to); year++) {
         const { first, last } = clip(dayOf(year, 1, 1), to);
-        if (first <= last) pools.push({ category, count: config.renews, first, last, conditional, year });
+        if (first <= last) pools.push({ category, count: share === undefined ? config.renews : part(config.renews, share), total: config.renews, first, last, year });
       }
     }
   }
@@ -296,20 +355,10 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
     // the ruler still needs somewhere to put vacation leave
     const expiry = arsenal.leave.vacation.expires ? toDay(arsenal.leave.vacation.expires) : Infinity;
     const { first, last } = clip(from, Math.min(to, expiry));
-    if (first <= last) pools.push({ category: "vacation", count: 0, first, last, conditional: false, primary: true });
+    if (first <= last) pools.push({ category: "vacation", count: 0, total: 0, first, last, primary: true });
   }
   return { pools, notes, shared };
 }
 
-/** What may be spent: vacation only, every kind filed in advance, or that plus sick and emergency leave as what-ifs. */
-export type Mode = "model" | "quiet" | "boss";
-
-/** The planned pools a mode may spend: Model Employee only vacation leave. */
-export function plannedPools(pools: readonly Pool[], mode: Mode): Pool[] {
-  return pools.filter((p) => !p.conditional && (mode !== "model" || p.category === "vacation"));
-}
-
-/** The pools a mode may only explore as what-ifs. */
-export function conditionalPools(pools: readonly Pool[], mode: Mode): Pool[] {
-  return mode === "boss" ? pools.filter((p) => p.conditional) : [];
-}
+/** Every credit of a pool, kept-back ones included. */
+export const totalOf = (pool: Pool) => pool.total ?? pool.count;

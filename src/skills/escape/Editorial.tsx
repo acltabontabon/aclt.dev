@@ -6,7 +6,7 @@ import { CopyAction } from "./Lens";
 import { seasonalOf } from "./weather/climate";
 import { rainSparkline, rainWord, skyGlyph, tempWord, type BreakWeather, type SkyKind } from "./weather/model";
 import { LEVEL_WORD, PREFERENCES, RANK, type Activity } from "./weather/suitability";
-import { BIRTHDAY_POLICIES, type BirthdayConfig } from "./leave";
+import { BIRTHDAY_POLICIES, CATEGORIES, CATEGORY, type BirthdayConfig, type Category } from "./leave";
 import { reviewText, type Review as ReviewData } from "./review";
 import s from "./escape.module.css";
 
@@ -222,6 +222,11 @@ export function Advisory({ facts, model, real }: { facts: WeatherFacts; model: M
  * numbers; the observed half is made up, and says so. It rates the absence,
  * never the person, and copies out without dates or a workplace.
  */
+const spentByKind = (by: Partial<Record<Category, number>>) =>
+  CATEGORIES.filter((c) => (by[c] ?? 0) > 0)
+    .map((c) => `${by[c]} ${CATEGORY[c].short}`)
+    .join(" · ") || "none";
+
 export function Review({ data, model, depth, period }: { data: ReviewData; model: ModelId; depth: number; period: string }) {
   const real: [string, string][] = [
     ["Leave credits spent", `${data.credits} of ${data.available}`],
@@ -232,9 +237,10 @@ export function Review({ data, model, depth, period }: { data: ReviewData; model
     ["Shortened weeks", `${data.weeksShort}${data.weeksAdded > 0 ? ` (${data.weeksAdded} by leave)` : ""}`],
     ["Longest stretch without a break", `${data.drought} days`],
     ["Months with a long weekend or better", String(data.months)],
+    ["Leave by kind", spentByKind(data.byCategory)],
     ...(data.birthday ? ([["Birthday", "successfully exploited"]] as [string, string][]) : []),
-    ...(data.conditional > 0 ? ([["Conditional leave", `${data.conditional} untouched, as it should be`]] as [string, string][]) : []),
-    ...(data.preserved > 0 ? ([["Credits preserved", String(data.preserved)]] as [string, string][]) : []),
+    ...(data.fixed > 0 ? ([["Dates chosen by hand", String(data.fixed)]] as [string, string][]) : []),
+    ...(data.preserved > 0 ? ([["Credits still in reserve", String(data.preserved)]] as [string, string][]) : []),
   ].slice(0, depth >= 2 ? undefined : 7) as [string, string][];
   const made = satire(data).slice(0, depth >= 2 ? 10 : 6);
   const comment = remark(data, model);

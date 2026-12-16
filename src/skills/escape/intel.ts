@@ -1,6 +1,7 @@
 import { daysInMonth, fromDay } from "../lib/days";
 import type { Payday } from "../payday/schedule";
-import type { Category, Pool } from "./leave";
+import { allocate } from "./around";
+import { totalOf, type Category, type Pool } from "./leave";
 import { planOf, type Plan, type Setup } from "./optimize";
 import { liquidity } from "./payday";
 import { breaksOf, LONG, type DayInfo, type Window } from "./plan";
@@ -131,7 +132,22 @@ export interface SabbaticalFact {
   longest: number;
 }
 
-export type Insight = LocalFact | OneCreditFact | RescueFact | SentenceFact | CollisionFact | ReentryFact | PaydayFact | CrowdFact | GovernmentFact | PartTimerFact | MonthFact | IncidentFact | SabbaticalFact;
+export interface ReserveFact {
+  id: "reserve";
+  weight: number;
+  /** Protective credits the plan never touches, by kind. */
+  kinds: [Category, number][];
+}
+
+export interface DiminishingFact {
+  id: "diminishing";
+  weight: number;
+  /** The last credits the plan spends, and the days away they add between them. */
+  credits: number;
+  days: number;
+}
+
+export type Insight = LocalFact | OneCreditFact | RescueFact | SentenceFact | CollisionFact | ReentryFact | PaydayFact | CrowdFact | GovernmentFact | PartTimerFact | MonthFact | IncidentFact | SabbaticalFact | ReserveFact | DiminishingFact;
 
 /* ----------------------------------------------------------- local days */
 
@@ -181,10 +197,16 @@ export function rescue(st: Setup, plan: Plan, k: number, pools: readonly Pool[],
   const out: RescueFact[] = [];
   const taken = new Set(plan.leave.map((l) => l.day));
   const busy = plan.breaks;
+  // which grant each planned date uses, worked out from the dates themselves: never from object identity,
+  // which a plan made before the balance changed would not share with these pools
+  const { used } = allocate(plan.leave, pools, []);
   for (const p of pools) {
-    if (p.last >= st.to || p.conditional) continue;
-    const left = p.count - (plan.used.get(p) ?? 0);
-    const keep = kept[p.category] && kept[p.category]!.last === p.last ? kept[p.category]!.count : 0;
+    if (p.last >= st.to) continue;
+    const unused = Math.max(0, totalOf(p) - (used.get(p) ?? 0));
+    const cap = p.primary ? Math.min(k, totalOf(p)) : p.count;
+    // what the optimizer was allowed to spend and didn't, and what the visitor keeps back
+    const keep = Math.min(unused, totalOf(p) - cap);
+    const left = unused - keep;
     if (left <= 0 && keep <= 0) continue;
     let suggestion: RescueFact["suggestion"];
     if (left > 0) {
@@ -201,7 +223,7 @@ export function rescue(st: Setup, plan: Plan, k: number, pools: readonly Pool[],
       }
     }
     const soon = p.last - today <= 92;
-    out.push({ id: "rescue", weight: (soon ? 85 : 55) + Math.min(left + keep, 10), category: p.category, count: Math.max(0, left), kept: keep, last: p.last, suggestion });
+    out.push({ id: "rescue", weight: (soon ? 85 : 55) + Math.min(left + keep, 10), category: p.category, count: left, kept: keep, last: p.last, suggestion });
   }
   // kept-back credits that expire, of a kind the plan has no pool for
   for (const [category, k2] of Object.entries(kept) as [Category, { count: number; last: number }][]) {
@@ -209,6 +231,30 @@ export function rescue(st: Setup, plan: Plan, k: number, pools: readonly Pool[],
     out.push({ id: "rescue", weight: 40, category, count: 0, kept: k2.count, last: k2.last });
   }
   return out;
+}
+
+/* --------------------------------------------------------------- reserves */
+
+/** Sick and emergency credits the plan leaves alone: said once, never as advice to spend them. */
+export function reserves(balances: Partial<Record<Category, { kept: number; unallocated: number }>>): ReserveFact | null {
+  const kinds = (["sick", "emergency"] as Category[]).map((c) => [c, (balances[c]?.kept ?? 0) + (balances[c]?.unallocated ?? 0)] as [Category, number]).filter(([, n]) => n > 0);
+  if (kinds.length === 0) return null;
+  return { id: "reserve", weight: 18 + Math.min(10, kinds.reduce((n, [, x]) => n + x, 0)), kinds };
+}
+
+/**
+ * Diminishing returns: what the plan's last two credits add, read off the
+ * credit ruler (the same strategy at every budget). Only said when they buy
+ * no more than a day each: the leave day itself and nothing around it.
+ */
+export function diminishing(points: readonly { days: number; spent: number }[], k: number): DiminishingFact | null {
+  if (k < 3 || k >= points.length) return null;
+  const now = points[k];
+  const before = points[k - 2];
+  const credits = now.spent - before.spent;
+  const days = now.days - before.days;
+  if (credits < 2 || days > credits) return null;
+  return { id: "diminishing", weight: 42, credits, days };
 }
 
 /* ------------------------------------------------------ the longest stretch */

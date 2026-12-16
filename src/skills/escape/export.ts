@@ -14,9 +14,9 @@ import type { Window } from "./plan";
 export type TitleStyle = "kind" | "leave" | "ooo";
 
 export const TITLE_STYLES: { id: TitleStyle; label: string }[] = [
-  { id: "kind", label: "by kind (Vacation Leave)" },
-  { id: "leave", label: "Leave" },
   { id: "ooo", label: "Out of Office" },
+  { id: "leave", label: "Leave" },
+  { id: "kind", label: "by kind (Vacation Leave)" },
 ];
 
 const title = (category: Category, style: TitleStyle) =>
@@ -71,15 +71,36 @@ export function requestText(breaks: readonly Window[], leave: readonly LeaveDay[
   return (paid.length > 0 ? paid : blocks).map((b) => b.text).join("\n\n");
 }
 
+/** Consecutive leave days whatever their kind: what a neutral title files as one event. */
+function anyRuns(leave: readonly LeaveDay[]): { start: number; end: number; category: Category }[] {
+  const runs: { start: number; end: number; category: Category }[] = [];
+  for (const l of [...leave].sort((a, b) => a.day - b.day)) {
+    const last = runs[runs.length - 1];
+    if (last && l.day === last.end + 1) last.end = l.day;
+    else runs.push({ start: l.day, end: l.day, category: l.category });
+  }
+  return runs;
+}
+
 /**
  * An iCalendar file. `leave` mode writes one all-day event per run of leave
  * days (only the days that need a leave form, never weekends or holidays);
  * `breaks` mode one event per break, spanning all of it, titled as away.
+ * Unless the visitor asks for titles by kind, nothing in the file says which
+ * kind of leave a day is: a calendar is often shared, and sick leave is
+ * nobody's business.
  */
 export function icsFor(mode: "leave" | "breaks", breaks: readonly Window[], leave: readonly LeaveDay[], style: TitleStyle, now: number): string {
+  const byKind = style === "kind";
   const events: AllDayEvent[] =
     mode === "leave"
-      ? leaveRuns(leave).map((r) => ({ start: r.start, end: r.end, summary: title(r.category, style), description: `${CATEGORY[r.category].name}: ${credits(r.end - r.start + 1)}. Planned, not yet approved.`, status: "TENTATIVE" as const }))
+      ? (byKind ? leaveRuns(leave) : anyRuns(leave)).map((r) => ({
+          start: r.start,
+          end: r.end,
+          summary: title(r.category, style),
+          description: `${byKind ? `${CATEGORY[r.category].name}: ` : ""}${credits(r.end - r.start + 1)}. Planned, not yet approved.`,
+          status: "TENTATIVE" as const,
+        }))
       : breaks.map((w) => {
           const inside = leave.filter((l) => l.day >= w.start && l.day <= w.end);
           return {

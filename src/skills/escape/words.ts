@@ -96,3 +96,63 @@ export const WANTS: Record<StrategyId, string> = {
   fugitive: "the best weather",
 };
 
+
+/* ------------------------------------------------------------ the playground */
+
+const WEEKDAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const COUNTED = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const counted = (n: number) => COUNTED[n] ?? String(n);
+
+/** "Monday, 22 March", with the year when it isn't `today`'s. */
+export function dayTitle(day: number, today: number): string {
+  return `${WEEKDAY_FULL[weekday(day)]}, ${dateOf(day)} ${MONTH_FULL[monthOf(day) - 1]}${yearOf(day) === yearOf(today) ? "" : ` ${yearOf(day)}`}`;
+}
+
+/** "Saturday, 20 March – Tuesday, 23 March" */
+export function daySpan(start: number, end: number, today: number): string {
+  return start === end ? dayTitle(start, today) : `${dayTitle(start, today)} – ${dayTitle(end, today)}`;
+}
+
+/**
+ * What taking one working day does, as the inspector's first line. `run` is
+ * the run of days off it would sit in; `gain` what it adds to days away.
+ */
+export function takeLine(day: number, run: number, gain: number): [string, string] {
+  if (run >= 3) return [`Take this day and disappear for ${counted(run)}.`, gain < run ? `+${plural(gain, "day")} away: it lengthens a break you already have.` : `+${plural(gain, "day")} away.`];
+  if (run === 2) return ["Take this day: two days away.", "Not a long weekend, but nobody's counting. Except this page."];
+  return ["One credit, one day away.", `A perfectly valid rejection of ${WEEKDAY_FULL[weekday(day)]}.`];
+}
+
+/** A chosen range, named by how long the whole break would be. */
+export function rangeName(days: number): string {
+  if (days >= 14) return "The Great Disappearance";
+  if (days >= 9) return "An Extended Absence";
+  if (days >= 5) return "A Strategic Withdrawal";
+  if (days >= 3) return "A Long Weekend, Engineered";
+  return "A Brief Absence";
+}
+
+/**
+ * What changed after an edit, as short facts: "+4 days away", "1 more sick
+ * used", "1 emergency back", "−1 break". `up` is whether it's good news for
+ * the visitor (more days away, credits back). Never a change that isn't there.
+ */
+export function deltaParts(
+  before: { away: number; credits: Partial<Record<string, number>>; breaks: number },
+  after: { away: number; credits: Partial<Record<string, number>>; breaks: number },
+  short: (kind: string) => string,
+): { text: string; up: boolean }[] {
+  const out: { text: string; up: boolean }[] = [];
+  const away = after.away - before.away;
+  if (away) out.push({ text: `${away > 0 ? "+" : "−"}${Math.abs(away)} ${Math.abs(away) === 1 ? "day" : "days"} away`, up: away > 0 });
+  const kinds = new Set([...Object.keys(before.credits), ...Object.keys(after.credits)]);
+  for (const k of kinds) {
+    const used = (after.credits[k] ?? 0) - (before.credits[k] ?? 0);
+    if (used > 0) out.push({ text: `${used} more ${short(k)} used`, up: false });
+    else if (used < 0) out.push({ text: `${-used} ${short(k)} back`, up: true });
+  }
+  const breaks = after.breaks - before.breaks;
+  if (breaks) out.push({ text: `${breaks > 0 ? "+" : "−"}${Math.abs(breaks)} ${Math.abs(breaks) === 1 ? "break" : "breaks"}`, up: breaks > 0 });
+  return out;
+}
