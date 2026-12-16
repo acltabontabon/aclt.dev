@@ -23,7 +23,7 @@
   container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2.75rem;
+  gap: clamp(1.25rem, 2.6cqi, 2rem);
   min-width: 0;
 }
 
@@ -989,28 +989,7 @@
   color: var(--fg);
 }
 
-.addLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 2ch;
-  margin: 0;
-  font-size: var(--fs-s);
-}
 
-.add {
-  min-height: 2rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg-2);
-  font: inherit;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--fg);
-  }
-}
 
 @container (max-width: 52rem) {  .line > .count,
   .line > .lineToggle,
@@ -1508,24 +1487,32 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
-  margin-top: -0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
 }
 
 .configLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.6rem 1ch;
+  display: grid;
+  grid-template-columns: 1.1fr 1.05fr 1.5fr 0.85fr 1fr 0.9fr;
+  gap: 0.5rem;
   margin: 0;
   color: var(--fg-3);
   font-size: var(--fs-s);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
-/* each assumption is a labelled control: a word for what it's about, then its value in a hairline box */
+@container (max-width: 66rem) {
+  .configLine { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container (max-width: 36rem) {
+  .configLine { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .configItem {
-  display: inline-grid;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.2rem;
   min-width: 0;
 }
 
@@ -1537,7 +1524,8 @@
 }
 
 .configWord {
-  display: inline-flex;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 1ch;
   min-width: 0;
@@ -1562,11 +1550,6 @@
     background: color-mix(in srgb, var(--leave) 8%, transparent);
   }
 
-  &[data-quiet] {
-    border-style: dashed;
-    color: var(--fg-2);
-  }
-
   &:focus-visible {
     outline: 1px solid var(--fg);
     outline-offset: 2px;
@@ -1574,6 +1557,7 @@
 }
 
 .configValue {
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -1597,6 +1581,7 @@
 
 .configDone {
   justify-self: start;
+  min-height: 2.4rem;
   padding: 0;
   border: 0;
   background: none;
@@ -1904,12 +1889,8 @@
 .ledger {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
+  gap: 0.65rem;
   min-width: 0;
-
-  & .figures {
-    margin: 0.2rem 0 0.1rem;
-  }
 
   & p {
     margin: 0;
@@ -1917,9 +1898,15 @@
 }
 
 .across {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 2.5ch;
   color: var(--fg-2);
-  font-size: clamp(0.95rem, 1.9cqi, 1.15rem);
-  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-s);
+  line-height: 1.4;
+  text-align: center;
 }
 
 /*
@@ -2071,11 +2058,6 @@
   align-items: baseline;
 }
 
-.stepper {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.6ch;
-}
 
 .stepBtn {
   width: 1.7rem;
@@ -2241,7 +2223,7 @@
 .ribbonBreak {
   position: absolute;
   bottom: -0.45rem;
-  min-width: 6px;
+  min-width: 3px;
   height: 0.3rem;
   padding: 0;
   border: 0;
@@ -2288,11 +2270,14 @@
 
 .ribbonMonths {
   position: absolute;
+  pointer-events: none;
+  overflow: clip;
   inset: auto 0 0;
   height: 1rem;
   margin: 0;
   color: var(--fg-3);
   font-size: var(--fs-xs);
+  line-height: 1.3;
 
   & > span {
     position: absolute;
@@ -2349,6 +2334,38 @@
   min-width: 0;
 }
 
+.yearNav {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 2ch;
+  font-size: var(--fs-s);
+  color: var(--fg-2);
+}
+
+.jump {
+  min-height: 2.35rem;
+  padding: 0.3rem 0.8ch;
+  border: 1px solid var(--hair);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.key {
+  flex: 1 1 14ch;
+
+  & summary {
+    width: fit-content;
+    padding: 0.55rem 0;
+    cursor: pointer;
+  }
+
+  &[open] { flex-basis: 100%; }
+}
+
 .planner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2364,7 +2381,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 6.5ch repeat(37, minmax(0, 1fr)) minmax(18ch, 26ch);
+  grid-template-columns: 9ch repeat(37, minmax(0, 1fr)) minmax(18ch, 26ch);
   align-items: center;
   line-height: 1;
 }
@@ -2376,7 +2393,7 @@
   padding-bottom: 0.35rem;
 
   &[data-rest] {
-    color: color-mix(in srgb, var(--fg-3) 60%, transparent);
+    color: var(--fg-2);
   }
 }
 
@@ -2392,6 +2409,15 @@
 
 .rowYear {
   color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+@container (width > 46rem) {
+  .rowYear:not([data-first]) { display: none; }
+}
+
+.day {
+  scroll-margin: 8rem 0 var(--composer-h);
 }
 
 .day,
@@ -2400,7 +2426,7 @@
   display: grid;
   place-items: center;
   height: 1.9rem;
-  color: color-mix(in srgb, var(--fg-3) 80%, transparent);
+  color: var(--fg-2);
   font-variant-numeric: tabular-nums;
   text-align: center;
   isolation: isolate;
@@ -2429,7 +2455,8 @@
   }
 
   &[data-mark="rest"] {
-    color: color-mix(in srgb, var(--restc) 55%, transparent);
+    color: var(--restc);
+    background: color-mix(in srgb, var(--restc) 6%, transparent);
   }
 
   &:is([data-mark="holiday"], [data-mark="local"], [data-mark="company"], [data-mark="special"]) {
@@ -2538,7 +2565,7 @@
   }
 
   &[data-past] {
-    opacity: 0.25;
+    opacity: 0.45;
 
     [data-holidays] & {
       opacity: 0.55;
@@ -2646,6 +2673,10 @@
       inset 0 -1px 0 var(--fg);
   }
 
+  &[data-sel][data-mark="leave"] {
+    color: var(--bg);
+  }
+
   &[data-sel][data-sl] {
     box-shadow:
       inset 0 1px 0 var(--fg),
@@ -2687,6 +2718,7 @@
 /* the inspector opens right under the month it's about, the full width of the year */
 .inspectRow {
   display: block;
+  scroll-margin-top: 10rem;
 
   &[data-stale] {
     opacity: 0.35;
@@ -2746,7 +2778,7 @@
 /* narrower: the months fill the width, names wait in the readout */
 @container (max-width: 68rem) {
   .row {
-    grid-template-columns: 6.5ch repeat(37, minmax(0, 1fr));
+    grid-template-columns: 9ch repeat(37, minmax(0, 1fr));
   }
 
   .names {
@@ -2771,8 +2803,13 @@
     }
   }
 
+  .inspectRow { grid-column: 1 / -1; scroll-margin-top: min(36vh, 18rem); }
+  .day { scroll-margin-top: 7rem; }
+
   .rowLabel {
     grid-column: 1 / -1;
+    border-top: 1px solid var(--hair);
+    padding-top: 0.75rem;
     padding-bottom: 0.4rem;
     color: var(--fg);
   }
@@ -2785,7 +2822,7 @@
     text-align: center;
 
     &[data-rest] {
-      color: color-mix(in srgb, var(--fg-3) 60%, transparent);
+      color: var(--fg-2);
     }
   }
 
@@ -2794,15 +2831,15 @@
   }
 
   .day {
-    height: 2.3rem;
+    height: 2.6rem;
     font-size: var(--fs);
 
-    &[data-band][data-c="0"] {
+    &[data-band][data-c="1"] {
       border-top-left-radius: 0.95rem;
       border-bottom-left-radius: 0.95rem;
     }
 
-    &[data-band][data-c="6"] {
+    &[data-band][data-c="0"] {
       border-top-right-radius: 0.95rem;
       border-bottom-right-radius: 0.95rem;
     }
@@ -2964,25 +3001,114 @@
   }
 }
 
-/* ── the brief: the one question, and what the days are for ────────────── */
-
-.brief {
+/* The vacation balance and the outcome share a single line. */
+.result {
   display: grid;
-  gap: 1.1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
 }
 
-/* "I have [15] vacation days left." The number is the input, set large. */
-.pitch {
-  display: flex;
-  flex-wrap: wrap;
+.result > .kicker {
+  color: var(--gift);
+  letter-spacing: 0.05em;
+}
+
+.equation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(0.25rem, 2cqi, 2rem);
   align-items: center;
-  gap: 0.2rem 1.6ch;
-  margin: 0.4rem 0 0;
-  color: var(--fg);
-  font-size: clamp(1.35rem, 3.6cqi, 2.4rem);
+  --figure-size: clamp(2.65rem, 7cqi, 4.8rem);
+}
+
+.balanceNote {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: var(--fs-s);
+  color: var(--gift);
+}
+
+.balance,
+.outcome {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.3rem;
+}
+
+.outcome {
+  min-width: min(10rem, 32cqi);
+}
+
+.eqUnit {
+  color: var(--fg-2);
+  font-size: clamp(0.78rem, 1.4cqi, 1rem);
+  line-height: 1.25;
+}
+
+.eqNum {
+  font-size: var(--figure-size);
+  font-variant-numeric: tabular-nums;
   font-weight: 300;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.06em;
   line-height: 1.1;
+}
+
+.flight {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.4rem;
+  color: var(--fg-3);
+
+  &::before, &::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed var(--hair);
+  }
+
+  /* the dashes meet the route's two ends: offsets in rem, because the drawing never scales */
+  &::before { translate: 0 0.375rem; }
+  &::after { margin-left: 1ch; translate: 0 -1.19rem; }
+  & svg { flex: none; width: 10rem; overflow: visible; }
+}
+
+.plane {
+  stroke: var(--gift);
+}
+
+/* a new total flies in once: the dots run along the route and the plane lands on it */
+@media (prefers-reduced-motion: no-preference) {
+  .route {
+    animation: route 0.7s var(--ease) both;
+  }
+
+  .plane {
+    animation: glide 0.7s var(--ease) both;
+  }
+}
+
+@keyframes route {
+  from {
+    stroke-dashoffset: 18;
+  }
+}
+
+@keyframes glide {
+  from {
+    opacity: 0;
+    translate: -14px 6px;
+  }
+}
+
+@container (max-width: 31rem) {
+  .flight::before, .flight::after { display: none; }
+  .flight svg { flex: 0 1 auto; width: min(100%, 10rem); margin-inline: auto; }
+}
+
+/* too narrow to draw the route: a plain dashed connector says the same */
+@container (max-width: 24rem) {
+  .flight svg { display: none; }
+  .flight::before { display: block; translate: none; }
 }
 
 .days {
@@ -2999,7 +3125,7 @@
   background: none;
   color: var(--leave);
   font: inherit;
-  font-size: clamp(3rem, 9cqi, 5.4rem);
+  font-size: var(--figure-size);
   font-variant-numeric: tabular-nums;
   font-weight: 200;
   letter-spacing: -0.06em;
@@ -3019,30 +3145,67 @@
   }
 }
 
-.days .stepBtn {
-  width: 2.1rem;
-  height: 2.1rem;
+.days .stepBtn,
+.pager .stepBtn {
+  width: 2.35rem;
+  height: 2.35rem;
   font-size: 1.1rem;
-}.wantsHead {
-  margin: 0.8rem 0 -0.4rem;
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
-/*
- * The wants, as cards: the want in words, what it gives you set large, and
- * the shape of its year. Choosing is comparing.
- */
+.boarding,
+.pager,
+.breakActions,
+.boarding p {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem 1.6ch;
+}
+
+.boarding {
+  flex-wrap: wrap;
+  gap: 0.3rem 2.5ch;
+  font-size: var(--fs-s);
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.boarding p {
+  flex: 1 1 24ch;
+  flex-wrap: wrap;
+  line-height: 1.4;
+
+  & b {
+    font-weight: 500;
+    color: var(--fg);
+    font-size: var(--fs);
+  }
+}
+
+.pager { gap: 0.7ch; }
+.breakActions { flex-wrap: wrap; }
+
+.breakActions .action {
+  min-height: 2.35rem;
+  text-decoration-color: var(--fg-3);
+}
+
+.breakActions .action:first-child { color: var(--leave); }
+
+@container (max-width: 34rem) {
+  .boarding { column-gap: 1.2ch; }
+  .boarding p { flex-basis: 18ch; }
+  .breakActions { flex-basis: 100%; justify-content: space-between; }
+}
+
 .wants {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19ch), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18ch), 1fr));
   gap: 0.6rem;
 }
 
 .want {
   position: relative;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 0.55rem;
@@ -3113,7 +3276,7 @@
 
   & > i {
     flex: 1 1 0;
-    min-width: 1px;
+    min-width: 0;
     height: max(1px, calc(var(--h, 0) * 100%));
     background: color-mix(in srgb, var(--fg-3) 45%, transparent);
   }
@@ -3133,129 +3296,25 @@
 
 @container (max-width: 40rem) {
   .wants {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(14ch, 46%);
-    grid-template-columns: none;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding-bottom: 0.4rem;
-    margin-inline: calc(var(--pad, 0px) * -1);
-
-    & > .want {
-      scroll-snap-align: start;
-    }
-  }
-}
-
-/* ── the result: an equation, and the year it buys ───────────────────── */
-
-.result {
-  display: grid;
-  gap: 0.6rem;
-  padding-top: 1.6rem;
-  border-top: 1px solid var(--line);
-}
-
-.equation {
-  display: grid;
-  grid-template-columns: auto minmax(3rem, 1fr) auto;
-  align-items: center;
-  gap: 0 2.4ch;
-  margin: 0;
-}
-
-.eqSide {
-  display: flex;
-  align-items: baseline;
-  gap: 1.2ch;
-  min-width: 0;
-}
-
-.eqNum {
-  font-size: clamp(3.25rem, 10cqi, 6.5rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 200;
-  letter-spacing: -0.07em;
-  line-height: 0.95;
-
-  &[data-kind="leave"] {
-    color: var(--leave);
-  }
-
-  &[data-kind="free"] {
-    color: var(--fg);
-    font-weight: 300;
-  }
-}
-
-.eqUnit {
-  color: var(--fg-2);
-  font-size: clamp(1rem, 2.4cqi, 1.5rem);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-
-  [data-out] > & {
-    color: var(--fg);
-  }
-}/* a dotted line that becomes an arrow: leave in, time away out */
-.eqArrow {
-  position: relative;
-  height: 1rem;
-
-  & > i {
-    position: absolute;
-    inset: 50% 0.5rem auto 0;
-    height: 0;
-    border-top: 2px dotted color-mix(in srgb, var(--fg-3) 70%, transparent);
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    top: 50%;
-    width: 0.65rem;
-    height: 0.65rem;
-    border-top: 2px solid var(--fg-3);
-    border-right: 2px solid var(--fg-3);
-    transform: translateY(-50%) rotate(45deg);
-  }
-}
-
-@container (max-width: 40rem) {
-  .equation {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.2rem;
+    gap: 0.35rem;
   }
 
-  .eqArrow {
-    width: 1rem;
-    height: 1.4rem;
-    margin-left: 1.2ch;
-
-    & > i {
-      inset: 0 auto 0.4rem 50%;
-      height: auto;
-      border-top: 0;
-      border-left: 2px dotted color-mix(in srgb, var(--fg-3) 70%, transparent);
-    }
-
-    &::after {
-      top: auto;
-      bottom: 0.15rem;
-      right: auto;
-      left: 50%;
-      transform: translateX(-50%) rotate(135deg);
-    }
+  .want {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    align-items: center;
+    padding: 0.6rem;
   }
-}
 
-.result .ribbon {
-  margin-top: 0.6rem;
-}
+  .wantFigure {
+    align-self: center;
 
-.result .ribbonDays {
-  height: 3rem;
+    & b { display: inline; font-size: 1.1rem; }
+  }
+
+  .wantShape { display: none; }
+  .wantTwin { grid-column: 1 / -1; }
 }
 
 .result .across b {

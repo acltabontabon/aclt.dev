@@ -1,7 +1,7 @@
 import { useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { dateOf, MONTHS, monthOf, yearOf } from "../lib/days";
 import type { DayInfo, Window } from "./plan";
-import { spanLabel } from "./words";
+import { plural, shortSpan, spanLabel } from "./words";
 import s from "./escape.module.css";
 
 /**
@@ -19,6 +19,8 @@ export function Ribbon({
   leave,
   selected,
   onSelect,
+  onShow,
+  onDetails,
   names,
   today,
 }: {
@@ -29,9 +31,14 @@ export function Ribbon({
   leave: ReadonlySet<number>;
   selected?: number;
   onSelect: (start: number) => void;
+  onShow: (day: number) => void;
+  onDetails: () => void;
   names: (w: Window) => string;
   today: number;
 }) {
+  const current = Math.max(0, breaks.findIndex((w) => w.start === selected));
+  const active = breaks[current];
+  const stepBy = (delta: number) => onSelect(breaks[(current + delta + breaks.length) % breaks.length].start);
   const span = to - from + 1;
   const refs = useRef(new Map<number, HTMLButtonElement | null>());
   const shown = days.filter((d) => d.day >= from && d.day <= to);
@@ -40,51 +47,72 @@ export function Ribbon({
   const onKeyDown = (event: KeyboardEvent, i: number) => {
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     const target = event.key === "Home" ? 0 : event.key === "End" ? breaks.length - 1 : step ? Math.min(Math.max(i + step, 0), breaks.length - 1) : -1;
-    if (target < 0) return;
+    if (target < 0 || event.altKey || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     onSelect(breaks[target].start);
     refs.current.get(breaks[target].start)?.focus();
   };
   const x = (day: number) => `${((day - from) / span) * 100}%`;
   return (
-    <div className={s.ribbon}>
-      <svg className={s.ribbonDays} viewBox={`0 0 ${span} 10`} preserveAspectRatio="none" aria-hidden="true">
-        {shown.map((d) => {
-          const k = leave.has(d.day) ? "leave" : d.kind === "holiday" || d.kind === "company-off" ? "holiday" : d.kind === "rest" ? "rest" : "work";
-          const h = k === "leave" ? 10 : k === "holiday" ? 8 : k === "rest" ? 5 : 2;
-          return <rect key={d.day} x={d.day - from + 0.12} y={10 - h} width={0.76} height={h} data-k={k} />;
-        })}
-      </svg>
-      <ol className={s.ribbonBreaks} aria-label="Every break in the plan">
-        {breaks.map((w, i) => (
-          <li key={w.start}>
-            <button
-              ref={(el) => {
-                refs.current.set(w.start, el);
-              }}
-              type="button"
-              className={s.ribbonBreak}
-              data-free={w.leave.length === 0 || undefined}
-              aria-current={selected === w.start || undefined}
-              tabIndex={selected === undefined ? (i === 0 ? 0 : -1) : selected === w.start ? 0 : -1}
-              style={{ left: x(w.start), width: `${((Math.min(w.end, to) - w.start + 1) / span) * 100}%` } as CSSProperties}
-              aria-label={`${names(w)}: ${spanLabel(w.start, w.end)}, ${w.length} days, ${w.leave.length === 0 ? "no leave" : `${w.leave.length} leave`}`}
-              title={`${names(w)} · ${spanLabel(w.start, w.end)} · ${w.length} days`}
-              onClick={() => onSelect(w.start)}
-              onKeyDown={(event) => onKeyDown(event, i)}
-            />
-          </li>
-        ))}
-      </ol>
-      {today >= from && today <= to && <span className={s.ribbonToday} style={{ left: x(today) }} aria-hidden="true" />}
-      <p className={s.ribbonMonths} aria-hidden="true">
-        {months.map((d) => (
-          <span key={d.day} style={{ left: x(d.day) }}>
-            {MONTHS[monthOf(d.day) - 1]}
-            {(monthOf(d.day) === 1 || d.day === from) && <span className={s.dim}> {String(yearOf(d.day)).slice(2)}</span>}
-          </span>
-        ))}
-      </p>
-    </div>
+    <>
+      <div className={s.ribbon}>
+        <svg className={s.ribbonDays} viewBox={`0 0 ${span} 10`} preserveAspectRatio="none" aria-hidden="true">
+          {shown.map((d) => {
+            const k = leave.has(d.day) ? "leave" : d.kind === "holiday" || d.kind === "company-off" ? "holiday" : d.kind === "rest" ? "rest" : "work";
+            const h = k === "leave" ? 10 : k === "holiday" ? 8 : k === "rest" ? 5 : 2;
+            return <rect key={d.day} x={d.day - from + 0.12} y={10 - h} width={0.76} height={h} data-k={k} />;
+          })}
+        </svg>
+        <ol className={s.ribbonBreaks} aria-label="Every break in the plan">
+          {breaks.map((w, i) => (
+            <li key={w.start}>
+              <button
+                ref={(el) => {
+                  refs.current.set(w.start, el);
+                }}
+                type="button"
+                className={s.ribbonBreak}
+                data-free={w.leave.length === 0 || undefined}
+                aria-current={selected === w.start || undefined}
+                tabIndex={selected === undefined ? (i === 0 ? 0 : -1) : selected === w.start ? 0 : -1}
+                style={{ left: x(w.start), width: `${((Math.min(w.end, to) - w.start + 1) / span) * 100}%` } as CSSProperties}
+                aria-label={`${names(w)}: ${spanLabel(w.start, w.end)}, ${w.length} days, ${w.leave.length === 0 ? "no leave" : `${w.leave.length} leave`}`}
+                title={`${names(w)} · ${spanLabel(w.start, w.end)} · ${w.length} days`}
+                onClick={() => onSelect(w.start)}
+                onKeyDown={(event) => onKeyDown(event, i)}
+              />
+            </li>
+          ))}
+        </ol>
+        {today >= from && today <= to && <span className={s.ribbonToday} style={{ left: x(today) }} aria-hidden="true" />}
+        <p className={s.ribbonMonths} aria-hidden="true">
+          {months.map((d) => (
+            <span key={d.day} style={{ left: x(d.day) }}>
+              {MONTHS[monthOf(d.day) - 1]}
+              {(monthOf(d.day) === 1 || d.day === from) && <span className={s.dim}> {String(yearOf(d.day)).slice(2)}</span>}
+            </span>
+          ))}
+        </p>
+      </div>
+      {active && (
+        <div className={s.boarding} role="group" aria-label="Explore breaks">
+          {breaks.length > 1 && (
+            <div className={s.pager}>
+              <button type="button" className={s.stepBtn} aria-label="Previous break" onClick={() => stepBy(-1)}>←</button>
+              <span>{current + 1} / {breaks.length}</span>
+              <button type="button" className={s.stepBtn} aria-label="Next break" onClick={() => stepBy(1)}>→</button>
+            </div>
+          )}
+          <p aria-live="polite" aria-atomic="true">
+            <b>{shortSpan(active.start, active.end, today)}</b>
+            <span>{plural(active.length, "day")} off · {active.leave.length ? plural(active.leave.length, "leave day") : "no leave needed"}</span>
+          </p>
+          <div className={s.breakActions}>
+            <button type="button" className={s.action} onClick={() => onShow(active.leave[0] ?? active.start)}>Show dates ↓</button>
+            <button type="button" className={s.action} onClick={onDetails}>Details &amp; export</button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

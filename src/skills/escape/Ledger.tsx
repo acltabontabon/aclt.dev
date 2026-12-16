@@ -4,21 +4,21 @@ import type { Ledger as LedgerData, Parts } from "./tally";
 import { plural } from "./words";
 import s from "./escape.module.css";
 
-/**
- * The result, as an equation you can read from across the room: so many
- * leave days in, so many days away out. Under it, the year it buys, drawn
- * (the ribbon), and one line of facts. The arithmetic itself is folded
- * away: the anatomy (one tick per day away, grouped into the breaks you
- * file leave for and the long weekends that cost nothing, every date once),
- * the ratio said over the breaks it is computed from, and whatever else the
- * page wants to show there.
- */
-
-function Num({ value, kind }: { value: number; kind: "leave" | "free" }) {
+/** Keep vacation balance, actual leave spent and total days away distinct. */
+function Total({ value }: { value: number }) {
   const shown = useTween(value);
+  return <span className={s.eqNum} aria-hidden="true">{shown}</span>;
+}
+
+/** A paper plane following a dotted route between the two numbers. */
+function Flight({ trip }: { trip: number }) {
+  // keyed by the total, so a new answer flies in once instead of the old one blinking
   return (
-    <span className={s.eqNum} data-kind={kind} aria-hidden="true">
-      {shown}
+    <span className={s.flight} aria-hidden="true">
+      <svg key={trip} viewBox="0 0 160 48" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path className={s.route} strokeDasharray="1 5" d="M1 30C36 30 83 7 65 6C44 5 46 55 92 35L125 20" />
+        <path className={s.plane} d="M126 17L157 5L143 33L138 21L126 17ZM138 21L157 5M138 21L136 29L141 26" />
+      </svg>
     </span>
   );
 }
@@ -53,7 +53,7 @@ export function Ledger({
   data,
   spent,
   available,
-  range,
+  balance,
   restWord,
   protectedCredits = 0,
   tentative,
@@ -67,8 +67,7 @@ export function Ledger({
   spent: number;
   /** Credits it could have spent. */
   available: number;
-  /** "the next 12 months" */
-  range: string;
+  balance: ReactNode;
   restWord: string;
   /** Credits the plan leaves alone on purpose (kept back, or not worth spending). */
   protectedCredits?: number;
@@ -101,64 +100,29 @@ export function Ledger({
       ["rest", all.rest, plural(all.rest, rest)],
     ] as [Kind, number, string][]
   ).filter(([, n]) => n > 0);
-  const over = range === "the next 12 months" ? "over the next 12 months" : `in ${range}`;
   return (
     <div className={s.ledger}>
-      <p className={s.equation} aria-live="polite" aria-atomic="true">
-        <span className={s.eqSide}>
-          <Num value={spent} kind="leave" />
+      <div className={s.equation}>
+        {balance}
+        <Flight trip={total} />
+        <p className={s.outcome} aria-live="polite" aria-atomic="true">
+          <Total value={total} />
           <span className={s.eqUnit}>
-            <span className={s.sr}>{spent} </span>
-            {spent === 1 ? "leave day" : "leave days"}
-          </span>
-        </span>
-        <span className={s.eqArrow} aria-hidden="true">
-          <i />
-        </span>
-        <span className={s.eqSide} data-out>
-          <Num value={total} kind="free" />
-          <span className={s.eqUnit}>
-            <span className={s.sr}>become {total} </span>
+            <span className={s.sr}>{total} </span>
             {total === 1 ? "day away" : "days away"}
-            {tentative && (
-              <sup className={s.dagger} title="Some of these days rest on a holiday that isn't proclaimed yet">
-                †
-              </sup>
-            )}
+            {tentative && <sup className={s.dagger} title="Some days depend on a holiday that isn't proclaimed yet">†</sup>}
           </span>
-        </span>
+          <span className={s.sr}> across {plural(breaks, "break")} using {plural(spent, "leave day")}</span>
+        </p>
+      </div>
+      <p className={s.across}>
+        <span>{plural(breaks, "break")}</span>
+        <span><b>{plural(spent, "leave day")}</b> used</span>
+        {data.baseline > 0 && <span>{plural(data.baseline, "day")} already off without leave</span>}
+        {protectedCredits > 0 && <span>{plural(protectedCredits, "credit")} protected</span>}
+        {available > spent + protectedCredits && <span>{available - spent - protectedCredits} unused</span>}
       </p>
       {ribbon}
-      {breaks > 0 && (
-        <p className={s.across}>
-          {breaks === 1 ? `One unbroken stretch ${over}` : `${breaks} breaks ${over}`}
-          {data.baseline > 0 && (
-            <>
-              <span className={s.sep}> · </span>
-              {data.baseline} of the days were yours anyway
-            </>
-          )}
-          {data.perCredit !== null && spent > 0 && (
-            <>
-              <span className={s.sep}> · </span>
-              each leave day added <b>{data.perCredit.toFixed(1)}</b>
-            </>
-          )}
-          {protectedCredits > 0 && (
-            <>
-              <span className={s.sep}> · </span>
-              {protectedCredits} {protectedCredits === 1 ? "credit" : "credits"} protected
-            </>
-          )}
-          {available > spent + protectedCredits && (
-            <>
-              <span className={s.sep}> · </span>
-              {available - spent - protectedCredits} unused
-            </>
-          )}
-        </p>
-      )}
-      {remark && <p className={s.remarkLine}>{remark}</p>}
       {children}
       {total > 0 && (
         <details className={s.adds}>
@@ -188,6 +152,7 @@ export function Ledger({
             </p>
           )}
           {adds}
+          {remark && <p className={s.remarkLine}>{remark}</p>}
         </details>
       )}
     </div>

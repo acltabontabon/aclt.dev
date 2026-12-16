@@ -135,6 +135,7 @@ test.describe("/escape", () => {
     await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();
     await expect(page.getByText(/ taken\./)).toBeVisible();
     // a new strategy plans around it
+    await page.getByRole("button", { name: /^Compare plans/ }).click();
     await page.getByRole("radio", { name: /one long break/ }).click();
     await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();
     await page.getByRole("button", { name: "Undo" }).click();

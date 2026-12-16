@@ -4,6 +4,7 @@ import type { MonthRow } from "./calendar";
 import type { DayInfo, Window } from "./plan";
 import { CATEGORY, type Category } from "./leave";
 import { describeDay, markOf, mondayIndex, shortName, type Mark } from "./marks";
+import { reducedMotion } from "../hooks";
 import s from "./escape.module.css";
 
 /**
@@ -33,6 +34,8 @@ export interface Selection {
   end: number;
   /** Where the selection began: the inspector opens under its month. */
   anchor: number;
+  /** Jump here from a break, forecast or insight outside the grid. */
+  reveal?: boolean;
 }
 
 export interface Peek {
@@ -128,6 +131,8 @@ export function Year({
   fresh?: ReadonlySet<number>;
 }) {
   const id = useId();
+  const grid = useRef<HTMLDivElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const [active, setActive] = useState(false);
@@ -140,7 +145,7 @@ export function Year({
   };
   const selectRef = useRef(onSelect);
   selectRef.current = onSelect;
-  const pointer = useRef<string>("mouse");
+  const pointer = useRef("");
   const pointed = drag ? null : (hover ?? (active ? cursor : null));
   const editable = !holidaysOnly && !!onSelect;
 
@@ -189,6 +194,22 @@ export function Year({
   const first = dayOf(rows[0].year, rows[0].month, 1);
   const last = dayOf(rows[rows.length - 1].year, rows[rows.length - 1].month, daysInMonth(rows[rows.length - 1].year, rows[rows.length - 1].month));
   const clamp = (day: number) => Math.min(Math.max(day, first), last);
+  const home = today >= from && today <= to ? today : from;
+  const jump = (day: number) => {
+    grid.current?.focus({ preventScroll: true });
+    setHover(null);
+    setCursor(day);
+    document.getElementById(`${id}-${day}`)?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+  };
+  // A repeat jump to the same date must work even when its editor is already mounted.
+  useEffect(() => {
+    if (!selection?.reveal || !editor.current) return;
+    grid.current?.focus({ preventScroll: true });
+    setCursor(selection.anchor);
+    setHover(null);
+    editor.current.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+  }, [selection]);
+
   const move = (day: number, stretch: boolean) => {
     const next = clamp(day);
     setCursor(next);
@@ -208,14 +229,14 @@ export function Year({
   const onKeyDown = (event: KeyboardEvent) => {
     // keys typed inside the inspector are the inspector's
     if (event.target !== event.currentTarget || event.altKey || event.metaKey || event.ctrlKey) return;
-    const at = cursor ?? Math.max(from, today);
+    const at = cursor ?? home;
     const step: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 };
     if (event.key in step) {
       event.preventDefault();
       move(at + step[event.key], event.shiftKey);
     } else if (event.key === "Home") {
       event.preventDefault();
-      move(Math.max(from, today), event.shiftKey);
+      move(home, event.shiftKey);
     } else if (event.key === "End") {
       event.preventDefault();
       move(to, event.shiftKey);
@@ -235,7 +256,7 @@ export function Year({
   };
 
   const readout = (() => {
-    if (pointed === null) return legend;
+    if (pointed === null) return holidaysOnly ? legend : null;
     const info = byDay.get(pointed);
     const parts: ReactNode[] = [<b key="d">{info ? describeDay(info, markOf(info, leave), restWord, leave.get(pointed)) : dateOf(pointed)}</b>];
     if (windowDays?.has(pointed)) parts.push("birthday leave may be used on it");
@@ -255,7 +276,32 @@ export function Year({
 
   return (
     <div className={s.year}>
+      {editable && (
+        <div className={s.yearNav}>
+          {rows.length > 1 && (
+            <select
+              className={s.jump}
+              aria-label="Jump to month"
+              value=""
+              onChange={(event) => {
+                if (event.target.value) jump(Number(event.target.value));
+              }}
+            >
+              <option value="" disabled>Jump to month</option>
+              {rows.map(({ year, month }) => {
+                const firstDay = dayOf(year, month, 1);
+                return <option key={firstDay} value={Math.max(firstDay, from)}>{MONTHS[month - 1]} {year}</option>;
+              })}
+            </select>
+          )}
+          <details className={s.key}>
+            <summary>Calendar key</summary>
+            {legend}
+          </details>
+        </div>
+      )}
       <div
+        ref={grid}
         className={s.planner}
         data-holidays={holidaysOnly || undefined}
         data-editable={editable || undefined}
@@ -268,7 +314,7 @@ export function Year({
         onFocus={(event) => {
           if (event.target !== event.currentTarget) return;
           setActive(true);
-          if (cursor === null) setCursor(selection?.anchor ?? focused?.start ?? Math.max(from, today));
+          if (cursor === null || cursor < first || cursor > last) setCursor(selection?.anchor ?? focused?.start ?? home);
         }}
         onBlur={(event) => {
           if (event.target === event.currentTarget) setActive(false);
@@ -350,6 +396,7 @@ export function Year({
                   const d = dragRef.current;
                   if (d && d.at !== day) setDrag({ ...d, at: day });
                 }}
+                onPointerLeave={() => setHover(null)}
                 onPointerDown={(event) => {
                   pointer.current = event.pointerType;
                   if (!editable || event.pointerType !== "mouse" || event.button !== 0 || event.shiftKey) return;
@@ -383,7 +430,7 @@ export function Year({
               <div className={s.row} role="row">
                 <span className={s.rowLabel} role="rowheader">
                   {MONTHS[month - 1]}
-                  {(month === 1 || (year === rows[0].year && month === rows[0].month)) && <span className={s.rowYear}> {String(year).slice(2)}</span>}
+                  <span className={s.rowYear} data-first={month === 1 || start === first || undefined}> {year}</span>
                   {seasons?.get(key) && (
                     <span className={s.season} data-level={seasons.get(key)!.level} title={seasons.get(key)!.word}>
                       <span aria-hidden="true">{seasons.get(key)!.block}</span>
@@ -410,7 +457,7 @@ export function Year({
                 )}
               </div>
               {inspector && anchorKey === key && (
-                <div className={s.inspectRow} role="row" data-stale={drag ? "" : undefined} onPointerEnter={() => setHover(null)}>
+                <div ref={editor} className={s.inspectRow} role="row" data-stale={drag ? "" : undefined} onPointerEnter={() => setHover(null)}>
                   <div role="gridcell" aria-colspan={COLUMNS + 1} className={s.inspectCell}>
                     {inspector}
                   </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TYPE_LABEL } from "../holidays/data";
+import { reducedMotion } from "../hooks";
 import { CATEGORY, type Category } from "./leave";
 import type { LeaveDay } from "./optimize";
 import type { DayInfo, Window } from "./plan";
@@ -59,8 +60,9 @@ function Choose({ kinds, current, onPick, exclude }: { kinds: readonly KindChoic
 
 function Shell({ title, kicker, onClose, children, lead }: { title: ReactNode; kicker?: ReactNode; onClose: () => void; children: ReactNode; lead?: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
+  // smooth, so a reveal from outside the calendar (which scrolls after this) takes over instead of jumping twice
   useEffect(() => {
-    ref.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
+    ref.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
   }, []);
   return (
     <section ref={ref} className={p.inspector} aria-label="Selected dates" onKeyDown={(event) => event.key === "Escape" && (event.stopPropagation(), onClose())}>

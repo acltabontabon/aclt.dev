@@ -38,7 +38,7 @@ import { Strategies } from "./Strategies";
 import { CATEGORIES, CATEGORY, cleanArsenal, defaultArsenal, isPreset, poolsFor, withPreset, type Arsenal as ArsenalValue, type Category, type Preset } from "./leave";
 import { Lens } from "./Lens";
 import { markOf, mondayIndex, type Mark } from "./marks";
-import { Brief } from "./Brief";
+import { Days } from "./Brief";
 import { betterWindows, curve, fromLeave, parseStrategy, setup, solve, STRATEGIES, strategyInfo, tradeOffs, type LeaveDay, type Plan, type StrategyId, type WeatherInput } from "./optimize";
 import { weekday as weekdayOf } from "../lib/days";
 import { classify, returnDay, type CalendarRules, type Window } from "./plan";
@@ -49,7 +49,7 @@ import { rangeChoices, rangeFor } from "./range";
 import { review } from "./review";
 import { Ruler } from "./Ruler";
 import { Settings as CalendarPanel, type CalendarSettings } from "./Settings";
-import { Choices, type SetupItem } from "./Setup";
+import { Choices, SetupLine, type SetupItem } from "./Setup";
 import { Workplace } from "./Workplace";
 import { Insights } from "./Insights";
 import { Sources } from "./Sources";
@@ -57,7 +57,7 @@ import { collisions, crowded, diminishing, government, incident, managementMonth
 import { DISRUPTIONS, disruptionsFor, linksFor } from "./disruptions";
 import { liquidity, PAY_CHOICES, payBasis, paydaysIn, type PayChoice } from "./payday";
 import { breaksOf } from "./plan";
-import { dayTitle, deltaParts, plural, shortDay, shortSpan, skyWords, workweekLabel } from "./words";
+import { WANTS, dayTitle, deltaParts, plural, shortDay, shortSpan, skyWords, workweekLabel } from "./words";
 import { Legend, Year, type Peek, type Selection, type Signal } from "./Year";
 import s from "./escape.module.css";
 import p from "./play.module.css";
@@ -220,7 +220,6 @@ export default function EscapeView({ args }: SkillViewProps) {
   const [played, setPlayed] = useState(false);
   const [feedback, setFeedback] = useState<{ label: string; before: Snapshot; n: number } | null>(null);
   const lensRef = useRef<HTMLDivElement>(null);
-  const yearRef = useRef<HTMLElement>(null);
 
   // the visitor's own dates, with an undo history; the fixed ones are saved
   const [history, setHistory] = useState<History>(() => historyOf(NO_EDITS));
@@ -481,15 +480,11 @@ export default function EscapeView({ args }: SkillViewProps) {
     if (id !== "government") setLastPaid(id);
     if (id !== "government" && plannable === 0) setVacation(1);
   };
-  const scrollTo = (el: HTMLElement | null) => {
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < 0 || rect.top > window.innerHeight * 0.6) el.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
-  };
-  /** Choose dates on the calendar, from anywhere on the page. */
+  // Let the grid reveal the selected month after the editor has rendered.
   const showOnCalendar = (sel: Selection) => {
-    setSelection(sel);
-    scrollTo(yearRef.current);
+    setRangeFrom(null);
+    setSelection({ ...sel, reveal: true });
+    setPlayed(true);
   };
   const onSelect = (picked: Selection | null) => {
     // a range started from the inspector ends at the next date chosen
@@ -645,10 +640,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     const c = picks[i];
     if (!c) return;
     const day = c.take[0].day;
-    setRangeFrom(null);
-    setSelection({ start: day, end: day, anchor: day });
-    setPlayed(true);
-    scrollTo(yearRef.current);
+    showOnCalendar({ start: day, end: day, anchor: day });
   };
   const chanceActions: ChanceActions = {
     accept: (c, label) => {
@@ -1038,7 +1030,6 @@ export default function EscapeView({ args }: SkillViewProps) {
     if (!before) return null;
     return shiftText(shift(before.plan, arrange(st!, ground!, effective, k, null).plan), strategyInfo(previous).name);
   }, [plan, previous, effective, options, st, ground, k]);
-  const partial = !!range && (dayOf(yearOf(range.from), Number(fromDay(range.from).slice(5, 7)), 1) !== range.from || fromDay(range.to + 1).slice(8) !== "01");
 
   const holidaysYear = (() => {
     const word = parsed.words.find((w) => /^20\d\d$/.test(w));
@@ -1082,16 +1073,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     const cap = CATEGORIES.reduce((n, c) => n + (balances[c]?.cap ?? 0), 0);
     const kept2 = (["sick", "emergency"] as Category[]).filter((c) => arsenal.leave[c].on && !arsenal.leave[c].shared && (balances[c]?.total ?? 0) - (balances[c]?.cap ?? 0) > 0);
     const keptText = kept2.map((c) => `${balances[c]!.total - balances[c]!.cap} ${CATEGORY[c].short}`).join(" and ");
-    if (!protectiveOn)
-      return (
-        <>
-          Up to {plural(cap, "credit")}: {parts.join(" + ") || "none"}.{" "}
-          <button type="button" className={p.link} onClick={() => setPanel("leave")}>
-            Add sick or emergency leave
-          </button>{" "}
-          and this decides how much of it joins in.
-        </>
-      );
+    if (!protectiveOn) return "Add sick or emergency leave below to set how much the plan can use.";
     return (
       <>
         The plan may use up to {plural(cap, "credit")}: {parts.join(" + ") || "none"}.{keptText ? ` ${keptText} stay protected.` : ""}
@@ -1135,8 +1117,20 @@ export default function EscapeView({ args }: SkillViewProps) {
       .join(" · ");
     const items: SetupItem[] = [
       {
+        id: "goal",
+        kicker: "compare plans",
+        label: WANTS[effective],
+        name: `Compare plans: ${WANTS[effective]}`,
+        panel: (
+          <>
+            <Strategies options={options} value={effective} onChange={changeStrategy} weeks={weeks} />
+            <p className={s.footnote}>{info.name} · {info.objective}</p>
+          </>
+        ),
+      },
+      {
         id: "range",
-        kicker: "planning",
+        kicker: "date range",
         label: r.label,
         name: `Planning range: ${r.label}`,
         panel: (
@@ -1144,7 +1138,11 @@ export default function EscapeView({ args }: SkillViewProps) {
             {rangeChoices(today!).map((c) => {
               const on = rangeWord === null ? (c.value === "" ? r.label.startsWith("now") || r.label === "the next 12 months" : r.year === Number(c.value)) : rangeWord === c.value;
               return (
-                <button key={c.value} type="button" className={s.rangeChoice} aria-pressed={on} onClick={() => setRangeWord(c.value)}>
+                <button key={c.value} type="button" className={s.rangeChoice} aria-pressed={on} onClick={() => {
+                  setRangeWord(c.value);
+                  setRangeFrom(null);
+                  setSelection(null);
+                }}>
                   {c.label}
                 </button>
               );
@@ -1154,7 +1152,7 @@ export default function EscapeView({ args }: SkillViewProps) {
       },
       {
         id: "calendar",
-        kicker: "calendar",
+        kicker: "work week",
         label: (
           <>
             {workweekLabel(settings.workdays)} · {holidayWords}
@@ -1184,38 +1182,30 @@ export default function EscapeView({ args }: SkillViewProps) {
       },
       {
         id: "leave",
-        kicker: "leave",
+        kicker: "leave types",
         label: leaveWords,
         name: `Your leave: ${leaveWords}`,
         panel: (
-          <Allocation
-            value={arsenal}
-            onChange={(a) => update({ arsenal: a })}
-            preset={preset}
-            onCustom={(a) => update({ arsenal: a, preset: "custom" })}
-            balances={balances}
-            notes={pools?.notes ?? []}
-          />
+          <>
+            <Presets value={preset} onChange={(x) => update({ preset: x, arsenal: x === "custom" ? withPreset(arsenal, preset) : arsenal })} summary={presetSummary} />
+            <Allocation
+              value={arsenal}
+              onChange={(a) => update({ arsenal: a })}
+              preset={preset}
+              onCustom={(a) => update({ arsenal: a, preset: "custom" })}
+              balances={balances}
+              notes={pools?.notes ?? []}
+            />
+          </>
         ),
       },
     ];
-    const weatherShown = choice.where !== "none";
-    if (weatherShown) items.push({ id: "weather", kicker: "destination", label: `${placeName || "your location"} · ${prefName}`, name: `Weather: ${placeName || "your location"}, ${prefName}`, panel: destinationPanel });
-    if (basis) items.push({ id: "pay", kicker: "paydays", label: basis.source === "payday" ? "from /payday" : PAY_CHOICES.find((c) => c.id === settings.pay)!.label, name: "Paydays", panel: payPanel });
-    if (!weatherShown || !basis)
-      items.push({
-        id: "more",
-        kicker: "more",
-        label: [!weatherShown && "destination & weather", !basis && "paydays"].filter(Boolean).join(" · "),
-        name: "More: destination, weather and paydays",
-        quiet: true,
-        panel: (
-          <>
-            {!weatherShown && destinationPanel}
-            {!basis && payPanel}
-          </>
-        ),
-      });
+    const weatherLabel = choice.where !== "none" ? `${placeName || "your location"} · ${prefName}` : "Add destination";
+    const payLabel = basis ? (basis.source === "payday" ? "from /payday" : PAY_CHOICES.find((c) => c.id === settings.pay)!.label) : "Add schedule";
+    items.push(
+      { id: "weather", kicker: "weather", label: weatherLabel, name: `Weather: ${weatherLabel}`, panel: destinationPanel },
+      { id: "pay", kicker: "paydays", label: payLabel, name: `Paydays: ${payLabel}`, panel: payPanel },
+    );
     return items;
   };
 
@@ -1228,7 +1218,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   const pinnedCount = arranged?.fixed.length ?? 0;
   const toolbar = (
     <div className={p.toolbar}>
-      <p className={p.toolHint} aria-live="polite" data-news={rangeFrom !== null || feedback || notice || !(played || pinnedCount > 0) ? "" : undefined}>
+      <p className={p.toolHint} aria-live="polite">
         {notice ? (
           <b>{notice}</b>
         ) : rangeFrom !== null ? (
@@ -1257,14 +1247,13 @@ export default function EscapeView({ args }: SkillViewProps) {
             )}
             {deltas.length > 0 && <span className={p.remark}> {editRemark(feedback.before, snapshot(), feedback.n)}</span>}
           </>
-        ) : played || pinnedCount > 0 ? (
-          <>
-            {pinnedCount > 0 ? `${plural(pinnedCount, "date")} fixed by you; the optimizer plans around ${pinnedCount === 1 ? "it" : "them"}.` : "Choose a date to edit it, or drag across a few to plan a range."}
-          </>
+        ) : pinnedCount > 0 ? (
+          `${plural(pinnedCount, "date")} fixed by you. The plan works around ${pinnedCount === 1 ? "it" : "them"}.`
         ) : (
           <>
-            <b>Your year is editable.</b> Pick a date. Let's see what we can get away with.
-            <span className={p.dim}> Drag across dates (or Shift-click) to plan a range.</span>
+            <b>Pick a date to edit.</b>{" "}
+            <span className={p.mouseHint}>Drag or Shift-click for a range.</span>
+            <span className={p.touchHint}>To plan a range, start on a working day.</span>
           </>
         )}
         {hazardBreak && (
@@ -1288,13 +1277,7 @@ export default function EscapeView({ args }: SkillViewProps) {
           </span>
         )}
       </p>
-      <p className={p.tools} role="toolbar" aria-label="Calendar tools">
-        <button type="button" className={p.tool} disabled={history.past.length === 0} onClick={() => commit(undo(history), "Undone")} aria-label="Undo">
-          ↶ undo
-        </button>
-        <button type="button" className={p.tool} disabled={history.future.length === 0} onClick={() => commit(redo(history), "Redone")} aria-label="Redo">
-          ↷ redo
-        </button>
+      <p className={p.tools} role="group" aria-label="Calendar tools">
         {idealGain && (
           <button
             type="button"
@@ -1321,9 +1304,21 @@ export default function EscapeView({ args }: SkillViewProps) {
           aria-label={`Best deals: dates where a credit buys the most days away${showOpps && opps ? `, ${oppCount} marked, ${oppTaken} already in the plan` : ""}`}
           onClick={() => setShowOpps(!showOpps)}
         >
-          <span className={p.oppDot} aria-hidden="true" /> best deals{showOpps && opps ? <span className={p.gain}> {oppTaken}/{oppCount} taken</span> : null}
+          <span className={p.oppDot} aria-hidden="true" /> Best deals
+          {showOpps && opps && <span className={p.gain}>{oppCount ? `${oppTaken}/${oppCount} taken` : "none found"}</span>}
         </button>
       </p>
+      {(history.past.length > 0 || history.future.length > 0) && (
+        <div className={p.history} role="group" aria-label="Edit history">
+          <span>{plural(ledgerData?.total ?? 0, "day")} away</span>
+          <button type="button" className={p.tool} disabled={history.past.length === 0} onClick={() => commit(undo(history), "Undone")} aria-label="Undo">
+            ↶ undo
+          </button>
+          <button type="button" className={p.tool} disabled={history.future.length === 0} onClick={() => commit(redo(history), "Redone")} aria-label="Redo">
+            ↷ redo
+          </button>
+        </div>
+      )}
     </div>
   );
 
@@ -1352,53 +1347,16 @@ export default function EscapeView({ args }: SkillViewProps) {
         </div>
       ) : (
         <>
-          <Brief
-            days={arsenal.leave.vacation.credits}
-            onDays={changeBudget}
-            max={60}
-            assumptions={setupItems(range)}
-            open={panel}
-            onOpen={setPanel}
-            presets={<Presets value={preset} onChange={(x) => update({ preset: x, arsenal: x === "custom" ? withPreset(arsenal, preset) : arsenal })} summary={presetSummary} />}
-            wants={<Strategies options={options} value={effective} onChange={changeStrategy} weeks={weeks} />}
-          />
-
-          {effective === "fugitive" && trade.length > 1 && activity && (
-            <div className={s.trade}>
-              <p className={s.dim}>Days away against days in favorable conditions for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} ({planBasis ? "the forecast where it reaches, monthly averages beyond" : "monthly averages"}), same leave. None of these is better at both.</p>
-              <table className={s.tradeTable}>
-                <thead>
-                  <tr>
-                    <th scope="col">plan</th>
-                    <th scope="col">days away</th>
-                    <th scope="col">in fair weather</th>
-                    <th scope="col">leave</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {trade.map((t) => (
-                    <tr key={t.id} data-on={t.id === "weather" || undefined}>
-                      <th scope="row">{t.id === "calendar" ? "The Annual Vanishing" : t.id === "weather" ? "Fair Weather Fugitive" : "Half and half"}</th>
-                      <td>{t.plan.days}</td>
-                      <td>{t.plan.fair}</td>
-                      <td>{t.plan.credits}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
           <section className={s.result} aria-label={info.name}>
             <p className={s.kicker}>
-              {info.name}
+              {info.name} <span className={s.dim}>· {range.label}</span>
               {pinnedCount > 0 && <span className={p.dim}> · around {plural(pinnedCount, "date")} you fixed</span>}
             </p>
             <Ledger
               data={ledgerData}
               spent={plan.credits}
               available={totalCredits}
-              range={range.label}
+              balance={<Days value={arsenal.leave.vacation.credits} onChange={changeBudget} max={60} />}
               restWord={restWord}
               tentative={tentativeAny}
               protectedCredits={CATEGORIES.reduce((n, c) => n + (balances[c]?.kept ?? 0), 0)}
@@ -1412,9 +1370,11 @@ export default function EscapeView({ args }: SkillViewProps) {
                     breaks={allBreaks}
                     leave={leaveSet}
                     selected={alternative || !focused ? undefined : focused.start}
-                    onSelect={(startDay) => {
-                      setFocus({ key: fkey, f: { kind: "plan", start: startDay } });
-                      showOnCalendar({ start: startDay, end: startDay, anchor: startDay });
+                    onSelect={(startDay) => setFocus({ key: fkey, f: { kind: "plan", start: startDay } })}
+                    onShow={(day) => showOnCalendar({ start: day, end: day, anchor: day })}
+                    onDetails={() => {
+                      lensRef.current?.focus({ preventScroll: true });
+                      lensRef.current?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
                     }}
                     names={nameOf}
                     today={today!}
@@ -1493,7 +1453,34 @@ export default function EscapeView({ args }: SkillViewProps) {
                 </p>
               ))}
             </Ledger>
+            <SetupLine items={setupItems(range)} open={panel} onOpen={setPanel} />
           </section>
+
+          {effective === "fugitive" && trade.length > 1 && activity && (
+            <div className={s.trade}>
+              <p className={s.dim}>Days away against days in favorable conditions for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} ({planBasis ? "the forecast where it reaches, monthly averages beyond" : "monthly averages"}), same leave. None of these is better at both.</p>
+              <table className={s.tradeTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">plan</th>
+                    <th scope="col">days away</th>
+                    <th scope="col">in fair weather</th>
+                    <th scope="col">leave</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {trade.map((t) => (
+                    <tr key={t.id} data-on={t.id === "weather" || undefined}>
+                      <th scope="row">{t.id === "calendar" ? "The Annual Vanishing" : t.id === "weather" ? "Fair Weather Fugitive" : "Half and half"}</th>
+                      <td>{t.plan.days}</td>
+                      <td>{t.plan.fair}</td>
+                      <td>{t.plan.credits}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {shiftNote && (
             <p className={s.shift} aria-live="polite">
@@ -1501,12 +1488,11 @@ export default function EscapeView({ args }: SkillViewProps) {
             </p>
           )}
 
-          <section ref={yearRef} className={p.playground} aria-label="The year">
+          <section className={p.playground} aria-label="The year">
             <p className={s.sectionHead}>
-              <span>the year, editable</span>
+              <span>Escape calendar</span>
               <span className={s.dim}>
-                {rangeLabel(range.from, range.to)} · {range.to - range.from + 1} days
-                {partial ? " · the first and last months are partial" : ""}
+                {rangeLabel(range.from, range.to)}
                 {workplace ? ` · ${workplace.name}'s local days included` : ""}
               </span>
             </p>
@@ -1536,6 +1522,7 @@ export default function EscapeView({ args }: SkillViewProps) {
               </div>
             )}
             <Year
+              key={`${range.from}-${range.to}`}
               byDay={byDay}
               rows={rows}
               chosen={allBreaks}
@@ -1575,7 +1562,7 @@ export default function EscapeView({ args }: SkillViewProps) {
             />
           </section>
 
-          <div ref={lensRef} className={s.lensWrap}>
+          <div ref={lensRef} tabIndex={-1} className={s.lensWrap}>
             {focused ? (
               <Lens
                 w={focused}

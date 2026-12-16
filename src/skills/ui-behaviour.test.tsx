@@ -11,6 +11,7 @@ import DeployView from "./games/Deploy";
 import { write } from "./lib/storage";
 import PrivacyView from "./Privacy";
 import Capitalism from "./capitalism/View";
+import EscapeView from "./escape/View";
 import { useCopy } from "./sos/copy";
 import { Choice, Modes } from "./ui";
 
@@ -293,5 +294,92 @@ describe("salary results", () => {
       expect(host.querySelector('[role="tabpanel"]')?.getAttribute("aria-labelledby")).toBe(tab.id);
     }
     expect(host.querySelector('[role="tabpanel"]')?.textContent).toContain("Secs. 5 and 9");
+  });
+});
+
+describe("escape planner", () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-16T04:00:00Z"));
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+    await mount(block(<EscapeView command="escape" args={[]} />));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+
+  const button = (name: string) => host.querySelector<HTMLButtonElement>(`button[aria-label^="${name}"]`)!;
+  const grid = () => host.querySelector<HTMLElement>('[role="grid"]')!;
+  const current = () => host.querySelector('[aria-label="Every break in the plan"] [aria-current]')!;
+  const activeDay = () => document.getElementById(grid().getAttribute("aria-activedescendant")!)!;
+
+  it("browses breaks in place and reveals the chosen date on demand", () => {
+    const first = current();
+    act(() => button("Next break").click());
+    expect(current()).not.toBe(first);
+    expect(host.querySelector('[aria-label="Selected dates"]')).toBeNull();
+    act(() => button("Previous break").click());
+    expect(current()).toBe(first);
+    const show = [...host.querySelectorAll("button")].find((b) => b.textContent.includes("Show dates"))!;
+    act(() => show.click());
+    expect(document.activeElement).toBe(grid());
+    expect(activeDay().getAttribute("aria-selected")).toBe("true");
+    expect(activeDay().getAttribute("data-mark")).toBe("leave");
+    expect(host.querySelector('[aria-label="Selected dates"]')).not.toBeNull();
+    press(grid(), { key: "Escape" });
+    expect(host.querySelector('[aria-label="Selected dates"]')).toBeNull();
+  });
+
+  it("jumps across years without applying leave and keeps the grid keyboard accessible", () => {
+    const jump = host.querySelector<HTMLSelectElement>('[aria-label="Jump to month"]')!;
+    const saved = localStorage.getItem("act.escape");
+    act(() => {
+      jump.value = [...jump.options].find((o) => o.text === "Dec 2027")!.value;
+      jump.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(activeDay().getAttribute("aria-label")).toContain("1 December 2027");
+    expect(host.querySelector('[aria-label="Selected dates"]')).toBeNull();
+    press(grid(), { key: "ArrowRight" });
+    expect(activeDay().getAttribute("aria-label")).toContain("2 December 2027");
+    expect(localStorage.getItem("act.escape")).toBe(saved);
+  });
+
+  it("handles a pasted fractional balance as whole credits and explains the remainder", () => {
+    const field = host.querySelector<HTMLInputElement>('[aria-label="Vacation days you have left"]')!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "1.5");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    press(field, { key: "Enter" });
+    expect(field.value).toBe("1");
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("1 whole day");
+  });
+
+  it("offers undo and redo as soon as a date is edited", () => {
+    const day = host.querySelector<HTMLElement>('[role="gridcell"][data-mark="work"]:not([data-out])')!;
+    expect(button("Undo")).toBeNull();
+    act(() => day.click());
+    const vacation = host.querySelector<HTMLButtonElement>('[aria-label="Selected dates"] button[data-kind="vacation"]')!;
+    act(() => vacation.click());
+    expect(day.hasAttribute("data-pin")).toBe(true);
+    act(() => button("Undo").click());
+    expect(day.hasAttribute("data-pin")).toBe(false);
+    act(() => button("Redo").click());
+    expect(day.hasAttribute("data-pin")).toBe(true);
+  });
+
+  it("keeps the balance separate from the cost of a no-leave plan and restores focus on Escape", () => {
+    const goal = button("Compare plans");
+    act(() => goal.click());
+    const free = [...host.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent.includes("no leave at all"))!;
+    act(() => free.click());
+    expect(host.querySelector<HTMLInputElement>('[aria-label="Vacation days you have left"]')!.value).toBe("5");
+    expect(host.textContent).toContain("0 leave days used");
+    press(free, { key: "Escape" });
+    expect(document.activeElement).toBe(goal);
+    expect(goal.getAttribute("aria-expanded")).toBe("false");
   });
 });

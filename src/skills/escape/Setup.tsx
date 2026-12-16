@@ -1,15 +1,7 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import s from "./escape.module.css";
 
-/**
- * Everything the plan was made with, as one row of labelled controls:
- * "planning · the next 12 months", "calendar · Mon–Fri · Philippine
- * holidays", "leave · 15 vacation · 10 sick", "more". Each is a button with a
- * chevron that opens its own panel right under the row, one at a time, and
- * Escape folds it back. A new visitor never has to touch any of it: the plan
- * is already made, and the row says what it was made with.
- */
-
+/** Current plan settings. Only one panel opens at a time, below the controls. */
 export interface SetupItem {
   id: string;
   /** What the control is about, set small above it: "calendar", "leave". */
@@ -19,17 +11,15 @@ export interface SetupItem {
   /** For a screen reader: what the word opens ("leave credits: 5 vacation"). */
   name: string;
   panel: ReactNode;
-  /** Set apart from the facts: the last, quieter word. */
-  quiet?: boolean;
 }
 
 export function SetupLine({ items, open, onOpen }: { items: SetupItem[]; open: string | null; onOpen: (id: string | null) => void }) {
   const id = useId();
   const buttons = useRef(new Map<string, HTMLButtonElement | null>());
   const current = items.find((item) => item.id === open);
-  const close = (event: KeyboardEvent) => {
-    if (event.key !== "Escape" || !current) return;
-    event.stopPropagation();
+  const close = (event?: KeyboardEvent) => {
+    if (!current || (event && event.key !== "Escape")) return;
+    event?.stopPropagation();
     onOpen(null);
     buttons.current.get(current.id)?.focus();
   };
@@ -37,7 +27,7 @@ export function SetupLine({ items, open, onOpen }: { items: SetupItem[]; open: s
     <div className={s.config} onKeyDown={close}>
       <p className={s.configLine}>
         {items.map((item) => (
-          <span key={item.id} className={s.configItem} data-quiet={item.quiet || undefined}>
+          <span key={item.id} className={s.configItem}>
             {item.kicker && (
               <span className={s.configKicker} aria-hidden="true">
                 {item.kicker}
@@ -49,7 +39,6 @@ export function SetupLine({ items, open, onOpen }: { items: SetupItem[]; open: s
               }}
               type="button"
               className={s.configWord}
-              data-quiet={item.quiet || undefined}
               aria-expanded={open === item.id}
               aria-controls={open === item.id ? `${id}-${item.id}` : undefined}
               aria-label={item.name}
@@ -66,7 +55,7 @@ export function SetupLine({ items, open, onOpen }: { items: SetupItem[]; open: s
       {current && (
         <div id={`${id}-${current.id}`} className={s.configPanel} role="region" aria-label={current.name}>
           {current.panel}
-          <button type="button" className={s.configDone} onClick={() => onOpen(null)}>
+          <button type="button" className={s.configDone} onClick={() => close()}>
             done
           </button>
         </div>

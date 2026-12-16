@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { PRESETS, type Preset } from "./leave";
 import p from "./play.module.css";
 
@@ -10,8 +10,10 @@ import p from "./play.module.css";
  * was until the visitor changes one.
  */
 export function Presets({ value, onChange, summary }: { value: Preset; onChange: (preset: Preset) => void; summary: ReactNode }) {
+  const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKeyDown = (event: KeyboardEvent, index: number) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     const delta = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!delta) return;
     event.preventDefault();
@@ -22,10 +24,10 @@ export function Presets({ value, onChange, summary }: { value: Preset; onChange:
   const current = PRESETS.find((x) => x.id === value)!;
   return (
     <div className={p.presets}>
-      <p className={p.question} id="escape-preset">
+      <p className={p.question} id={id}>
         How committed are you to being unavailable?
       </p>
-      <div className={p.seg} role="radiogroup" aria-labelledby="escape-preset">
+      <div className={p.seg} role="radiogroup" aria-labelledby={id}>
         {PRESETS.map((preset, index) => (
           <button
             key={preset.id}

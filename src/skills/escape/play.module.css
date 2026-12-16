@@ -559,7 +559,8 @@
 
 .playground {
   display: grid;
-  gap: 0.9rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
   min-width: 0;
 }
 
@@ -576,6 +577,46 @@
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(6px);
+}
+
+.touchHint { display: none; }
+
+@media (pointer: coarse) {
+  .touchHint { display: inline; }
+  .mouseHint { display: none; }
+}
+
+/* On narrow screens a wrapped toolbar would obscure dates and forecast alerts. */
+@container (max-width: 46rem) {
+  .toolbar { display: contents; }
+}
+
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--fs-s);
+
+  & > span { display: none; }
+}
+
+@container (max-width: 46rem) {
+  .history {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding-block: 0.4rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--hair);
+
+    & > span {
+      display: block;
+      margin-right: auto;
+      color: var(--leave);
+      font-variant-numeric: tabular-nums;
+    }
+  }
 }
 
 .toolHint {
@@ -667,7 +708,7 @@
   font-size: var(--fs);
   line-height: 1.45;
   cursor: auto;
-  scroll-margin: 5rem 0 6rem;
+  scroll-margin: 5rem 0 var(--composer-h);
 
   @media (prefers-reduced-motion: no-preference) {
     animation: open 0.22s var(--ease) both;
@@ -985,9 +1026,10 @@
     padding-inline: 1.2ch;
   }
 
-  /* on a phone only the tools stay in reach; the sentence about them doesn't need to follow */
-  .toolHint:not([data-news]) {
-    display: none;
+  .presets .segItem {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0;
   }
 
   .seg {
