@@ -9,16 +9,16 @@ tech: [React, TypeScript, Cloudflare Workers]
 github: https://github.com/acltabontabon/muni
 liveUrl: https://munimuni.app/
 actionLabel: "Visit the site"
-socialImage: /images/contraband/muni-og.webp
+socialImage: /images/freeshit/muni-og.webp
 accentDark: "#a5b4fc"
 shots:
-  - src: /images/contraband/muni/workspace.webp
+  - src: /images/freeshit/muni/workspace.webp
     label: "A workspace"
     alt: "Muni's workspace for a team called Harbor: the current sprint, 'A calmer release', collecting thoughts, with the retro planned for Tuesday."
-  - src: /images/contraband/muni/capture.webp
+  - src: /images/freeshit/muni/capture.webp
     label: "Keeping a thought"
     alt: "Muni's sprint journal asking 'What's worth remembering?', with a thought being written and earlier ones listed beside it."
-  - src: /images/contraband/muni/phone.webp
+  - src: /images/freeshit/muni/phone.webp
     label: "On a phone"
     alt: "Muni on a phone: the same sprint journal, a thought being written with its category, and an 'Add to sprint' button."
 ---

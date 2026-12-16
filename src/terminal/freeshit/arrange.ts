@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { statusLabel, type Contraband } from "@/content/contraband";
+import { statusLabel, type FreeThing } from "@/content/freeshit";
 import {
   latestPreview,
   latestStable,
@@ -11,7 +11,7 @@ import {
 } from "@/github/facts";
 
 /*
- * How /contraband arranges what's on offer. GitHub's releases and the
+ * How /freeshit arranges what's on offer. GitHub's releases and the
  * projects' own docs decide which shelf each piece stands on, the freshest
  * release first on each; curation decides only which one is selected when
  * the page opens (`featured`). Pure, so it can be checked; the view is
@@ -32,7 +32,7 @@ export const SHELVES: { id: Shelf; label: string }[] = [
  * its docs saying otherwise. Archived means it says so, in its docs or on
  * GitHub; never because it has been quiet. The rest is rough.
  */
-export function shelfOf(entry: Contraband, stable?: Release, archivedOnGithub = false): Shelf {
+export function shelfOf(entry: FreeThing, stable?: Release, archivedOnGithub = false): Shelf {
   const status = entry.meta.status;
   if (status === "archived" || archivedOnGithub) return "archived";
   if (status === "alpha" || status === "wip" || status === "paused") return "rough";
@@ -41,13 +41,13 @@ export function shelfOf(entry: Contraband, stable?: Release, archivedOnGithub = 
 }
 
 /** When it last had something new: its newest release, else the date on file. */
-export function freshness(entry: Contraband, ...releases: (Release | undefined)[]): number {
+export function freshness(entry: FreeThing, ...releases: (Release | undefined)[]): number {
   const times = releases.filter((r): r is Release => Boolean(r)).map((r) => Date.parse(r.publishedAt));
   return times.length ? Math.max(...times) : Date.parse(String(entry.meta.date));
 }
 
 export interface Piece {
-  entry: Contraband;
+  entry: FreeThing;
   shelf: Shelf;
   repo?: string;
   facts?: ProjectFacts;
@@ -58,7 +58,7 @@ export interface Piece {
   license?: string;
 }
 
-export function pieceOf(entry: Contraband, facts: Facts): Piece {
+export function pieceOf(entry: FreeThing, facts: Facts): Piece {
   const repo = repoOf(entry.meta.github);
   const found = repo ? facts.repos[repoKey(repo)] : undefined;
   const stable = found && latestStable(found.releases);
@@ -85,7 +85,7 @@ export interface Arrangement {
   initial: Piece | undefined;
 }
 
-export function arrange(entries: Contraband[], facts: Facts): Arrangement {
+export function arrange(entries: FreeThing[], facts: Facts): Arrangement {
   const pieces = entries
     .map((entry) => pieceOf(entry, facts))
     .sort((a, b) => freshness(b.entry, b.stable, b.preview) - freshness(a.entry, a.stable, a.preview));
@@ -112,7 +112,7 @@ export function condition(piece: Piece): string {
 }
 
 /** The custom properties a piece paints its small details with. */
-export function accentOf(entry: Contraband): CSSProperties {
+export function accentOf(entry: FreeThing): CSSProperties {
   return { "--accent-project": entry.meta.accentDark ?? "var(--accent)" } as CSSProperties;
 }
 

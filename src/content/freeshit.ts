@@ -1,14 +1,14 @@
-import entries from "../../generated/contraband.json";
+import entries from "../../generated/freeshit.json";
 
 /**
- * What /contraband offers, as content/contraband/*.md says (validated and
+ * What /freeshit offers, as content/freeshit/*.md says (validated and
  * written to generated/ by scripts/build-content.mjs). Identity lives here;
  * release facts come from GitHub (src/github/).
  */
 
-export type ContrabandStatus = "stable" | "beta" | "alpha" | "wip" | "paused" | "archived";
+export type FreeThingStatus = "stable" | "beta" | "alpha" | "wip" | "paused" | "archived";
 
-export interface ContrabandShot {
+export interface FreeThingShot {
   /** The large picture (at most 2000 px wide) and the small one beside it (720 px). */
   src: string;
   small: string;
@@ -21,7 +21,7 @@ export interface ContrabandShot {
   tone: "light" | "dark";
 }
 
-export interface Contraband {
+export interface FreeThing {
   slug: string;
   meta: {
     title: string;
@@ -30,7 +30,7 @@ export interface Contraband {
     description: string;
     hook?: string;
     /** Omitted when the project's docs don't establish one. */
-    status?: ContrabandStatus;
+    status?: FreeThingStatus;
     date: string;
     featured: boolean;
     platform?: string;
@@ -45,17 +45,17 @@ export interface Contraband {
     accentDark?: string;
   };
   /** Real screenshots, the first one leading (scripts/build-content.mjs adds sizes and mats). */
-  shots: ContrabandShot[];
+  shots: FreeThingShot[];
 }
 
 /** Every free thing, newest first. */
-export const contraband = entries as Contraband[];
+export const freeshit = entries as FreeThing[];
 
 /**
  * Plain labels for a project's availability. Each should be backed by the
  * project's own release notes or documentation, not guessed from a version.
  */
-export const statusLabel: Record<ContrabandStatus, string> = {
+export const statusLabel: Record<FreeThingStatus, string> = {
   stable: "Released",
   beta: "Beta",
   alpha: "Alpha",
@@ -95,7 +95,7 @@ export interface Link {
  * repository), then its site and its source, each only when it isn't already
  * where the primary goes.
  */
-export function actionsFor({ meta }: Contraband): {
+export function actionsFor({ meta }: FreeThing): {
   primary: Link | undefined;
   site: Link | undefined;
   source: Link | undefined;

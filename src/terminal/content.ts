@@ -1,5 +1,5 @@
 import profileJson from "../../generated/profile.json";
-import { contraband, type Contraband } from "@/content/contraband";
+import { freeshit, type FreeThing } from "@/content/freeshit";
 import { repoKey, repoOf } from "@/github/facts";
 
 // Structured retrieval over what the build generated. Nothing here writes
@@ -24,27 +24,27 @@ export const profile = profileJson as Profile;
 /** The day job as listed on /about. Private work isn't part of the GitHub data. */
 export const BY_DAY = ["Java", "Spring Boot", "AWS", "Kafka", "Kubernetes"];
 
-export const projects: Contraband[] = contraband;
+export const projects: FreeThing[] = freeshit;
 
-/** What /contraband offers that lives on GitHub, with the repository names. */
+/** What /freeshit offers that lives on GitHub, with the repository names. */
 const REPOS = projects
   .map((entry) => ({ entry, repo: repoOf(entry.meta.github) }))
-  .filter((p): p is { entry: Contraband; repo: string } => Boolean(p.repo));
+  .filter((p): p is { entry: FreeThing; repo: string } => Boolean(p.repo));
 
 export const REPO_NAMES = REPOS.map((p) => p.repo);
 
-export function projectOf(repo: string): Contraband | undefined {
+export function projectOf(repo: string): FreeThing | undefined {
   return REPOS.find((p) => repoKey(p.repo) === repoKey(repo))?.entry;
 }
 
-export function project(slug: string | undefined): Contraband | undefined {
+export function project(slug: string | undefined): FreeThing | undefined {
   return projects.find((p) => p.slug === slug);
 }
 
 const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 /** "draft canvas", "Draft-Canvas", "openwealth" → a project slug. */
-export function matchProject(text: string): Contraband | undefined {
+export function matchProject(text: string): FreeThing | undefined {
   const key = squash(text);
   if (!key) return undefined;
   return (

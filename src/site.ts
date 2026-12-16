@@ -7,7 +7,7 @@ export const site = {
   /** The site's creative identity: what the welcome is about. The person is on /about. */
   identity: "after hours",
   description:
-    "after hours: useful things, questionable experiments, contraband and entirely unnecessary distractions. Free open-source software, coping mechanisms that run in your browser, and a bowl of noodles somewhere.",
+    "after hours: useful things, questionable experiments, free shit and entirely unnecessary distractions. Free open-source software, coping mechanisms that run in your browser, and a bowl of noodles somewhere.",
   url: "https://aclt.dev",
   /** This site's own repository. */
   repo: "acltabontabon/aclt.dev",

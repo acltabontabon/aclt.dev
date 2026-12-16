@@ -1,12 +1,12 @@
 import { prerender } from "react-dom/static";
 import Terminal from "./terminal/Terminal";
-import { contraband } from "./content/contraband";
+import { freeshit } from "./content/freeshit";
 import { SKILLS, SKILL_PAGES } from "./skills/catalog";
 
 // The URL selects the terminal's first command, both here and in the browser.
 export const paths = [
-  "/", "/about", "/contact", "/contraband",
-  ...contraband.map(({ slug }) => "/contraband/" + slug),
+  "/", "/about", "/contact", "/freeshit",
+  ...freeshit.map(({ slug }) => "/freeshit/" + slug),
   ...SKILL_PAGES.map((page) => "/" + page),
   "/404",
 ];

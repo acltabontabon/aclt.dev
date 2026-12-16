@@ -339,7 +339,7 @@ test.describe("nothing in a link is executed or trusted", () => {
 
   test("the terminal never navigates off the site", async ({ page, site }) => {
     await open(page, "/");
-    for (const input of ["cd //evil.example", "/contraband //evil.example", "/../../etc/passwd"]) {
+    for (const input of ["cd //evil.example", "/freeshit //evil.example", "/../../etc/passwd"]) {
       await run(page, input);
       await answered(page);
       expect(new URL(page.url()).origin).toBe(site.origin);

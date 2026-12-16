@@ -55,14 +55,14 @@ export const VERBS: Record<LatelyKind, string> = {
 
 export interface Named {
   name: string;
-  /** /contraband's page for it, when it has one. */
+  /** /freeshit's page for it, when it has one. */
   slug?: string;
   /** It isn't mine: someone else's repository. */
   theirs: boolean;
 }
 
 /**
- * What a repository is called on this site: its /contraband title when it
+ * What a repository is called on this site: its /freeshit title when it
  * is there, "aclt.dev" for this site's own, otherwise its GitHub name
  * ("owner/name" when the owner isn't me).
  */

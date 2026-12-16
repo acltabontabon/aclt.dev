@@ -1,12 +1,12 @@
 /*
- * What /contraband says around the software: its name and one line. What
- * each thing does is said plainly, in its own file under content/contraband/.
+ * What /freeshit says around the software: its name and one line. What
+ * each thing does is said plainly, in its own file under content/freeshit/.
  * Nothing here may claim anything about a project's accounts, pricing,
  * tracking or availability.
  */
 
-export const NAME = "Contraband";
-export const TAGLINE = "Free, open source, technically legal.";
+export const NAME = "Free Shit";
+export const TAGLINE = "Things I made after hours. Take them.";
 
 /** The page's description, for search engines and link previews. */
 export const INTRO =

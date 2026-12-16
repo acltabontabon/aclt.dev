@@ -41,9 +41,9 @@ describe("complete: a complete command is what was meant", () => {
   });
 
   it("still highlights the first match while a name is being typed", () => {
-    expect(at("/con").picked).toBe("/contraband");
+    expect(at("/fre").picked).toBe("/freeshit");
     expect(at("/cop").picked).toBe("/coping");
-    expect(at("/cbd").picked).toBe("/contraband");
+    expect(at("/fsh").picked).toBe("/freeshit");
   });
 });
 
@@ -52,7 +52,7 @@ describe("complete: the / menu", () => {
     const { items, initial, mode } = at("/");
     expect(mode).toBe("command");
     expect(initial).toBe(0);
-    for (const name of ["/contraband", "/coping", "/about", "/escape", "/sos", "/model", "/effort", "/help", "/clear"]) {
+    for (const name of ["/freeshit", "/coping", "/about", "/escape", "/sos", "/model", "/effort", "/help", "/clear"]) {
       expect(items.map((item) => item.insert)).toContain(name);
     }
     // groups stay together, in reading order

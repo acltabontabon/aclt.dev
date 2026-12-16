@@ -7,7 +7,7 @@
 export const SLASH_COMMANDS = [
   // explore
   "home",
-  "contraband",
+  "freeshit",
   "about",
   "contact",
   "coping",

@@ -23,8 +23,8 @@ export const SUGGESTIONS: { command: string; say: Record<ModelId, string> }[] = 
     say: { crisgpt: "see what survives payday", architect: "your payslip, deduction by deduction", unhinged: "financial damage assessment" },
   },
   {
-    command: "contraband",
-    say: { crisgpt: "free software, no criminal record required", architect: "free software, with its source and release notes", unhinged: "acquire contraband. Legally. Disappointingly." },
+    command: "freeshit",
+    say: { crisgpt: "free software. I made it, you take it", architect: "free software, with its source and release notes", unhinged: "free shit. Actually free. Suspiciously free." },
   },
   {
     command: "decide",

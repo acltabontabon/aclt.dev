@@ -128,7 +128,7 @@ export const MODELS: Model[] = [
       "Hi. The kettle's on.",
       "Hello. You've reached aclt.dev. Mostly noodles.",
     ],
-    greetingNext: "Take some contraband, borrow a coping mechanism, or just ask for something.",
+    greetingNext: "Take some free shit, borrow a coping mechanism, or just ask for something.",
     thanks: ["You're welcome. Tips are accepted in noodles.", "Anytime. The broth's still warm."],
     fallback: [
       "That one isn't in the broth.",
@@ -246,7 +246,7 @@ export const MODELS: Model[] = [
       projects: [
         "None of these is the main quest. There is no main quest.",
         "Every one of these could be rewritten in Rust. Some already were. It begins.",
-        "The contraband is a monorepo of the mind.",
+        "The free shit is a monorepo of the mind.",
       ],
       personal: [
         "The man is a distributed system. Consensus is reached over dinner.",

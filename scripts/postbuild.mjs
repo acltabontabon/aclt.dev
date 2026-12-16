@@ -70,7 +70,7 @@ for (const route of paths) {
       (!noindex && !head.includes(`rel="canonical" href="${canonical}"`)) || (route === "/404" && !noindex)) {
     throw new Error("Invalid metadata for " + route);
   }
-  if (route.startsWith("/contraband/")) {
+  if (route.startsWith("/freeshit/")) {
     for (const [, href] of body.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
       const url = new URL(href, canonical);
       if (url.origin !== "https://aclt.dev") continue;

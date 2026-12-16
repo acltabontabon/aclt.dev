@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Contraband } from "@/content/contraband";
+import type { FreeThing } from "@/content/freeshit";
 import type { Facts, Release } from "@/github/facts";
 import { arrange, condition, freshness, releaseLine, shelfOf, standing, type Piece } from "./arrange";
 
@@ -8,7 +8,7 @@ const entry = (slug: string, status?: string, { date = "2026-01-01", featured = 
     slug,
     meta: { title: slug, status, date, featured, github: `https://github.com/me/${slug}` },
     shots: [],
-  }) as unknown as Contraband;
+  }) as unknown as FreeThing;
 const release = (publishedAt: string, prerelease = false, version = "1.0.0") =>
   ({ tag: `v${version}`, version, title: version, url: "", publishedAt, prerelease }) as Release;
 const facts = (repos: Record<string, Release[]>, archived: string[] = []): Facts => ({
@@ -25,7 +25,7 @@ const facts = (repos: Record<string, Release[]>, archived: string[] = []): Facts
   ),
 });
 
-describe("the shelves in /contraband", () => {
+describe("the shelves in /freeshit", () => {
   it("puts what you can use today on the ready shelf", () => {
     expect(shelfOf(entry("x"), release("2026-05-01"))).toBe("ready");
     expect(shelfOf(entry("x", "stable"))).toBe("ready");

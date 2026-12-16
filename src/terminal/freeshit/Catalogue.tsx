@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { actionsFor } from "@/content/contraband";
+import { actionsFor } from "@/content/freeshit";
 import { useGithub } from "@/github/state";
 import { useLayoutEffectInBrowser } from "@/skills/hooks";
 import { useBlock, useTerminal } from "../context";
@@ -11,14 +11,14 @@ import { accentOf, arrange, releaseLine, standing, type Piece } from "./arrange"
 import { Sample, Shot } from "./Plate";
 import { warm } from "./shots";
 import { NAME, TAGLINE } from "./words";
-import s from "./contraband.module.css";
+import s from "./freeshit.module.css";
 
 /*
- * /contraband: a small library of free software, one way in for all of it.
+ * /freeshit: a small library of free software, one way in for all of it.
  * An index of every piece on its shelf, and beside it a preview of the one
  * selected: its real screenshots, what it does, where it is, how to get it.
  * Pointing at a row (or tabbing to it) selects it; on a phone the selected
- * row opens in place instead. `/contraband/<slug>` is the same page with that
+ * row opens in place instead. `/freeshit/<slug>` is the same page with that
  * piece selected.
  */
 
@@ -135,7 +135,7 @@ function Preview({ piece, eager = false, heading }: { piece: Piece; eager?: bool
   );
 }
 
-export function ContrabandView({ args }: ViewProps) {
+export function FreeshitView({ args }: ViewProps) {
   const { first, block } = useBlock();
   const { hrefFor } = useTerminal();
   const { facts } = useGithub();
@@ -180,7 +180,7 @@ export function ContrabandView({ args }: ViewProps) {
   const Name = first ? "h2" : "h3";
 
   return (
-    <div className={s.catalogue} data-contraband>
+    <div className={s.catalogue} data-freeshit>
       <header className={s.head}>
         <Title className={s.title}>{NAME}</Title>
         <p className={s.tagline}>{TAGLINE}</p>
@@ -210,7 +210,7 @@ export function ContrabandView({ args }: ViewProps) {
                     >
                       <a
                         className={s.rowLink}
-                        href={hrefFor(`/contraband ${slug}`)}
+                        href={hrefFor(`/freeshit ${slug}`)}
                         aria-current={on || undefined}
                         onClick={(event) => choose(event, slug)}
                         onPointerEnter={() => rest(slug)}
@@ -284,7 +284,7 @@ export function NothingCalled({ name }: { name: string }) {
   const { first } = useBlock();
   const Title = first ? "h1" : "h2";
   return (
-    <div className={s.catalogue} data-contraband>
+    <div className={s.catalogue} data-freeshit>
       <header className={s.head}>
         <Title className={s.title}>Nothing here called “{name}”</Title>
         <p className={s.tagline}>Here's what actually got smuggled in:</p>
@@ -292,7 +292,7 @@ export function NothingCalled({ name }: { name: string }) {
       <ul className={s.nothing}>
         {projects.map((p) => (
           <li key={p.slug}>
-            <Go to={`/contraband ${p.slug}`}>{p.meta.title}</Go>
+            <Go to={`/freeshit ${p.slug}`}>{p.meta.title}</Go>
           </li>
         ))}
       </ul>

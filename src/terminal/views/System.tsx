@@ -31,7 +31,7 @@ const HELP: { group: "explore" | "coping" | "session"; rows: [string, string][] 
   {
     group: "explore",
     rows: [
-      ["/contraband", "Free software, no questions asked"],
+      ["/freeshit", "Software I made. It's free. Take it"],
       ["/about", "The human responsible for all this"],
     ],
   },
@@ -116,7 +116,7 @@ export function HelpView() {
       {!model.techFirst && how}
       <Aside />
       <Next>
-        <Cmd chip to="/contraband" />
+        <Cmd chip to="/freeshit" />
         <Cmd chip to="/coping" />
         <Cmd chip to="/about" />
       </Next>
@@ -209,7 +209,7 @@ export function GreetingView() {
           </ul>
         </Depth>
         <Next>
-          <Cmd chip to="/contraband" />
+          <Cmd chip to="/freeshit" />
           <Cmd chip to="/coping" />
           <Cmd chip to="/help" />
         </Next>
@@ -224,7 +224,7 @@ export function ThanksView() {
     <>
       <Lead>{pick(model.thanks, block.seed)}</Lead>
       <Next>
-        <Cmd chip to="/contraband" />
+        <Cmd chip to="/freeshit" />
         <Cmd chip to="/coping" />
       </Next>
     </>
@@ -315,7 +315,7 @@ export function FallbackView({ args }: ViewProps) {
         {related.map((command) => (
           <Cmd chip key={command} to={command} />
         ))}
-        {related.length < 3 && !related.includes("/contraband") && <Cmd chip to="/contraband" />}
+        {related.length < 3 && !related.includes("/freeshit") && <Cmd chip to="/freeshit" />}
         {related.length < 2 && !related.includes("/coping") && <Cmd chip to="/coping" />}
         <Cmd chip to="/help" />
       </Next>
@@ -351,7 +351,7 @@ export function NotFoundView({ args }: ViewProps) {
       <Next label="try">
         {suggestion && <Cmd chip to={suggestion} />}
         <Cmd chip to="/help" />
-        <Cmd chip to="/contraband" />
+        <Cmd chip to="/freeshit" />
         <Cmd chip to="/home" />
       </Next>
     </>
@@ -363,14 +363,14 @@ export function LsView() {
   return (
     <>
       <pre className={s.output}>
-        {`drwxr-xr-x  contraband/     ${String(projects.length).padStart(2)} items
+        {`drwxr-xr-x  freeshit/       ${String(projects.length).padStart(2)} items
 drwxr-xr-x  coping/
 -rw-r--r--  about.txt
 -rw-r--r--  contact.vcf
 -rwx------  .secrets      permission denied`}
       </pre>
       <Next label="open">
-        <Cmd chip to="/contraband" />
+        <Cmd chip to="/freeshit" />
         <Cmd chip to="/coping" />
         <Cmd chip to="/about" />
       </Next>

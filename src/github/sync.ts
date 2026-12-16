@@ -1,9 +1,9 @@
 import { merge, parseReleases, parseRepo, repoKey, type Facts, type ProjectFacts } from "./facts";
 
 /**
- * One refresh of the GitHub facts behind /contraband, from the browser. Plain GET
+ * One refresh of the GitHub facts behind /freeshit, from the browser. Plain GET
  * requests to GitHub's public REST API: no token, no cookies, no referrer,
- * nothing about the visitor. Only the repositories /contraband names are ever
+ * nothing about the visitor. Only the repositories /freeshit names are ever
  * requested; nothing a visitor types reaches this code.
  */
 

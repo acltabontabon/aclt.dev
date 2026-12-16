@@ -6,13 +6,13 @@ import { resolve } from "./resolve";
 
 describe("resolve", () => {
   it("answers the plain-language questions the site promises", () => {
-    expect(resolve("What have you been building?").name).toBe("contraband");
-    expect(resolve("got any free software?").name).toBe("contraband");
-    expect(resolve("Tell me about Draft Canvas.")).toEqual({ name: "contraband", args: ["draft-canvas"] });
-    expect(resolve("What's the latest version of Habi?")).toEqual({ name: "contraband", args: ["habi"] });
+    expect(resolve("What have you been building?").name).toBe("freeshit");
+    expect(resolve("got any free software?").name).toBe("freeshit");
+    expect(resolve("Tell me about Draft Canvas.")).toEqual({ name: "freeshit", args: ["draft-canvas"] });
+    expect(resolve("What's the latest version of Habi?")).toEqual({ name: "freeshit", args: ["habi"] });
     expect(resolve("show me the tools").name).toBe("coping");
     expect(resolve("i need coping mechanisms").name).toBe("coping");
-    expect(resolve("what did you ship lately?").name).toBe("contraband");
+    expect(resolve("what did you ship lately?").name).toBe("freeshit");
     expect(resolve("When is the next long weekend?")).toEqual({ name: "escape", args: ["weekends"] });
     expect(resolve("I need to focus for 25 minutes.")).toEqual({ name: "focus", args: ["25"] });
     expect(resolve("Create a birthday greeting.")).toEqual({ name: "greet", args: ["birthday"] });
@@ -29,10 +29,10 @@ describe("resolve", () => {
 
   it("keeps shell habits for shell habits, and leaves questions alone", () => {
     // `open`, `cat` and `less` are ordinary words: only a target that exists is a shell habit
-    expect(resolve("open source software").name).toBe("contraband");
-    expect(resolve("open source projects").name).toBe("contraband");
+    expect(resolve("open source software").name).toBe("freeshit");
+    expect(resolve("open source projects").name).toBe("freeshit");
     expect(resolve("cat videos").name).toBe("fallback");
-    expect(resolve("open habi")).toEqual({ name: "contraband", args: ["habi"] });
+    expect(resolve("open habi")).toEqual({ name: "freeshit", args: ["habi"] });
     expect(resolve("cat about.txt").name).toBe("about");
     // `cd` is only ever a shell habit
     expect(resolve("cd nope").name).toBe("notfound");
@@ -94,7 +94,7 @@ describe("resolve", () => {
     expect(resolve("How much of my salary survives taxes?").name).toBe("capitalism");
     expect(resolve("Format this JSON.").name).toBe("json");
     expect(resolve("Make a birthday greeting.")).toEqual({ name: "greet", args: ["birthday"] });
-    expect(resolve("What have you built?").name).toBe("contraband");
+    expect(resolve("What have you built?").name).toBe("freeshit");
     expect(resolve("what time is it in tokyo").name).toBe("meanwhile");
     expect(resolve("tell me a joke").name).toBe("joke");
   });
@@ -153,7 +153,7 @@ describe("resolve", () => {
   });
 
   it("has one name for each thing, and no leftovers", () => {
-    for (const old of ["stack", "tech", "projects", "skills", "garage", "freeshit", "tools", "diff", "uuid", "guid", "archive", "tags", "experience"]) {
+    for (const old of ["stack", "tech", "projects", "skills", "garage", "contraband", "tools", "diff", "uuid", "guid", "archive", "tags", "experience"]) {
       expect(COMMANDS[old], old).toBeUndefined();
       expect(resolve(`/${old}`).name, old).toBe("notfound");
     }
@@ -165,13 +165,13 @@ describe("resolve", () => {
     expect(fromPath("/experience/")).toMatchObject({ name: "notfound" });
     expect(fromPath("/garage/habi")).toMatchObject({ name: "notfound" });
     expect(fromPath("/skills/")).toMatchObject({ name: "notfound" });
-    expect(fromPath("/freeshit/habi/")).toMatchObject({ name: "notfound" });
-    expect(fromPath("/contraband/")).toEqual({ name: "contraband", args: [] });
-    expect(fromPath("/contraband/habi/")).toEqual({ name: "contraband", args: ["habi"] });
-    expect(fromPath("/contraband/nope")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/contraband/habi/")).toMatchObject({ name: "notfound" });
+    expect(fromPath("/freeshit/")).toEqual({ name: "freeshit", args: [] });
+    expect(fromPath("/freeshit/habi/")).toEqual({ name: "freeshit", args: ["habi"] });
+    expect(fromPath("/freeshit/nope")).toMatchObject({ name: "notfound" });
     expect(fromPath("/coping/")).toEqual({ name: "coping", args: [] });
     expect(fromPath("/tools/")).toMatchObject({ name: "notfound" });
-    expect(COMMANDS.contraband.aliases ?? []).toEqual([]);
+    expect(COMMANDS.freeshit.aliases ?? []).toEqual([]);
     expect(COMMANDS.coping.aliases ?? []).toEqual([]);
   });
 

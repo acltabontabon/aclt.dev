@@ -52,7 +52,7 @@ export const CLARIFICATIONS: Clarification[] = [
     id: "start",
     pattern: /\b(where (do i|to|should i) start|what should i (do|try)|recommend something|suggest something|surprise me|whats here|what is here)\b/,
     options: [
-      { to: "/contraband", say: "free software" },
+      { to: "/freeshit", say: "free software" },
       { to: "/coping", say: "small tools for everyday problems" },
       { to: "/about", say: "the person responsible" },
     ],

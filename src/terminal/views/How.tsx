@@ -1,9 +1,9 @@
-import { actionsFor } from "@/content/contraband";
+import { actionsFor } from "@/content/freeshit";
 import { project, projects } from "../content";
 import { Aside, Cmd, Depth, Ext, Lead, Next, P, Section, Title } from "../present";
 import type { ViewProps } from "../types";
 import s from "../terminal.module.css";
-import { NothingCalled } from "../contraband/Catalogue";
+import { NothingCalled } from "../freeshit/Catalogue";
 
 export function HowView({ args }: ViewProps) {
   const entry = project(args[0]);
@@ -29,7 +29,7 @@ export function HowView({ args }: ViewProps) {
                       {others.map((p, i) => (
                         <span key={p.slug}>
                           {i > 0 && ", "}
-                          <Cmd to={`/contraband ${p.slug}`}>{p.meta.title}</Cmd>
+                          <Cmd to={`/freeshit ${p.slug}`}>{p.meta.title}</Cmd>
                         </span>
                       ))}
                     </span>
@@ -49,7 +49,7 @@ export function HowView({ args }: ViewProps) {
       )}
       <Aside topic="architecture" />
       <Next>
-        <Cmd chip to={`/contraband ${entry.slug}`}>
+        <Cmd chip to={`/freeshit ${entry.slug}`}>
           back to {meta.title}
         </Cmd>
         <Cmd chip to="/about" />

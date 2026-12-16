@@ -24,7 +24,7 @@ export function ContactView() {
       <Aside topic="personal" />
       <Next>
         <Cmd chip to="/about" />
-        <Cmd chip to="/contraband" />
+        <Cmd chip to="/freeshit" />
       </Next>
     </>
   );
@@ -63,7 +63,7 @@ export function HireView() {
             k: "ships after hours",
             v: (
               <>
-                {projects.length} pieces of contraband, all free, in <Cmd to="/contraband">/contraband</Cmd>
+                {projects.length} things, all free, in <Cmd to="/freeshit">/freeshit</Cmd>
               </>
             ),
           },
@@ -74,7 +74,7 @@ export function HireView() {
         <ContactRows />
       </Section>
       <Next>
-        <Cmd chip to="/contraband" />
+        <Cmd chip to="/freeshit" />
         <Cmd chip to="/about" />
       </Next>
     </>

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
-import type { Contraband, ContrabandShot } from "@/content/contraband";
+import type { FreeThing, FreeThingShot } from "@/content/freeshit";
 import { srcsetOf } from "./shots";
-import s from "./contraband.module.css";
+import s from "./freeshit.module.css";
 
 /*
  * A piece of software, as it really looks, never cropped. Every picture sits
@@ -20,7 +20,7 @@ export function Shot({
   sizes,
   eager = false,
 }: {
-  shot: ContrabandShot;
+  shot: FreeThingShot;
   sizes: string;
   eager?: boolean;
 }) {
@@ -59,7 +59,7 @@ function Code({ code }: { code: string }) {
 }
 
 /** A library's picture: how it is used, as its README shows it, as large as its longest line allows. */
-export function Sample({ entry }: { entry: Contraband }) {
+export function Sample({ entry }: { entry: FreeThing }) {
   const sample = entry.meta.sample;
   if (!sample) return null;
   const longest = Math.max(

@@ -1,4 +1,4 @@
-// Build-time snapshot of what GitHub says about the repositories behind /contraband:
+// Build-time snapshot of what GitHub says about the repositories behind /freeshit:
 // releases and a few repository facts, written to generated/github.json.
 //
 // The snapshot is only the first-visit and offline fallback. The browser
@@ -7,7 +7,7 @@
 // rebuild. Both read the API through the same checks (src/github/facts.ts).
 //
 // Rules:
-//   - read-only, public repositories only, only the repositories /contraband names
+//   - read-only, public repositories only, only the repositories /freeshit names
 //   - any failure keeps the previous snapshot for that repository, if there was one
 //   - GITHUB_TOKEN (set in CI) only raises the rate limit
 //   - GITHUB_SNAPSHOT=off skips the network entirely (e.g. working offline)
@@ -24,7 +24,7 @@ async function get(path) {
 }
 
 /**
- * @param {string[]} repos "owner/name" for each repository /contraband names
+ * @param {string[]} repos "owner/name" for each repository /freeshit names
  * @param {unknown} previous the last snapshot, kept for anything that can't be read now
  */
 export async function snapshot(repos, previous) {
@@ -45,7 +45,7 @@ export async function snapshot(repos, previous) {
       console.warn(`[github] ${name}: ${err.message}${before.repos[repoKey(name)] ? " (kept the previous snapshot)" : ""}`);
     }
   }
-  // only the repositories still in /contraband
+  // only the repositories still in /freeshit
   const wanted = new Set(repos.map(repoKey));
   const kept = { ...EMPTY_FACTS, repos: Object.fromEntries(Object.entries(before.repos).filter(([key]) => wanted.has(key))) };
   const facts = merge(kept, fresh);

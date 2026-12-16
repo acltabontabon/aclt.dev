@@ -40,7 +40,7 @@ function routeBlock(location: PageLocation, prefs: Prefs, session: Session, id: 
   const { name, args } = generic ? { name: "notfound", args: ["", ""] } : route;
   const state = location.state;
   // the first block is seeded by its URL alone, so the prerendered joke and the hydrated one agree
-  // (GitHub Pages serves /contraband/ where the build rendered /contraband, hence the trim)
+  // (GitHub Pages serves /freeshit/ where the build rendered /freeshit, hence the trim)
   const here = generic ? "/404" : location.pathname.replace(/\/+$/, "") || "/";
   const seed = fresh ? hash(`${location.key}${here}`) : hash(here);
   const key = `${name} ${args.join(" ")}`.trim();
@@ -482,7 +482,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
               {/* rinsed and put away */}
               <Art className={s.readyBowl} lines={["     ", "\\_/ "]} />
               <p>
-                Session cleared. The contraband will still be here.
+                Session cleared. The free shit will still be here.
                 <span className={s.caret} aria-hidden="true" />
               </p>
             </div>

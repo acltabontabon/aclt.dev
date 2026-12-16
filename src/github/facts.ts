@@ -1,5 +1,5 @@
 /**
- * What GitHub says about what's in /contraband: their latest releases
+ * What GitHub says about what's in /freeshit: their latest releases
  * and a few repository facts. Pure functions, shared by the build (which
  * takes a snapshot, see scripts/github.mjs) and the browser (which refreshes
  * it, see ./provider.tsx), so both read the API the same way.

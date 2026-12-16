@@ -12,13 +12,13 @@ actionUrl: https://github.com/acltabontabon/scuttle/releases
 actionLabel: "Get the app"
 accentDark: "#f0b35a"
 shots:
-  - src: /images/contraband/scuttle/findings.webp
+  - src: /images/freeshit/scuttle/findings.webp
     label: "Findings"
     alt: "Scuttle's findings: 29.5 GB worth a second look, sorted into ghosts, heavy strays, screenshots, installers, caches, copies and oddments, each drawn as a little pile."
-  - src: /images/contraband/scuttle/home.webp
+  - src: /images/freeshit/scuttle/home.webp
     label: "Home"
     alt: "Scuttle's home screen: 'Less clutter. More possibility.', a Rummage button, and the crab-like Scuttle mascot in a warm circle."
-  - src: /images/contraband/scuttle/organize.webp
+  - src: /images/freeshit/scuttle/organize.webp
     label: "Before anything moves"
     alt: "Scuttle asking before it moves anything: two screenshots about to go into a monthly folder, with the destination shown."
 ---

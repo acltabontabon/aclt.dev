@@ -12,8 +12,8 @@ import type { CommandDef, ViewProps } from "./types";
 import { AboutView } from "./about/About";
 import { ContactView, HireView, WhoamiView } from "./views/Person";
 import { WelcomeView } from "./views/Welcome";
-import { ContrabandView } from "./contraband/Catalogue";
-import { INTRO as CONTRABAND_INTRO } from "./contraband/words";
+import { FreeshitView } from "./freeshit/Catalogue";
+import { INTRO as FREESHIT_INTRO, NAME } from "./freeshit/words";
 import { HowView } from "./views/How";
 import {
   ClarifyView,
@@ -178,8 +178,8 @@ const list: CommandDef[] = [
     View: WelcomeView,
   },
   {
-    name: "contraband",
-    summary: "Free software, no questions asked",
+    name: "freeshit",
+    summary: "Software I made. It's free. Take it",
     group: "explore",
     wide: true,
     // an exhibition of its own: no cooking line, and the prompt waits at the end of the page instead of over the pieces
@@ -188,7 +188,7 @@ const list: CommandDef[] = [
     topic: "projects",
     args: () =>
       projects.map((p) => ({ value: p.slug, label: p.meta.title, hint: p.meta.hook ?? p.meta.line })),
-    path: (args) => (args.length === 0 ? "/contraband" : project(args[0]) ? `/contraband/${args[0]}` : null),
+    path: (args) => (args.length === 0 ? "/freeshit" : project(args[0]) ? `/freeshit/${args[0]}` : null),
     entity: (args) => (project(args[0]) ? args[0] : undefined),
     seo: (args) => {
       const entry = project(args[0]);
@@ -196,14 +196,14 @@ const list: CommandDef[] = [
         ? {
             title: entry.meta.title,
             description: entry.meta.description,
-            path: `/contraband/${entry.slug}`,
+            path: `/freeshit/${entry.slug}`,
             image: entry.meta.socialImage ?? entry.shots[0]?.src,
             type: "article",
           }
-        : { title: "Contraband", description: CONTRABAND_INTRO, path: "/contraband" };
+        : { title: NAME, description: FREESHIT_INTRO, path: "/freeshit" };
     },
-    // one page for the whole collection; /contraband/<slug> opens it with that piece selected
-    View: ContrabandView,
+    // one page for the whole collection; /freeshit/<slug> opens it with that piece selected
+    View: FreeshitView,
   },
   {
     name: "about",
@@ -379,9 +379,9 @@ export function fromPath(pathname: string): { name: string; args: string[] } {
   if (parts.length === 0) return { name: "home", args: [] };
   const [head, arg, ...extra] = parts;
   if (extra.length === 0) {
-    if (head === "contraband")
+    if (head === "freeshit")
       return arg === undefined || project(arg)
-        ? { name: "contraband", args: arg ? [arg] : [] }
+        ? { name: "freeshit", args: arg ? [arg] : [] }
         : unknown(path);
     if (arg === undefined && ["about", "contact"].includes(head))
       return { name: head, args: [] };

@@ -71,7 +71,7 @@ const PROMPTS = [
 
 const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** Letters of `needle` appear in `text` in order: "cbd" matches "contraband". */
+/** Letters of `needle` appear in `text` in order: "fsh" matches "freeshit". */
 function subsequence(needle: string, text: string): boolean {
   let i = 0;
   for (const char of text) if (char === needle[i]) i++;

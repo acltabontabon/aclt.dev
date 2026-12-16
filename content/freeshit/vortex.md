@@ -10,13 +10,13 @@ tech: [Java, Spring Boot, k6]
 github: https://github.com/acltabontabon/vortex
 accentDark: "#5fd6c9"
 shots:
-  - src: /images/contraband/vortex/evidence.webp
+  - src: /images/freeshit/vortex/evidence.webp
     label: "A verdict"
     alt: "Vortex's result for an average-load run: it passed its objectives, but the evidence is marked not valid because the load generator couldn't offer the load it was asked to."
-  - src: /images/contraband/vortex/define.webp
+  - src: /images/freeshit/vortex/define.webp
     label: "A workload"
     alt: "Vortex composing a spike workload: a jump from 30 to 110 requests per second, with the operation mix and its preview."
-  - src: /images/contraband/vortex/breakpoint.webp
+  - src: /images/freeshit/vortex/breakpoint.webp
     label: "A breakpoint"
     alt: "Vortex finding a breakpoint: objectives first violated at 160 requests per second, the highest compliant level at 140, with latency and resource readings."
 ---

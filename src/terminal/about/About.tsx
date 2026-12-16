@@ -61,10 +61,10 @@ function Name() {
   );
 }
 
-/** A repository, linked to its /contraband page when it has one, otherwise to GitHub. */
+/** A repository, linked to its /freeshit page when it has one, otherwise to GitHub. */
 function Repo({ repo, href }: { repo: string; href: string }) {
   const n = named(repo);
-  return n.slug ? <Cmd to={`/contraband ${n.slug}`}>{n.name}</Cmd> : <Ext href={href}>{n.name}</Ext>;
+  return n.slug ? <Cmd to={`/freeshit ${n.slug}`}>{n.name}</Cmd> : <Ext href={href}>{n.name}</Ext>;
 }
 
 /** A moment, as an age once the page is alive (the prerender knows no clock) and as a date before. */
@@ -156,7 +156,7 @@ function Lately({ now, hold, Sub }: { now: number | null; hold: (repo: string | 
                 <span className={s.verb}>{verb}</span>
                 <span className={s.what}>
                   <span className={s.thing} data-verb={verb}>
-                    {n.slug ? <Cmd to={`/contraband ${n.slug}`}>{n.name}</Cmd> : <Ext href={item.url}>{n.name}</Ext>}
+                    {n.slug ? <Cmd to={`/freeshit ${n.slug}`}>{n.name}</Cmd> : <Ext href={item.url}>{n.name}</Ext>}
                     {item.version && <span className={s.num}> {item.version}</span>}
                   </span>
                   {note && <span className={s.note}>{note}</span>}
@@ -168,7 +168,7 @@ function Lately({ now, hold, Sub }: { now: number | null; hold: (repo: string | 
         </>
       )}
       <p className={s.aside}>
-        Only what's public on GitHub; the day job isn't. Everything released is in <Cmd to="/contraband">/contraband</Cmd>.
+        Only what's public on GitHub; the day job isn't. Everything released is in <Cmd to="/freeshit">/freeshit</Cmd>.
       </p>
     </section>
   );

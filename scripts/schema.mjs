@@ -18,16 +18,16 @@ const projectLink = z.url({ protocol: /^https$/ }).refine((s) => {
 // stable = a release is confirmed · beta/alpha = explicitly labelled so ·
 // wip = ongoing development is documented · paused/archived = explicitly so.
 // Leave `status` out when the project's own docs don't establish one.
-export const contrabandStatus = z.enum(["stable", "beta", "alpha", "wip", "paused", "archived"]);
+export const freeshitStatus = z.enum(["stable", "beta", "alpha", "wip", "paused", "archived"]);
 
 /** One picture of the software, as it really looks: a screenshot from its own repository. */
-const contrabandShot = z.strictObject({
+const freeshitShot = z.strictObject({
   /** prepared by scripts/shots.mjs, which also writes the `.sm.webp` beside it */
   src: z
     .string()
     .regex(
-      /^\/images\/contraband\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/,
-      "src must be /images/contraband/<slug>/<name>.webp",
+      /^\/images\/freeshit\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/,
+      "src must be /images/freeshit/<slug>/<name>.webp",
     ),
   /** what is on screen, for someone who can't see it */
   alt: z.string().min(12),
@@ -35,8 +35,8 @@ const contrabandShot = z.strictObject({
   label: z.string().max(24),
 });
 
-/** content/contraband/*.md: frontmatter only, one file per free thing. */
-export const contrabandEntry = z.strictObject({
+/** content/freeshit/*.md: frontmatter only, one file per free thing. */
+export const freeshitEntry = z.strictObject({
   title: z.string(),
   /** What it does, in one plain line: what the index says about it (fits one row on a desktop). */
   line: z.string().max(64),
@@ -44,10 +44,10 @@ export const contrabandEntry = z.strictObject({
   description: z.string(),
   /** Its own tagline, in its own voice (the command menu and /about use it). */
   hook: z.string().optional(),
-  status: contrabandStatus.optional(),
+  status: freeshitStatus.optional(),
   date: isoDate,
   draft: z.boolean().default(false),
-  /** The one piece selected when /contraband opens, whatever its release date. */
+  /** The one piece selected when /freeshit opens, whatever its release date. */
   featured: z.boolean().default(false),
   /** Where it runs, as its own docs say ("macOS, Windows"). */
   platform: z.string().optional(),
@@ -63,7 +63,7 @@ export const contrabandEntry = z.strictObject({
   /** What the primary action says, true to where it goes ("Get the app", "Open the app"). */
   actionLabel: z.string().optional(),
   /** Real screenshots, the first one leading. */
-  shots: z.array(contrabandShot).default([]),
+  shots: z.array(freeshitShot).default([]),
   /** A library with nothing to screenshot: a usage example quoted from its README. */
   sample: z.strictObject({ lang: z.string(), code: z.string() }).optional(),
   /** The page's social image, when it has one made for that; else the first shot. */
@@ -74,7 +74,7 @@ export const contrabandEntry = z.strictObject({
   accentDark: z.string().optional(),
 });
 
-// content/profile.yml: what CrisGPT knows beyond /contraband.
+// content/profile.yml: what CrisGPT knows beyond /freeshit.
 const sourceLink = z.strictObject({ label: z.string(), command: z.string().startsWith("/") });
 
 export const profileFile = z.strictObject({

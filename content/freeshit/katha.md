@@ -9,10 +9,10 @@ tech: [Java, Spring Boot, React, Ollama]
 github: https://github.com/acltabontabon/Katha
 accentDark: "#fb7185"
 shots:
-  - src: /images/contraband/katha/chapter.webp
+  - src: /images/freeshit/katha/chapter.webp
     label: "A chapter"
     alt: "Katha showing a chapter called 'The Setup Wizard Started to Scream', a week of work told as a story, with saved chapters listed beside it."
-  - src: /images/contraband/katha/start.webp
+  - src: /images/freeshit/katha/start.webp
     label: "First run"
     alt: "Katha before its first chapter: a card offering to generate a chapter for this week, this month or this year."
 ---

@@ -12,7 +12,7 @@ import w from "./welcome.module.css";
 /*
  * The welcome: after hours, and what there is to do here. No portrait, no
  * biography, no announcements (the person is /about, the releases live with
- * the software in /contraband). The bowl is the signature, the prompt is the
+ * the software in /freeshit). The bowl is the signature, the prompt is the
  * thing to use. Under it, one suggestion a day, in the personality's words.
  * Everything else is a question or a /
  * away: a returning visitor gets a clean page, a new one a place to start.

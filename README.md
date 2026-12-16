@@ -4,7 +4,7 @@
 
 **Useful things. Questionable experiments.**
 
-[aclt.dev](https://aclt.dev) · [/contraband](https://aclt.dev/contraband/) · [/coping](https://aclt.dev/coping/) · [/about](https://aclt.dev/about/)
+[aclt.dev](https://aclt.dev) · [/freeshit](https://aclt.dev/freeshit/) · [/coping](https://aclt.dev/coping/) · [/about](https://aclt.dev/about/)
 
 </div>
 
@@ -14,7 +14,7 @@
 
 This repository is **aclt.dev**, a corner of the internet that opens after the day job closes. It keeps three things in one place:
 
-- **Contraband**: free, open-source software I've made, with its releases and changelogs.
+- **Free shit**: free, open-source software I've made, with its releases and changelogs.
 - **Coping mechanisms**: small tools for working life that run entirely in your browser.
 - **The person responsible**, on `/about`, with the public record to back it up.
 
@@ -44,21 +44,21 @@ Beside the prompt you can pick who's talking and how much they say:
 
 Neither one changes a fact or a result. Some things are only found by typing.
 
-## Contraband
+## Free Shit
 
-Free and open source. The name is the joke; the software isn't. [Browse it all →](https://aclt.dev/contraband/)
+Free and open source. The name is crude; the software isn't. [Browse it all →](https://aclt.dev/freeshit/)
 
 | | What it does |
 | --- | --- |
-| [**Draft Canvas**](https://aclt.dev/contraband/draft-canvas/) | An architecture whiteboard fast enough for a live meeting. |
-| [**Habi**](https://aclt.dev/contraband/habi/) | Finds the AI agent skills that fit your repo, and says why. |
-| [**Scuttle**](https://aclt.dev/contraband/scuttle/) | Finds what your computer left lying around, and why. |
-| [**Isalin**](https://aclt.dev/contraband/isalin/) | Annotate a Spring method, get its result translated. |
-| [**Katha**](https://aclt.dev/contraband/katha/) | Turns your GitHub and GitLab activity into chapters. |
-| [**Muni**](https://aclt.dev/contraband/muni/) | Sprint retros that start from notes kept during the sprint. |
-| [**Vortex**](https://aclt.dev/contraband/vortex/) | Turns a vague load requirement into a k6 run and a verdict. |
-| [**Launchpad**](https://aclt.dev/contraband/launchpad/) | Prepares a repo's context before an AI coding agent arrives. |
-| [**OpenWealth Spring Boot Starter**](https://aclt.dev/contraband/openwealth-spring-boot-starter/) | Calls OpenWealth APIs from Spring Boot, minus the plumbing. |
+| [**Draft Canvas**](https://aclt.dev/freeshit/draft-canvas/) | An architecture whiteboard fast enough for a live meeting. |
+| [**Habi**](https://aclt.dev/freeshit/habi/) | Finds the AI agent skills that fit your repo, and says why. |
+| [**Scuttle**](https://aclt.dev/freeshit/scuttle/) | Finds what your computer left lying around, and why. |
+| [**Isalin**](https://aclt.dev/freeshit/isalin/) | Annotate a Spring method, get its result translated. |
+| [**Katha**](https://aclt.dev/freeshit/katha/) | Turns your GitHub and GitLab activity into chapters. |
+| [**Muni**](https://aclt.dev/freeshit/muni/) | Sprint retros that start from notes kept during the sprint. |
+| [**Vortex**](https://aclt.dev/freeshit/vortex/) | Turns a vague load requirement into a k6 run and a verdict. |
+| [**Launchpad**](https://aclt.dev/freeshit/launchpad/) | Prepares a repo's context before an AI coding agent arrives. |
+| [**OpenWealth Spring Boot Starter**](https://aclt.dev/freeshit/openwealth-spring-boot-starter/) | Calls OpenWealth APIs from Spring Boot, minus the plumbing. |
 
 Versions and release notes come straight from each project's GitHub releases, so the site never claims one that doesn't exist.
 

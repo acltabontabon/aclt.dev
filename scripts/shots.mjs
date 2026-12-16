@@ -1,8 +1,8 @@
-// Prepares a project's screenshot for /contraband (manual, outputs are committed):
+// Prepares a project's screenshot for /freeshit (manual, outputs are committed):
 //
 //   node scripts/shots.mjs <slug> <name> path/to/screenshot.png [...more pairs]
 //
-// writes public/images/contraband/<slug>/<name>.webp (at most 2000 px wide,
+// writes public/images/freeshit/<slug>/<name>.webp (at most 2000 px wide,
 // for the large plates) and <name>.sm.webp (720 px, for the index and as the
 // instant placeholder under a large plate). Use real screenshots of the
 // software, taken from the project's own repository; never a mock-up.
@@ -18,7 +18,7 @@ if (!slug || rest.length === 0 || rest.length % 2) {
   process.exit(1);
 }
 
-const dir = path.join(ROOT, "public/images/contraband", slug);
+const dir = path.join(ROOT, "public/images/freeshit", slug);
 fs.mkdirSync(dir, { recursive: true });
 
 for (let i = 0; i < rest.length; i += 2) {

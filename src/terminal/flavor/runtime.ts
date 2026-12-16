@@ -6,7 +6,7 @@ import type { Model, Part } from "./models";
  * then settle on readyLine(). One set per page load, the first one for prerendering.
  */
 export const BOOT_LINES: string[][] = [
-  ["CrisGPT initialized.", "Contraband inventoried.", "Nutritional concerns ignored."],
+  ["CrisGPT initialized.", "Free shit inventoried.", "Nutritional concerns ignored."],
   ["Broth reheated.", "Side quests indexed.", "Sleep schedule ignored."],
   ["Chopsticks located.", "Repositories counted.", "Scope creep anticipated."],
   ["CrisGPT initialized.", "Kettle on.", "Deadlines respectfully ignored."],

@@ -32,8 +32,8 @@ const STOP = new Set(
 
 /** Words that point at a command. Longer phrases count for more. */
 const INTENTS: Record<string, string[]> = {
-  contraband: [
-    "free", "contraband", "free stuff", "freebies", "freeware", "download", "downloads", "software", "apps", "app",
+  freeshit: [
+    "free", "free shit", "free stuff", "freebies", "freeware", "download", "downloads", "software", "apps", "app",
     "project", "projects", "built", "build", "building", "made", "make", "making", "side project", "side projects",
     "did you ship", "you shipped", "latest version", "latest release", "changelog", "repositories", "source code",
     "portfolio", "products", "open source", "open-source", "opensource",
@@ -111,14 +111,14 @@ function nearest(word: string): string {
   return best ? `/${findCommand(best)?.name ?? best}` : "";
 }
 
-/** Normalises a command's arguments: "/contraband Draft Canvas" → ["draft-canvas"]. */
+/** Normalises a command's arguments: "/freeshit Draft Canvas" → ["draft-canvas"]. */
 function withArgs(name: string, rest: string): Resolved {
   const text = rest.trim();
   if (!text) return { name, args: [] };
   // pasted JSON, or a regex: passed through exactly as typed
   if (COMMANDS[name]?.raw) return { name, args: [text] };
   switch (name) {
-    case "contraband": {
+    case "freeshit": {
       const found = matchProject(text);
       return { name, args: [found?.slug ?? text] };
     }
@@ -130,7 +130,7 @@ function withArgs(name: string, rest: string): Resolved {
       return { name, args: [parseTheme(text) ?? `?${text}`] };
     case "how": {
       const found = matchProject(text);
-      return found ? { name, args: [found.slug] } : { name: "contraband", args: [text] };
+      return found ? { name, args: [found.slug] } : { name: "freeshit", args: [text] };
     }
     case "home":
     case "help":
@@ -150,7 +150,7 @@ function slash(input: string): Resolved {
   return { name: "notfound", args: [`/${word}`, nearest(word)] };
 }
 
-/** `ls`, `cd contraband`, `cat about.txt`, `sudo …`: habits worth honouring. */
+/** `ls`, `cd freeshit`, `cat about.txt`, `sudo …`: habits worth honouring. */
 function shell(text: string): Resolved | undefined {
   const [head, ...rest] = text.split(" ");
   const arg = rest.join(" ");
@@ -163,7 +163,7 @@ function shell(text: string): Resolved | undefined {
     const def = findCommand(first);
     if (def) return withArgs(def.name, more.join(" "));
     const found = matchProject(target);
-    if (found) return { name: "contraband", args: [found.slug] };
+    if (found) return { name: "freeshit", args: [found.slug] };
     // only `cd` is purely a shell habit; "open source projects" or "cat videos" are questions
     if (head !== "cd") return undefined;
     return { name: "notfound", args: [`${head} ${arg}`, nearest(first)] };
@@ -172,7 +172,7 @@ function shell(text: string): Resolved | undefined {
     const name = head === "vi" || head === "nano" || head === "emacs" ? "vim" : head;
     return { name, args: rest };
   }
-  // a bare command word, with or without its argument: "contraband", "contraband habi", "help"
+  // a bare command word, with or without its argument: "freeshit", "freeshit habi", "help"
   const def = findCommand(head);
   // …but a plain word that is only an alias ("salary") could mean several things: ask instead
   if (def && def.name !== head && clarify(text)) return undefined;
@@ -212,7 +212,7 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
   const asksTech = /\b(stack|tech|technology|technologies|frameworks?|languages?)\b/.test(text);
   const refersBack = /\b(it|this|that|its)\b/.test(text) || asksHow;
 
-  if (namedProject) return { name: asksHow || asksTech ? "how" : "contraband", args: [namedProject.slug] };
+  if (namedProject) return { name: asksHow || asksTech ? "how" : "freeshit", args: [namedProject.slug] };
 
   if (META.some((pattern) => pattern.test(text))) return { name: "meta", args: [] };
 
@@ -231,7 +231,7 @@ export function resolve(raw: string, context: ResolveContext = {}): Resolved {
   if (context.entity && refersBack) {
     if (asksHow || asksTech) return { name: "how", args: [context.entity] };
     if (/\b(source|code|repo|github)\b/.test(text)) return { name: "how", args: [context.entity] };
-    if (text.split(" ").length <= 6) return { name: "contraband", args: [context.entity] };
+    if (text.split(" ").length <= 6) return { name: "freeshit", args: [context.entity] };
   }
 
   const words = tokens(input);

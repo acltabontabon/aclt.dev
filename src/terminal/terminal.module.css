@@ -34,8 +34,8 @@
   --col: 148ch;
 }
 
-.terminal:has(.block[data-last] :is([data-about], [data-contraband])),
-.block:has([data-about], [data-contraband]) {
+.terminal:has(.block[data-last] :is([data-about], [data-freeshit])),
+.block:has([data-about], [data-freeshit]) {
   --col: 160ch;
 }
 

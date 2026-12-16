@@ -10,7 +10,7 @@ tech: [Java, Spring Boot, MCP]
 github: https://github.com/acltabontabon/launchpad
 accentDark: "#fbbf24"
 shots:
-  - src: /images/contraband/launchpad/commands.webp
+  - src: /images/freeshit/launchpad/commands.webp
     label: "Commands"
     alt: "Launchpad in a terminal: its command menu with /init to generate AI context files, /new-task, /projects, /settings and /quit."
 ---

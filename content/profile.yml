@@ -1,4 +1,4 @@
-# What CrisGPT knows beyond /contraband: answers to questions that aren't a
+# What CrisGPT knows beyond /freeshit: answers to questions that aren't a
 # command ("why noodles?").
 #
 # Everything here must already be said somewhere on the site. `match` words
@@ -25,7 +25,7 @@ topics:
       - Draft Canvas exists for the moment a meeting needs a diagram. Architecture at meeting speed.
     sources:
       - { label: about, command: /about }
-      - { label: Draft Canvas, command: /contraband draft-canvas }
+      - { label: Draft Canvas, command: /freeshit draft-canvas }
 
   - id: builds
     title: Why so many things
@@ -33,10 +33,10 @@ topics:
     lines:
       - aclt.dev is a small corner of the internet for the things I make after hours.
       - "The evidence is on /about, read from GitHub: a year of public commits at the time of day they were written, and what was released lately."
-      - Everything released is in /contraband.
+      - Everything released is in /freeshit.
     sources:
       - { label: about, command: /about }
-      - { label: contraband, command: /contraband }
+      - { label: free shit, command: /freeshit }
 
   - id: site
     title: What aclt.dev is

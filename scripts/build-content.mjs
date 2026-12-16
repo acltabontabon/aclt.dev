@@ -2,7 +2,7 @@
 // content/, validates it against scripts/schema.mjs, and writes plain JSON
 // to generated/ for the app to import:
 //
-//   generated/contraband.json   every free thing, with each screenshot's size and
+//   generated/freeshit.json   every free thing, with each screenshot's size and
 //                               the colour of its own edge (what fills the frame
 //                               around a screenshot of another shape)
 //   generated/profile.json      content/profile.yml
@@ -20,7 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { parse } from "yaml";
-import { contrabandEntry, profileFile } from "./schema.mjs";
+import { freeshitEntry, profileFile } from "./schema.mjs";
 import { publicFile } from "./ascii.mjs";
 import { snapshot } from "./github.mjs";
 import { footprint } from "./footprint.mjs";
@@ -94,12 +94,12 @@ async function edgeOf(file) {
   return { mat: hex, tone: light ? "light" : "dark" };
 }
 
-async function buildContraband() {
-  const dir = path.join(CONTENT_DIR, "contraband");
+async function buildFreeshit() {
+  const dir = path.join(CONTENT_DIR, "freeshit");
   const entries = [];
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".md"))) {
-    const where = `content/contraband/${file}`;
-    const meta = check(contrabandEntry, frontmatter(path.join(dir, file)), where);
+    const where = `content/freeshit/${file}`;
+    const meta = check(freeshitEntry, frontmatter(path.join(dir, file)), where);
     if (meta.draft) continue;
     const entry = { slug: file.replace(/\.md$/, ""), meta, shots: [] };
     for (const shot of meta.shots) {
@@ -122,8 +122,8 @@ async function buildContraband() {
   if (featured.length > 2)
     throw new Error(`At most two things can be featured; ${featured.map((e) => e.slug).join(", ")} are`);
   entries.sort((a, b) => b.meta.date.localeCompare(a.meta.date));
-  writeJson("contraband.json", entries);
-  console.log(`Built ${entries.length} contraband entries`);
+  writeJson("freeshit.json", entries);
+  console.log(`Built ${entries.length} free things`);
   return entries;
 }
 
@@ -166,12 +166,12 @@ const markets = fs
 writeJson("underpaid.json", compact(markets));
 console.log(`Built /underpaid data (${markets.map((m) => m.market).join(", ")})`);
 
-const contraband = await buildContraband();
+const freeshit = await buildFreeshit();
 buildProfile();
 
 // Release notes are only read when someone asks for them, so they are kept
 // out of the snapshot the pages import up front.
-const repos = [...new Set(contraband.map((entry) => repoOf(entry.meta.github)).filter(Boolean))];
+const repos = [...new Set(freeshit.map((entry) => repoOf(entry.meta.github)).filter(Boolean))];
 const facts = await snapshot(repos, previous);
 const notes = {};
 for (const [key, entry] of Object.entries(facts.repos)) {
@@ -183,7 +183,7 @@ for (const [key, entry] of Object.entries(facts.repos)) {
 writeJson("github.json", facts);
 writeJson("github-notes.json", notes);
 
-// /about's public record: every public repository I own, not only /contraband's.
+// /about's public record: every public repository I own, not only /freeshit's.
 const login = repoOf(`${site.social.github}/x`)?.split("/")[0];
 const record = await footprint(login, previousFootprint);
 writeJson("footprint.json", record);
