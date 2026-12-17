@@ -1,8 +1,11 @@
 import { dayMonthYear } from "../lib/dates";
 
-/** "12 Dec 2026", the same on the server and in every browser (lib/dates.ts says why that takes spelling it out). */
+/** Philippine time, UTC+8 all year: the day a release happened where it was made, as /about says it. */
+const MANILA = 8 * 3_600_000;
+
+/** "12 Dec 2026" in Manila, the same on the server and in every browser (lib/dates.ts says why that takes spelling it out). */
 export function day(iso: string): string {
-  return dayMonthYear(new Date(iso));
+  return dayMonthYear(new Date(Date.parse(iso) + MANILA));
 }
 
 export function ago(ms: number): string {

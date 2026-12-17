@@ -286,9 +286,21 @@ export function CopyButton({ text, label = "copy", disabled = false }: { text: s
     const timer = window.setTimeout(() => setState("idle"), 1600);
     return () => window.clearTimeout(timer);
   }, [state]);
+  // once it has been pressed, each new answer comes up in place of the last (the live region itself stays put)
+  const [used, setUsed] = useState(false);
   return (
-    <Button disabled={disabled || !text} onClick={async () => setState((await copyText(text)) ? "done" : "failed")}>
-      <span aria-live="polite">{state === "done" ? "copied" : state === "failed" ? "copy blocked" : label}</span>
+    <Button
+      disabled={disabled || !text}
+      onClick={async () => {
+        setUsed(true);
+        setState((await copyText(text)) ? "done" : "failed");
+      }}
+    >
+      <span aria-live="polite">
+        <span key={state} className={used ? k.swap : undefined}>
+          {state === "done" ? "copied" : state === "failed" ? "copy blocked" : label}
+        </span>
+      </span>
     </Button>
   );
 }

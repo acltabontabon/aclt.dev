@@ -315,6 +315,17 @@
   }
 }
 
+/* relabelled: the new word fades in where the old one was, its colour easing with it */
+.kindWord {
+  animation: relabel 0.22s var(--ease) both;
+}
+
+@keyframes relabel {
+  from {
+    opacity: 0;
+  }
+}
+
 .note[data-kind="problem"] .kind {
   color: var(--accent);
 }
@@ -676,6 +687,7 @@
 @media (prefers-reduced-motion: reduce) {
   .said,
   .said[data-hold],
+  .kindWord,
   .note,
   .ask,
   .closing,

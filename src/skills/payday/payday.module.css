@@ -392,6 +392,7 @@
   font: inherit;
   font-size: var(--fs-xs);
   cursor: default;
+  transition: color 0.15s;
 
   & > span {
     display: inline-block;
@@ -495,6 +496,17 @@
   margin: 0 0.75rem;
   color: var(--fg-2);
   font-size: var(--fs-s);
+}
+
+/* the readout's next line comes up in place of the last, instead of overwriting it */
+.reading {
+  animation: reading 0.18s var(--ease) both;
+}
+
+@keyframes reading {
+  from {
+    opacity: 0;
+  }
 }
 
 .readWhen {
@@ -697,7 +709,8 @@
 @media (prefers-reduced-motion: reduce) {
   .digit,
   .payword,
-  .panel {
+  .panel,
+  .reading {
     animation: none;
   }
 }

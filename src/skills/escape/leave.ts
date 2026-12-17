@@ -316,6 +316,9 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
   const notes: PoolNote[] = [];
   const shared: Category[] = [];
   const clip = (first: number, last: number) => ({ first: Math.max(first, from), last: Math.min(last, to) });
+  // a plan that starts on 1 January starts with that day's grant: the balance said now is the year before's
+  const fresh = from === dayOf(yearOf(from), 1, 1);
+  const firstGrant = fresh ? yearOf(from) : yearOf(from) + 1;
   for (const category of CATEGORIES) {
     const config = arsenal.leave[category];
     if (!config.on) continue;
@@ -326,7 +329,7 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
         continue;
       }
       for (let year = yearOf(from); year <= yearOf(to); year++) {
-        const count = year === yearOf(from) ? Math.min(config.credits, 1) : 1;
+        const count = year < firstGrant ? Math.min(config.credits, 1) : 1;
         if (count === 0) continue;
         const window = birthdayWindow(b, year, working);
         if (window.first === undefined) {
@@ -352,7 +355,7 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
       else notes.push({ category, text: "expires before the plan starts" });
     }
     if (config.renews > 0) {
-      for (let year = yearOf(from) + 1; year <= yearOf(to); year++) {
+      for (let year = firstGrant; year <= yearOf(to); year++) {
         const { first, last } = clip(dayOf(year, 1, 1), to);
         if (first <= last) pools.push({ category, count: share === undefined ? config.renews : part(config.renews, share), total: config.renews, first, last, year });
       }

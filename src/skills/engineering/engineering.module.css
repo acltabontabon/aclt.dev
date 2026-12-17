@@ -209,6 +209,10 @@
     fill: var(--bg);
     stroke: var(--fg-2);
     stroke-width: 1.1;
+    /* the piece under the pointer lights up rather than switching on */
+    transition:
+      fill 0.15s var(--ease),
+      stroke 0.15s var(--ease);
   }
   & text {
     fill: var(--fg);
@@ -250,6 +254,7 @@
     fill: none;
     stroke: var(--fg-3);
     stroke-dasharray: 3 3;
+    transition: stroke 0.15s var(--ease);
   }
   & text {
     fill: var(--fg-3);
@@ -272,8 +277,16 @@
     font: inherit;
     margin-right: 1ch;
   }
-  & span {
+  & .idle {
     color: var(--fg-3);
+  }
+  & .said {
+    animation: said 0.16s var(--ease) both;
+  }
+}
+@keyframes said {
+  from {
+    opacity: 0;
   }
 }
 .tokens {

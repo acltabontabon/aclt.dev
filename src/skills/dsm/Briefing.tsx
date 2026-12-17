@@ -106,7 +106,7 @@ export function Copy({ text, label, quiet = false }: { text: string; label: stri
   return <>
     <button type="button" className={quiet ? undefined : s.copy} disabled={!text}
       onClick={async () => setResult({ text, ok: await copyText(text) })}>
-      {shown?.ok ? "Copied." : label}
+      {shown?.ok ? <span className={s.done}>Copied.</span> : label}
     </button>
     <span role="status" className="visually-hidden">{shown && (shown.ok ? "Copied." : "Copying was blocked. The text is below to select.")}</span>
     {shown && !shown.ok && <textarea className={s.manual} aria-label="Copy manually" readOnly rows={6}

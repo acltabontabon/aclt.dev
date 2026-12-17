@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { dateOf, MONTHS, monthOf, yearOf } from "../lib/days";
 import type { DayInfo, Window } from "./plan";
 import { runsOf } from "./tally";
@@ -41,6 +41,14 @@ export function Ribbon({
 }) {
   const current = Math.max(0, breaks.findIndex((w) => w.start === selected));
   const active = breaks[current];
+  // stepping to another break eases its dates in; the first one is simply there
+  const at = active?.start ?? null;
+  const [seen, setSeen] = useState(at);
+  const [stepped, setStepped] = useState(false);
+  if (seen !== at) {
+    setSeen(at);
+    setStepped(true);
+  }
   const runs = runsOf(active?.leave ?? []);
   const filing = !runs.length ? "no leave needed" : runs.length <= 2
     ? "file " + runs.map(runLabel).join(" & ")
@@ -110,9 +118,9 @@ export function Ribbon({
               <button type="button" className={s.stepBtn} aria-label="Next break" onClick={() => stepBy(1)}>→</button>
             </div>
           )}
-          <p aria-live="polite" aria-atomic="true">
-            <b>{shortSpan(active.start, active.end, today)}</b>
-            <span>{plural(active.length, "day")} off · {filing}</span>
+          <p aria-live="polite" aria-atomic="true" data-stepped={stepped || undefined}>
+            <b key={`b${at}`}>{shortSpan(active.start, active.end, today)}</b>
+            <span key={`s${at}`}>{plural(active.length, "day")} off · {filing}</span>
           </p>
           <div className={s.breakActions}>
             <button type="button" className={s.action} onClick={() => onShow(active.leave[0] ?? active.start)}>Show dates ↓</button>

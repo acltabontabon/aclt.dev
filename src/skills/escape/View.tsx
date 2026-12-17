@@ -15,7 +15,7 @@ import type { Rule as PayRule } from "../payday/schedule";
 import { Top } from "../ui";
 import { Almanac, type AlmanacLocal } from "./Almanac";
 import { Allocation } from "./Allocation";
-import { arrange, balances as balancesOf, groundFor } from "./around";
+import { ahead, arrange, balances as balancesOf, groundFor } from "./around";
 import { APPETITE, chances as findChances, verify, type Chance } from "./chances";
 import { ChanceBlock, HazardNote, type ChanceActions } from "./Chance";
 import { monthsBetween, nextHoliday } from "./calendar";
@@ -247,6 +247,8 @@ export default function EscapeView({ args }: SkillViewProps) {
 
   // a Philippine calendar: today is Manila's today, wherever the visitor's clock is
   const today = mounted && !(guiding && route === "start") ? todayIn("Asia/Manila") : null;
+  // dates fixed for a break that has passed are history: kept, never a conflict
+  const pins = useMemo(() => ahead(edits.pins, today ?? 0), [edits.pins, today]);
   const range = useMemo(() => {
     if (today === null || perspective === "holidays") return null;
     return rangeWord === null ? rangeFor(parsed.words, parsed.flags, today) : rangeFor(rangeWord ? [rangeWord] : [], {}, today);
@@ -373,12 +375,12 @@ export default function EscapeView({ args }: SkillViewProps) {
   const st = useMemo(() => (range && pools && !localWaiting ? setup(rules, range.from, range.to, planned, top, weatherInput) : null), [range, rules, shapeKey, top, weatherInput, localWaiting]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the calendar the rest of the plan is made on: the visitor's own dates first
-  const pinsKey = [...edits.pins].map(([d, c]) => `${d}${c[0]}`).join();
+  const pinsKey = [...pins].map(([d, c]) => `${d}${c[0]}`).join();
   const guardsKey = [...edits.guards].join();
   const cappedKey = [...edits.capped].join();
   const totalsKey = JSON.stringify(planned.map((x) => [x.category, x.first, x.last, x.total, x.count]));
   const ground = useMemo(
-    () => (st && pools ? groundFor(st, planned, pools.shared, k, edits.pins, edits.guards, weatherInput, edits.capped) : null),
+    () => (st && pools ? groundFor(st, planned, pools.shared, k, pins, edits.guards, weatherInput, edits.capped) : null),
     [st, totalsKey, pinsKey, guardsKey, cappedKey, k, weatherInput], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
@@ -424,11 +426,11 @@ export default function EscapeView({ args }: SkillViewProps) {
   // the same plan on national holidays only: what the workplace's local days are really worth
   const localInRange = range && local ? local.days.filter((d) => d.day >= range.from && d.day <= range.to).length : 0;
   const nationalPlan = useMemo(() => {
-    if (!range || localInRange === 0 || rules === nationalRules || edits.pins.size > 0) return null;
+    if (!range || localInRange === 0 || rules === nationalRules || pins.size > 0) return null;
     const pn = poolsWith(nationalRules);
     if (!pn) return null;
     return solve(setup(nationalRules, range.from, range.to, pn.pools, top, weatherInput), effective, pn.pools.find((x) => x.primary)?.count ?? 0);
-  }, [range, localInRange, rules, nationalRules, poolsWith, top, weatherInput, effective, edits.pins.size]);
+  }, [range, localInRange, rules, nationalRules, poolsWith, top, weatherInput, effective, pins.size]);
 
   // paydays: /payday's own rule when there is one, or a common schedule, or none
   const [payRule] = useStored<PayRule | null>("act.payday", null, cleanRule);
@@ -555,11 +557,11 @@ export default function EscapeView({ args }: SkillViewProps) {
   const simulate = useCallback(
     (take: readonly LeaveDay[], release: readonly number[]) => {
       const e = apply(edits, { type: "accept", take, release, auto: arranged?.auto.map((l) => l.day) ?? [] });
-      const g = groundFor(st!, planned, pools!.shared, k, e.pins, e.guards, weatherInput, e.capped);
+      const g = groundFor(st!, planned, pools!.shared, k, ahead(e.pins, today ?? 0), e.guards, weatherInput, e.capped);
       const a = arrange(st!, g, effective, k, e.held);
       return { leave: a.plan.leave, gaveWay: a.gaveWay, conflicts: g.conflicts.length };
     },
-    [edits, arranged, st, planned, pools, k, weatherInput, effective],
+    [edits, arranged, st, planned, pools, k, weatherInput, effective, today],
   );
   const forecastPicks = useMemo(() => {
     if (!activity || !st || !ground || !arranged || !plan || today === null || !freshForecast) return { list: [] as Chance[], already: undefined };
@@ -590,7 +592,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     if (edits.held !== null || (planBasis && planBasis.key === freshForecast.key && planBasis.at === freshForecast.at)) return null;
     const wi: WeatherInput = { id: `${destination.id}:${activity}:${freshForecast.at}`, levelOf: planLevels(destination.id, activity, today, freshForecast) };
     const st2 = setup(rules, range.from, range.to, planned, top, wi);
-    const g2 = groundFor(st2, planned, pools.shared, k, edits.pins, edits.guards, wi, edits.capped);
+    const g2 = groundFor(st2, planned, pools.shared, k, pins, edits.guards, wi, edits.capped);
     const ideal = arrange(st2, g2, effective, k, null).auto;
     const current = new Map(arranged.auto.map((l) => [l.day, l.category]));
     const next = new Map(ideal.map((l) => [l.day, l.category]));
@@ -624,7 +626,7 @@ export default function EscapeView({ args }: SkillViewProps) {
       reasons: [],
     };
     return verify(c, st, plan.leave, simulate) ? c : null;
-  }, [activity, destination, st, ground, arranged, plan, range, pools, today, freshForecast, planBasis, edits, rules, planned, top, k, effective, viewOf, leaveSet, simulate]);
+  }, [activity, destination, st, ground, arranged, plan, range, pools, today, freshForecast, planBasis, edits, pins, rules, planned, top, k, effective, viewOf, leaveSet, simulate]);
 
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(() => new Set());
   const picks = useMemo(() => [...(replan ? [replan] : []), ...forecastPicks.list].filter((c) => !dismissed.has(c.id)), [replan, forecastPicks, dismissed]);
@@ -980,7 +982,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   );
   const focusedSeasonal = focused && weatherInput ? seasonalOfWindow(focused) : null;
   // "find a better window" moves the optimizer's dates only: with dates fixed by hand it steps aside
-  const canImprove = !!weatherInput && !!focused && !alternative && focused.leave.length > 0 && edits.pins.size === 0 && focusedSeasonal !== null && RANK[focusedSeasonal] <= RANK.mixed;
+  const canImprove = !!weatherInput && !!focused && !alternative && focused.leave.length > 0 && pins.size === 0 && focusedSeasonal !== null && RANK[focusedSeasonal] <= RANK.mixed;
   const alternatives = useMemo(
     () => (better === fkey && canImprove && st && plan && focused ? betterWindows(st, plan, k, focused, seasonalOfWindow, (l) => RANK[l]) : null),
     [better, fkey, canImprove, st, plan, k, focused, seasonalOfWindow],
@@ -1029,7 +1031,7 @@ export default function EscapeView({ args }: SkillViewProps) {
       paydays.length > 0 ? paydayAligned(shown, paydays) : null,
       crowded(shown, common),
       reserves(balances),
-      edits.pins.size === 0 ? diminishing(points, k) : null,
+      pins.size === 0 ? diminishing(points, k) : null,
       ...radar,
       plan.strategy !== "government" ? government(solve(gst, "government", ground.k), { ...plan, days: ledgerData?.total ?? plan.days }) : null,
       partTimer(plan),
@@ -1037,7 +1039,7 @@ export default function EscapeView({ args }: SkillViewProps) {
       depth >= 1 ? incident(st, plan) : null,
       ground.k > 0 ? sabbatical(solve(gst, "witness", ground.k), shown) : null,
     ]);
-  }, [st, plan, ground, autoPlan, today, workplace, nationalPlan, otherPlanned, kept, depth, paydays, common, radar, allBreaks, balances, points, k, edits.pins.size, ledgerData]);
+  }, [st, plan, ground, autoPlan, today, workplace, nationalPlan, otherPlanned, kept, depth, paydays, common, radar, allBreaks, balances, points, k, pins.size, ledgerData]);
   const metro = workplace?.area === "Metro Manila" || tripTo === "manila";
 
   const lastCovered = dayOf(coveredYears()[coveredYears().length - 1], 12, 31);
@@ -1064,7 +1066,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     const years = coveredYears();
     if (word) return Number(word);
     if (today === null) return years[0];
-    return years.find((y) => y >= yearOf(today)) ?? years[years.length - 1];
+    return years.find((y) => y >= yearOf(today)) ?? yearOf(today);
   })();
   const [almanacYear, setAlmanacYear] = useState<number | null>(null);
   const shownYear = almanacYear ?? holidaysYear;
@@ -1328,7 +1330,7 @@ export default function EscapeView({ args }: SkillViewProps) {
             {idealGain.away !== 0 && <span className={p.gain}> {idealGain.away > 0 ? "+" : "−"}{plural(Math.abs(idealGain.away), "day")}</span>}
           </button>
         )}
-        {(edits.pins.size > 0 || edits.guards.size > 0 || edits.held !== null) && (
+        {(pins.size > 0 || edits.guards.size > 0 || edits.held !== null) && (
           <button type="button" className={p.tool} onClick={() => edit({ type: "reset" }, "Back to the recommended plan")}>
             reset
           </button>
@@ -1895,7 +1897,7 @@ function HolidaysPerspective({
           </div>
         ) : (
           <p className={s.footnote}>
-            No more confirmed national days off in the {year} calendar.{" "}
+            {known ? `No more confirmed national days off in the ${year} calendar.` : `No national holidays proclaimed for ${year} yet.`}{" "}
             <button type="button" className={s.action} onClick={onPlan}>
               back to the plan
             </button>

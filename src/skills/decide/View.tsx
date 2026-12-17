@@ -481,7 +481,7 @@ export default function DecideView({ args }: SkillViewProps) {
           </span>
           <ul className={s.names} aria-labelledby={docketId}>
             {entries.map((e) => (
-              <li key={e.id} data-lit={e.id === hover || undefined}>
+              <li key={e.id} data-lit={e.id === hover || undefined} data-seated={e.id >= start.names.length || undefined}>
                 <button type="button" className={s.entry} onClick={() => remove(e.id)} onPointerEnter={() => setHover(e.id)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(e.id)} onBlur={() => setHover(null)} aria-label={`Remove ${e.name}`} title="Remove">
                   {e.name}
                 </button>
@@ -626,7 +626,7 @@ export default function DecideView({ args }: SkillViewProps) {
               change the candidates
             </button>
             <button type="button" className={s.action} onClick={copy}>
-              {copied ? "copied" : "copy the verdict"}
+              {copied ? <span className={s.done}>copied</span> : "copy the verdict"}
             </button>
           </div>
         ) : (

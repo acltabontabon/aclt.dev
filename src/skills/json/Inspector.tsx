@@ -124,7 +124,7 @@ export const Inspector = memo(function Inspector({ tape, text, node, indent, not
       <p className={j.actions}>
         {actions.map((a) => (
           <button key={a.label} type="button" className={j.act} title={a.title} onClick={a.act} data-done={copied === a.label || undefined}>
-            {copied === a.label ? "copied" : a.label}
+            {copied === a.label ? <span className={j.done}>copied</span> : a.label}
           </button>
         ))}
       </p>

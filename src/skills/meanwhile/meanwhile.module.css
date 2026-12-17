@@ -375,6 +375,23 @@
   &[data-together] {
     margin-top: 0.4rem;
   }
+
+  /* a place just added fades into the ledger (opacity only: the threads measure these rows) */
+  &[data-added] > .left,
+  &[data-added] > .right {
+    animation: settle 0.26s var(--ease) both;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+/* "copied" in place of the number */
+.done {
+  animation: settle 0.18s var(--ease) both;
 }
 
 .left {

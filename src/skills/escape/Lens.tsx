@@ -41,7 +41,7 @@ export function CopyAction({ text, children, className }: { text: string; childr
         timer.current = window.setTimeout(() => setDone(null), 1600);
       }}
     >
-      <span aria-live="polite">{done === null ? children : done ? "copied" : "couldn't copy"}</span>
+      <span aria-live="polite">{done === null ? children : <span className={s.done}>{done ? "copied" : "couldn't copy"}</span>}</span>
     </Action>
   );
 }

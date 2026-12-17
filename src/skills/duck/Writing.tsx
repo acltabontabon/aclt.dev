@@ -159,7 +159,9 @@ export function Note({
       }}
     >
       <button type="button" className={s.kind} onClick={() => onKind(next)} aria-label={`Labelled “${LABEL[entry.kind]}”. Change to “${LABEL[next]}”`}>
-        {LABEL[entry.kind]}
+        <span key={entry.kind} className={s.kindWord}>
+          {LABEL[entry.kind]}
+        </span>
       </button>
       <div className={s.noteBody}>
         {entry.prompt && <p className={s.answered}>{PROMPT[entry.prompt]?.text}</p>}

@@ -114,6 +114,11 @@
   .tuck kbd { display: inline-block; }
 }
 
+/* tucking away: the pill settles in where the prompt was (untucking rises the prompt back, in Composer.tsx) */
+.tuck {
+  animation: lift 0.22s var(--ease);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .tuck:is(:hover, :focus-visible) .steam {
     animation: simmer 0.85s var(--ease);
@@ -133,6 +138,9 @@
   height: 44px;
   color: var(--fg-3);
   border-radius: 3px;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
 
   &:is(:hover, :focus-visible) {
     color: var(--fg);
@@ -776,11 +784,15 @@
   padding: 0.4rem 2ch 0.4rem 1.5ch;
   cursor: pointer;
   border-left: 2px solid transparent;
-  transition: background-color 0.12s;
+  /* the highlight lands at once and the row it left fades, so it never lags the keys */
+  transition:
+    background-color 0.16s var(--ease),
+    border-left-color 0.16s var(--ease);
 
   &[data-active] {
     background: var(--bg-hover);
     border-left-color: var(--tint, var(--accent));
+    transition-duration: 0s;
   }
 }
 
@@ -870,13 +882,23 @@
   padding: 0.32rem 2ch;
   cursor: pointer;
   border-left: 2px solid transparent;
+  /* as the pickers: the highlight lands at once, the row it left fades behind it */
+  transition:
+    background-color 0.16s var(--ease),
+    border-left-color 0.16s var(--ease);
+
+  & .sugLabel {
+    transition: color 0.16s var(--ease);
+  }
 
   &[data-active="true"] {
     background: var(--bg-hover);
     border-left-color: var(--accent);
+    transition-duration: 0s;
 
     & .sugLabel {
       color: var(--accent);
+      transition-duration: 0s;
     }
   }
 

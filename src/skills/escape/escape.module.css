@@ -505,6 +505,12 @@
   }
 }
 
+/* "copied" in place of an action's label */
+.done {
+  display: inline-block;
+  animation: settle 0.18s var(--ease) both;
+}
+
 @keyframes draw {
   from {
     clip-path: inset(0 100% 0 0);
@@ -1577,6 +1583,8 @@
   gap: 1.1rem;
   padding: 1rem 0 1.1rem 2ch;
   border-left: 1px solid var(--line);
+  /* a setting's panel unfolds under its control (and another one replaces it the same way) */
+  animation: settle 0.22s var(--ease) both;
 }
 
 .configDone {
@@ -1756,6 +1764,11 @@
   gap: 0.35rem;
   padding-top: 0.7rem;
   border-top: 1px solid var(--line);
+
+  /* one more loophole, asked for: it settles in under the others */
+  &[data-fresh] {
+    animation: settle 0.3s var(--ease) both;
+  }
 }
 
 .insightHead {
@@ -3168,6 +3181,11 @@
   flex: 1 1 24ch;
   flex-wrap: wrap;
   line-height: 1.4;
+
+  /* the next break's dates come up in place of the last one's */
+  &[data-stepped] > * {
+    animation: settle 0.2s var(--ease) both;
+  }
 
   & b {
     font-weight: 500;

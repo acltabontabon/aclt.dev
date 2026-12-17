@@ -39,6 +39,17 @@ export interface Conflict {
   why: ConflictWhy;
 }
 
+/**
+ * The fixed dates still ahead of `today`. A date fixed for a break that has
+ * already happened is history, not a conflict: it can't be planned around
+ * and nothing can be done about it, so it stays stored but out of the plan.
+ * The same map comes back when nothing has passed, so memos keep.
+ */
+export function ahead<T>(pins: ReadonlyMap<number, T>, today: number): ReadonlyMap<number, T> {
+  for (const day of pins.keys()) if (day < today) return new Map([...pins].filter(([d]) => d >= today));
+  return pins;
+}
+
 /** The kind whose credits a pin uses: sick or emergency leave that shares vacation leave's balance draws on vacation leave. */
 const sourceOf = (category: Category, shared: readonly Category[]) => (shared.includes(category) ? "vacation" : category);
 

@@ -773,15 +773,18 @@
   text-align: left;
   transition: color 0.15s;
 
+  /* the open lens's rule draws itself in from the left */
   &::after {
     position: absolute;
     right: 0.9rem;
     bottom: -1px;
     left: 0;
     height: 2px;
-    background: transparent;
+    background: var(--kept);
     content: "";
-    transition: background 0.2s;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.24s var(--ease);
   }
 
   &:hover {
@@ -792,7 +795,7 @@
     color: var(--fg);
 
     &::after {
-      background: var(--kept);
+      transform: none;
     }
   }
 
@@ -1527,6 +1530,7 @@
   color: var(--fg-2);
   font: inherit;
   text-align: left;
+  transition: color 0.15s;
 
   &:hover {
     color: var(--fg);
@@ -1536,6 +1540,8 @@
 .moreBody {
   display: grid;
   gap: 0.35rem;
+  /* the details unfold under their button instead of cutting in */
+  animation: arrive 0.24s var(--ease) both;
 }
 
 .dateInput,
@@ -2083,6 +2089,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .reality,
+  .moreBody,
   .lens {
     animation: none;
   }

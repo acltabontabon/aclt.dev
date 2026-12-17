@@ -96,6 +96,24 @@
     margin: 0 1.1ch;
     color: var(--fg-3);
   }
+
+  /* a name seated by the visitor settles into the line (the ones a link arrived with are simply there) */
+  & li[data-seated] {
+    animation: seat 0.22s var(--ease) both;
+  }
+}
+
+@keyframes seat {
+  from {
+    opacity: 0;
+    transform: translateY(0.2rem);
+  }
+}
+
+/* "copied" replaces the label with a short fade instead of a jump */
+.done {
+  display: inline-block;
+  animation: seat 0.18s var(--ease) both;
 }
 
 .entry {

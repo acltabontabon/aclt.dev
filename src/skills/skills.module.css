@@ -210,6 +210,19 @@ textarea.input {
   }
 }
 
+/* a button's word changing ("copy" → "copied"): the new one comes up instead of snapping */
+.swap {
+  display: inline-block;
+  animation: swap 0.2s var(--ease);
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
 .primary {
   border-color: var(--accent);
   color: var(--accent);
@@ -512,11 +525,16 @@ textarea.input {
 .go {
   color: transparent;
   text-align: right;
-  transition: color 0.15s, transform 0.15s;
+  /* the arrow slides in towards where the row leads */
+  transform: translateX(-0.6ch);
+  transition:
+    color 0.15s,
+    transform 0.2s var(--ease);
 
   .skill:hover &,
   .skill:focus-visible & {
     color: var(--fg-3);
+    transform: none;
   }
 }
 

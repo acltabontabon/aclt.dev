@@ -508,6 +508,26 @@ describe("pools from the arsenal", () => {
     const renewal = pools.find((p) => p.year === 2027)!;
     expect([iso(renewal.first), renewal.count]).toEqual(["2027-01-01", 15]);
   });
+
+  it("counts the renewal of a plan that starts on 1 January, so planning next year in December keeps its new credits", () => {
+    const arsenal = defaultArsenal(5);
+    arsenal.leave.vacation.renews = 15;
+    arsenal.leave.vacation.expires = "2026-12-31";
+    // /escape 2027, asked in December 2026: this year's balance has lapsed by then, next year's grant hasn't
+    const { pools, notes } = poolsFor(arsenal, d("2027-01-01"), d("2027-12-31"), () => true);
+    expect(pools.filter((p) => p.category === "vacation" && p.count > 0).map((p) => [p.year, iso(p.first), p.count])).toEqual([[2027, "2027-01-01", 15]]);
+    expect(notes.map((n) => n.text)).toEqual(["expires before the plan starts"]);
+    // the next 12 months from mid-December count the same grant
+    const across = poolsFor(arsenal, d("2026-12-18"), d("2027-12-17"), () => true).pools.find((p) => p.year === 2027)!;
+    expect([iso(across.first), across.count]).toEqual(["2027-01-01", 15]);
+  });
+
+  it("gives a plan that starts on 1 January that year's birthday leave, whatever this year's balance says", () => {
+    const arsenal = cleanArsenal({ leave: { vacation: { on: true, credits: 0 }, birthday: { on: true, credits: 0 } }, birthday: { month: 3, day: 9, policy: "day" } });
+    expect(poolsFor(arsenal, d("2027-01-01"), d("2027-12-31"), () => true).pools.filter((p) => p.category === "birthday").map((p) => [p.year, p.count])).toEqual([[2027, 1]]);
+    // a plan that starts during the year still trusts the balance: this year's may be used already
+    expect(poolsFor(arsenal, d("2027-02-01"), d("2027-12-31"), () => true).pools.some((p) => p.category === "birthday")).toBe(false);
+  });
 });
 
 /* ------------------------------------------------------------- weather */

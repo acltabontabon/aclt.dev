@@ -347,9 +347,16 @@
   text-underline-offset: 0.3em;
   text-decoration: underline dotted color-mix(in srgb, var(--brass) 55%, transparent);
   padding-block: 0.15rem;
+  transition: color 0.15s;
   &:hover {
     color: var(--fg);
   }
+}
+
+/* a receipt opened: what was folded comes up under its summary instead of appearing all at once */
+.receipts[open] > :not(summary),
+.research[open] > :not(summary) {
+  animation: rise 0.24s var(--ease) both;
 }
 
 /* the ruler */
@@ -1669,12 +1676,19 @@
   color: var(--brass);
   text-align: center;
 }
+/* another perspective, chosen: it comes up in place rather than cutting in */
+.underpaid[data-switched] > :is(.market, .explore) {
+  animation: rise 0.26s var(--ease) both;
+}
+
 .dossier {
   display: grid;
   gap: 0.35rem;
   margin: 0;
   padding: 0.2rem 1.4rem 1rem 5.8rem;
   font-size: 0.8125rem;
+  /* a country's own numbers unfold under its row */
+  animation: rise 0.24s var(--ease) both;
   & div {
     display: grid;
     grid-template-columns: 8rem minmax(0, 1fr);

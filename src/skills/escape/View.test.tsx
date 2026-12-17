@@ -101,3 +101,22 @@ it("resumes a hand-edited calendar and keeps it open when reset", async () => {
   await click("reset");
   expect(grid()).not.toBeNull();
 });
+
+it("lets dates fixed for a break that has passed go quietly, instead of calling them conflicts", async () => {
+  // 4 January 2027 in Manila: the Christmas leave fixed in December is behind the visitor now
+  vi.setSystemTime(new Date("2027-01-04T01:00:00Z"));
+  localStorage.setItem("act.escape", JSON.stringify({ fixed: { pins: [["2026-12-28", "vacation"], ["2026-12-29", "vacation"], ["2027-02-23", "vacation"]], guards: [] } }));
+  await open();
+  expect(grid()).not.toBeNull();
+  expect(host.textContent).not.toContain("outside this plan's dates");
+  expect(host.textContent).not.toContain("fit the plan as it is now");
+  expect(host.textContent).toContain("1 date fixed by you");
+});
+
+it("says a new year's holidays aren't proclaimed yet instead of showing last year's", async () => {
+  vi.setSystemTime(new Date("2028-01-05T01:00:00Z"));
+  await open(["holidays"]);
+  expect(host.textContent).toContain("No holidays have been proclaimed for 2028 yet");
+  expect(host.textContent).toContain("No national holidays proclaimed for 2028 yet.");
+  expect(host.textContent).not.toContain("in the 2027 calendar");
+});

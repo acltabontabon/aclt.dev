@@ -148,6 +148,8 @@ export default function UnderpaidView({ args }: SkillViewProps) {
   const m = moment(actual, offered, stale);
   const said = target ? remark(m, seed, target.located.source.period.slice(0, 4)) : null;
   const figures = actual ? trio(actual.salary, actual.benchmark, currency) : null;
+  // once the visitor has switched perspectives, each new one comes up in place (never on the first paint)
+  const [switched, setSwitched] = useState(false);
   const changeView = (s: Section) => {
     setSection(s);
     setChoice(null);
@@ -166,7 +168,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
   const foreignTarget = target && target.market !== market;
   const job$ = occupation(job) ?? occupation(DEFAULT)!;
   return (
-    <div className={u.underpaid} data-underpaid data-ready={!unmatched && !!actual}>
+    <div className={u.underpaid} data-underpaid data-ready={!unmatched && !!actual} data-switched={switched || undefined}>
       <header className={u.masthead}>
         <strong>
           The Loyalty Tax<span>.</span>
@@ -415,7 +417,14 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                 {(Object.keys(sections) as Section[]).map(
                   (s) =>
                     available[s] && (
-                      <button key={s} aria-pressed={s === view} onClick={() => changeView(s)}>
+                      <button
+                        key={s}
+                        aria-pressed={s === view}
+                        onClick={() => {
+                          changeView(s);
+                          setSwitched(true);
+                        }}
+                      >
                         {sections[s]}
                         {s !== "market" && <sup>{{ industries, regions, world }[s].length}</sup>}
                       </button>
@@ -457,6 +466,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
           ) : (
             view !== "market" && (
               <Ranks
+                key={view}
                 rows={rows}
                 section={view}
                 target={target}

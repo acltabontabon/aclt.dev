@@ -61,11 +61,12 @@ export function Railroad({ tokens }: { tokens: Token[] }) {
       </div>
       <p className={e.railSays} aria-live="polite">
         {shown ? (
-          <>
+          // keyed by the piece, so each new meaning fades in rather than overwriting the last one
+          <span key={active} className={e.said}>
             <code>{shown.token}</code> {shown.meaning}
-          </>
+          </span>
         ) : (
-          <span>Point at any piece to read it. Every path from ● to ● is a match.</span>
+          <span className={e.idle}>Point at any piece to read it. Every path from ● to ● is a match.</span>
         )}
       </p>
     </div>

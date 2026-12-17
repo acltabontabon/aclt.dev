@@ -662,6 +662,7 @@
   gap: 0 0.5ch;
   color: var(--fg-3);
   font-size: var(--fs-xs);
+  transition: color 0.3s var(--ease);
 
   &[data-state="syncing"] {
     color: var(--tint);
@@ -694,15 +695,27 @@
 .arrived {
   color: var(--sage);
   font-style: italic;
+  animation: settle 0.4s var(--ease) both;
 }
 
-/* release notes as GitHub has them, as text */
+/* something arrived after the page did: it comes up, never pops in */
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+/* release notes as GitHub has them, as text; each part comes up as it arrives */
 .relNotes {
   max-width: var(--measure);
   margin-top: 1rem !important;
   padding-left: 2ch;
   border-left: 1px solid var(--hair);
   color: var(--fg-2);
+
+  & > * {
+    animation: settle 0.24s var(--ease);
+  }
 
   & > * + * {
     margin-top: 0.7rem;
@@ -811,13 +824,18 @@ ol.notesList {
   &:hover .choiceCmd,
   &:focus-visible .choiceCmd {
     color: var(--accent);
-    text-decoration: underline;
+    text-decoration-color: currentColor;
   }
 }
 
 .choiceCmd {
   color: var(--fg);
   font-weight: 500;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.28em;
+  transition:
+    color 0.15s,
+    text-decoration-color 0.15s;
 }
 
 .helpRow {
@@ -831,13 +849,16 @@ ol.notesList {
 .helpCmd {
   color: var(--fg);
   font-weight: 500;
-  text-decoration: none;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.28em;
   text-align: left;
+  transition:
+    color 0.15s,
+    text-decoration-color 0.15s;
 
   &:hover {
     color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 0.28em;
+    text-decoration-color: currentColor;
   }
 }
 

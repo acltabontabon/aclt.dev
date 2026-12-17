@@ -221,6 +221,20 @@
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 /* a library's picture: how it is used, set as large as its longest line allows */
 .sample {
   position: relative;
@@ -280,6 +294,15 @@
   display: grid;
   gap: 0.45rem;
   margin-top: 0.85rem;
+
+  /* a newly chosen piece's words come up with its screenshot, top to bottom, a beat apart */
+  & > * {
+    animation: rise 0.24s var(--ease) both;
+  }
+
+  & > :nth-child(2) { animation-delay: 30ms; }
+  & > :nth-child(3) { animation-delay: 60ms; }
+  & > :nth-child(n + 4) { animation-delay: 90ms; }
 }
 
 .name {
@@ -351,6 +374,12 @@
 
 .notes {
   margin-top: 0.3rem;
+}
+
+/* the notes drop open under the button that asked for them, at once */
+.about > .notes {
+  animation-name: unfold;
+  animation-delay: 0s;
 }
 
 /* ───────── the foot ───────── */
@@ -439,7 +468,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shot {
+  .shot,
+  .about > * {
     animation: none;
   }
 

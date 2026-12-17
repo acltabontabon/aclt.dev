@@ -29,6 +29,8 @@ export interface CoastProps {
 
 export const Coast = memo(function Coast({ paydays, today, typical, breaks, holidays, unsure }: CoastProps) {
   const [focus, setFocus] = useState<Focus | null>(null);
+  // once someone has pointed at the coast, each new reading fades in; the first one is simply there
+  const [pointed, setPointed] = useState(false);
   const first = paydays[0].day;
   const last = paydays[paydays.length - 1].day;
   const from = first - 1;
@@ -104,10 +106,14 @@ export const Coast = memo(function Coast({ paydays, today, typical, breaks, holi
     return <>No surprises in sight: every payday here lands on its own date.</>;
   };
 
+  const point = (f: Focus) => {
+    setFocus(f);
+    setPointed(true);
+  };
   const hover = (f: Focus) => ({
-    onPointerEnter: () => setFocus(f),
-    onFocus: () => setFocus(f),
-    onClick: () => setFocus(f),
+    onPointerEnter: () => point(f),
+    onFocus: () => point(f),
+    onClick: () => point(f),
   });
 
   return (
@@ -192,7 +198,9 @@ export const Coast = memo(function Coast({ paydays, today, typical, breaks, holi
         })}
       </div>
       <p className={c.readout} aria-live="polite">
-        {story(current)}
+        <span key={current ? `${current.kind}${current.i}` : "-"} className={pointed ? c.reading : undefined}>
+          {story(current)}
+        </span>
       </p>
     </section>
   );

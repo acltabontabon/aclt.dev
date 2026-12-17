@@ -431,6 +431,7 @@
 .today {
   display: grid;
   gap: 0.3rem;
+  animation: arrive 0.24s var(--ease) both;
 }
 
 .line {
@@ -490,6 +491,8 @@
 .week {
   display: grid;
   gap: 0.55rem;
+  /* today and the week trade places with a short fade, not a cut */
+  animation: arrive 0.24s var(--ease) both;
 }
 
 .weekRow {
@@ -558,6 +561,15 @@
   background: var(--bg-raise);
   box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
   line-height: 1.7;
+  /* the choices drop a little into place under the word */
+  animation: drop 0.16s var(--ease) both;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.2rem);
+  }
 }
 
 .option {
@@ -635,6 +647,10 @@
   fill: var(--bg);
   stroke: var(--fg-3);
   stroke-width: 0.9;
+  /* a finished stone darkens, the next one lights, gently */
+  transition:
+    fill 0.6s var(--ease),
+    stroke 0.4s var(--ease);
   &[data-done] {
     fill: color-mix(in srgb, var(--fg-2) 45%, var(--bg));
     stroke: var(--fg-2);
@@ -649,10 +665,13 @@
   stroke: var(--fg-3);
   stroke-width: 0.7;
   stroke-dasharray: 1.5 1.5;
+  transition: stroke 0.4s var(--ease);
   &[data-on] {
     stroke: var(--sage);
   }
 }
 .lightOnStone {
   fill: var(--sage);
+  /* the light steps onto the next stone instead of blinking there */
+  animation: arrive 0.32s var(--ease) both;
 }

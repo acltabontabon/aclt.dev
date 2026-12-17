@@ -442,6 +442,7 @@
   & a,
   & button {
     color: var(--fg);
+    transition: color 0.15s;
   }
 }
 
@@ -618,6 +619,18 @@ li:focus-within .thing button {
 
   &[open] summary {
     color: var(--fg-2);
+  }
+
+  /* what it says drops open under the question instead of appearing whole */
+  &[open] > :not(summary) {
+    animation: unfold 0.22s var(--ease) both;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 

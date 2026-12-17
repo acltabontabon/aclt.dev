@@ -53,6 +53,8 @@ export function Archive({ days, today, hot, onHot, actions, initialPeriod = "all
   const from = fromSet || fromDay(today - 6);
   const to = toSet || fromDay(today);
   const [limit, setLimit] = useState(PAGE);
+  // where the last "earlier days" began: those days settle in below the ones already read
+  const [grown, setGrown] = useState(Infinity);
   const search = useRef<HTMLInputElement>(null);
 
   const span: [number, number] = day !== undefined ? [day, day]
@@ -109,10 +111,10 @@ export function Archive({ days, today, hot, onHot, actions, initialPeriod = "all
 
     {!valid ? <p className={s.quiet}>That range ends before it starts.</p>
       : !order.length ? <p className={s.quiet}>{days.size ? (filtered ? "Nothing on record matches that. Either it never happened, or it was never written down." : "") : "Nothing in the archive yet. The first day you write anything lands here."}</p>
-      : order.slice(0, limit).map(d => {
+      : order.slice(0, limit).map((d, i) => {
         const lines = shown.get(d)!;
         const all = days.get(d)!;
-        return <section key={d} className={s.day} aria-label={longDate(d)}>
+        return <section key={d} className={s.day} aria-label={longDate(d)} data-later={i >= grown || undefined}>
           <header>
             <h3>{d === today ? "Today" : longDate(d)}{d === today && <span>{longDate(d)}</span>}</h3>
             <Signature small label={`The signature of ${longDate(d)}`} hot={hot} onHot={onHot}
@@ -125,7 +127,7 @@ export function Archive({ days, today, hot, onHot, actions, initialPeriod = "all
           </ol>
         </section>;
       })}
-    {order.length > limit && <button type="button" className={s.more} onClick={() => setLimit(limit + PAGE)}>
+    {order.length > limit && <button type="button" className={s.more} onClick={() => { setGrown(limit); setLimit(limit + PAGE); }}>
       Earlier days ↓
     </button>}
   </div>;

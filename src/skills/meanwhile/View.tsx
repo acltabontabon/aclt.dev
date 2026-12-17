@@ -502,11 +502,11 @@ function Stamp({ instant, opening, onPick }: { instant: number; opening: ReturnT
       <p>
         <span className={c.dim}>unix</span>{" "}
         <button type="button" className={c.code} onClick={() => copy(String(seconds))}>
-          {copied === String(seconds) ? "copied" : seconds}
+          {copied === String(seconds) ? <span className={c.done}>copied</span> : seconds}
         </button>{" "}
         <span className={c.dim}>·</span>{" "}
         <button type="button" className={c.code} onClick={() => copy(iso)}>
-          {copied === iso ? "copied" : iso}
+          {copied === iso ? <span className={c.done}>copied</span> : iso}
         </button>
       </p>
       {stamp && (

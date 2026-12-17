@@ -437,7 +437,8 @@
   &[aria-selected="true"] {
     color: var(--fg);
   }
-  &[aria-selected="true"]::after {
+  /* the rule under the open lens draws itself across from the middle */
+  &::after {
     content: "";
     position: absolute;
     right: 0;
@@ -445,6 +446,11 @@
     left: 0;
     height: 1px;
     background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.2s var(--ease);
+  }
+  &[aria-selected="true"]::after {
+    transform: none;
   }
   &:disabled {
     opacity: 0.4;
@@ -549,6 +555,17 @@
 
 .stage {
   min-width: 0;
+
+  /* another lens: the new view comes up in place rather than cutting in */
+  &[data-moved] {
+    animation: toast 0.2s var(--ease) both;
+  }
+}
+
+/* "copied" in place of an action's label */
+.done {
+  display: inline-block;
+  animation: toast 0.18s var(--ease) both;
 }
 
 /* ───────── code, wherever it appears ───────── */
@@ -1209,7 +1226,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dot,
-  .toast {
+  .toast,
+  .done,
+  .stage {
     animation: none;
   }
 }

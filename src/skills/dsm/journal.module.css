@@ -487,6 +487,17 @@ button.ticket:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* earlier days, asked for, settle in under the ones already on the page */
+  .day[data-later] {
+    animation: settle 280ms var(--ease) backwards;
+  }
+
+  /* "Copied." in place of the button's label */
+  .done {
+    display: inline-block;
+    animation: settle 180ms var(--ease) backwards;
+  }
+
   .note[data-fresh] {
     animation: settle 260ms var(--ease) backwards;
 

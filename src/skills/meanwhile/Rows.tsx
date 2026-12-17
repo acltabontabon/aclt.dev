@@ -53,6 +53,8 @@ export function Rows({ spots, rows, instant, clock, depth, pointed, onPoint, onS
   const canvas = useRef<HTMLCanvasElement>(null);
   const ledger = useRef<Ledger | null>(null);
   const drag = useRef<{ id: number; x: number; moved: boolean } | null>(null);
+  // the places the page opened with are simply there; one added later fades in
+  const [opened] = useState(() => new Set(rows.map((r) => r.key)));
 
   useEffect(() => {
     if (!root.current || !canvas.current || typeof ResizeObserver === "undefined") return;
@@ -113,6 +115,7 @@ export function Rows({ spots, rows, instant, clock, depth, pointed, onPoint, onS
               className={c.row}
               data-first={i === 0 || undefined}
               data-pointed={pointed === i || undefined}
+              data-added={!opened.has(row.key) || undefined}
               onPointerEnter={() => onPoint(i)}
               onPointerLeave={() => onPoint(null)}
             >
@@ -157,7 +160,7 @@ export function Rows({ spots, rows, instant, clock, depth, pointed, onPoint, onS
           </div>
         </li>
         {spots.length > 1 && (
-          <li className={c.row} data-together>
+          <li className={c.row} data-together data-added={opened.size < 2 || undefined}>
             {together}
             <div className={c.strand} data-strand="together" aria-hidden="true" />
           </li>

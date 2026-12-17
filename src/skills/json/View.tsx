@@ -136,6 +136,13 @@ export default function JsonView({ args }: SkillViewProps) {
   const [text, setText] = useState(start.text);
   const [other, setOther] = useState("");
   const [lens, setLens] = useState<Lens>(start.lens ?? "source");
+  // whether the lens has changed since the page arrived: only a change crossfades, never the first paint
+  const [shownLens, setShownLens] = useState(lens);
+  const [lensMoved, setLensMoved] = useState(false);
+  if (shownLens !== lens) {
+    setShownLens(lens);
+    setLensMoved(true);
+  }
   const [epoch, setEpoch] = useState(0);
   const [selection, setSelection] = useState<string>("");
   const [hovered, setHovered] = useState(-1);
@@ -671,7 +678,7 @@ export default function JsonView({ args }: SkillViewProps) {
         </p>
       )}
 
-      <div className={j.stage}>
+      <div className={j.stage} key={lens} data-moved={lensMoved || undefined}>
         {lens === "source" && (
           <Editor
             key={epoch}

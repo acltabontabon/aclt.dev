@@ -53,7 +53,7 @@ export function SetupLine({ items, open, onOpen }: { items: SetupItem[]; open: s
         ))}
       </p>
       {current && (
-        <div id={`${id}-${current.id}`} className={s.configPanel} role="region" aria-label={current.name}>
+        <div key={current.id} id={`${id}-${current.id}`} className={s.configPanel} role="region" aria-label={current.name}>
           {current.panel}
           <button type="button" className={s.configDone} onClick={() => close()}>
             done

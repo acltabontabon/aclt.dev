@@ -543,6 +543,7 @@ export default function GreetView({ args }: SkillViewProps) {
         play={play}
         opening={false}
         resting={full}
+        wordsKey={sealed || edited ? "kept" : `${generated.headline}\n${generated.body}`}
       />
       {full &&
         draft &&

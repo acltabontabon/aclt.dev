@@ -296,6 +296,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   // collapsed until the visitor asks for the prompt; a new workshop collapses it again
   const [expandedFor, setExpandedFor] = useState<string>();
   const launcher = useRef<HTMLButtonElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
   const tucked = Boolean(workshopId && expandedFor !== workshopId);
   const root = useRef<HTMLDivElement>(null);
   const lastTop = useRef<number | null>(null);
@@ -357,7 +358,17 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
 
   // Reveal the field during the gesture so the first keystroke and touch keyboard both work.
   const showPrompt = () => {
-    if (tucked) flushSync(() => setExpandedFor(workshopId));
+    if (tucked) {
+      flushSync(() => setExpandedFor(workshopId));
+      // the prompt comes back up out of the pill it was tucked into, not out of nowhere
+      const el = inner.current;
+      if (el && typeof el.animate === "function" && !prefersReducedMotion()) {
+        el.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], {
+          duration: 220,
+          easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+        });
+      }
+    }
     input.current?.focus({ preventScroll: true });
   };
   const hidePrompt = () => {
@@ -627,7 +638,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           <kbd aria-hidden="true">/</kbd>
         </button>
       )}
-      <div className={s.inner} id="terminal-prompt" hidden={tucked}>
+      <div ref={inner} className={s.inner} id="terminal-prompt" hidden={tucked}>
         <div className={s.dock} data-anchor>
         {/* the theme has no control of its own: its picker hangs off the prompt */}
         {selector("theme")}

@@ -39,6 +39,7 @@ export function Composition({
   opening = false,
   full = false,
   resting = false,
+  wordsKey,
 }: {
   greeting: Greeting;
   year: number;
@@ -54,6 +55,8 @@ export function Composition({
   full?: boolean;
   /** Hidden behind something else on the page: the artwork stops drawing until it isn't. */
   resting?: boolean;
+  /** Changes when the wording is made anew (not when it's typed): the new words ease in. */
+  wordsKey?: string;
 }) {
   const hero = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -79,6 +82,18 @@ export function Composition({
   }, []);
 
   useEffect(() => runtime.current?.configure(config), [config]);
+  // new words settle in rather than snap: a short fade and lift on the headline and the words,
+  // never on the first paint, never while someone types (the key doesn't change then), never under reduced motion
+  const lastWords = useRef(wordsKey);
+  useEffect(() => {
+    if (wordsKey === lastWords.current) return;
+    lastWords.current = wordsKey;
+    const box = letter.current;
+    if (!box || typeof box.animate !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    box.querySelectorAll<HTMLElement>(`.${CSS.escape(st.headline)}, .${CSS.escape(st.words)}`).forEach((el, i) =>
+      el.animate([{ opacity: 0.2, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: i * 50, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "backwards" }),
+    );
+  }, [wordsKey]);
   useEffect(() => runtime.current?.rest(resting), [resting]);
   // the letter waits, untouchable, until there's someone to write it to
   useEffect(() => {

@@ -125,6 +125,8 @@
   display: flex;
   align-items: baseline;
   gap: 1ch;
+  /* the drawer, emptied: the line that says so comes up instead of snapping in */
+  animation: settle 0.3s var(--ease) both;
 
   & span {
     color: var(--sage);
@@ -168,6 +170,24 @@
   & p {
     width: 100%;
     color: var(--fg);
+  }
+
+  /* "are you sure?" and its two answers come up in place of the one button */
+  & > * {
+    animation: settle 0.2s var(--ease) both;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }
 
@@ -214,6 +234,10 @@
 
   &[open] summary::before {
     content: "−";
+  }
+
+  &[open] > :not(summary) {
+    animation: unfold 0.22s var(--ease) both;
   }
 
   & p {
