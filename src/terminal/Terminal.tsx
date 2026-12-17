@@ -16,6 +16,7 @@ import type { Expression } from "./about/Portrait";
 import { TerminalContext, type TerminalApi } from "./context";
 import { reloadable } from "./chunks";
 import { ResponseBoundary } from "./Failure";
+import { Tribute } from "./views/Tribute";
 import { WelcomeMenu } from "./views/Welcome";
 import { COMMANDS, fromPath, SECRETS } from "./registry";
 import { canonical, hrefFor, resolve } from "./resolve";
@@ -509,6 +510,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
           workshopId={workshop ? currentBlock?.id : undefined}
           settled={Boolean(COMMANDS[latest]?.plain) || SETTLED.has(latest)}
         />
+        {stage === "welcome" && <Tribute />}
         <div className="visually-hidden" role="status" aria-live="polite">
           {announcement}
         </div>

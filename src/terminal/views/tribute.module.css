@@ -1,0 +1,165 @@
+/*
+ * The note at the foot of the welcome: the scales, a line, a date. No box,
+ * no rule, no background; only room around it. It comes up softly once the
+ * welcome has settled, the scales sway and come to rest, and nothing moves
+ * again.
+ */
+
+.tribute {
+  --ink: color-mix(in srgb, var(--fg-3) 72%, var(--sand));
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: clamp(2rem, 7vh, 5.5rem) var(--pad) calc(clamp(1.75rem, 5vh, 3rem) + env(safe-area-inset-bottom));
+  text-align: center;
+  /* quiet: it never answers the pointer or competes with the prompt */
+  user-select: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: arrive 1.8s var(--ease) 0.9s both;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ───────── the scales ───────── */
+
+.scales {
+  width: 4.25rem;
+  height: auto;
+  margin-bottom: 0.35rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  & path,
+  & circle {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.stand {
+  opacity: 0.9;
+}
+
+.finial,
+.pivot {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.ring {
+  fill: var(--bg);
+}
+
+.cord {
+  opacity: 0.7;
+}
+
+.pan {
+  fill: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+/*
+ * The beam turns about its pivot; each pan turns back by the same angle about
+ * the ring it hangs from, so it always hangs plumb. A pendulum's sway, each
+ * swing smaller, until it rests level: once, never again.
+ */
+.beam,
+.panLeft,
+.panRight {
+  transform-box: view-box;
+}
+
+.beam {
+  transform-origin: 60px 20px;
+}
+
+.panLeft {
+  transform-origin: 16px 23.5px;
+}
+
+.panRight {
+  transform-origin: 104px 23.5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .beam {
+    animation: weigh 5.6s ease-in-out 1.5s both;
+  }
+
+  .panLeft,
+  .panRight {
+    animation: hang 5.6s ease-in-out 1.5s both;
+  }
+}
+
+@keyframes weigh {
+  0% { transform: rotate(-6.5deg); }
+  17% { transform: rotate(4.6deg); }
+  33% { transform: rotate(-3deg); }
+  48% { transform: rotate(1.8deg); }
+  62% { transform: rotate(-0.95deg); }
+  75% { transform: rotate(0.45deg); }
+  87% { transform: rotate(-0.15deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes hang {
+  0% { transform: rotate(6.5deg); }
+  17% { transform: rotate(-4.6deg); }
+  33% { transform: rotate(3deg); }
+  48% { transform: rotate(-1.8deg); }
+  62% { transform: rotate(0.95deg); }
+  75% { transform: rotate(-0.45deg); }
+  87% { transform: rotate(0.15deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* ───────── the words ───────── */
+
+.line {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+}
+
+.date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55ch;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.flag {
+  width: 1.35em;
+  height: auto;
+  /* a flag, not a sticker: a touch quieter than its true colours, with a hairline so the white holds on a light page */
+  opacity: 0.88;
+  border-radius: 1px;
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--fg-3) 45%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tribute,
+  .beam,
+  .panLeft,
+  .panRight {
+    animation: none !important;
+  }
+}
