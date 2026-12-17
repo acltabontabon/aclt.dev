@@ -15,7 +15,7 @@
         var t = JSON.parse(localStorage.getItem("act.prefs") || "{}").theme;
         if (/^(black|phosphor|midnight|paper|broth)$/.test(t)) document.documentElement.dataset.theme = t;
       } catch (e) {}
-      // Motion is welcome: the welcome's status line, and the portrait on /about, wait for the page to come alive (src/terminal/views/Welcome.tsx, src/terminal/Portrait.tsx).
+      // Motion is welcome: the welcome's status line, and the portrait on /about, wait for the page to come alive (src/terminal/views/Welcome.tsx, src/terminal/about/Portrait.tsx).
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.motion = "";
       // A greeting link: keep the page quiet until the greeting is decoded (src/skills/greet/Stage.tsx).
       // After it opens, the payload moves out of the address into this tab's history entry (Stage.tsx).
