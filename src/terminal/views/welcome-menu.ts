@@ -40,7 +40,7 @@ export const SUGGESTIONS: { command: string; say: Record<ModelId, string> }[] = 
   },
   {
     command: "greet",
-    say: { crisgpt: "make someone's day. disgusting, I know.", architect: "a greeting, delivered as a link", unhinged: "be unexpectedly wholesome" },
+    say: { crisgpt: "make someone's day. Disgusting, I know.", architect: "a greeting, delivered as a link", unhinged: "be unexpectedly wholesome" },
   },
   {
     command: "meanwhile",

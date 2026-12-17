@@ -1,6 +1,6 @@
 import { DATASET, datedHolidays, holidaysIn, isDayOff, TYPE_LABEL, yearInfo, type Holiday } from "../holidays/data";
 import type { LocalDay } from "../holidays/local";
-import { dateOf, fromDay, MONTH_NAMES, monthOf, weekday, WEEKDAYS } from "../lib/days";
+import { dateOf, fromDay, MONTH_NAMES, monthOf, shortDate, toDay, weekday, WEEKDAYS } from "../lib/days";
 import { Tray } from "./Tray";
 import s from "./escape.module.css";
 
@@ -165,8 +165,8 @@ export function Almanac({ year, today, depth, local }: { year: number; today: nu
           <a href={info.url} target="_blank" rel="noreferrer">
             {info.proclamation}
           </a>
-          , signed {info.signed}. Checked {info.verified}.
-          {local ? ` Plus ${local.place}'s local days, each from its own statute or proclamation, checked ${local.verified}.` : " National holidays only: name your workplace in the plan to add its local days."}
+          , signed {shortDate(toDay(info.signed), true)}. Checked {shortDate(toDay(info.verified), true)}.
+          {local ? ` Plus ${local.place}'s local days, each from its own statute or proclamation, checked ${shortDate(toDay(local.verified), true)}.` : " National holidays only: name your workplace in the plan to add its local days."}
           {depth >= 2 ? ` Dataset ${DATASET.version}.` : ""}
         </p>
       )}

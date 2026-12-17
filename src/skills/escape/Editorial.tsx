@@ -231,7 +231,7 @@ export function Review({ data, model, depth, period }: { data: ReviewData; model
   const real: [string, string][] = [
     ["Leave credits spent", `${data.credits} of ${data.available}`],
     ["Days away", `${data.days} in ${data.breaks} break${data.breaks === 1 ? "" : "s"}`],
-    ["Longest disappearance", data.longest ? `${data.longest} days` : "none"],
+    ["Longest disappearance", data.longest ? `${data.longest} day${data.longest === 1 ? "" : "s"}` : "none"],
     ["Days per credit", data.ratio === null ? "no credits spent" : data.ratio.toFixed(1)],
     ["Long weekends engineered", String(data.engineered)],
     ["Shortened weeks", `${data.weeksShort}${data.weeksAdded > 0 ? ` (${data.weeksAdded} by leave)` : ""}`],

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useBlock } from "@/terminal/context";
+import { monthDayYear } from "@/terminal/lib/dates";
 import { Cmd } from "@/terminal/present";
 import { modeOf, type SkillViewProps } from "../catalog";
 import { Word, type WordOption } from "../greet/Word";
@@ -354,7 +355,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
               <span className={c.survivedSays}>{peso(ratesOf(takeHome!, week).day, { cents: false })} a working day</span>
             </>
           ) : (
-            <span className={c.waiting}>{slip ? "No take-home after contributions" : parsed.kind === "ok" ? ZERO : pickLine(EMPTY, block.seed)}</span>
+            <span className={c.waiting}>{slip ? "No take-home after contributions." : parsed.kind === "ok" ? ZERO : pickLine(EMPTY, block.seed)}</span>
           )}
         </div>
       </section>
@@ -376,7 +377,7 @@ export default function CapitalismView({ args }: SkillViewProps) {
       {slip && slip.takeHome <= 0 && (
         <p className={c.say}>Contributions are worked out on floors (SSS counts at least ₱5,000, PhilHealth ₱10,000), so on this little they can use up the whole amount.</p>
       )}
-      {stale && <p className={c.amountError}>Rates last reviewed {REVIEWED}. Check the sources for changes before relying on these estimates.</p>}
+      {stale && <p className={c.amountError}>Rates last reviewed on {monthDayYear(new Date(`${REVIEWED}T00:00:00Z`))}. Check the sources for changes before relying on these estimates.</p>}
       {ready && <p className={c.remark}>{pickLine(RECEIPT, visit)}</p>}
       {!ready && (
         <p className={c.intro}>

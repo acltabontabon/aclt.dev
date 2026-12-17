@@ -143,7 +143,7 @@ export function Ledger({
           </div>
           {data.perCredit !== null && spent > 0 && (
             <p className={s.ratio}>
-              <b>{data.perCredit.toFixed(1)}</b> = ({total} days away − {data.baseline} you'd have anyway) ÷ {spent} leave {spent === 1 ? "day" : "days"}
+              <b>{data.perCredit.toFixed(1)}</b> = ({plural(total, "day")} away − {data.baseline} you'd have anyway) ÷ {spent} leave {spent === 1 ? "day" : "days"}
               <span className={s.dim}>
                 {" "}
                 A plain weekend is two days off but not a break; join a Friday to it and all three count, which is why a leave day can add more than itself.

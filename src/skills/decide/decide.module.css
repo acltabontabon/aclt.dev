@@ -388,7 +388,10 @@
   display: grid;
   gap: 1.1rem;
   justify-items: center;
+  min-width: 0;
   text-align: center;
+  /* a candidate can be 60 characters without a space */
+  overflow-wrap: anywhere;
 }
 
 .council {
@@ -703,6 +706,16 @@
   .delegate {
     justify-content: space-between;
     width: 100%;
+  }
+
+  /* columns of names don't fit a phone: one column, and long names wrap */
+  .order {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+
+    & li {
+      white-space: normal;
+    }
   }
 }
 

@@ -150,7 +150,7 @@ export function pickFrom<T>(list: readonly T[], seed: number, salt = 0): T {
 
 const MODE_KICKER: Record<Exclude<Mode, "one">, string> = {
   council: "The council has been convened",
-  order: "Corporate reorganization",
+  order: "Corporate reorganisation",
   teams: "Divide and conquer",
 };
 

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import summaryJson from "../../../generated/footprint-summary.json";
 import { parseSummary, type LatelyItem, type Summary } from "@/github/footprint";
 import { useNow } from "@/skills/hooks";
@@ -123,9 +123,11 @@ function noteFor(item: LatelyItem): ReactNode {
 
 function Lately({ now, hold, Sub }: { now: number | null; hold: (repo: string | null) => void; Sub: "h2" | "h3" }) {
   const year = RECORD.readAt ? new Date(Date.parse(RECORD.readAt) + 8 * 3_600_000).getUTCFullYear() : undefined;
+  // /about can be asked for twice in one transcript: each heading its own id
+  const heading = useId();
   return (
-    <section className={s.lately} aria-labelledby="about-lately">
-      <Sub id="about-lately" className={s.label}>
+    <section className={s.lately} aria-labelledby={heading}>
+      <Sub id={heading} className={s.label}>
         Lately
         {RECORD.readAt && (
           <span>
@@ -249,7 +251,7 @@ function Languages() {
         )}
       </ul>
       <p className={s.fineprint}>
-        Share of the code in the {RECORD.activeRepos} public repositories I committed to this year, in bytes, as GitHub counts it
+        Share of the code in the {RECORD.activeRepos} public {RECORD.activeRepos === 1 ? "repository" : "repositories"} I committed to this year, in bytes, as GitHub counts it
         {other ? `; other is ${listed(other.names)}` : ""}. Bytes, not expertise.
       </p>
     </>
@@ -357,4 +359,3 @@ export function AboutView() {
     </div>
   );
 }
-

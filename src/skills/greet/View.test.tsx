@@ -44,6 +44,8 @@ it("mixes a heartfelt letter with a different design and seals exactly that prev
     expect(host.querySelector("[data-scene]")?.getAttribute("data-scene")).toBe("tide");
     const seal = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("Seal it"));
     await act(async () => seal!.click());
+    // sealing fetches the sentence table first
+    await act(async () => vi.waitFor(() => expect(writeText).toHaveBeenCalled()));
     const url = new URL(writeText.mock.calls[0][0]);
     expect(await decode(url.hash)).toMatchObject({ ok: true, greeting: { to: "Maya", b: words, p: "sincere", a: "tide" } });
     expect(localStorage.getItem("act.greet")).not.toContain("Maya");

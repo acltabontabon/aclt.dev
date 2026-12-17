@@ -116,7 +116,7 @@ describe("words", () => {
     expect(verdictWords({ kind: "one", index: 0 }, "one", SCENARIO.eat, 9)).toEqual(a);
     expect(a.kicker).toBe("Accountability transferred");
     expect(verdictWords({ kind: "exec", yes: false }, "one", SCENARIO.other, 3, "Ramen").line).toMatch(/Ramen/);
-    expect(verdictWords({ kind: "order", order: [0] }, "order", SCENARIO.other, 3).kicker).toBe("Corporate reorganization");
+    expect(verdictWords({ kind: "order", order: [0] }, "order", SCENARIO.other, 3).kicker).toBe("Corporate reorganisation");
   });
 
   it("notices some appeals and lets the rest pass", () => {

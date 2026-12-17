@@ -33,9 +33,9 @@ import { Rows, type RowView } from "./Rows";
 import { sunNear } from "./sun";
 import { caption, fromNow, offsetFrom, sayNever, sayNudge, sayVerdict, sunLine } from "./words";
 import { Dials } from "./Dials";
+import c from "./meanwhile.module.css";
 
 const hourOf = (w: { hour: number; minute: number }) => w.hour + w.minute / 60;
-import c from "./meanwhile.module.css";
 
 /**
  * Meanwhile, Elsewhere. One moment, seen from the places the visitor cares
@@ -449,8 +449,9 @@ function Hours({ settings, onChange }: { settings: Settings; onChange: (s: Setti
     <p className={c.sentence}>
       Judged by working hours of {pick(settings.start, (start) => onChange({ ...settings, start }), "Working hours start", 0, 23.5)}–
       {pick(settings.end, (end) => onChange({ ...settings, end }), "Working hours end", 0.5, 24)}, waking hours of{" "}
-      {pick(settings.wake, (wake) => onChange({ ...settings, wake }), "Waking hours start", 0, 23.5)}–
-      {pick(settings.sleep, (sleep) => onChange({ ...settings, sleep }), "Waking hours end", 0.5, 24)},{" "}
+      {/* waking hours always contain working hours (cleanSettings): only offer the ones that do */}
+      {pick(settings.wake, (wake) => onChange({ ...settings, wake }), "Waking hours start", 0, settings.start)}–
+      {pick(settings.sleep, (sleep) => onChange({ ...settings, sleep }), "Waking hours end", settings.end, 24)},{" "}
       <select className={c.word} value={settings.weekends ? "off" : "on"} aria-label="Weekends" onChange={(e) => onChange({ ...settings, weekends: e.target.value === "off" })}>
         <option value="off">weekends off</option>
         <option value="on">weekends on</option>

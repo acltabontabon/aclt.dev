@@ -846,7 +846,7 @@ function trailing(text: string, at: number, rootEnd: number, from: number): Diag
     to: n,
     message: `Unexpected ${describe(text, at)} after the end of the document.`,
     hint: "The document is complete before this. Two documents pasted together, or a stray character?",
-    fix: { label: `remove everything after it (${(n - at).toLocaleString("en-US")} characters)`, edits: [{ from: rootEnd, to: n, insert: "" }], guess: true },
+    fix: { label: `remove everything after it (${(n - at).toLocaleString("en-US")} character${n - at === 1 ? "" : "s"})`, edits: [{ from: rootEnd, to: n, insert: "" }], guess: true },
   };
 }
 

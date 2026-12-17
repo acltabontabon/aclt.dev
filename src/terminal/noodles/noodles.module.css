@@ -49,8 +49,12 @@
 
 .tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: clamp(0.4rem, 1.4vw, 0.7rem);
+  /* on a 320px phone "forbidden broth", refill and sound don't fit beside "back": they wrap rather than run off the edge */
+  min-width: 0;
 }
 
 /* chunky stickers for buttons */

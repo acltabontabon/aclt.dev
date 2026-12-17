@@ -889,6 +889,7 @@ export default function EscapeView({ args }: SkillViewProps) {
         shorter={alt.shorter}
         later={alt.later}
         protective={protectiveOn}
+        restWord={restWord}
         actions={actions}
       />
     );
@@ -1324,7 +1325,7 @@ export default function EscapeView({ args }: SkillViewProps) {
             }}
           >
             Optimize the rest
-            {idealGain.away !== 0 && <span className={p.gain}>{idealGain.away > 0 ? ` +${idealGain.away}` : ` ${idealGain.away}`} days</span>}
+            {idealGain.away !== 0 && <span className={p.gain}> {idealGain.away > 0 ? "+" : "−"}{plural(Math.abs(idealGain.away), "day")}</span>}
           </button>
         )}
         {(edits.pins.size > 0 || edits.guards.size > 0 || edits.held !== null) && (
@@ -1455,7 +1456,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                     <div>
                       <dt>Days away</dt>
                       <dd>
-                        {ledgerData.total} unique dates in {plural(allBreaks.length, "break")}: every long weekend (three days or more) and every run of days off with leave in it
+                        {plural(ledgerData.total, "unique date")} in {plural(allBreaks.length, "break")}: every long weekend (three days or more) and every run of days off with leave in it
                         {ledgerData.single.days > 0 ? `, including ${plural(ledgerData.single.days, "day")} of leave on ${ledgerData.single.days === 1 ? "its" : "their"} own` : ""}
                       </dd>
                     </div>
@@ -1467,7 +1468,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                       <div>
                         <dt>Added per credit</dt>
                         <dd>
-                          ({ledgerData.total} − {ledgerData.baseline}) ÷ {plan.credits} = {ledgerData.perCredit!.toFixed(2)} days away per leave day, the leave day itself included
+                          ({ledgerData.total} − {ledgerData.baseline}) ÷ {plan.credits} = {ledgerData.perCredit!.toFixed(1)} days away per leave day, the leave day itself included
                         </dd>
                       </div>
                     )}
@@ -1653,7 +1654,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                               <li key={a.w.start}>
                                 <span className={s.betterSpan}>{rangeLabel(a.w.start, a.w.end)}</span>{" "}
                                 <span>
-                                  {a.w.length} days, {a.w.leave.length} leave: {LEVEL_WORD[a.level].toLowerCase()}, instead of {LEVEL_WORD[focusedSeasonal ?? "unknown"].toLowerCase()}.
+                                  {plural(a.w.length, "day")}, {plural(a.w.leave.length, "leave day")}: {LEVEL_WORD[a.level].toLowerCase()}, instead of {LEVEL_WORD[focusedSeasonal ?? "unknown"].toLowerCase()}.
                                 </span>{" "}
                                 <span className={s.dim}>
                                   Whole plan: {a.days === 0 ? "same days away" : `${Math.abs(a.days)} ${a.days > 0 ? "more" : "fewer"} day${Math.abs(a.days) === 1 ? "" : "s"} away`}, {a.credits === 0 ? "same leave" : `${-a.credits} credit${a.credits === -1 ? "" : "s"} kept`}.
@@ -1778,7 +1779,7 @@ export default function EscapeView({ args }: SkillViewProps) {
 
           {depth >= 1 && reviewData && allBreaks.length > 0 && (
             <details className={s.fold}>
-              <summary>your Annual Performance Review</summary>
+              <summary>Your Annual Performance Review</summary>
               <Review data={reviewData} model={model.id} depth={depth} period={rangeLabel(range.from, range.to)} />
             </details>
           )}
@@ -1796,7 +1797,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                 metro={metro}
                 local={
                   workplace && local
-                    ? `${workplace.name}: ${plural(localInRange, "local day")} off in this stretch, from ${[...new Set(local.days.map((d) => d.entry.authority))].slice(0, 4).join(", ") || "no statute or proclamation yet"}. Checked ${localData?.version}. Only what a statute or proclamation declares for ${workplace.name}; festivals and anniversaries without one aren't days off.`
+                    ? `${workplace.name}: ${plural(localInRange, "local day")} off in this stretch, from ${[...new Set(local.days.map((d) => d.entry.authority))].slice(0, 4).join(", ") || "no statute or proclamation yet"}. Checked ${localData ? shortDate(toDay(localData.version), true) : ""}. Only what a statute or proclamation declares for ${workplace.name}; festivals and anniversaries without one aren't days off.`
                     : undefined
                 }
               />
@@ -1873,9 +1874,10 @@ function HolidaysPerspective({
             <p className={s.kicker}>Calendar of Sanctioned Absence</p>
             <div className={s.figures}>
               <p className={s.figure} data-kind="free">
-                <span className={s.num}>{next.day - today}</span>
+                {/* on the day itself there is nothing to count down: "0 Today: …" said it twice */}
+                <span className={s.num}>{next.day === today ? "Today" : next.day - today}</span>
                 <span className={s.unit}>
-                  {next.day === today ? "Today: " : next.day - today === 1 ? "day until " : "days until "}
+                  {next.day === today ? "" : next.day - today === 1 ? "day until " : "days until "}
                   {next.name}.
                 </span>
               </p>

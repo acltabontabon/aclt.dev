@@ -359,12 +359,13 @@ export default function GrassView({ args }: SkillViewProps) {
               >
                 {name}
               </button>
-              <button type="button" className={s.control} aria-pressed={rain} onClick={toggleRain}>
+              <button type="button" className={s.control} data-on={rain || undefined} onClick={toggleRain}>
                 {rain ? "let it clear" : "invite rain"}
               </button>
               <button
                 type="button"
                 className={s.control}
+                aria-label="sound"
                 aria-pressed={sound}
                 onClick={() => setSound(!sound)}
                 disabled={outside}
@@ -374,7 +375,7 @@ export default function GrassView({ args }: SkillViewProps) {
               <button
                 type="button"
                 className={s.control}
-                aria-pressed={immersive}
+                data-on={immersive || undefined}
                 onClick={() => setImmersive(!immersive)}
               >
                 {immersive ? "step back" : "step inside"}

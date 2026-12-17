@@ -19,8 +19,8 @@
  * result is only ever rendered as text.
  */
 
+import { GALLERY_IDS } from "./art/gallery/ids";
 import { MAX_FRAGMENT } from "./link";
-import { PHRASES } from "./phrases";
 import { lowerFirst } from "./templates";
 
 export { giftFragment, looksLikeGreeting, MAX_FRAGMENT } from "./link";
@@ -42,14 +42,15 @@ export const OCCASIONS = [
 ] as const;
 export const LANGS = ["en", "fil", "taglish"] as const;
 export const TONES = ["wholesome", "witty", "unhinged", "spicy", "sincere"] as const;
-// Append only. Compact links store these indices.
-const ARTS = ["cake", "tree", "fireworks", "flowers", "hearts", "gift", "trophy", "sky", "orbit", "lanterns", "tide"] as const;
+// Append only. Compact links store these indices; the gallery's come after the first eleven, in its own append-only order.
+export const ARTS = ["cake", "tree", "fireworks", "flowers", "hearts", "gift", "trophy", "sky", "orbit", "lanterns", "tide", ...GALLERY_IDS] as const;
 export const RELATIONS = ["friend", "colleague", "family", "partner", "someone"] as const;
 
 export type Occasion = (typeof OCCASIONS)[number];
 export type Lang = (typeof LANGS)[number];
 export type Tone = (typeof TONES)[number];
 export type ArtId = (typeof ARTS)[number];
+export type { GalleryId } from "./art/gallery/ids";
 export type Relation = (typeof RELATIONS)[number];
 
 export interface Greeting {
@@ -79,7 +80,7 @@ export const LIMITS = { to: 60, from: 60, c: 60, h: 90, b: 900, m: 900 } as cons
 /** The most bytes a fragment may inflate to. */
 const MAX_INFLATED = 16 * 1024;
 
-export type DecodeError = "empty" | "version" | "malformed" | "too-large" | "invalid";
+export type DecodeError = "empty" | "version" | "malformed" | "too-large" | "invalid" | "unavailable";
 
 /** Removes control characters (keeping line breaks), normalises, trims, bounds. */
 export function cleanText(value: string, max: number, multiline: boolean): string {
@@ -217,7 +218,7 @@ const fillFor = (to: string, custom: string) => {
 };
 
 /** Template sentences as they read in this greeting, longest first, so the longest match wins. */
-function candidates(fill: (text: string) => string): { token: number; text: string }[] {
+function candidates(PHRASES: readonly string[], fill: (text: string) => string): { token: number; text: string }[] {
   const out: { token: number; text: string }[] = [];
   PHRASES.forEach((phrase, i) => {
     const text = fill(phrase);
@@ -250,8 +251,8 @@ function tokenize(line: string, known: { token: number; text: string }[]): Line 
   return tokens.length === 1 ? tokens[0] : tokens;
 }
 
-function pack(greeting: Greeting): unknown[] {
-  const known = candidates(fillFor(greeting.to, greeting.c));
+function pack(greeting: Greeting, PHRASES: readonly string[]): unknown[] {
+  const known = candidates(PHRASES, fillFor(greeting.to, greeting.c));
   const packed: unknown[] = [
     2,
     OCCASIONS.indexOf(greeting.o),
@@ -273,7 +274,7 @@ function pack(greeting: Greeting): unknown[] {
 }
 
 /** Reads a version 2 array back into a greeting, or null if anything is off. */
-function unpack(raw: unknown): Greeting | null {
+function unpack(raw: unknown, PHRASES: readonly string[]): Greeting | null {
   if (!Array.isArray(raw) || raw.length < 9 || raw.length > 13 || raw[0] !== 2) return null;
   const [, o, l, p, a, s, to, h, b, from = "", c = "", d = "", m = ""] = raw as unknown[];
   const index = (value: unknown, list: readonly string[]) => (Number.isInteger(value) && (value as number) >= 0 && (value as number) < list.length ? list[value as number] : null);
@@ -312,8 +313,15 @@ function unpack(raw: unknown): Greeting | null {
   return validate({ v: 1, o: occasion, c, to, from, h: headline, b: lines.join("\n"), m, l: lang, p: tone, a: art, d, s });
 }
 
+/**
+ * The table of template sentences is large and only needed when a link is
+ * sealed or opened, both of which wait anyway: it arrives as a chunk of its
+ * own, so the workshop's first paint doesn't carry it.
+ */
+export const loadPhrases = () => import("./phrases").then((m) => m.PHRASES);
+
 export async function encode(greeting: Greeting): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(pack(greeting)));
+  const json = new TextEncoder().encode(JSON.stringify(pack(greeting, await loadPhrases())));
   const plain = `2.${toBase64Url(json)}`;
   if (!canCompress()) return plain;
   const packed = `2z.${toBase64Url(await deflate(json))}`;
@@ -344,6 +352,15 @@ export async function decode(fragment: string): Promise<{ ok: true; greeting: Gr
   } catch {
     return { ok: false, error: "malformed" };
   }
-  const greeting = match[1] === "2" ? unpack(raw) : validate(raw);
+  let greeting: Greeting | null;
+  if (match[1] === "2") {
+    let phrases: readonly string[];
+    try {
+      phrases = await loadPhrases();
+    } catch {
+      return { ok: false, error: "unavailable" };
+    }
+    greeting = unpack(raw, phrases);
+  } else greeting = validate(raw);
   return greeting ? { ok: true, greeting } : { ok: false, error: "invalid" };
 }

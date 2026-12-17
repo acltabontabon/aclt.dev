@@ -17,6 +17,7 @@ const BROKEN: Record<DecodeError, string> = {
   version: "This greeting was made by a newer version of this page. Try reloading.",
   malformed: "This greeting link is damaged. Some apps cut long links short: ask the sender to send it again, or as an image.",
   "too-large": "This link is larger than any greeting this page makes, so it wasn't opened.",
+  unavailable: "This greeting couldn't finish loading. Check the connection and reload: the link itself is fine.",
   invalid: "This link isn't a greeting this page made, so it wasn't opened.",
 };
 

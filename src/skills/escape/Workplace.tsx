@@ -50,6 +50,11 @@ export function Workplace({
     } else if (event.key === "Enter" && query && matches[active]) {
       event.preventDefault();
       choose(matches[active]);
+    } else if (event.key === "Escape" && query) {
+      // the first Escape closes the list; only the next one closes the panel around it
+      event.stopPropagation();
+      setQuery("");
+      setActive(0);
     }
   };
   const entries = [...new Map([...days, ...excluded].map((d) => [d.entry.supersedes ?? d.entry.id, d])).values()].sort((a, b) => a.day - b.day);
@@ -105,7 +110,7 @@ export function Workplace({
           <ul id={`${id}-list`} role="listbox" className={s.comboList} aria-label="Workplaces">
             {matches.length === 0 ? (
               <li className={s.dim} role="presentation">
-                Not covered yet. National holidays still apply; add your city's days under “your exceptions”.
+                Not covered yet. National holidays still apply; add your city's days under “Your company gives off” below.
               </li>
             ) : (
               matches.map((p, i) => (

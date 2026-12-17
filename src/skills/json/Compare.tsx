@@ -254,9 +254,10 @@ export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA
           show(r.node);
         }}
       >
-        <span className={j.sign} aria-label={op === "same" || op === "inner" ? undefined : op}>
+        <span className={j.sign} aria-hidden="true">
           {SIGN[op]}
         </span>
+        {op !== "same" && op !== "inner" && <span className="visually-hidden">{op}: </span>}
         <span className={j.rowText}>
           {guides}
           {body}
@@ -294,7 +295,7 @@ export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA
       </div>
 
       {A && B && (
-        <div className={j.seam} aria-label="Where the changes are: the document before above the line, after below it">
+        <div className={j.seam} role="group" aria-label="Where the changes are: the document before above the line, after below it">
           <StrataView tape={A.tape} layout={a.analysis!.strata} height={44} flip marks={marksA} selected={activeNode?.a ?? -1} label="The document before, with what was removed or changed" onPick={(n) => editorA.current?.select(A.tape.start[n], A.tape.end[n], false)} />
           <div className={j.seamLine} />
           <StrataView tape={B.tape} layout={b.analysis!.strata} height={44} marks={marksB} selected={activeNode?.b ?? -1} label="The document after, with what was added or changed" onPick={(n) => editorB.current?.select(B.tape.start[n], B.tape.end[n], false)} />

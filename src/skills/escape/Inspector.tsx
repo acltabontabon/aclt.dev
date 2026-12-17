@@ -64,14 +64,19 @@ function Shell({ title, kicker, onClose, children, lead }: { title: ReactNode; k
   useEffect(() => {
     ref.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
   }, []);
+  // closed from the keyboard, focus goes back to the calendar (where the arrow keys carry on) instead of falling to the page
+  const dismiss = (keyboard: boolean) => {
+    if (keyboard) ref.current?.closest<HTMLElement>('[role="grid"]')?.focus({ preventScroll: true });
+    onClose();
+  };
   return (
-    <section ref={ref} className={p.inspector} aria-label="Selected dates" onKeyDown={(event) => event.key === "Escape" && (event.stopPropagation(), onClose())}>
+    <section ref={ref} className={p.inspector} aria-label="Selected dates" onKeyDown={(event) => event.key === "Escape" && (event.stopPropagation(), dismiss(true))}>
       <header className={p.inspHead}>
         <div>
           {kicker && <p className={p.inspKicker}>{kicker}</p>}
           <h4 className={p.inspTitle}>{title}</h4>
         </div>
-        <button type="button" className={p.close} aria-label="Close" onClick={onClose}>
+        <button type="button" className={p.close} aria-label="Close" onClick={(event) => dismiss(event.detail === 0)}>
           ×
         </button>
       </header>
@@ -204,7 +209,7 @@ export function DayInspector({
 
   if (look.state === "off" && info) {
     const name = info.holiday && info.holiday.type !== "special-working" ? info.holiday.name : info.kind === "company-off" ? "Company day off" : restWord === "weekend" ? "Weekend" : "Rest day";
-    const kind = info.holiday && info.holiday.type !== "special-working" ? (info.holiday.local ? `local special non-working day, ${info.holiday.local}` : TYPE_LABEL[info.holiday.type]) : info.kind === "company-off" ? "your employer's own day off" : `a ${restWord} day`;
+    const kind = info.holiday && info.holiday.type !== "special-working" ? (info.holiday.local ? `local special non-working day, ${info.holiday.local}` : TYPE_LABEL[info.holiday.type]) : info.kind === "company-off" ? "your employer's own day off" : restWord === "weekend" ? "a weekend day" : "a rest day";
     const run = look.run!;
     return (
       <Shell title={title} kicker={kind} onClose={close} lead={lead}>
@@ -275,6 +280,7 @@ export function RangeInspector({
   shorter,
   later,
   protective,
+  restWord,
   actions,
 }: {
   range: RangeLook;
@@ -293,6 +299,8 @@ export function RangeInspector({
   shorter?: [number, number];
   later?: [number, number];
   protective: boolean;
+  /** "weekend" for a Monday-to-Friday week, else "rest day". */
+  restWord: string;
   actions: InspectorActions;
 }) {
   const need = range.work.length;
@@ -340,7 +348,7 @@ export function RangeInspector({
         </div>
         {range.rest > 0 && (
           <div>
-            <dt>weekend days</dt>
+            <dt>{`${restWord === "weekend" ? "weekend" : "rest"} ${range.rest === 1 ? "day" : "days"}`}</dt>
             <dd>{range.rest}</dd>
           </div>
         )}
@@ -348,6 +356,12 @@ export function RangeInspector({
           <div>
             <dt>{range.holidays.length === 1 ? "holiday" : "holidays"}</dt>
             <dd title={range.holidays.map((h) => h.name).join(", ")}>{range.holidays.length}</dd>
+          </div>
+        )}
+        {range.company > 0 && (
+          <div>
+            <dt>{range.company === 1 ? "company day off" : "company days off"}</dt>
+            <dd>{range.company}</dd>
           </div>
         )}
         {range.planned.length > 0 && (
@@ -377,7 +391,7 @@ export function RangeInspector({
               Fix these dates
             </button>
           ) : pinned.length > 0 ? (
-            <span className={p.hint}>{pinned.length === range.planned.length ? "Every leave day here is fixed by you." : `${pinned.length} of the leave days here are fixed by you.`}</span>
+            <span className={p.hint}>{pinned.length === range.planned.length ? "Every leave day here is fixed by you." : `${pinned.length} of the leave days here ${pinned.length === 1 ? "is" : "are"} fixed by you.`}</span>
           ) : (
             <span className={p.hint}>Nothing to file: every working day here is already off.</span>
           )}

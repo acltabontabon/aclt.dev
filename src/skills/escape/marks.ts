@@ -62,7 +62,7 @@ export function kindLabel(info: DayInfo, mark: Mark, restWord: string, category?
     case "company":
       return info.holiday ? `company day off (${info.holiday.name})` : "company day off";
     case "rest":
-      return info.holiday && info.holiday.type !== "special-working" ? `${info.holiday.name}, on a ${restWord} day` : restWord;
+      return info.holiday && info.holiday.type !== "special-working" ? `${info.holiday.name}, on a ${restWord === "weekend" ? "weekend day" : "rest day"}` : restWord;
     case "blocked":
       return "no leave allowed on this day";
     case "special":

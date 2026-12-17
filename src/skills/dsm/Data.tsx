@@ -68,7 +68,7 @@ export function Data({ entries, ready, save, today }: {
     {pending?.kind === "restore" && <div className={s.confirm} role="group" aria-label="Restore a backup">
       <p>{pending.added === 0 ? `Everything in the backup (${count(pending.backup.length)}) is already in this journal.`
         : pending.added === pending.backup.length ? `The backup holds ${count(pending.added)}, none of them in this journal yet.`
-        : `The backup holds ${count(pending.backup.length)}; ${pending.added} of them aren’t in this journal.`}</p>
+        : `The backup holds ${count(pending.backup.length)}; ${pending.added} of them ${pending.added === 1 ? "isn’t" : "aren’t"} in this journal.`}</p>
       <p>
         <button type="button" className={s.primary} disabled={!ready || !pending.added}
           onClick={() => apply(merge(pending.snapshot, pending.backup).entries, `Added ${count(pending.added)} from the backup.`)}>
@@ -82,7 +82,7 @@ export function Data({ entries, ready, save, today }: {
       </p>
     </div>}
     {pending?.kind === "erase" && <div className={s.confirm} role="group" aria-label="Erase the journal">
-      <p>Erase all {count(pending.snapshot.length)} and their history from this browser? There is no undo. A backup first is a good idea.</p>
+      <p>Erase {pending.snapshot.length === 1 ? "the 1 entry and its" : `all ${count(pending.snapshot.length)} and their`} history from this browser? There is no undo. A backup first is a good idea.</p>
       <p>
         <button type="button" onClick={() => download(`journal-${stamp}.json`, backup(pending.snapshot), "application/json")}>back up first</button>
         <button type="button" className={s.danger} disabled={!ready} onClick={() => apply([], "Journal erased.")}>erase the journal</button>

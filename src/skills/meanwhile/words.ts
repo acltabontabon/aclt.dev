@@ -141,8 +141,10 @@ export function fromNow(ms: number, now: number): string {
   const abs = Math.abs(d);
   if (abs < MINUTE) return "now";
   const H = 3_600_000;
-  const days = Math.floor(abs / (24 * H));
-  const hours = Math.round((abs - days * 24 * H) / H);
+  let days = Math.floor(abs / (24 * H));
+  let hours = Math.round((abs - days * 24 * H) / H);
+  // 1 day 23 h 40 min is "2 days", never "1 day 24 h"
+  if (hours === 24) [days, hours] = [days + 1, 0];
   const text =
     abs < 24 * H ? span(Math.round(abs / MINUTE) * MINUTE) : abs < 7 * 24 * H ? `${days} day${days > 1 ? "s" : ""}${hours ? ` ${hours} h` : ""}` : `${Math.round(abs / (24 * H))} days`;
   return d > 0 ? `in ${text}` : `${text} ago`;

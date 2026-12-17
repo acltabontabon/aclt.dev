@@ -109,7 +109,7 @@ export const Inspector = memo(function Inspector({ tape, text, node, indent, not
   ];
 
   return (
-    <div className={j.inspector} aria-label="Selected value">
+    <div className={j.inspector} role="group" aria-label="Selected value">
       <nav className={j.crumbs} aria-label="Path">
         {crumbs}
       </nav>

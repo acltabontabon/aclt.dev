@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.prefs", label: "Runtime", what: "Theme, model, noodle effort and the secrets you have found." },
-  { key: "act.escape", label: "Strategic Disappearance", what: "Your leave arsenal (kinds, balances, birthday month and day), planning mode, workweek, blocked dates, holiday overrides, which destination and weather preference you picked (never your position; for “staying home”, the nearest public weather record to a location you shared, such as “Baguio”, until you forget it or pick another place), the dates you fixed or kept free, and whether sick leave may be used for recovery days, the workplace you named for its local holidays (a city, never an address), local days you left out, and which payday schedule to show." },
+  { key: "act.escape", label: "Strategic Disappearance", what: "Your leave arsenal (kinds, balances, birthday month and day), planning mode, workweek, blocked dates, holiday overrides, which destination and weather preference you picked (never your position; for “staying home”, the nearest public weather record to a location you shared, such as “Baguio”, until you forget it or pick another place), the dates you fixed or kept free, whether sick leave may be used for recovery days, the workplace you named for its local holidays (a city, never an address), the local days you left out, and which payday schedule to show." },
   { key: "act.escape.weather", label: "Strategic Disappearance weather", what: "Up to four forecasts for public destinations, asked for whenever a weather preference and a place are chosen (only the place's rounded coordinates are sent). Fresh for three hours and usable offline for up to twelve. A forecast for your own location is never kept here: it stays in memory." },
   { key: "act.focus", label: "Focus timer", what: "The running timer, so a refresh doesn't lose it." },
   { key: "act.focus.prefs", label: "Focus settings", what: "Durations, auto-advance, the chime, notifications and how the countdown is shown." },
@@ -25,7 +25,7 @@ export const STORED: { key: string; label: string; what: string }[] = [
   {
     key: "act.underpaid",
     label: "The Loyalty Tax",
-    what: "“Remember my salary” saves your occupation, country, pay period and current salary. Offers stay in memory. It reads /capitalism’s saved salary and leaves it unchanged.",
+    what: "“Remember on this device” saves your occupation, country, pay period and current salary. Offers stay in memory. It reads /capitalism’s saved salary and leaves it unchanged.",
   },
   { key: "act.tz", label: "Meanwhile, Elsewhere", what: "The places you follow, and the working and waking hours they are judged by." },
   { key: "act.decide", label: "Delegated Accountability", what: "The last five groups of candidates you delegated, with their question, so a team can reuse its stand-up rota. Never the verdicts." },

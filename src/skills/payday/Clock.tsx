@@ -63,7 +63,12 @@ export const Clock = memo(function Clock({ to, compact = false, onArrive }: { to
   }
   const { days, hours, minutes, seconds } = split(left);
   const hms = `${two(hours)}:${two(minutes)}:${two(seconds)}`;
-  const spoken = `${days > 0 ? `${days} ${days === 1 ? "day" : "days"}, ` : ""}${hours} ${hours === 1 ? "hour" : "hours"}, ${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  // read aloud, the last minute counts seconds instead of saying "0 hours, 0 minutes"
+  const spoken =
+    days === 0 && hours === 0 && minutes === 0
+      ? unit(seconds, "second")
+      : `${days > 0 ? `${unit(days, "day")}, ` : ""}${unit(hours, "hour")}, ${unit(minutes, "minute")}`;
 
   if (compact) {
     return (

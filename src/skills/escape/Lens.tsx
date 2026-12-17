@@ -170,7 +170,7 @@ export function Lens({
             </>
           )}
           {" = "}
-          <span data-part="total">{w.length} days</span>
+          <span data-part="total">{w.length === 1 ? "1 day" : `${w.length} days`}</span>
           {w.begun < w.start && (
             <span className={s.dim}>
               {" "}

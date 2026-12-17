@@ -256,6 +256,7 @@ describe("the words", () => {
     expect(fromNow(3 * 86_400_000, 0)).toBe("in 3 days");
     expect(fromNow(36.5 * 3_600_000, 0)).toBe("in 1 day 13 h");
     expect(fromNow(10 * 86_400_000, 0)).toBe("in 10 days");
+    expect(fromNow(47.8 * 3_600_000, 0)).toBe("in 2 days");
     expect(fromNow(0, 2 * 3_600_000)).toBe("2 hours ago");
     expect(sunLine(sunNear(at("2026-12-14T11:00:00Z"), 78.22, 15.65), (ms) => wallTime("Europe/Oslo", ms))).toBe("no sunrise today");
   });

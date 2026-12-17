@@ -11,7 +11,7 @@ import type { LanguageCorpus } from "./corpus/types";
 import { generate, type Length } from "./generate";
 import { greetingImage } from "./image";
 import { arrivingYear, artsFor, MOTIF, paletteOf, SCENE_NAME, sceneOf } from "./look";
-import { encode, LANGS, LIMITS, looksLikeGreeting, MAX_FRAGMENT, RELATIONS, TONES, validate, type ArtId, type DecodeError, type Greeting, type Lang, type Occasion, type Relation, type Tone } from "./payload";
+import { encode, LANGS, loadPhrases, LIMITS, looksLikeGreeting, MAX_FRAGMENT, RELATIONS, TONES, validate, type ArtId, type DecodeError, type Greeting, type Lang, type Occasion, type Relation, type Tone } from "./payload";
 import { effectiveTone, LANG_LABEL, OCCASION_INFO, TONE_INFO } from "./templates";
 import { Word, type WordOption } from "./Word";
 import w from "./workshop.module.css";
@@ -34,6 +34,7 @@ const BROKEN: Record<DecodeError, string> = {
   version: "That greeting was made by a newer version of this page. Try reloading.",
   malformed: "That greeting link is damaged. Some apps cut long links short; ask the sender to send it again.",
   "too-large": "That link is larger than any greeting this page makes, so it wasn't opened.",
+  unavailable: "That greeting couldn't finish loading. Check the connection and reload: the link itself is fine.",
   invalid: "That link isn't a greeting this page made, so it wasn't opened.",
 };
 
@@ -134,7 +135,7 @@ export default function GreetView({ args }: SkillViewProps) {
   const [date, setDate] = useState("");
   // wording and look move separately
   const [wordSeed, setWordSeed] = useState(() => ((block.seed >>> 0) % 99999) + 1);
-  const [lookSeed] = useState(() => ((block.seed >>> 7) % 99999) + 1);
+  const [lookSeed, setLookSeed] = useState(() => ((block.seed >>> 7) % 99999) + 1);
   const [edited, setEdited] = useState<{ headline: string; body: string } | null>(null);
   const [corpora, setCorpora] = useState<Partial<Record<Lang, LanguageCorpus>>>({ en: EN });
   // what an open menu is showing on the greeting, before it's chosen
@@ -150,6 +151,20 @@ export default function GreetView({ args }: SkillViewProps) {
     const timer = window.setTimeout(() => setCopied(null), 1600);
     return () => window.clearTimeout(timer);
   }, [copied]);
+  // the sentence table is only needed to seal: fetch it once the workshop has settled, so sealing never waits
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadPhrases().catch(() => undefined), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  // the page behind the full-screen preview stays where it is
+  useEffect(() => {
+    if (!full) return;
+    const was = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = was;
+    };
+  }, [full]);
   // the control that opened the full-screen preview, which gets focus back when it closes
   const fullFrom = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -231,6 +246,12 @@ export default function GreetView({ args }: SkillViewProps) {
     setWordSeed(newSeed());
     setEdited(null);
   };
+  // Keep the wording; a different design, never the one showing, drawn afresh from a new seed.
+  const freshLook = () => {
+    const others = arts.filter((id) => id !== chosenArt);
+    setArt(others[Math.floor(Math.random() * others.length)] ?? chosenArt);
+    setLookSeed(newSeed());
+  };
   const lookOptions: WordOption<ArtId>[] = arts.map((id, i) => {
     const [, a, b] = paletteOf(shownOccasion, i, shown.p).colors;
     return {
@@ -288,8 +309,14 @@ export default function GreetView({ args }: SkillViewProps) {
       /* closed, or not supported: the link is already copied */
     }
   };
-  const saveImage = async () =>
-    draft && download(`greeting-for-${draft.to.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30) || "you"}.png`, await greetingImage(draft, year));
+  const saveImage = async () => {
+    if (!draft) return;
+    try {
+      download(`greeting-for-${draft.to.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30) || "you"}.png`, await greetingImage(draft, year));
+    } catch {
+      setProblem("The image couldn't be made in this browser. The link still works.");
+    }
+  };
 
   const occasionOptions: WordOption<Occasion>[] = OCCASION_INFO.map((o) => ({
     id: o.id,
@@ -377,8 +404,12 @@ export default function GreetView({ args }: SkillViewProps) {
         <button type="button" onClick={freshWords} title="Same look, new wording">
           <span aria-hidden="true" data-turn>↻</span> new words
         </button>
+        <button type="button" onClick={freshLook} title="Same words, another design">
+          <span aria-hidden="true" data-turn>↻</span> new design
+        </button>
         <Word
           label="Design"
+          columns={2}
           value={chosenArt}
           shown={lookOptions.find((o) => o.id === chosenArt)!.label}
           options={lookOptions}
@@ -409,9 +440,11 @@ export default function GreetView({ args }: SkillViewProps) {
       <button type="button" className={w.seal} onClick={() => void seal()} disabled={pending || displayLang !== chosenLang}>
         Seal it and copy the link <span aria-hidden="true">→</span>
       </button>
-      <span className={w.keys} aria-hidden="true">
-        ⌘ ↵
-      </span>
+      {mounted && (
+        <span className={w.keys} aria-hidden="true">
+          {/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ ↵" : "Ctrl ↵"}
+        </span>
+      )}
       {edited && (
         <button type="button" className={w.quiet} onClick={() => setEdited(null)}>
           back to the generated words
@@ -484,6 +517,11 @@ export default function GreetView({ args }: SkillViewProps) {
           see it full screen
         </button>
       </p>
+      {problem && (
+        <p className={w.problem} role="alert">
+          {problem}
+        </p>
+      )}
       <details className={w.details}>
         <summary>how this link works</summary>
         The greeting lives after the # in the link. Browsers leave that part out of requests to this site, but the link can stay in browser history.
@@ -509,7 +547,19 @@ export default function GreetView({ args }: SkillViewProps) {
       {full &&
         draft &&
         createPortal(
-          <div className={w.overlay} role="dialog" aria-modal="true" aria-label="Full-screen preview">
+          <div
+            className={w.overlay}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Full-screen preview"
+            onKeyDown={(e) => {
+              // the close button is the only way out, so Tab stays on it
+              if (e.key === "Tab") {
+                e.preventDefault();
+                e.currentTarget.querySelector<HTMLButtonElement>("button")?.focus();
+              }
+            }}
+          >
             <Composition greeting={draft} year={year} opening full />
             <button type="button" className={w.close} onClick={() => setFull(false)} autoFocus>
               close preview

@@ -80,7 +80,7 @@ export function ageWords(at: number, now: number): string {
   const m = Math.round(s / 60);
   if (m < 60) return `${m} min ago`;
   const h = Math.floor(m / 60);
-  return `${h} h ${m % 60} min ago`;
+  return `${h} h${m % 60 ? ` ${m % 60} min` : ""} ago`;
 }
 
 /** After this, a position is worth taking again before sharing it. */

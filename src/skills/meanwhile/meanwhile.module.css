@@ -86,7 +86,7 @@
   }
 
   &:focus-visible {
-    outline: 1px dashed var(--hair);
+    outline: 1px dashed var(--fg-3);
     outline-offset: 6px;
   }
 }
@@ -419,10 +419,13 @@
   text-underline-offset: 0.3em;
   transition: text-decoration-color 0.15s;
 
-  &:hover,
-  &:focus-visible {
+  &:hover {
     text-decoration-color: var(--hair);
-    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
   }
 }
 
@@ -493,10 +496,13 @@
   text-underline-offset: 0.18em;
   transition: text-decoration-color 0.15s, color 0.15s;
 
-  &:hover:not(:disabled),
-  &:focus-visible {
+  &:hover:not(:disabled) {
     text-decoration-color: var(--hair);
-    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
   }
 
   .row[data-first] & {
@@ -593,7 +599,7 @@
   }
 
   &:focus {
-    border-bottom-color: var(--hair);
+    border-bottom-color: var(--fg-3);
   }
 }
 
@@ -707,10 +713,14 @@
   font: inherit;
   cursor: copy;
 
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+  }
+
   &:hover,
   &:focus-visible {
     color: var(--fg);
-    outline: none;
     text-decoration: underline;
     text-decoration-color: var(--hair);
     text-underline-offset: 0.25em;

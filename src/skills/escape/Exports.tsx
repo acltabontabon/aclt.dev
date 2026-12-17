@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { download } from "../hooks";
 import { icsFor, icsName, requestText, TITLE_STYLES, type TitleStyle } from "./export";
 import { CopyAction } from "./Lens";
@@ -37,6 +37,7 @@ export function Exports({
   const [events, setEvents] = useState<"leave" | "breaks">("leave");
   const [titles, setTitles] = useState<TitleStyle>("ooo");
   const [options, setOptions] = useState(false);
+  const refs = useRef(new Map<string, HTMLButtonElement | null>());
   const pickedBreaks = selected ? all.filter((w) => w.end >= selected.start && w.start <= selected.end) : [];
   const current = scope === "selected" && pickedBreaks.length > 0 ? "selected" : scope === "one" && one ? "one" : "all";
   const breaks = current === "selected" ? pickedBreaks : current === "one" ? [one!] : all;
@@ -49,14 +50,37 @@ export function Exports({
     ["one", "this break", !!one],
     ["all", "the whole plan", all.length > 0],
   ];
+  const shown = scopes.filter(([, , on]) => on).map(([id]) => id);
+  // a radio group: one tab stop, the arrow keys move the choice, as the other choices on the page do
+  const onKeyDown = (event: KeyboardEvent, index: number) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    const delta = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!delta) return;
+    event.preventDefault();
+    const next = shown[(index + delta + shown.length) % shown.length];
+    setScope(next);
+    refs.current.get(next)?.focus();
+  };
   return (
     <div className={s.exports}>
       <div className={p.exportRow}>
         <span className={p.seg} role="radiogroup" aria-label="What to export">
           {scopes
             .filter(([, , shown]) => shown)
-            .map(([id, label]) => (
-              <button key={id} type="button" role="radio" className={p.segItem} aria-checked={current === id} onClick={() => setScope(id)}>
+            .map(([id, label], index) => (
+              <button
+                key={id}
+                ref={(el) => {
+                  refs.current.set(id, el);
+                }}
+                type="button"
+                role="radio"
+                className={p.segItem}
+                aria-checked={current === id}
+                tabIndex={current === id ? 0 : -1}
+                onClick={() => setScope(id)}
+                onKeyDown={(event) => onKeyDown(event, index)}
+              >
                 {label}
               </button>
             ))}

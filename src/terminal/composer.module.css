@@ -5,6 +5,9 @@
  */
 
 .composer {
+  /* the menus' shadow: deep on the dark themes, a light one on paper, where black would read as a smudge */
+  --menu-shadow: rgb(0 0 0 / 45%);
+
   position: sticky;
   bottom: var(--keyboard, 0px);
   z-index: 10;
@@ -29,6 +32,10 @@
     padding-bottom: calc(clamp(1rem, 6vh, 4rem) + env(safe-area-inset-bottom));
   }
 
+}
+
+:global(:root[data-theme="paper"]) .composer {
+  --menu-shadow: rgb(60 50 30 / 14%);
 }
 
 /* what's under the prompt on the welcome steps back while something is being typed */
@@ -654,7 +661,7 @@
   border: 1px solid var(--hair);
   border-radius: 3px;
   background: var(--bg-raise);
-  box-shadow: 0 -1.5rem 3rem rgb(0 0 0 / 45%);
+  box-shadow: 0 -1.5rem 3rem var(--menu-shadow);
   animation: lift 0.18s var(--ease) both;
 }
 
@@ -677,7 +684,7 @@
 .composer .popover[data-flip="down"] {
   top: calc(100% + 0.4rem);
   bottom: auto;
-  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 45%);
+  box-shadow: 0 1.5rem 3rem var(--menu-shadow);
   animation-name: drop;
 }
 
@@ -690,7 +697,7 @@
 .composer :is(.popover, .panel)[data-flip="up"] {
   top: auto;
   bottom: calc(100% + 0.5rem);
-  box-shadow: 0 -1.5rem 3rem rgb(0 0 0 / 45%);
+  box-shadow: 0 -1.5rem 3rem var(--menu-shadow);
   animation-name: lift;
 }
 
@@ -709,7 +716,7 @@
   border: 1px solid var(--hair);
   border-radius: 3px;
   background: var(--bg-raise);
-  box-shadow: 0 -1.5rem 3rem rgb(0 0 0 / 45%);
+  box-shadow: 0 -1.5rem 3rem var(--menu-shadow);
   white-space: normal;
   animation: lift 0.18s var(--ease) both;
 

@@ -93,6 +93,7 @@ describe("the working day", () => {
   it("says working time in relatable words", () => {
     expect(relatable(0.5, 8)).toBe("30 working minutes");
     expect(relatable(2, 8)).toBe("2 working hours");
+    expect(relatable(1, 8)).toBe("1 working hour");
     expect(relatable(4, 8)).toBe("about a working afternoon");
     expect(relatable(8, 8)).toBe("about a working day");
     expect(relatable(24, 8)).toBe("about 3 working days");

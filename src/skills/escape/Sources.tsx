@@ -102,6 +102,7 @@ function Rail() {
         </ul>
       )}
       {state.failed.length > 0 && <span className={s.dim}> {state.failed.join(" and ")} didn't answer; the links above still work.</span>}
+      {state.notices.length === 0 && state.failed.length === 0 && <span className={s.dim}> Nothing readable came back from either operator; the links above still work.</span>}
     </span>
   );
 }

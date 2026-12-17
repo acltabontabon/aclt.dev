@@ -111,8 +111,9 @@ export function dayLabel(iso: string): string {
 
 /** A stretch of working time in the words people use for it: "about a working afternoon". */
 export function relatable(hours: number, perDay: number, daysPerWeek: Workweek["days"] = 5): string {
-  if (hours < 0.75) return `${count(Math.max(1, Math.round(hours * 60)))} working minutes`;
-  if (hours < 2.5) return `${count(hours, 1)} working hours`;
+  const some = (n: string, unit: string) => `${n} working ${unit}${n === "1" ? "" : "s"}`;
+  if (hours < 0.75) return some(count(Math.max(1, Math.round(hours * 60))), "minute");
+  if (hours < 2.5) return some(count(hours, 1), "hour");
   if (hours <= perDay * 0.6) return "about a working afternoon";
   if (hours < perDay * 1.5) return "about a working day";
   const days = hours / perDay;

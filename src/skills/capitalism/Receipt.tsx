@@ -20,6 +20,12 @@ function work(hours: number, perDay: number): string {
   return `${count(hours / perDay, 1)} d`;
 }
 
+/** The same, in words for a sentence: "1 working day", "3.5 working hours", "40 minutes". */
+function workWords(hours: number, perDay: number): string {
+  const [n, unit] = hours < 1 ? [count(Math.max(1, hours * 60)), "minute"] : hours < perDay ? [count(hours, 1), "working hour"] : [count(hours / perDay, 1), "working day"];
+  return `${n} ${unit}${n === "1" ? "" : "s"}`;
+}
+
 export function Receipt({
   slip,
   takeHome,
@@ -112,7 +118,7 @@ export function Receipt({
           <p className={c.slipNote}>
             <span className={c.slipKicker}>{SUBTRACTION}:</span> {peso(taken, { cents: false })} a month, or{" "}
             <button type="button" className={c.inlineLink} onClick={() => open("time")}>
-              {work(taken / hourly, week.hours).replace(" d", " working days").replace(" h", " working hours")}
+              {workWords(taken / hourly, week.hours)}
             </button>{" "}
             before anything reaches you.
           </p>
@@ -124,7 +130,7 @@ export function Receipt({
                 <dd>pesos</dd>
               </div>
               <div className={c.slipLine}>
-                <dt>Basic earned{year.monthsWorked < 11.99 ? ` (${count(year.monthsWorked, 1)} worked)` : ""}</dt>
+                <dt>Basic earned{year.monthsWorked < 11.99 ? ` (${count(year.monthsWorked, 1)} months worked)` : ""}</dt>
                 <dd>{peso(year.basicEarned, { cents: false }).slice(1)}</dd>
               </div>
               <div className={c.slipLine}>

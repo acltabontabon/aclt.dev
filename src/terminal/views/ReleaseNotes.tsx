@@ -88,7 +88,9 @@ function Blocks({ blocks }: { blocks: NoteBlock[] }) {
  */
 export default function ReleaseNotes({ repo, release, lines = 14 }: { repo: string; release: Release; lines?: number }) {
   const notes = useNotes(repo, release, true);
-  const parsed = useMemo(() => (notes.state === "ready" ? excerpt(parseNotes(notes.text), lines) : undefined), [notes, lines]);
+  // keyed by the text, not the state object, which is new on every render when the notes came with the release
+  const text = notes.state === "ready" ? notes.text : undefined;
+  const parsed = useMemo(() => (text === undefined ? undefined : excerpt(parseNotes(text), lines)), [text, lines]);
   return (
     <div className={s.relNotes}>
       <p className={s.notesHead}>
@@ -99,6 +101,7 @@ export default function ReleaseNotes({ repo, release, lines = 14 }: { repo: stri
       </p>
       {notes.state === "loading" && <p className={s.dim}>Opening the notes…</p>}
       {notes.state === "none" && <p className={s.dim}>This release has no notes. It speaks for itself, apparently.</p>}
+      {notes.state === "failed" && <p className={s.dim}>The notes couldn’t be downloaded. They’re on GitHub.</p>}
       {parsed && <Blocks blocks={parsed.blocks} />}
       <p>
         <a className={s.ext} href={release.url} target="_blank" rel="noreferrer">

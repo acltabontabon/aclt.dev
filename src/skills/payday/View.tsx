@@ -235,7 +235,7 @@ function Ahead({ cycle, rule, depth }: { cycle: Cycle; rule: Rule; depth: number
         <p className={c.doubt}>
           {doubt.pending.map((p) => (
             <span key={p.year}>
-              {p.names.join(" and ")} {p.year} {p.names.length === 1 ? "still awaits its date" : "still await their dates"}: a payday beside{" "}
+              {p.names.length > 1 ? `${p.names.slice(0, -1).join(", ")} and ${p.names[p.names.length - 1]}` : p.names[0]} {p.year} {p.names.length === 1 ? "still awaits its date" : "still await their dates"}: a payday beside{" "}
               {p.names.length === 1 ? "it" : "one"} may yet move.{" "}
             </span>
           ))}

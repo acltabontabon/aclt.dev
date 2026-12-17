@@ -287,3 +287,14 @@ export function span(ms: number): string {
   const total = Math.round(ms / MINUTE);
   return total >= 60 ? `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, "0")}m` : `${total}m`;
 }
+
+/** The same, for a screen reader, which would read "25m" as metres: "1 hour 5 minutes", "25 minutes", "40 seconds". */
+export function spanWords(ms: number): string {
+  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  if (ms < MINUTE) return unit(Math.round(ms / 1000), "second");
+  const total = Math.round(ms / MINUTE);
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  if (!hours) return unit(minutes, "minute");
+  return minutes ? `${unit(hours, "hour")} ${unit(minutes, "minute")}` : unit(hours, "hour");
+}

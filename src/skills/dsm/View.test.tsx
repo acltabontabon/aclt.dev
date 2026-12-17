@@ -91,7 +91,7 @@ it("keeps an unsaved draft across a remount, and a pasted list as separate entri
   await mount();
   expect(field().value).toBe("Half a thought");
   type(field(), "- Reviewed PAY-2260\n- > Pair with Mika");
-  click("keep as 2 entries ⌘↵");
+  click("keep as 2 entries Ctrl+↵");
   await settle();
   expect((await kept()).sort()).toEqual([[["done", "Reviewed PAY-2260"]], [["next", "Pair with Mika"]]].sort());
   expect(sessionStorage.getItem("act.dsm.draft")).toBeNull();

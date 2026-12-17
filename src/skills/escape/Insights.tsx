@@ -42,7 +42,7 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
       const onRest = i.holidays.filter((h) => h.onRest).length;
       const shared = i.holidays.filter((h) => !h.onRest && h.shared).length;
       const first = `${i.place} adds ${plural(onWork.length, "local working day")} off in this stretch (${andList(onWork.slice(0, 3).map((h) => `${h.name}, ${shortDate(h.day)}`))}${onWork.length > 3 ? ", …" : ""})`;
-      const lost = [onRest > 0 ? `${plural(onRest, "more")} on a ${restWord}` : "", shared > 0 ? `${shared} on a national holiday anyway` : ""].filter(Boolean);
+      const lost = [onRest > 0 ? `${onRest} more on a ${restWord}` : "", shared > 0 ? `${shared} on a national holiday anyway` : ""].filter(Boolean);
       const gain =
         i.days > 0 || i.credits > 0
           ? ` Same leave budget, same strategy: ${i.days > 0 ? `${plural(i.days, "more day")} away` : "the same days away"}${i.credits > 0 ? ` for ${plural(i.credits, "credit")} less` : ""}${i.touched > 0 ? `, across ${plural(i.touched, "break")}` : ""}.`
@@ -172,7 +172,7 @@ export function Insights({ lead, more, restWord, model, seed, actions }: { lead:
     const flat = i.id === "local" && i.days <= 0 && i.credits <= 0;
     const remark = (i.id === "disruption" && i.serious) || flat ? null : voice(INSIGHT_LINES[i.id], model, seed + i.weight);
     return (
-      <li key={`${i.id}-${"key" in i ? i.key : ""}`} className={s.insight} data-id={i.id} data-fresh={fresh || undefined}>
+      <li key={`${i.id}-${"key" in i ? i.key : i.id === "rescue" ? `${i.category}-${i.last}` : ""}`} className={s.insight} data-id={i.id} data-fresh={fresh || undefined}>
         <p className={s.insightHead}>{flat ? "Local calendar applied" : heading(i.id, seed)}</p>
         <p className={s.insightText}>
           {text} {action}
@@ -187,7 +187,7 @@ export function Insights({ lead, more, restWord, model, seed, actions }: { lead:
   return (
     <section className={s.insights} aria-label="What else the plan turned up">
       <p className={s.sectionHead}>
-        <span>unsolicited intelligence</span>
+        <span>Unsolicited intelligence</span>
       </p>
       <ul className={s.insightList} aria-live="polite">
         {lead.map((i) => item(i))}

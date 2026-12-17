@@ -285,7 +285,7 @@
   height: auto;
   color: var(--fg-3);
   transition: color 0.2s;
-  .item:hover & {
+  .item:is(:hover, :focus-visible) & {
     color: var(--tint);
   }
 }

@@ -126,7 +126,7 @@ export function Journey({ balance, reserved, otherLeave, fixed, calendar, onFini
             </div>
             <p className={j.hint} role="status">
               {invalid ? note ?? "Enter a whole number from 0 to 60." :
-                freeOnly ? (days ? "Your days are reserved. Let’s start with free weekends." : "Zero? The holidays have your back.") :
+                freeOnly ? (days ? "Your days are reserved. Let's start with free weekends." : "Zero? The holidays have your back.") :
                 otherLeave ? "Your other leave settings still apply." :
                 reserved ? `${plural(reserved, "day")} held in reserve.` : "An estimate is fine. You can change it anytime."}
             </p>

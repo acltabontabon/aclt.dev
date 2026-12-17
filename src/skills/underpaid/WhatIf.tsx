@@ -134,7 +134,7 @@ export function WhatIf({
           <p className={u.line}>
             <strong>{cash(bid.value!, currency)}</strong> a {per}
             <span data-tone={Math.sign(bid.change!)}>
-              {cash(bid.change!, currency, { sign: true })} ({bid.change! > 0 ? "+" : "−"}
+              {cash(bid.change!, currency, { sign: true })} ({bid.change! > 0 ? "+" : bid.change! < 0 ? "−" : ""}
               {pct(Math.abs(bid.change!) / salary)})
             </span>
             <small>

@@ -296,7 +296,7 @@ export default function RegexView({ args }: SkillViewProps) {
                 <>
                   <span className={current.result.matches.length ? k.okText : k.warnText}>
                     {current.result.matches.length === 0
-                      ? "No match."
+                      ? "no match"
                       : `${current.result.matches.length}${current.result.truncated ? "+" : ""} match${current.result.matches.length === 1 ? "" : "es"}`}
                   </span>
                   {!flags.includes("g") && current.result.matches.length === 1 && <span className={k.muted}> · first only, without g</span>}

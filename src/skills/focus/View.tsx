@@ -16,6 +16,7 @@ import {
   seedOf,
   skip,
   span,
+  spanWords,
   start,
   type FocusPrefs,
   type HistoryEntry,
@@ -285,7 +286,7 @@ export default function FocusView({ args }: SkillViewProps) {
   // a focus session's line says its piece in the first minute, then leaves the silence alone
   const lineShown = depth >= 1 && (mood !== "focus" || paused || elapsed < 60_000);
   const shownIntent = draft ?? intent;
-  const timeLabel = state && left !== null ? `${span(Math.ceil(left / 60_000) * 60_000)} left of ${state.phase === "focus" ? "focus" : PHASE_NAME[state.phase]}${paused ? ", paused" : ""}` : `${stillMinutes} minutes of ${PHASE_NAME[proposed]}, ready to begin`;
+  const timeLabel = state && left !== null ? `${spanWords(Math.ceil(left / 60_000) * 60_000)} left of ${PHASE_NAME[state.phase]}${paused ? ", paused" : ""}` : `${spanWords(stillMinutes * 60_000)} of ${PHASE_NAME[proposed]}, ready to begin`;
 
   const kicker = (() => {
     if (state) {
@@ -391,7 +392,7 @@ export default function FocusView({ args }: SkillViewProps) {
                 </button>
                 {mood === "done" && (
                   <button type="button" className={f.control} onClick={() => begin("focus")}>
-                    another {prefs.focus}
+                    another {prefs.focus} min
                   </button>
                 )}
                 {(mood === "done" || mood === "rested") && (
@@ -421,7 +422,7 @@ export default function FocusView({ args }: SkillViewProps) {
                 </button>
               </>
             )}
-            <button type="button" className={f.control} aria-pressed={sanctuary} onClick={() => setSanctuary(!sanctuary)}>
+            <button type="button" className={f.control} data-on={sanctuary || undefined} onClick={() => setSanctuary(!sanctuary)}>
               {sanctuary ? "leave the sanctuary" : "sanctuary"}
             </button>
             {sanctuary && typeof document !== "undefined" && document.fullscreenEnabled && (
@@ -568,7 +569,7 @@ function Dial({
         <span className="visually-hidden">{label}</span>
       </div>
       {editable && (
-        <div className={f.presets} aria-label="Lengths">
+        <div className={f.presets} role="group" aria-label="Lengths">
           {presets.map((m) => (
             <button key={m} type="button" className={f.preset} data-on={m === minutes || undefined} onClick={() => onChange(m)} tabIndex={-1}>
               {m}

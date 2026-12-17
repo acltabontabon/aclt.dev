@@ -28,7 +28,7 @@ export function Briefing({ groups, edits, setEdits, covered, today, empty, onFix
   const text = briefText(shaped);
   const changed = edits.off.length > 0 || Object.keys(edits.order).length > 0 || Object.keys(edits.words).length > 0;
   const span = covered.length
-    ? <>Covers {covered.map((day, i) => <span key={day}>{i ? (i === covered.length - 1 ? " and " : ", ") : ""}<b>{shortDate(day, true)}</b></span>)}{covered.length ? " and today." : ""}
+    ? <>Covers {covered.map((day, i) => <span key={day}>{i ? ", " : ""}<b>{shortDate(day, true)}</b></span>)} and today.
       {today - covered[covered.length - 1] > 4 && <span className="visually-hidden"> The last day on record was {today - covered[covered.length - 1]} days ago.</span>}</>
     : <>Covers <b>today</b>. There’s nothing earlier on record.</>;
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { cleanText, decode, encode, looksLikeGreeting, validate, type Greeting } from "./payload";
+import { ARTS, cleanText, decode, encode, looksLikeGreeting, validate, type Greeting } from "./payload";
 import { EN } from "./corpus/en";
 import { generate } from "./generate";
+import { GALLERY_IDS } from "./art/gallery/ids";
 import { deflateRawSync } from "node:zlib";
 
 const sample: Greeting = {
@@ -27,6 +28,15 @@ describe("greeting links", () => {
     expect(looksLikeGreeting(`#${fragment}`)).toBe(true);
     const result = await decode(`#${fragment}`);
     expect(result).toEqual({ ok: true, greeting: sample });
+  });
+
+  it("carries every design, the gallery's included, and the first eleven keep their places", async () => {
+    for (const art of ["cake", "tide", ...GALLERY_IDS] as const) {
+      const result = await decode(await encode({ ...sample, a: art }));
+      expect(result.ok && result.greeting.a).toBe(art);
+    }
+    // links made before the gallery say "design 10" for the moon tide: it must still mean that
+    expect(ARTS.slice(0, 11)).toEqual(["cake", "tree", "fireworks", "flowers", "hearts", "gift", "trophy", "sky", "orbit", "lanterns", "tide"]);
   });
 
   it("still opens uncompressed links", async () => {

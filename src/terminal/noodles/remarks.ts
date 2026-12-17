@@ -37,7 +37,7 @@ const EAT = [
 
 const STIR = [
   "Introducing a reasonable amount of chaos.",
-  "Consulting the broth...",
+  "Consulting the broth…",
   "Redistributing complexity.",
   "The noodles have been rearranged. Management is satisfied.",
   "This is not a distributed system. Please leave it alone.",

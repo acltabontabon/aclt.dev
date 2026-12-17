@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { completion, kinds, labels, listItems, parse, type Kind } from "./journal";
 import s from "./journal.module.css";
 
@@ -21,6 +21,9 @@ export function Writer({ draft, setDraft, chosen, time, ready, known, placeholde
   focus: boolean;
   onKeep: (items: { kind: Kind; text: string }[]) => void;
 }) {
+  // ⌘ on a Mac, Ctrl elsewhere: both work, but the hint names the one under your hand (known only in the browser)
+  const [mod, setMod] = useState("⌘");
+  useEffect(() => setMod(/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+"), []);
   const field = useRef<HTMLTextAreaElement>(null);
   const parsed = parse(draft);
   const kind: Kind = parsed.kind ?? chosen ?? "done";
@@ -88,7 +91,7 @@ export function Writer({ draft, setDraft, chosen, time, ready, known, placeholde
       </div>
       <div className={s.under}>
         {list ? <button type="button" onClick={() => keep(true)} disabled={!ready}>
-          keep as {list.length} entries <kbd>⌘↵</kbd>
+          keep as {list.length} entries <kbd>{mod}↵</kbd>
         </button> : <span className={s.keys}>
           {ghost ? <span><kbd>tab</kbd> {(draft.split(/\s/).pop() ?? "").toUpperCase()}{ghost}</span>
             : <span><kbd>⇧↵</kbd> new line</span>}

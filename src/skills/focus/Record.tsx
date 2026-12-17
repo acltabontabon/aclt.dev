@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { MONTHS, WEEKDAYS } from "../lib/days";
-import { days, span, type HistoryEntry } from "./engine";
+import { days, span, spanWords, type HistoryEntry } from "./engine";
 import { profile } from "./scene";
 import f from "./focus.module.css";
 
@@ -97,7 +97,7 @@ export function Record({ history, now, openWeek, onForget }: { history: HistoryE
       </p>
       {!week && (
         <div className={f.today}>
-          <Line marks={day.marks} dayStart={start} now={now} rows={9} label={`Today's focus periods, ${span(day.focusMs)} in all`} />
+          <Line marks={day.marks} dayStart={start} now={now} rows={9} label={`Today's focus periods, ${spanWords(day.focusMs)} in all`} />
           <p className={f.hours} aria-hidden="true">
             <span>00</span>
             <span>06</span>
@@ -116,7 +116,7 @@ export function Record({ history, now, openWeek, onForget }: { history: HistoryE
             return (
               <div key={d.day} className={f.weekRow}>
                 <span className={f.weekDay}>{name}</span>
-                <Line marks={d.marks} dayStart={dayStart} now={i === list.length - 1 ? now : null} rows={5} label={`${name}: ${span(d.focusMs)}`} />
+                <Line marks={d.marks} dayStart={dayStart} now={i === list.length - 1 ? now : null} rows={5} label={`${name}: ${spanWords(d.focusMs)}`} />
                 <span className={f.weekTotal}>{d.focusMs > 0 ? span(d.focusMs) : "·"}</span>
               </div>
             );

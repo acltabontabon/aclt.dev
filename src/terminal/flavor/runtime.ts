@@ -87,7 +87,7 @@ export interface Theme {
 
 export const THEMES: Theme[] = [
   { id: "black", label: "Black", note: "The signature experience.", chrome: "#000000" },
-  { id: "phosphor", label: "Phosphor", note: "A refined retro terminal.", chrome: "#070a06" },
+  { id: "phosphor", label: "Phosphor", note: "A refined retro terminal.", chrome: "#050805" },
   { id: "midnight", label: "Midnight", note: "A slightly softer dark.", chrome: "#0d1016" },
   { id: "paper", label: "Paper", note: "A light terminal, for daylight.", chrome: "#f3f1e9" },
   { id: "broth", label: "Forbidden Broth", note: "Not approved for production.", hidden: true, chrome: "#120806" },

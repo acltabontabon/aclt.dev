@@ -23,7 +23,7 @@ export function Railroad({ tokens }: { tokens: Token[] }) {
   return (
     <div className={e.railroad}>
       <div className={e.track} onPointerLeave={() => setActive(null)}>
-        <svg width={d.width} height={d.height} viewBox={`0 0 ${d.width} ${d.height}`} role="img" aria-label={`A railroad diagram of the pattern, ${d.boxes.length} pieces.`}>
+        <svg width={d.width} height={d.height} viewBox={`0 0 ${d.width} ${d.height}`} role="img" aria-label={`A railroad diagram of the pattern, ${d.boxes.length} ${d.boxes.length === 1 ? "piece" : "pieces"}.`}>
           {d.frames.map((fr) => (
             <g key={`f${fr.index}`} className={e.railFrame} {...focus(fr.index)}>
               <rect x={fr.x} y={fr.y} width={fr.w} height={fr.h} rx="5" />

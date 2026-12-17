@@ -424,6 +424,20 @@
   }
 }
 
+/* fingers need more than a line of small type: the screenshot names and the quieter actions get room to land on */
+@media (pointer: coarse) {
+  .views button,
+  .actions :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+
+  .views {
+    row-gap: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shot {
     animation: none;

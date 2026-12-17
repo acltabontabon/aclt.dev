@@ -1,4 +1,5 @@
 import type { Motion } from "./art/engine";
+import { GALLERY, GALLERY_IDS, type GalleryId } from "./art/gallery";
 import type { ArtId, Greeting, Occasion, Tone } from "./payload";
 import { occasionInfo } from "./templates";
 
@@ -61,8 +62,11 @@ const ORIGINAL: Record<Occasion, (keyof typeof ALTERNATES)[]> = {
   custom: ["gift", "trophy", "fireworks", "flowers"],
 };
 
-const EXTRA = ["orbit", "lanterns", "tide"] as const;
-export type Scene = Occasion | typeof EXTRA[number];
+const NIGHTS = ["orbit", "lanterns", "tide"] as const;
+/** Designs any occasion can wear after its own: the three night skies, then the gallery (art/gallery). */
+const EXTRA = [...NIGHTS, ...GALLERY_IDS] as const;
+type Extra = typeof EXTRA[number];
+export type Scene = Occasion | Extra;
 
 export function artsFor(occasion: Occasion): ArtId[] {
   return [...ORIGINAL[occasion], ...EXTRA];
@@ -75,7 +79,7 @@ export function variantOf(occasion: Occasion, art: ArtId): number {
 
 // The first look keeps each occasion's signature. Its alternatives actually
 // change the artwork, so the hint, palette, name placement and PNG must agree.
-const ALTERNATES: Record<Exclude<ArtId, typeof EXTRA[number]>, Occasion> = {
+const ALTERNATES: Record<Exclude<ArtId, Extra>, Occasion> = {
   cake: "birthday", tree: "christmas", fireworks: "congratulations", trophy: "good-luck",
   flowers: "get-well", hearts: "anniversary", gift: "friendship", sky: "farewell",
 };
@@ -89,7 +93,10 @@ export function sceneOf(occasion: Occasion, variant: number): Scene {
   return ALTERNATES[art];
 }
 
+const fromGallery = <T>(of: (id: GalleryId) => T) => Object.fromEntries(GALLERY_IDS.map((id) => [id, of(id)])) as Record<GalleryId, T>;
+
 export const SCENE_NAME: Record<Scene, string> = {
+  ...fromGallery((id) => GALLERY[id].name),
   birthday: "Candlelight", christmas: "First snow", "new-year": "Midnight",
   congratulations: "Starburst", "thank-you": "Ripple", anniversary: "Silk threads",
   farewell: "Distant shores", "get-well": "Wildflowers", "good-luck": "Lucky clover",
@@ -97,7 +104,8 @@ export const SCENE_NAME: Record<Scene, string> = {
   custom: "Confetti", orbit: "Planetarium", lanterns: "Sky lanterns", tide: "Moon tide",
 };
 
-const LIGHT: Record<typeof EXTRA[number], typeof BASE[Occasion]> = {
+const LIGHT: Record<Extra, typeof BASE[Occasion]> = {
+  ...fromGallery((id) => GALLERY[id].light),
   orbit: { bg: "#09081c", ink: "#554b8c", a: "#b5adff", b: "#79e5f9", c: "#ffbbe7" },
   lanterns: { bg: "#160914", ink: "#844051", a: "#ffd18c", b: "#ff8161", c: "#fff5c6" },
   tide: { bg: "#04131c", ink: "#255776", a: "#aaf8de", b: "#6abfee", c: "#ffe4a2" },
@@ -158,6 +166,7 @@ export function occasionTitle(occasion: Occasion, custom: string): string {
 
 /** What touching the art does, said once, quietly. */
 export const TOUCH: Record<Scene, string> = {
+  ...fromGallery((id) => GALLERY[id].touch),
   orbit: "tap to send a shooting star",
   lanterns: "tap to release a lantern",
   tide: "tap to make a wave",
@@ -217,7 +226,10 @@ export function scatter(words: string[], seed: number): { size: number; turn: nu
 }
 
 /** How much of the art's height one line of the name may take. */
-const NAME_SCALE: Partial<Record<Scene, number>> = { farewell: 0.4, christmas: 0.46, "get-well": 0.46 };
+const NAME_SCALE: Partial<Record<Scene, number>> = {
+  ...Object.fromEntries(GALLERY_IDS.flatMap((id) => (GALLERY[id].nameScale ? [[id, GALLERY[id].nameScale]] : []))),
+  farewell: 0.4, christmas: 0.46, "get-well": 0.46,
+};
 
 /**
  * How big the name is drawn, and on how many lines: one, unless breaking it

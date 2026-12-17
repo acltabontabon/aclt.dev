@@ -130,7 +130,7 @@ export function Destination({
               <span className={s.dim}>
                 {" "}
                 · rounded to about 11 km, kept in memory only
-                {value.where === "home" ? (located.near ? `; only "${located.near.name}" is remembered for next time` : "; no public record close enough to remember for next time") : ""}
+                {value.where === "home" ? (located.near ? `; only “${located.near.name}” is remembered for next time` : "; no public record close enough to remember for next time") : ""}
               </span>{" "}
             </span>
           )}

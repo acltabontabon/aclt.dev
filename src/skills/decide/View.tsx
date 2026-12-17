@@ -69,7 +69,7 @@ function cleanRemembered(raw: unknown): Remembered | undefined {
 const MODE_OPTIONS: WordOption<Mode>[] = [
   { id: "one", label: "choose one", motif: "the chosen one" },
   { id: "council", label: "choose a few", motif: "the council" },
-  { id: "order", label: "put them in order", motif: "corporate reorganization" },
+  { id: "order", label: "put them in order", motif: "corporate reorganisation" },
   { id: "teams", label: "split them into teams", motif: "divide and conquer" },
 ];
 
@@ -297,11 +297,14 @@ export default function DecideView({ args }: SkillViewProps) {
   }, [run, verdict, question, names, count]);
 
   const copy = async () => {
-    if (await copyText(transcript)) {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    }
+    if (await copyText(transcript)) setCopied(true);
   };
+  // "copied" goes back by itself, and no timer outlives the view
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   // ───────── input ─────────
 
@@ -562,7 +565,7 @@ export default function DecideView({ args }: SkillViewProps) {
       </div>
 
       <p className={s.srOnly} aria-live="assertive">
-        {settled && verdict ? `${verdict.words.kicker}: ${verdict.named ? verdict.chosen : ""}. ${line}` : ""}
+        {settled && verdict ? `${verdict.words.kicker}${verdict.named || run?.draw.kind === "council" ? `: ${verdict.chosen}` : ""}. ${line}` : ""}
       </p>
 
       {multi && run && verdict && (

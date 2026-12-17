@@ -311,7 +311,7 @@ export const REMARKS: Record<"absent" | "lean" | "longest" | "birthday" | "plain
   longest: {
     crisgpt: ["Your ability to remain employed under these conditions warrants further study.", "Colleagues report a vague memory of you."],
     architect: ["One long outage, planned and communicated. Textbook.", "Single long absence: easy to plan around, impossible to reach."],
-    unhinged: ["Gone long enough for a re-org to happen without you. Perfect.", "By the time you're back, three people will have your job title."],
+    unhinged: ["Gone long enough for a reorg to happen without you. Perfect.", "By the time you're back, three people will have your job title."],
   },
   birthday: {
     crisgpt: ["The company has graciously acknowledged your existence, once.", "Another successful revolution around the sun. Management remains concerned."],

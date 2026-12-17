@@ -150,7 +150,9 @@ export const Diagnosis = memo(function Diagnosis({ analysis, text, busy, bytes, 
                   ? `${count(plan.steps.length, "repair")} make it valid${guesses ? `; ${guesses === plan.steps.length ? (guesses === 1 ? "it is a guess" : "all are guesses") : `${guesses} ${guesses === 1 ? "is a guess" : "are guesses"}`}` : ", none of them guesses"}.`
                   : plan.long
                     ? `More than ${count(plan.steps.length, "repair")} needed. This one may need a person.`
-                    : `${count(plan.steps.length, "repair")}, then a problem with no safe repair.`}
+                    : plan.steps.length
+                      ? `${count(plan.steps.length, "repair")}, then a problem with no safe repair.`
+                      : "A problem with no safe repair."}
               </span>
             </p>
             {open && (

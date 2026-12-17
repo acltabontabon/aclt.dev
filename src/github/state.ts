@@ -69,7 +69,8 @@ export function factsFor(facts: Facts, repo: string | undefined) {
   return repo ? facts.repos[repoKey(repo)] : undefined;
 }
 
-type NotesState = { state: "loading" } | { state: "ready"; text: string } | { state: "none" };
+/** "none": the release has no notes. "failed": they couldn't be downloaded (opening them again tries again). */
+type NotesState = { state: "loading" } | { state: "ready"; text: string } | { state: "none" } | { state: "failed" };
 
 let notesFile: Promise<Record<string, Record<string, string>>> | undefined;
 
@@ -98,7 +99,7 @@ export function useNotes(repo: string, release: Release | undefined, active: boo
         const text = all[repoKey(repo)]?.[tag];
         if (live) setLoaded(typeof text === "string" && text.trim() ? { state: "ready", text } : { state: "none" });
       })
-      .catch(() => live && setLoaded({ state: "none" }));
+      .catch(() => live && setLoaded({ state: "failed" }));
     return () => {
       live = false;
     };

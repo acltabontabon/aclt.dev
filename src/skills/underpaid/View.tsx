@@ -74,6 +74,12 @@ function Quality({ target, home, lens, today, approximate, onIndustry }: { targe
   );
 }
 
+/** "Software developer" → "software developers", "IT manager" → "IT managers", "Shop salesperson" → "shop salespeople". */
+function plural(name: string): string {
+  const lower = /^[A-Z][A-Z]/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1);
+  return lower.endsWith("person") ? `${lower.slice(0, -6)}people` : `${lower}s`;
+}
+
 export default function UnderpaidView({ args }: SkillViewProps) {
   const asked = useMemo(() => readArgs(args), [args]);
   const pay = usePay(asked);
@@ -337,7 +343,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                 </div>
               ) : (
                 <div className={u.missing}>
-                  <h2>{noLocal ? `No local benchmark for ${job$.name.toLowerCase()}s.` : "Which industry is your employer in?"}</h2>
+                  <h2>{noLocal ? `No local benchmark for ${plural(job$.name)}.` : "Which industry is your employer in?"}</h2>
                   <p>
                     {noLocal
                       ? NOTHING

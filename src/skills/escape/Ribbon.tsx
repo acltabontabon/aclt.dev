@@ -83,8 +83,8 @@ export function Ribbon({
                 aria-current={selected === w.start || undefined}
                 tabIndex={selected === undefined ? (i === 0 ? 0 : -1) : selected === w.start ? 0 : -1}
                 style={{ left: x(w.start), width: `${((Math.min(w.end, to) - w.start + 1) / span) * 100}%` } as CSSProperties}
-                aria-label={`${names(w)}: ${spanLabel(w.start, w.end)}, ${w.length} days, ${w.leave.length === 0 ? "no leave" : `${w.leave.length} leave`}`}
-                title={`${names(w)} · ${spanLabel(w.start, w.end)} · ${w.length} days`}
+                aria-label={`${names(w)}: ${spanLabel(w.start, w.end)}, ${plural(w.length, "day")}, ${w.leave.length === 0 ? "no leave" : plural(w.leave.length, "leave day")}`}
+                title={`${names(w)} · ${spanLabel(w.start, w.end)} · ${plural(w.length, "day")}`}
                 onClick={() => onSelect(w.start)}
                 onKeyDown={(event) => onKeyDown(event, i)}
               />
@@ -96,7 +96,7 @@ export function Ribbon({
           {months.map((d) => (
             <span key={d.day} style={{ left: x(d.day) }}>
               {MONTHS[monthOf(d.day) - 1]}
-              {(monthOf(d.day) === 1 || d.day === from) && <span className={s.dim}> {String(yearOf(d.day)).slice(2)}</span>}
+              {(monthOf(d.day) === 1 || d.day === from) && <span className={s.dim}> ’{String(yearOf(d.day)).slice(2)}</span>}
             </span>
           ))}
         </p>

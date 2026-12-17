@@ -138,7 +138,7 @@ export function MetaView() {
           { k: "training data", v: "Years of questionable decisions", min: 1 },
           { k: "inference", v: "Hand-written rules matching your words against this site's content" },
           { k: "hallucinations", v: "None by design. If it isn't on the site, I say so.", min: 1 },
-          { k: "privacy", v: "Nothing you type is sent anywhere. The only outside requests are public release facts from GitHub." },
+          { k: "privacy", v: "Nothing you type is sent anywhere. Outside requests are only for public facts: releases from GitHub, and a weather forecast if /escape is asked for one." },
           { k: "system prompt", v: "Think it through. Then act.", min: 1 },
         ]}
       />
@@ -374,7 +374,7 @@ export function LsView() {
   return (
     <>
       <pre className={s.output}>
-        {`drwxr-xr-x  freeshit/       ${String(projects.length).padStart(2)} items
+        {`drwxr-xr-x  freeshit/       ${String(projects.length).padStart(2)} ${projects.length === 1 ? "item" : "items"}
 drwxr-xr-x  coping/
 -rw-r--r--  about.txt
 -rw-r--r--  contact.vcf

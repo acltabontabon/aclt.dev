@@ -403,7 +403,7 @@ export const SKILLS: Skill[] = [
     name: "Proof of Employment",
     category: "engineering",
     glyph: "≡",
-    line: "Remember what you did before someone asks.",
+    line: "Remember what you did before someone asks",
     command: "dsm",
     page: true,
     plain: true,

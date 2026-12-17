@@ -368,7 +368,6 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
         ticking.current.add(lift);
       }
     },
-     
     [react],
   );
 
@@ -500,7 +499,8 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
           <button type="button" className={n.plain} data-glow={empty || undefined} onClick={refillBowl}>
             refill
           </button>
-          <button type="button" className={n.plain} aria-pressed={on} onClick={toggleSound}>
+          {/* the state is in aria-pressed; a label that also changed would be read as "on, not pressed" */}
+          <button type="button" className={n.plain} aria-pressed={on} aria-label="Sound" onClick={toggleSound}>
             {on ? "♪ on" : blocked ? "♪ sound" : "♪ off"}
           </button>
           {on && (

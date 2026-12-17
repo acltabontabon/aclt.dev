@@ -213,7 +213,7 @@ function said(asking: Asking, place: PlaceState): string | null {
       return "Your location is too rough to tell the city. Pick it instead.";
     case "located": {
       const l = asking.located;
-      if (l.kind === "abroad") return "You seem to be outside the Philippines: 911 here won't reach local services there. See Abroad.";
+      if (l.kind === "abroad") return "You seem to be outside the Philippines: 911 here won't reach local services there. Pick “abroad” below for help overseas.";
       if (l.kind === "country") return "Couldn't place you in a city. Showing nationwide numbers.";
       if (place.between.length) return null;
       if (!place.others.length || place.source !== "approximate") return null;

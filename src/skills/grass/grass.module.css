@@ -121,7 +121,7 @@
   }
 }
 
-.control[aria-pressed="true"] {
+.control:is([aria-pressed="true"], [data-on]) {
   color: var(--fg-2);
 }
 

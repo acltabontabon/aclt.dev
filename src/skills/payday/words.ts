@@ -147,7 +147,9 @@ function occasion(cycle: { stage: Stage; next: Payday; length: number }, typical
   const { next } = cycle;
   if (next.day < next.nominal && (cycle.stage === "night" || cycle.stage === "eve")) {
     const holiday = (next.skipped ?? []).find((s) => !WEEKDAY_NAMES.includes(s.reason));
-    return holiday ? `Paid early, courtesy of ${holiday.reason}.` : "The weekend moved it earlier. A rare kindness.";
+    if (holiday) return `Paid early, courtesy of ${holiday.reason}.`;
+    const by = obstacles(next);
+    return `${by.charAt(0).toUpperCase()}${by.slice(1)} moved it earlier. A rare kindness.`;
   }
   if (next.day > next.nominal && cycle.stage === "eve") return "Delayed by the calendar. Patience is also a currency.";
   if (typical > 0 && cycle.length - typical >= 3 && (cycle.stage === "fresh" || cycle.stage === "steady")) return "A long one. Pace yourself.";
