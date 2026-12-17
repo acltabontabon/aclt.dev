@@ -9,6 +9,13 @@ const WEEKDAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
  * left quiet (sage where it's the point). Each kind draws differently, so no
  * two cards look alike. Decorative: the words beside it say the same facts.
  */
+const MOST_SACKS = 120;
+/** The next round number (1, 2, 5, 10, 20, 50…) at or above `n`. */
+const roundUp = (n: number) => {
+  const exp = 10 ** Math.floor(Math.log10(n));
+  return [1, 2, 5, 10].map((k) => k * exp).find((step) => step >= n) ?? 10 * exp;
+};
+
 export function RealityArt({ picture }: { picture: Picture }) {
   switch (picture.type) {
     case "year": {
@@ -156,7 +163,11 @@ export function RealityArt({ picture }: { picture: Picture }) {
     }
     case "sacks": {
       // 25-kilo sacks, stacked like a delivery: the last one only as full as it is
-      const sacks = picture.kilos / 25;
+      // past a delivery's worth, each mark stands for a round number of sacks: a big salary must not
+      // become hundreds of thousands of shapes (it froze the page)
+      const all = picture.kilos / 25;
+      const per = all > MOST_SACKS ? roundUp(all / MOST_SACKS) : 1;
+      const sacks = all / per;
       const n = Math.ceil(sacks);
       const rows: number[] = [];
       for (let left = n, width = Math.max(1, Math.ceil((Math.sqrt(8 * n + 1) - 1) / 2)); left > 0; width--) {
@@ -179,7 +190,7 @@ export function RealityArt({ picture }: { picture: Picture }) {
             }),
           )}
           <text x="1" y={rows.length * sh + 8}>
-            {n} × 25 kg
+            {per === 1 ? `${n} × 25 kg` : `${Math.ceil(all).toLocaleString("en-US")} × 25 kg, one mark per ${per.toLocaleString("en-US")}`}
           </text>
         </svg>
       );
