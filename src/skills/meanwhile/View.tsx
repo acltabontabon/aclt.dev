@@ -348,6 +348,19 @@ export default function MeanwhileView({ args }: SkillViewProps) {
   // ───────── words around the map ─────────
 
   const head = instant === null ? null : wallTime(firstZone, instant);
+  // Said aloud once the moment stays put: a drag or a glide moves it every frame, and a reader
+  // reading every one of those would never finish. The line on screen keeps up as it always did.
+  const spoken = head ? `${DAY_NAMES[head.weekday]} ${head.day} ${MONTH_NAMES[head.month - 1]}, ${live ? "now" : fromNow(instant!, now!)}` : "";
+  const latest = useRef(spoken);
+  latest.current = spoken;
+  const [announced, setAnnounced] = useState("");
+  useEffect(() => {
+    if (moment === null && !announced) return; // nothing to say on arrival: the page itself says it
+    const timer = window.setTimeout(() => setAnnounced(latest.current), 700);
+    return () => window.clearTimeout(timer);
+    // only a moved moment is news; the clock ticking on doesn't need saying
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moment]);
   const valueText = head ? `${DAY_NAMES[head.weekday]} ${head.day} ${MONTH_NAMES[head.month - 1]}, ${hhmm(head)} in ${firstName}${live ? ", now" : ""}` : "Loading the moment";
   const problems = [...opening.problems, ...opening.unknown.map((u) => `"${u}" isn't a place this knows. Try a city, Europe/Paris or UTC+8.`)];
   const showStamp = depth >= 2 || opening.mode === "unix";
@@ -369,7 +382,10 @@ export default function MeanwhileView({ args }: SkillViewProps) {
         {!touched && mounted && <span className={c.hint}>drag the daylight</span>}
       </Atlas>
 
-      <div className={c.moment} aria-live="polite" aria-atomic="true">
+      <span className="visually-hidden" aria-live="polite" aria-atomic="true">
+        {announced}
+      </span>
+      <div className={c.moment}>
         {head ? (
           <>
             <span className={c.when}>

@@ -49,6 +49,8 @@ const HEADLINE: Record<Tone, keyof OccasionCorpus["headlines"]> = {
   spicy: "absurd",
 };
 
+const TONE_OFFSET: Record<Tone, number> = { wholesome: 1, sincere: 2, witty: 3, unhinged: 4, spicy: 5 };
+
 const textOf = (line: Line) => (typeof line === "string" ? line : line.t);
 const fits = (line: Line, relation: Relation) => typeof line === "string" || line.rel.includes(relation);
 
@@ -65,11 +67,11 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
   const fill = (text: string) => text.replace(/\{(to|what|WHAT)\}/g, (_, key) => key === "to" ? name : key === "what" ? what : what.toUpperCase());
 
   /** One sentence from a list: suitable, unused in this greeting, and fresh if possible. */
-  const pick = (lines: readonly Line[]): string => {
+  const pick = (lines: readonly Line[], from = random): string => {
     const suitable = lines.filter((line) => fits(line, input.relation)).map(textOf).filter((text) => !used.includes(text));
     const fresh = suitable.filter((text) => !avoid.has(text));
     // Once a small pool is exhausted, cycle back to the least recently seen.
-    const chosen = fresh.length ? fresh[Math.floor(random() * fresh.length)] : [...avoid].find((line) => suitable.includes(line));
+    const chosen = fresh.length ? fresh[Math.floor(from() * fresh.length)] : [...avoid].find((line) => suitable.includes(line));
     if (!chosen) return "";
     used.push(chosen);
     return chosen;
@@ -94,6 +96,7 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
   const opening = fill(own(voice?.openings, pool.openings));
   const wish = fill(own(voice?.wishes, pool.wishes));
   const paragraphs = [opening];
+  let relationLine = "";
   if (length === "note") {
     const line = tone === "sincere" ? corpus.sincere : wild ? pool.absurd : pool.observations;
     if (voice?.middles.length) paragraphs.push(fill(own(voice.middles, line)));
@@ -112,7 +115,9 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
     else paragraphs.push(fill(pick(useBackup ? backup : scenes)));
     if (tone === "spicy") paragraphs.push(fill(pick(pool.absurd)));
     const personal = length === "letter" || tone === "sincere";
-    const relation = pick((personal ? corpus.personal : corpus.relation)[input.relation]);
+    // drawn on the personality's own luck, so a new personality brings a new line about the two of you too
+    const relation = pick((personal ? corpus.personal : corpus.relation)[input.relation], rng(((input.seed || 1) * 31 + TONE_OFFSET[tone]) >>> 0));
+    relationLine = relation;
     if (tone === "sincere" && length === "letter" && !useBackup && (input.relation === "friend" || input.relation === "family" || input.relation === "partner")) {
       paragraphs.push(fill(pick(corpus.sincere)));
     }
@@ -130,9 +135,23 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
     if (tone === "spicy") paragraphs.push(pick(corpus.ps));
   }
 
-  // Even an unusually long name and custom occasion must leave the ending intact.
+  // Even an unusually long name and custom occasion must leave the ending intact. What gives way is
+  // the smallest paragraph whose leaving is enough (else the longest), never the opening, the wish,
+  // the line about the two of you or the ending, so a long letter stays the longest of the three.
   const parts = paragraphs.filter(Boolean);
-  while ([...parts.join("\n\n")].length > LIMITS.b && parts.length > 2) parts.splice(1, 1);
+  const size = () => [...parts.join("\n\n")].length;
+  while (size() > LIMITS.b && parts.length > 2) {
+    const keep = (text: string, i: number) => i === 0 || i === parts.length - 1 || text.includes(wish) || text === relationLine;
+    const spare = parts.map((text, i) => ({ text, i })).filter(({ text, i }) => !keep(text, i));
+    if (!spare.length) {
+      parts.splice(1, 1);
+      continue;
+    }
+    const over = size() - LIMITS.b;
+    const enough = spare.filter(({ text }) => [...text].length + 2 >= over).sort((a, b) => a.text.length - b.text.length)[0];
+    const longest = [...spare].sort((a, b) => b.text.length - a.text.length)[0];
+    parts.splice((enough ?? longest).i, 1);
+  }
   const body = parts.join("\n\n");
   return { headline, body, softened: tone !== input.tone, used };
 }

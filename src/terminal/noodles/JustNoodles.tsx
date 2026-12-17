@@ -150,8 +150,15 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
     // the font has to be there before the first glyph is drawn
     let ready = false;
     void document.fonts?.ready.then(() => (ready = true));
+    // under reduced motion nothing moves by itself: once the hands have been away a while, a few
+    // pictures a second are plenty to finish settling, instead of one for every frame the screen shows
+    let handled = performance.now();
+    let painted = 0;
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
+      if (pointer.current || bowl.current.hold) handled = now;
+      if (calm && now - handled > 2500 && now - painted < 250) return;
+      painted = now;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const va = variety(live.current.kind);
@@ -390,7 +397,17 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
     const timer = window.setTimeout(() => setWelcome(false), calm ? 4000 : 9000);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") leave();
-      else keys(e);
+      else if (e.key === "Tab") {
+        // the bowl has the whole screen: Tab goes round its own controls, never to the page hidden behind it
+        const room = root.current;
+        if (!room) return;
+        const stops = [...room.querySelectorAll<HTMLElement>("button:not([disabled]), input, [href], [tabindex]:not([tabindex='-1'])")];
+        if (!stops.length) return;
+        const at = stops.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : at === -1 || at === stops.length - 1 ? 0 : at + 1;
+        e.preventDefault();
+        stops[next].focus();
+      } else keys(e);
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -587,7 +604,7 @@ export default function JustNoodles() {
               <P dim>{visit.parting}</P>
             </>
           ) : (
-            <P dim>Just noodles, full screen. Esc brings you back.</P>
+            <P dim>Just noodles, full screen. Esc, or “back”, brings you back.</P>
           )}
           {!open && (
             <button
