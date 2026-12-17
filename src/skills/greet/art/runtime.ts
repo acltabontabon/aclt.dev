@@ -1,3 +1,4 @@
+import { FramePacer } from "@/frame";
 import type { Occasion, Tone } from "../payload";
 import { motionOf, paletteOf } from "../look";
 import {
@@ -118,8 +119,9 @@ export class ArtRuntime {
   private outgoing: Running | null = null;
   private fade = 1;
   private frame = 0;
+  private paints = new FramePacer();
   private last = 0;
-  private visible = true;
+  private visible = document.visibilityState !== "hidden";
   private onScreen = true;
   private opening: number;
   private reduced: boolean;
@@ -138,11 +140,13 @@ export class ArtRuntime {
     resize.observe(hero);
     const seen = new IntersectionObserver(([entry]) => {
       this.onScreen = entry.isIntersecting;
+      this.wake();
     });
     seen.observe(hero);
     this.observers.push(resize, seen);
     this.listen(document, "visibilitychange", () => {
       this.visible = document.visibilityState !== "hidden";
+      this.wake();
     });
     this.listen(hero, "pointermove", (e) => this.point(e as PointerEvent, true));
     this.listen(hero, "pointerleave", () => this.world && (this.world.pointer.on = false));
@@ -158,7 +162,14 @@ export class ArtRuntime {
       if (this.reduced) this.still();
     });
     this.resize();
-    if (!this.reduced) this.frame = requestAnimationFrame(this.tick);
+    this.wake();
+  }
+
+  private wake() {
+    cancelAnimationFrame(this.frame);
+    if (this.reduced || !this.visible || !this.onScreen) return;
+    this.last = performance.now();
+    this.frame = requestAnimationFrame(this.tick);
   }
 
   private listen(target: EventTarget, type: string, fn: EventListener) {
@@ -350,12 +361,8 @@ export class ArtRuntime {
 
   private tick = (now: number) => {
     this.frame = requestAnimationFrame(this.tick);
-    if (!this.visible || !this.onScreen || !this.world) {
-      this.last = now;
-      return;
-    }
-    if (now - this.last < 31) return;
-    const dt = Math.min(0.05, (now - this.last) / 1000);
+    if (!this.world || !this.paints.due(now, 1000 / 30)) return;
+    const dt = Math.max(0, Math.min(0.05, (now - this.last) / 1000));
     this.last = now;
     this.step(dt);
     this.draw();

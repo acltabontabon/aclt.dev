@@ -55,3 +55,10 @@ it("propagates denied access and quota failures without turning them into an emp
   vi.spyOn(IDBObjectStore.prototype, "add").mockImplementationOnce(() => { throw new DOMException("Full", "QuotaExceededError"); });
   await expect(transact({ add: create() })).rejects.toMatchObject({ name: "QuotaExceededError" });
 });
+
+it("never saves half a pasted list when one addition fails", async () => {
+  const existing = create();
+  await transact({ add: existing });
+  await expect(transact({ add: [create(), existing] })).rejects.toBeDefined();
+  expect(await transact()).toEqual([existing]);
+});

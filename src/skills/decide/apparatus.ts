@@ -1,3 +1,4 @@
+import { FramePacer } from "@/frame";
 import { buildAtlas, DOTS, hash2, type Atlas } from "../greet/art/engine";
 import type { Draw, Mode } from "./draw";
 import {
@@ -155,7 +156,7 @@ export class MachineArt {
   private visible = true;
   private onScreen = true;
   private frame = 0;
-  private lastFrame = 0;
+  private paints = new FramePacer();
   private lastT = 0;
   private born = performance.now();
   private cleanups: (() => void)[] = [];
@@ -323,8 +324,7 @@ export class MachineArt {
   private tick = (ts: number) => {
     this.frame = requestAnimationFrame(this.tick);
     const busy = this.busy();
-    if (ts - this.lastFrame < (busy ? 1000 / 30 : 1000 / 15)) return;
-    this.lastFrame = ts;
+    if (!this.paints.due(ts, busy ? 1000 / 30 : 1000 / 15)) return;
     this.draw();
   };
 

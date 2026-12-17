@@ -117,7 +117,8 @@ export function listItems(draft: string): { kind: Kind | null; text: string }[] 
     else return null;
   }
   if (items.length < 2) return null;
-  return items.map(item => parse(item.replace(BULLET, "")));
+  const parsed = items.map(item => parse(item.replace(BULLET, "")));
+  return parsed.every(item => item.text) ? parsed : null;
 }
 
 // ───────── days ─────────
@@ -268,7 +269,7 @@ export function briefing(entries: Entry[], today: number, quiet: ReadonlySet<str
   const plans = entries.filter(e => current(e).state === "next" && current(e).day >= from && !quiet.has(e.id))
     .sort((a, b) => current(a).day - current(b).day || a.history[0].at - b.history[0].at);
   group("today", "Today", plans.map(entry => ({ entry, text: current(entry).text })));
-  const blocked = entries.filter(e => current(e).state === "blocked").sort((a, b) => a.history[0].at - b.history[0].at);
+  const blocked = entries.filter(e => current(e).state === "blocked" && !quiet.has(e.id)).sort((a, b) => a.history[0].at - b.history[0].at);
   group("blocked", "Blockers", blocked.map(entry => ({ entry, text: current(entry).text })));
   const resolved = entries.filter(e => current(e).state === "resolved" && current(e).day >= from)
     .sort((a, b) => current(a).at - current(b).at);

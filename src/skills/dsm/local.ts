@@ -1,3 +1,4 @@
+import type { Kind } from "./journal";
 import { read, write } from "../lib/storage";
 
 /**
@@ -10,17 +11,24 @@ import { read, write } from "../lib/storage";
 const DRAFT = "act.dsm.draft";
 export const QUIET = "act.dsm.quiet";
 
-export function loadDraft(): string {
+// Old drafts are plain text. A tagged envelope keeps the selected kind across reloads.
+const PREFIX = "\u0000dsm:";
+export function loadDraft(): { text: string; chosen: Kind | null } {
   try {
-    return sessionStorage.getItem(DRAFT) ?? "";
+    const raw = sessionStorage.getItem(DRAFT) ?? "";
+    for (const chosen of ["done", "next", "blocked"] as const) {
+      const prefix = PREFIX + chosen + ":";
+      if (raw.startsWith(prefix)) return { text: raw.slice(prefix.length), chosen };
+    }
+    return { text: raw, chosen: null };
   } catch {
-    return "";
+    return { text: "", chosen: null };
   }
 }
 
-export function saveDraft(text: string) {
+export function saveDraft(text: string, chosen: Kind | null) {
   try {
-    if (text) sessionStorage.setItem(DRAFT, text);
+    if (text) sessionStorage.setItem(DRAFT, chosen ? PREFIX + chosen + ":" + text : text);
     else sessionStorage.removeItem(DRAFT);
   } catch {
     /* a private window without storage keeps the draft in memory only */

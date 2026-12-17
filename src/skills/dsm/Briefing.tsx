@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { copyText } from "../hooks";
 import { shortDate } from "../lib/days";
 import { arrange, briefText, reorder, unword, type Edits, type Group } from "./journal";
@@ -41,7 +41,7 @@ export function Briefing({ groups, edits, setEdits, covered, today, empty, onFix
   return <div className={s.brief}>
     <div className={s.send}>
       <Copy text={text} label="Copy the update" />
-      <p>Plain text, ready for a chat or to read out. Click a dash to leave a line out, or a line to reword it; the journal stays as it was. <kbd>alt</kbd> <kbd>↑</kbd><kbd>↓</kbd> moves a line.</p>
+      <p>Tap a dash to skip a line or edit its wording here. Your journal stays intact.</p>
       <p className={s.sendTools}>
         {changed && <button type="button" onClick={() => setEdits({ off: [], order: {}, words: {} })}>undo changes</button>}
         <button type="button" onClick={onBack}>← back to the journal</button>
@@ -62,7 +62,7 @@ export function Briefing({ groups, edits, setEdits, covered, today, empty, onFix
             </button>
             <div className={s.say}>
               <Grow>
-                <textarea rows={1} value={line.text} aria-label="Wording for the update" spellCheck={false}
+                <textarea rows={1} value={edits.words[line.id] ?? line.text} aria-label="Wording for the update" spellCheck={false}
                   onChange={e => setEdits({ ...edits, words: { ...edits.words, [line.id]: e.target.value } })}
                   onBlur={e => {
                     if (!e.target.value.trim()) setEdits(unword(edits, line.id));
@@ -76,7 +76,7 @@ export function Briefing({ groups, edits, setEdits, covered, today, empty, onFix
                       setEdits(reorder(edits, group, line.id, e.key === "ArrowUp" ? -1 : 1));
                     }
                   }} />
-                <span aria-hidden="true">{line.text + " "}</span>
+                <span aria-hidden="true">{(edits.words[line.id] ?? line.text) + " "}</span>
               </Grow>
               {edited && <p className={s.meta}>
                 <span>reworded for the update</span>
@@ -113,3 +113,33 @@ export function Copy({ text, label, quiet = false }: { text: string; label: stri
       value={text} onFocus={e => e.target.select()} />}
   </>;
 }
+
+/** The preview and the clipboard always use the same edits as the full briefing. */
+export const Preview = memo(function Preview({ groups, edits, onOpen }: {
+  groups: Group[];
+  edits: Edits;
+  onOpen: () => void;
+}) {
+  const shaped = useMemo(() => arrange(groups, edits), [groups, edits]);
+  const text = briefText(shaped);
+  return <aside className={s.preview} aria-label="Stand-up preview">
+    <h3>Your stand-up <span>{groups.length ? "live preview" : "auto-draft"}</span></h3>
+    {text ? <>
+      <dl>
+        {shaped.map(group => {
+          const kept = group.lines.filter(line => !line.off);
+          if (!kept.length) return null;
+          return <div key={group.key} data-state={group.key === "today" ? "next" : group.key}>
+            <dt>{group.title}</dt>
+            {kept.map(line => <dd key={line.id}>{line.text}</dd>)}
+          </div>;
+        })}
+      </dl>
+      <div className={s.previewTools}>
+        <Copy text={text} label="Copy stand-up" />
+        <button type="button" onClick={onOpen}>Review & edit →</button>
+      </div>
+    </> : groups.length ? <button type="button" onClick={onOpen}>All lines hidden. Review →</button>
+      : <p>Log a line and your update appears here. Tomorrow, today’s wins come back as “Yesterday”. Even if your brain doesn’t.</p>}
+  </aside>;
+});

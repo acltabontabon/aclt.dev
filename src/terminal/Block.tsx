@@ -108,26 +108,24 @@ function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onR
   useEffect(() => {
     const el = ref.current;
     if (!arrive || !el) return;
-    const frame = requestAnimationFrame(() =>
-      el.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" }),
-    );
+    const align = () => el.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "instant" : "smooth" });
+    const frame = requestAnimationFrame(align);
     // The page reflows as the previous response gives up its reserved height,
     // which can leave a smooth scroll short. Check once, unless the visitor
     // has started scrolling for themselves.
     let touched = false;
     const touch = () => (touched = true);
-    window.addEventListener("wheel", touch, { passive: true, once: true });
-    window.addEventListener("touchmove", touch, { passive: true, once: true });
+    const interactions = ["wheel", "touchmove", "pointerdown", "keydown"];
+    for (const event of interactions) window.addEventListener(event, touch, { passive: true, once: true });
     const timer = window.setTimeout(() => {
       const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const offset = el.getBoundingClientRect().top - bar;
-      if (!touched && Math.abs(offset) > 6) el.scrollIntoView({ block: "start", behavior: "auto" });
+      if (!touched && Math.abs(offset) > 6) align();
     }, 650);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
-      window.removeEventListener("wheel", touch);
-      window.removeEventListener("touchmove", touch);
+      for (const event of interactions) window.removeEventListener(event, touch);
     };
   }, [arrive]);
 

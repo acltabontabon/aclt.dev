@@ -1,3 +1,4 @@
+import { FramePacer } from "@/frame";
 import { buildAtlas, DOTS, hash2, noise, smooth, type Atlas } from "../greet/art/engine";
 import { face, type Countdown, type TimerState } from "./engine";
 import { air, blend, lampAt, layerPaint, leftToRight, paintOrder, ranges, ridgeTop, settled, type Air, type Mood } from "./scene";
@@ -84,7 +85,7 @@ export class Landscape {
   /** The figures have a canvas of their own: a second ticking by never redraws the land. */
   private type: HTMLCanvasElement;
   private tctx: CanvasRenderingContext2D;
-  private lastType = 0;
+  private digits = new FramePacer();
   private input: LandInput | null = null;
   private L: Layout | null = null;
   private atlas: Atlas | null = null;
@@ -96,7 +97,7 @@ export class Landscape {
   private dead = false;
   private frame = 0;
   private timer = 0;
-  private last = 0;
+  private landscape = new FramePacer();
   private lastDraw = performance.now();
   /** Scene time in seconds: it only advances while something drifts, so a paused picture stays exactly as it was. */
   private t = 0;
@@ -256,14 +257,8 @@ export class Landscape {
       return;
     }
     this.frame = requestAnimationFrame(this.tick);
-    if (every !== Infinity && ts - this.last >= every - 4) {
-      this.last = ts;
-      this.drawLand();
-    }
-    if (typing && ts - this.lastType >= 1000 / 24 - 4) {
-      this.lastType = ts;
-      this.drawType();
-    }
+    if (every !== Infinity && this.landscape.due(ts, every)) this.drawLand();
+    if (typing && this.digits.due(ts, 1000 / 30)) this.drawType();
   };
 
   private resize() {

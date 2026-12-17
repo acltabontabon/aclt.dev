@@ -1,3 +1,4 @@
+import { FramePacer } from "@/frame";
 import { useEffect, useRef } from "react";
 import type { EffortId, ModelId } from "../types";
 import { ASPECT, broth, COLS, DOT, GAP, H, ROLES, ROWS, SIMMERS, simmerFor, STEAM_SOURCE, steamMask, svgPaths, vessel, W, type Drawing, type Role } from "./bowl";
@@ -101,6 +102,7 @@ export default function Signature({ effort, model = "crisgpt", className }: { ef
     let fixed: Ink[] = [];
 
     let frame = 0;
+    const paints = new FramePacer();
     let last = 0;
     let visible = true;
     let onScreen = true;
@@ -217,7 +219,7 @@ export default function Signature({ effort, model = "crisgpt", className }: { ef
       frame = 0;
       if (!visible || !onScreen) return;
       const elapsed = now - last;
-      if (elapsed < 1000 / FPS - 2) {
+      if (elapsed <= 0 || !paints.due(now, 1000 / FPS)) {
         frame = requestAnimationFrame(tick);
         return;
       }

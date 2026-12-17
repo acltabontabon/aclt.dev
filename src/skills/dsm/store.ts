@@ -42,7 +42,7 @@ export function restore(json: string): Entry[] | null {
 }
 
 export type Change =
-  | { add: Entry }
+  | { add: Entry | Entry[] }
   | { before: Entry; after: Entry | null }
   | { snapshot: Entry[]; replace: Entry[] };
 
@@ -84,7 +84,13 @@ export async function transact(change?: Change): Promise<Entry[]> {
         return;
       }
       if ("add" in change) {
-        store.add(change.add);
+        // A pasted list is one transaction and triggers one journal refresh.
+        try {
+          for (const entry of Array.isArray(change.add) ? change.add : [change.add]) store.add(entry);
+        } catch (error) {
+          tx.abort();
+          reject(error);
+        }
         return;
       }
       const request = "snapshot" in change ? store.getAll() : store.get(change.before.id);

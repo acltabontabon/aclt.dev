@@ -1,3 +1,4 @@
+import { FramePacer } from "@/frame";
 import { buildAtlas, DOTS, hash2, noise, type Atlas } from "../greet/art/engine";
 import type { Kind } from "./prompts";
 import {
@@ -27,7 +28,7 @@ import {
  * horizontal strokes that thin into mist, reeds at its edges, a duck with its
  * broken reflection, the visitor's thoughts as small lights on the water, and
  * rings wherever something touches it. Geometry and motion come from
- * scene.ts; this file only draws, about 24 times a second while on screen
+ * scene.ts; this file only draws, about 30 times a second while on screen
  * and visible, and only when asked under reduced motion.
  */
 
@@ -65,7 +66,7 @@ const CW = CELL.w;
 const CH = CELL.h;
 const DX = CW / 2;
 const DY = CH / 4;
-const FRAME_MS = 1000 / 24;
+const FRAME_MS = 1000 / 30;
 
 /** Bit for a dot at column (0–1), row (0–3) of a braille cell. */
 const BIT: number[][] = [[], []];
@@ -167,7 +168,7 @@ export class PondArt {
   private visible = true;
   private onScreen = true;
   private frame = 0;
-  private lastFrame = 0;
+  private paints = new FramePacer();
   private born = performance.now();
   private cleanups: (() => void)[] = [];
 
@@ -347,8 +348,7 @@ export class PondArt {
 
   private tick = (ts: number) => {
     this.frame = requestAnimationFrame(this.tick);
-    if (ts - this.lastFrame < FRAME_MS) return;
-    this.lastFrame = ts;
+    if (!this.paints.due(ts, FRAME_MS)) return;
     this.draw();
   };
 

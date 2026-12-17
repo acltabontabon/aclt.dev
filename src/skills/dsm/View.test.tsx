@@ -226,3 +226,58 @@ it("never keeps the same words twice from a doubled key or click", async () => {
   await settle();
   expect(await transact()).toHaveLength(2);
 });
+
+it("keeps the chosen type on reload, previews the result and opens the weekly recap", async () => {
+  await mount();
+  click("Blocked");
+  type(field(), "Waiting on sandbox access");
+  await act(async () => root.render(null));
+  await mount();
+  expect(host.querySelector('[aria-label="Blocked"]')?.getAttribute("aria-pressed")).toBe("true");
+  click("Log entry");
+  await settle();
+  const preview = host.querySelector('[aria-label="Stand-up preview"]')!;
+  expect(preview.querySelector("dt")?.textContent).toBe("Blockers");
+  expect(preview.querySelector("dd")?.textContent).toBe("Waiting on sandbox access");
+  click("This week’s recap →");
+  expect(host.textContent).toContain("this week");
+  expect(host.textContent).toContain("Waiting on sandbox access");
+});
+
+it("preserves spaces while typing an update and copies the same edits from Today", async () => {
+  await mount();
+  type(field(), "Reviewed");
+  enter();
+  await settle();
+  click("Review & edit →");
+  const wording = host.querySelector<HTMLTextAreaElement>('[aria-label="Wording for the update"]')!;
+  type(wording, "Reviewed ");
+  expect(wording.value).toBe("Reviewed ");
+  type(wording, wording.value + "the migration");
+  click("Today");
+  await act(async () => click("Copy stand-up"));
+  expect(host.querySelector<HTMLTextAreaElement>('[aria-label="Copy manually"]')?.value)
+    .toBe("Done today\n- Reviewed the migration");
+  expect(await kept()).toEqual([[["done", "Reviewed"]]]);
+});
+
+it("sets aside blockers in both the margin and the update, with an undo", async () => {
+  const before = new Date(Date.now() - 86_400_000 * 2);
+  await transact({ add: { id: crypto.randomUUID(), history: [record("blocked", "Database access", before)] } });
+  await mount();
+  click("not today");
+  expect(host.textContent).not.toContain("Database access");
+  click("Bring back notes set aside today");
+  expect(host.querySelector('[aria-label="Stand-up preview"]')?.textContent).toContain("Database access");
+});
+
+it("uses the chosen type for pasted bullets while honoring explicit shorthand", async () => {
+  await mount();
+  click("Next");
+  type(field(), "- Review billing\n- ! Awaiting access\n- + Fixed retries");
+  enter({ ctrlKey: true });
+  await settle();
+  expect((await kept()).sort()).toEqual([
+    [["next", "Review billing"]], [["blocked", "Awaiting access"]], [["done", "Fixed retries"]],
+  ].sort());
+});

@@ -1,6 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
-import { completion, kinds, listItems, marks, parse, type Kind } from "./journal";
-import { said, SHORTHAND_HINT } from "./words";
+import { completion, kinds, labels, listItems, parse, type Kind } from "./journal";
 import s from "./journal.module.css";
 
 const SIGN: Record<Kind, string> = { done: "+ ", next: "> ", blocked: "! " };
@@ -10,12 +9,10 @@ const SIGN: Record<Kind, string> = { done: "+ ", next: "> ", blocked: "! " };
  * unless it says otherwise ("> " for later, "! " for blocked), and the mark
  * beside it always shows what Enter will keep. Nothing is chosen up front.
  */
-export function Writer({ draft, setDraft, chosen, setChosen, time, ready, known, placeholder, focus, onKeep, onEscape }: {
+export function Writer({ draft, setDraft, chosen, time, ready, known, placeholder, focus, onKeep }: {
   draft: string;
-  setDraft: (text: string) => void;
-  /** The kind picked with the mark, when the words don't say. */
+  setDraft: (text: string, kind?: Kind) => void;
   chosen: Kind | null;
-  setChosen: (kind: Kind | null) => void;
   time: string;
   ready: boolean;
   known: string[];
@@ -23,11 +20,10 @@ export function Writer({ draft, setDraft, chosen, setChosen, time, ready, known,
   /** Take the cursor when the page opens (never on touch: no keyboard ambush). */
   focus: boolean;
   onKeep: (items: { kind: Kind; text: string }[]) => void;
-  onEscape?: () => void;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
-  const said_ = parse(draft);
-  const kind: Kind = said_.kind ?? chosen ?? "done";
+  const parsed = parse(draft);
+  const kind: Kind = parsed.kind ?? chosen ?? "done";
   const list = listItems(draft);
   const ghost = completion(draft, known);
 
@@ -42,18 +38,19 @@ export function Writer({ draft, setDraft, chosen, setChosen, time, ready, known,
   }, [focus]);
 
   const keep = (split: boolean) => {
-    if (!ready || !said_.text) return;
-    const items = split && list ? list.map(i => ({ kind: i.kind ?? "done", text: i.text })).filter(i => i.text)
-      : [{ kind, text: said_.text }];
+    if (!ready || !parsed.text) return;
+    const items = split && list ? list.map(i => ({ kind: i.kind ?? chosen ?? "done", text: i.text }))
+      : [{ kind, text: parsed.text }];
     onKeep(items);
     field.current?.focus();
   };
 
-  const cycle = () => {
-    const next = kinds[(kinds.indexOf(kind) + 1) % kinds.length];
-    // the words said it: say the new kind in the words instead, so the two never disagree
-    if (said_.kind) setDraft(SIGN[next] + said_.text);
-    else setChosen(next === "done" ? null : next);
+  const choose = (next: Kind) => {
+    // Keep a typed prefix in sync without stripping indentation or trailing spaces.
+    const text = parsed.kind && parsed.kind !== next
+      ? SIGN[next] + (parsed.text ? draft.slice(draft.lastIndexOf(parsed.text)) : "")
+      : draft;
+    setDraft(text, next);
     field.current?.focus();
   };
 
@@ -70,45 +67,36 @@ export function Writer({ draft, setDraft, chosen, setChosen, time, ready, known,
     } else if (event.key === "Escape") {
       event.preventDefault();
       event.currentTarget.blur();
-      onEscape?.();
     }
   };
 
-  const hasText = Boolean(draft.trim());
+  const hint = kind === "blocked" ? "What’s in the way?" : kind === "next" ? "What’s next?" : placeholder;
   return (
-    <div className={s.writer} data-state={kind} data-empty={!hasText || undefined}>
-      <time className={s.time} aria-hidden="true">{time}</time>
-      <span className={s.mark}>
-        <button type="button" className={s.kind} onClick={cycle}
-          aria-label={`Keeps it as ${said[kind]}. Change`} title={`Keeps it as ${said[kind]}`}>{marks[kind]}</button>
-      </span>
-      <div className={s.body}>
-        <div className={s.grow} data-writing="">
-          <textarea ref={field} rows={1} value={draft} placeholder={placeholder} aria-label="New journal entry"
-            spellCheck={false} autoComplete="off" autoCapitalize="sentences" enterKeyHint="done"
-            onChange={e => setDraft(e.target.value)} onKeyDown={onKey} />
-          <span aria-hidden="true">{draft}{ghost && <em className={s.ghost}>{ghost}</em>}{" "}</span>
-        </div>
-        <p className={s.under}>
-          {list ? <>
-            <span>A list of {list.length}.</span>
-            <button type="button" onClick={() => keep(true)} disabled={!ready}>keep as {list.length} entries <kbd>⌘↵</kbd></button>
-            <span>or <kbd>↵</kbd> as one.</span>
-          </> : hasText ? <>
-            <span className={s.keys}>
-              <span><kbd>↵</kbd> keep it as {said[kind]}</span>
-              {ghost && <span><kbd>tab</kbd> {(draft.split(/\s/).pop() ?? "").toUpperCase()}{ghost}</span>}
-              <span><kbd>⇧↵</kbd> new line</span>
-            </span>
-          </> : <span className={s.signs}>
-            {SHORTHAND_HINT.map(([sign, what]) => <span key={sign}><kbd>{sign}</kbd> {what}</span>)}
-            <span>or just write.</span>
-          </span>}
-        </p>
+    <div className={s.writer} data-state={kind}>
+      <div className={s.kinds} role="group" aria-label="Entry type">
+        {kinds.map(k => <button key={k} type="button" data-state={k} aria-label={labels[k]} aria-pressed={kind === k}
+          onClick={() => choose(k)} title={`Start a line with ${SIGN[k].trim()} and a space`}>
+          <span aria-hidden="true">{SIGN[k].trim()}</span>{labels[k]}
+        </button>)}
+        <time className={s.time}>{time}</time>
       </div>
-      <span className={s.acts} data-keep="">
-        <button type="button" className={s.primary} disabled={!ready || !hasText} onClick={() => keep(false)}>keep</button>
-      </span>
+      <div className={s.grow} data-writing="">
+        <textarea ref={field} rows={1} value={draft} placeholder={hint} aria-label="New journal entry"
+          spellCheck={false} autoComplete="off" autoCapitalize="sentences" enterKeyHint="done"
+          onChange={e => setDraft(e.target.value)} onKeyDown={onKey} />
+        <span aria-hidden="true">{draft}{ghost && <em className={s.ghost}>{ghost}</em>}{" "}</span>
+      </div>
+      <div className={s.under}>
+        {list ? <button type="button" onClick={() => keep(true)} disabled={!ready}>
+          keep as {list.length} entries <kbd>⌘↵</kbd>
+        </button> : <span className={s.keys}>
+          {ghost ? <span><kbd>tab</kbd> {(draft.split(/\s/).pop() ?? "").toUpperCase()}{ghost}</span>
+            : <span><kbd>⇧↵</kbd> new line</span>}
+        </span>}
+        <button type="button" className={s.keep} aria-label={list ? "Keep as one" : "Log entry"} disabled={!ready || !parsed.text} onClick={() => keep(false)}>
+          {list ? "Keep as one" : "Log entry"} <kbd>↵</kbd>
+        </button>
+      </div>
     </div>
   );
 }

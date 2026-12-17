@@ -1,3 +1,4 @@
+import { FramePacer } from "@/frame";
 import { moonPhase } from "../lib/moon";
 import { airAt, forward, lightFrom, orbs, wrap, type Air, type RGB } from "./day";
 import {
@@ -251,8 +252,8 @@ export class Meadow {
   private t = 0;
   private frame = 0;
   private lastTick = 0;
-  private lastFront = 0;
-  private lastBack = 0;
+  private frontPacer = new FramePacer();
+  private backPacer = new FramePacer();
   private born = -1;
   private reduced: boolean;
   private visible = true;
@@ -665,8 +666,8 @@ export class Meadow {
     }
     this.touch = new TouchField(this.narrow ? 40 : 72, this.narrow ? 14 : 16);
     this.glyphs.flush();
-    this.lastBack = 0;
-    this.lastFront = 0;
+    this.backPacer = new FramePacer();
+    this.frontPacer = new FramePacer();
     this.wake();
   }
 
@@ -838,13 +839,11 @@ export class Meadow {
     const touching = now - this.pointer.lastMove < 4000 || this.press !== null;
     const fps = this.quality >= 2 ? 15 : touching ? 30 : 20;
     // the sky and the colour of everything at 12 frames a second; faster while the light is travelling
-    if (now - this.lastBack >= 1000 / (this.travelFor > 0 ? 24 : 12) - 3) {
-      this.lastBack = now;
+    if (this.backPacer.due(now, 1000 / (this.travelFor > 0 ? 30 : 12))) {
       this.computeField(0);
       this.drawBack(now);
     }
-    if (now - this.lastFront >= 1000 / fps - 3) {
-      this.lastFront = now;
+    if (this.frontPacer.due(now, 1000 / fps)) {
       const start = performance.now();
       this.drawFront(now);
       this.measure(performance.now() - start);

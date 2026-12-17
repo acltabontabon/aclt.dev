@@ -1,6 +1,7 @@
-import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
+import { memo, useId, useMemo, useRef, useState } from "react";
 import { useLayoutEffectInBrowser } from "../hooks";
 import { finish, hours, signature, xAt, type Box, type Mark } from "./signature-core";
+import { Skyline } from "./Skyline";
 import s from "./journal.module.css";
 
 /**
@@ -38,10 +39,10 @@ export const Signature = memo(function Signature({ marks, now, ghost, fresh, hot
     return () => observer.disconnect();
   }, [small]);
 
-  const height = small ? 38 : width < 520 ? 78 : 100;
+  const height = small ? 38 : width < 520 ? 110 : 142;
   const all = useMemo(() => ghost !== undefined && now !== undefined ? [...marks, { id: "draft", minute: now, state: ghost }] : marks, [marks, ghost, now]);
   const [from, to] = hours(all.map(m => m.minute), now);
-  const box: Box = { width, height, from, to, pad: small ? 10 : Math.min(42, width * 0.06) };
+  const box: Box = { width, height, from, to, pad: small ? 10 : Math.min(50, width * 0.11) };
   const { flourishes, end } = useMemo(() => signature(all, box), [all, width, height, from, to]); // eslint-disable-line react-hooks/exhaustive-deps -- box is made of these
   const base = height * 0.74;
   const ticks: number[] = [];
@@ -50,7 +51,7 @@ export const Signature = memo(function Signature({ marks, now, ghost, fresh, hot
 
   // a kept note's flourish is wiped in from the left, like the pen passing
   const [drawing, setDrawing] = useState<string>();
-  useEffect(() => {
+  useLayoutEffectInBrowser(() => {
     if (!fresh) return;
     setDrawing(fresh);
     const timer = window.setTimeout(() => setDrawing(undefined), 900);
@@ -60,12 +61,14 @@ export const Signature = memo(function Signature({ marks, now, ghost, fresh, hot
   return (
     <div ref={host} className={small ? s.sigSmall : s.sig} role="img" aria-label={label}>
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" onPointerLeave={() => onHot?.(null)}>
+        {!small && <Skyline width={width} base={base} sun={now === undefined ? width / 2 : xAt(now, box)}
+          night={now !== undefined && (now < 360 || now >= 1080)} />}
         {!small && <g className={s.axis}>
           <text x={box.pad * 0.18} y={base + 1} className={s.sign}>×</text>
           <path d={`M${box.pad * 0.55} ${base}H${width - box.pad * 0.3}`} className={s.baseline} />
           {ticks.map(m => {
             const x = xAt(m, box);
-            const label = m % 180 === 0 && m > from && m < to;
+            const label = m % (width < 420 && to - from > 900 ? 360 : 180) === 0 && m > from && m < to;
             return <g key={m}>
               <path d={`M${x} ${base + 6}v${label ? 3 : 1.5}`} className={s.tick} />
               {label && <text x={x} y={base + 22} className={s.hour}>{String(m / 60).padStart(2, "0")}</text>}
@@ -80,9 +83,10 @@ export const Signature = memo(function Signature({ marks, now, ghost, fresh, hot
             mask={masked ? `url(#${id}-wipe)` : undefined}
             onPointerEnter={ghosted ? undefined : () => onHot?.(f.id)}>
             {masked && <mask id={`${id}-wipe`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}>
-              <rect className={s.wipe} x={f.x - box.height * 0.9} y="0" width={box.height * 1.4} height={height} fill="#fff" />
+              <rect className={s.wipe} x="0" y="0" width={Math.min(width, f.x + box.height * 0.45)} height={height} fill="#fff" />
             </mask>}
             {!ghosted && <path d={f.d + (f.accent ?? "")} className={s.hit} />}
+            {!small && <path d={f.d + (f.accent ?? "")} stroke="var(--bg)" strokeWidth="5" fill="none" />}
             <path d={f.d} className={s.ink} />
             {f.accent && <path d={f.accent} className={s.accent} />}
           </g>;
@@ -90,7 +94,7 @@ export const Signature = memo(function Signature({ marks, now, ghost, fresh, hot
         {end && now === undefined && <path d={finish(end, box)} className={`${s.ink} ${s.tail}`} />}
         {nowX !== undefined && <g className={s.pen} data-writing={ghost !== undefined || undefined}
           style={{ transform: `translate(${nowX}px, ${base}px)` }}>
-          <g transform="rotate(38) scale(0.42)">
+          <g transform={`rotate(${nowX > width - 26 ? -38 : 38}) scale(0.42)`}>
             <path d="M0 0L-10 -21L-7 -31H7L10 -21Z" className={s.nib} />
             <path d="M0 0V-15" />
             <circle cy="-17" r="2" className={s.breather} />

@@ -1,3 +1,4 @@
+import { FramePacer } from "@/frame";
 import { buildAtlas, BRAILLE, DOTS, hash2, noise, type Atlas } from "../greet/art/engine";
 import { moonPhase, stageOf, type DayMark } from "./cycle";
 import { along, flash, lightAt, type Light } from "./scene";
@@ -90,7 +91,7 @@ export class Sea {
   private visible = true;
   private onScreen = true;
   private frame = 0;
-  private last = 0;
+  private paints = new FramePacer();
   private stillTimer = 0;
   private born = performance.now();
   /** Rise of the sun when payday is opened, or arrives while watching. */
@@ -195,9 +196,7 @@ export class Sea {
 
   private tick = (ts: number) => {
     this.frame = requestAnimationFrame(this.tick);
-    if (ts - this.last < FRAME_MS) return;
-    this.last = ts;
-    this.draw();
+    if (this.paints.due(ts, FRAME_MS)) this.draw();
   };
 
   private resize() {

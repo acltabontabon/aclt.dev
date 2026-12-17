@@ -72,23 +72,23 @@ const r = (n: number) => Math.round(n * 10) / 10;
 
 function sizes(box: Box) {
   const base = box.height * 0.74;
-  const rx = Math.max(3, Math.min(box.height * 0.13, 15));
+  const rx = Math.max(3, Math.min(box.height * 0.13, 15, box.pad / 2.6));
   return { base, rx, top: box.height * 0.08 };
 }
 
 /** Where each mark sits: at its time, but never on top of the one before it. */
 export function places(marks: Mark[], box: Box) {
   const { rx } = sizes(box);
-  const gap = rx * 2.1;
+  const limit = box.width - box.pad;
+  const gap = Math.min(rx * 2.1, (limit - box.pad) / Math.max(1, marks.length - 1));
   const xs = marks.map(m => xAt(m.minute, box));
   for (let i = 1; i < xs.length; i++) xs[i] = Math.max(xs[i], xs[i - 1] + gap);
   // squeezed against the right edge: push back, as little as possible
-  const limit = box.width - box.pad * 0.6;
   for (let i = xs.length - 1; i >= 0; i--) {
     const max = i === xs.length - 1 ? limit : xs[i + 1] - gap;
     if (xs[i] > max) xs[i] = max;
   }
-  return xs.map(x => Math.max(box.pad * 0.6, x));
+  return xs.map(x => Math.max(box.pad, x));
 }
 
 /** A trochoid, the shape of a cursive loop: up the right side, over, down the left, across. */
@@ -126,7 +126,7 @@ export function signature(marks: Mark[], box: Box): { flourishes: Flourish[]; en
     const [a, b, c] = fractions(mark.id);
     const x = xs[i];
     const rx = width * (0.8 + b * 0.4);
-    const h = (base - top) * (0.5 + a * 0.5);
+    const h = Math.min((base - top) * (0.5 + a * 0.5), (box.width - x - rx) / SLANT);
     const sway = (c - 0.5) * box.height * 0.12;
     const drift = rx * 1.5;
     const enter: [number, number] = [x - drift / 2, base];

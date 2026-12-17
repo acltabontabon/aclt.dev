@@ -21,15 +21,15 @@ export function daily<T>(list: readonly T[], day: number, salt = 0): T {
 
 /** The empty line waiting for the next entry. */
 export const PLACEHOLDERS = [
-  "Anything worth remembering?",
+  "What did you finish?",
   "What did you just do?",
-  "Write it down before another meeting deletes it.",
-  "What happened?",
-  "Evidence, please.",
+  "What did you ship?",
+  "What did you get done?",
+  "What did you fix today?",
 ] as const;
 
 /** Above an empty page. The first only for a journal that has never had anything in it. */
-export const NEVER = "Nothing recorded yet. Suspicious.";
+export const NEVER = "Start with one small win. A two-line fix counts.";
 export const EMPTY_DAY = [
   "Today’s evidence begins here.",
   "Future you has a stand-up tomorrow.",
@@ -65,11 +65,4 @@ export type Moment = keyof typeof REMARKS;
 
 /** Over the stand-up, by what it has to work with. */
 export const BRIEF_EMPTY = "Nothing to brief yet. Write down what you did and it assembles itself here.";
-export const BRIEF_QUIET = "Nothing was recorded on the days this covers. That’s allowed.";
-
-/** How shorthand is offered: only while the field is empty and focused. */
-export const SHORTHAND_HINT = [
-  ["+", "did it"],
-  [">", "will do it"],
-  ["!", "blocked"],
-] as const;
+export const BRIEF_QUIET = "No lines to include right now.";

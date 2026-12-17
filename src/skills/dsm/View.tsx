@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { modeOf, type SkillViewProps } from "../catalog";
 import { useNow } from "../hooks";
 import { todayLocal } from "../lib/days";
 import { Archive } from "./Archive";
-import { Briefing } from "./Briefing";
+import { Briefing, Preview } from "./Briefing";
 import { Data } from "./Data";
 import { LeftOff } from "./LeftOff";
 import { Note } from "./Note";
@@ -28,7 +28,7 @@ type Perspective = typeof PERSPECTIVES[number]["id"];
 
 /**
  * Proof of Employment: one journal, seen three ways. Today is a page with
- * the day's signature at the top and the next empty line at the bottom;
+ * the day's signature at the top and the writing line above the log;
  * the stand-up is that journal already turned into a briefing; the archive
  * is every day before it. Writing never waits for anything else.
  */
@@ -36,6 +36,7 @@ export default function View({ args }: SkillViewProps) {
   const opening = modeOf(args, ["standup", "stand-up", "archive", "history", "today"]).mode;
   const [view, setView] = useState<Perspective>(
     opening === "standup" || opening === "stand-up" ? "standup" : opening === "archive" || opening === "history" ? "archive" : "today");
+  const [week, setWeek] = useState(false);
   const { entries, ready, save, error, refresh } = useJournal();
   const root = useRef<HTMLDivElement>(null);
 
@@ -62,10 +63,15 @@ export default function View({ args }: SkillViewProps) {
 
   const [draft, setDraftState] = useState("");
   const [chosen, setChosen] = useState<Kind | null>(null);
-  useEffect(() => setDraftState(loadDraft()), []);
-  const setDraft = (text: string) => {
+  useEffect(() => {
+    const saved = loadDraft();
+    setDraftState(saved.text);
+    setChosen(saved.chosen);
+  }, []);
+  const setDraft = (text: string, selection: Kind | null = chosen) => {
     setDraftState(text);
-    saveDraft(text);
+    setChosen(selection);
+    saveDraft(text, selection);
   };
   const [quiet, setQuiet] = useState<Set<string>>(new Set());
   useEffect(() => { if (today) setQuiet(loadQuiet(today)); }, [today]);
@@ -121,17 +127,13 @@ export default function View({ args }: SkillViewProps) {
     const created = items.map((item, i) => ({ id: crypto.randomUUID(), history: [record(item.kind, item.text, new Date(now + i))] }));
     const first = todays.length === 0;
     const blocker = items.some(i => i.kind === "blocked") && !todays.some(l => l.state === "blocked");
-    setDraft("");
-    setChosen(null);
-    let kept = 0;
-    for (const entry of created) {
-      if (await save({ add: entry })) {
-        kept++;
-        setFresh(entry.id);
-      } else setFailed(list => [...list, entry]);
+    setDraft("", null);
+    if (!(await save({ add: created }))) {
+      setFailed(list => [...list, ...created]);
+      return;
     }
-    if (!kept) return;
-    setStatus(kept === 1 ? "Kept." : `Kept ${kept} entries.`);
+    setFresh(created.at(-1)?.id);
+    setStatus(created.length === 1 ? "Kept." : `Kept ${created.length} entries.`);
     if (first) say("first");
     else if (blocker) say("blocked");
   };
@@ -168,10 +170,17 @@ export default function View({ args }: SkillViewProps) {
     setStatus("Journal updated.");
   };
 
-  const kind: Kind | undefined = draft.trim() ? parse(draft).kind ?? chosen ?? "done" : undefined;
+  const parsed = parse(draft);
+  const kind = parsed.text ? parsed.kind ?? chosen ?? "done" : undefined;
+  const openingLine = !todays.length && !failed.length && !draft.trim() && !chosen
+    ? (ready && !entries.length ? NEVER : daily(EMPTY_DAY, today)) : null;
   const marks = useMemo(() => todays.map(l => ({
     id: l.entry.id, minute: minuteOf(l.moment.time), state: preview?.id === l.entry.id ? preview.state : l.state,
   })), [todays, preview]);
+  const openBrief = useCallback(() => {
+    setView("standup");
+    root.current?.querySelector<HTMLButtonElement>('[data-id="standup"]')?.focus();
+  }, []);
   const actions = { state: setState, edit, remove };
 
   // a key pressed anywhere on today's page that isn't a control starts writing
@@ -187,19 +196,20 @@ export default function View({ args }: SkillViewProps) {
       <div className={s.views} role="tablist" aria-label="The journal">
         {PERSPECTIVES.map(p => <button key={p.id} type="button" role="tab" aria-selected={view === p.id}
           tabIndex={view === p.id ? 0 : -1}
-          onClick={() => setView(p.id)}
+          onClick={() => { setWeek(false); setView(p.id); }}
           onKeyDown={e => {
             const i = PERSPECTIVES.findIndex(x => x.id === view);
             const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : NaN;
             if (Number.isNaN(to)) return;
             e.preventDefault();
             const next = PERSPECTIVES[(to + PERSPECTIVES.length) % PERSPECTIVES.length].id;
+            setWeek(false);
             setView(next);
             (e.currentTarget.parentElement?.querySelector(`[data-id="${next}"]`) as HTMLElement | null)?.focus();
           }} data-id={p.id}>{p.label}</button>)}
       </div>
       <h2 className={s.title}>Proof of Employment<span>.</span></h2>
-      <p className={s.tagline}>Doing the work was only half the job. Now remember it.</p>
+      <p className={s.tagline}>Jot down the work. Your stand-up writes itself.</p>
       <Signature label="Today’s signature: one stroke for each entry, at the time it was written"
         marks={marks} now={clock === null ? undefined : minuteOf(time)} ghost={view === "today" ? kind : undefined}
         fresh={fresh} hot={hot} onHot={setHot} />
@@ -214,9 +224,12 @@ export default function View({ args }: SkillViewProps) {
     <div role="tabpanel" aria-label={PERSPECTIVES.find(p => p.id === view)!.label} className={s.panel}>
       {view === "today" && <div className={s.today}>
         <div className={s.sheet}>
-          {!todays.length && !failed.length && <p className={s.opening}>{ready && !entries.length ? NEVER : daily(EMPTY_DAY, today)}</p>}
+          <Writer draft={draft} setDraft={setDraft} chosen={chosen} time={time}
+            ready={Boolean(ready)} known={known} placeholder={daily(PLACEHOLDERS, today)} focus
+            onKeep={keep} />
+          <p className={s.remark} aria-live="polite">{remark ? <span key={remark.key}>{remark.text}</span> : openingLine}</p>
           {(todays.length > 0 || failed.length > 0) && <ol className={s.log} aria-label="Today’s entries">
-            {todays.map(line => <Note key={line.entry.id} line={line} today={today} hot={hot === line.entry.id}
+            {todays.slice().reverse().map(line => <Note key={line.entry.id} line={line} today={today} hot={hot === line.entry.id}
               fresh={fresh === line.entry.id} onHot={setHot} onState={setState} onEdit={edit} onDelete={remove}
               onPreview={(id, state) => setPreview(state ? { id, state } : null)} />)}
             {failed.map(entry => <li key={entry.id} className={s.note} data-state="unsaved">
@@ -231,18 +244,24 @@ export default function View({ args }: SkillViewProps) {
               </span>
             </li>)}
           </ol>}
-          <Writer draft={draft} setDraft={setDraft} chosen={chosen} setChosen={setChosen} time={time}
-            ready={Boolean(ready)} known={known} placeholder={daily(PLACEHOLDERS, today)} focus={view === "today"}
-            onKeep={keep} />
-          <p className={s.remark} aria-live="polite">{remark && <span key={remark.key}>{remark.text}</span>}</p>
         </div>
-        <LeftOff {...left} today={today} onState={setState} onCarry={carry} onLater={later} hot={hot} onHot={setHot} />
+        <div className={s.rail}>
+          {ready && <Preview groups={groups} edits={edits} onOpen={openBrief} />}
+          <LeftOff {...left} today={today} onState={setState} onCarry={carry} onLater={later} hot={hot} onHot={setHot} />
+          {quiet.size > 0 && <button type="button" className={s.shortcut}
+            onClick={() => { setQuiet(new Set()); saveQuiet(today, new Set()); }}>Bring back notes set aside today</button>}
+          {entries.length > 0 && <button type="button" className={s.shortcut} onClick={() => {
+            setWeek(true);
+            setView("archive");
+            root.current?.querySelector<HTMLButtonElement>('[data-id="archive"]')?.focus();
+          }}>This week’s recap →</button>}
+        </div>
       </div>}
 
       {view === "standup" && <Briefing groups={ready ? groups : []} edits={edits} covered={covered} today={today}
         empty={!entries.length} setEdits={e => setBrief({ day: today, edits: e })} onFix={fix} onBack={() => setView("today")} />}
 
-      {view === "archive" && <Archive days={days} today={today} hot={hot} onHot={setHot} actions={actions} />}
+      {view === "archive" && <Archive initialPeriod={week ? "week" : "all"} days={days} today={today} hot={hot} onHot={setHot} actions={actions} />}
     </div>
 
     <Data entries={entries} ready={Boolean(ready)} save={save} today={today} />

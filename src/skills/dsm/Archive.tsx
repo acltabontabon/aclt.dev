@@ -31,7 +31,8 @@ const PAGE = 12;
  * are a sentence, a calendar of recent weeks jumps to a day, and whatever is
  * on screen can be copied as a recap.
  */
-export function Archive({ days, today, hot, onHot, actions }: {
+export function Archive({ days, today, hot, onHot, actions, initialPeriod = "all" }: {
+  initialPeriod?: Period;
   days: Map<number, Line[]>;
   today: number;
   hot: string | null;
@@ -44,7 +45,7 @@ export function Archive({ days, today, hot, onHot, actions }: {
 }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<State | "">("");
-  const [period, setPeriod] = useState<Period>("all");
+  const [period, setPeriod] = useState<Period>(initialPeriod);
   const [day, setDay] = useState<number>();
   const [from, setFrom] = useState(fromDay(today - 6));
   const [to, setTo] = useState(fromDay(today));

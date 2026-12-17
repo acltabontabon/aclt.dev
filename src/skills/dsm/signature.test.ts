@@ -37,3 +37,11 @@ describe("the day's signature", () => {
     expect(finish(signature(day, box).end!, box)).toMatch(/^M/);
   });
 });
+
+it("shares the available width when many entries land in one minute on a phone", () => {
+  const phone = { ...box, width: 288, height: 110, pad: 31 };
+  const xs = places(Array.from({ length: 45 }, (_, i) => mark(String(i), "17:59")), phone);
+  expect(xs[0]).toBeGreaterThanOrEqual(phone.pad);
+  expect(xs.at(-1)).toBeLessThanOrEqual(phone.width - phone.pad);
+  expect(xs.every((x, i) => i === 0 || x > xs[i - 1])).toBe(true);
+});
