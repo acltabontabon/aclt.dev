@@ -150,7 +150,7 @@
 
   &::placeholder {
     color: var(--s-fg);
-    opacity: 0.12;
+    opacity: 0.36;
   }
 
   &::selection {
@@ -164,11 +164,11 @@
 }
 
 /* where there's a horizon or ground, the name stands a little higher to leave room for it */
-.stage:is([data-occasion="farewell"], [data-occasion="christmas"], [data-occasion="get-well"]) .nameBox {
+.stage:is([data-scene="farewell"], [data-scene="christmas"], [data-scene="get-well"]) .nameBox {
   padding-bottom: calc(var(--hero-h) * 0.2);
 }
 
-.stage[data-occasion="farewell"] .nameBox {
+.stage[data-scene="farewell"] .nameBox {
   padding-bottom: calc(var(--hero-h) * 0.36);
 }
 
@@ -353,7 +353,7 @@
 
 /* ───────── personalities ───────── */
 
-/* Wholesome, and the rare Emotionally Available: one centred column, a book face */
+/* Wholesome and Heartfelt: one centred column, a book face */
 .stage:is([data-tone="wholesome"], [data-tone="sincere"]) {
   & .letterInner {
     grid-template-columns: minmax(0, 1fr);
@@ -420,7 +420,9 @@
   font-size: calc(var(--size) * 1em);
   rotate: var(--turn);
   translate: 0 var(--lift);
-  white-space: pre;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 
   &:nth-child(3n + 2) {
     color: var(--c);
@@ -442,7 +444,7 @@
     grid-column: 1 / -1;
   }
 
-  & .body {
+  & .body:not(:has(textarea)) {
     max-width: none;
     columns: 2 22rem;
     column-gap: clamp(2rem, 5cqi, 4rem);
@@ -585,5 +587,56 @@
 
   & a {
     color: #efe8d9;
+  }
+}
+
+.stage[data-scene="orbit"] {
+  background: radial-gradient(ellipse at 30% 18%, #28204c, transparent 52%),
+    radial-gradient(ellipse at 85% 38%, #10283b, transparent 40%), var(--bg);
+}
+
+.stage[data-scene="lanterns"] {
+  background: radial-gradient(ellipse at 50% 32%, #54211e, transparent 52%), var(--bg);
+}
+
+.stage[data-scene="tide"] {
+  background: radial-gradient(ellipse at 50% 32%, #0c354a, transparent 54%), var(--bg);
+}
+
+.letter {
+  position: relative;
+}
+
+.letter::before {
+  position: absolute;
+  inset-inline: 0;
+  content: "";
+  width: min(84%, 44rem);
+  height: 1px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent, var(--ink), var(--a), var(--ink), transparent);
+}
+
+.stage[data-pending] .letter {
+  position: relative;
+}
+
+.letter::before {
+  position: absolute;
+  inset-inline: 0;
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch {
+    display: none;
+  }
+
+  .stage[data-pending] .touch {
+    display: block;
+  }
+
+  .stage, .letter, .letterInner, .after {
+    transition: none;
   }
 }

@@ -110,3 +110,26 @@ describe("generate", () => {
     expect(overlap.length).toBeLessThan(first.used.length / 2);
   });
 });
+
+describe("notes, cards and letters", () => {
+  for (const [lang, corpus] of CORPORA) {
+    it(`keeps every ${lang} letter personal, complete and shareable`, () => {
+      for (const occasion of OCCASIONS) {
+        for (const tone of TONES) {
+          for (const relation of RELATIONS) {
+            const options = { ...input(occasion, tone, 31), relation, to: "M".repeat(60), custom: "X".repeat(60) };
+            const letter = generate(corpus, { ...options, length: "letter" });
+            const note = generate(corpus, { ...options, length: "note" });
+            expect(letter.body).toContain(options.to);
+            expect(letter.body.length).toBeLessThanOrEqual(900);
+            expect(letter.headline.length).toBeLessThanOrEqual(90);
+            expect(letter.body.length).toBeGreaterThan(note.body.length);
+            expect(corpus.personal[relation].some((line) => letter.body.includes(line))).toBe(true);
+            expect(letter.body).not.toMatch(/\{to\}|\{what\}|\{WHAT\}/);
+            if (letter.softened) expect(letter.body).not.toMatch(/^P\.S\./m);
+          }
+        }
+      }
+    });
+  }
+});

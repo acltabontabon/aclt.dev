@@ -32,7 +32,10 @@ export interface OccasionCorpus {
 export interface LanguageCorpus {
   /** Turns from a joke to sincerity, ending in a comma: "All jokes aside,". */
   turns: string[];
-  /** Unusually heartfelt lines, for the rare Emotionally Available personality. */
+  /** A whole thought stays together, including a joke's setup and payoff. */
+  passages: Record<Occasion, { warm: string[]; dry: string[]; wild?: string[]; ending: string }>;
+  personal: Record<Relation, string[]>;
+  /** Short heartfelt lines. */
   sincere: Line[];
   /** One warm line about the relationship itself. */
   relation: Record<Relation, string[]>;

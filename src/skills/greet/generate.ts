@@ -1,7 +1,7 @@
 import { rng } from "@/terminal/lib/seed";
 import type { LanguageCorpus, Line, OccasionCorpus } from "./corpus/types";
-import type { Occasion, Relation, Tone } from "./payload";
-import { effectiveTone, lowerFirst } from "./templates";
+import { LIMITS, type Occasion, type Relation, type Tone } from "./payload";
+import { effectiveTone, lowerFirst, occasionInfo } from "./templates";
 
 /**
  * Builds a greeting from the corpus (corpus/*.ts): a shape is picked for the
@@ -15,7 +15,10 @@ import { effectiveTone, lowerFirst } from "./templates";
  * the wording itself, never how it was made, so this can change freely.
  */
 
+export type Length = "note" | "card" | "letter";
+
 export interface GenerateInput {
+  length?: Length;
   occasion: Occasion;
   /** A custom occasion's name. */
   custom: string;
@@ -35,52 +38,6 @@ export interface Generated {
   /** The sentences used, as written in the corpus: for the caller's recent list. */
   used: string[];
 }
-
-type Slot = "opening" | "observation" | "absurd" | "wish" | "turnWish" | "relation" | "sincere" | "closing" | "ps" | "gap";
-
-/**
- * Each personality's possible shapes: short, medium and long, roughly. The
- * sender's own signature follows the body, so a sign-off is a choice, not a
- * habit: many shapes simply end on the wish or the relationship line.
- * Wholesome is a card (wishes, said plainly); Witty turns one or two dry
- * observations into a wish; Unhinged is absurd lines only and never signs
- * off, though it may get the last, deadpan word; Extra Spicy is long, mixes
- * everything, signs off theatrically and always has a P.S.
- */
-const SHAPES: Record<Tone, Slot[][]> = {
-  wholesome: [
-    ["opening", "gap", "wish", "relation"],
-    ["opening", "gap", "wish", "gap", "closing"],
-    ["opening", "gap", "wish", "wish", "gap", "relation", "gap", "closing"],
-  ],
-  witty: [
-    ["opening", "gap", "observation", "gap", "turnWish"],
-    ["opening", "gap", "observation", "observation", "gap", "turnWish", "relation"],
-    ["opening", "observation", "gap", "turnWish", "gap", "closing"],
-  ],
-  unhinged: [
-    ["opening", "gap", "absurd", "absurd", "gap", "turnWish"],
-    ["opening", "gap", "absurd", "gap", "absurd", "gap", "turnWish", "gap", "absurd"],
-    ["opening", "gap", "absurd", "absurd", "absurd", "gap", "turnWish", "relation"],
-  ],
-  spicy: [
-    ["opening", "gap", "absurd", "observation", "absurd", "gap", "turnWish", "relation", "gap", "closing", "gap", "ps"],
-    ["opening", "gap", "observation", "absurd", "gap", "absurd", "absurd", "gap", "turnWish", "relation", "gap", "ps"],
-    ["opening", "gap", "absurd", "absurd", "observation", "absurd", "gap", "turnWish", "relation", "gap", "closing", "gap", "ps"],
-  ],
-  sincere: [
-    ["opening", "gap", "sincere", "gap", "wish", "relation", "gap", "closing"],
-    ["opening", "gap", "sincere", "sincere", "gap", "wish", "wish", "gap", "relation"],
-  ],
-};
-
-const CLOSING: Record<Tone, keyof LanguageCorpus["closings"]> = {
-  wholesome: "warm",
-  sincere: "warm",
-  witty: "playful",
-  unhinged: "absurd",
-  spicy: "absurd",
-};
 
 const HEADLINE: Record<Tone, keyof OccasionCorpus["headlines"]> = {
   wholesome: "sincere",
@@ -109,63 +66,59 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
   const pick = (lines: readonly Line[]): string => {
     const suitable = lines.filter((line) => fits(line, input.relation)).map(textOf).filter((text) => !used.includes(text));
     const fresh = suitable.filter((text) => !avoid.has(text));
-    const from = fresh.length > 0 ? fresh : suitable;
-    if (from.length === 0) return "";
-    const chosen = from[Math.floor(random() * from.length) % from.length];
+    // Once a small pool is exhausted, cycle back to the least recently seen.
+    const chosen = fresh.length ? fresh[Math.floor(random() * fresh.length)] : [...avoid].find((line) => suitable.includes(line));
+    if (!chosen) return "";
     used.push(chosen);
     return chosen;
   };
 
-  const shapes = SHAPES[tone];
-  const shape = shapes[Math.floor(random() * shapes.length) % shapes.length];
-  const headline = fill(pick(pool.headlines[HEADLINE[tone]]));
-
-  const lines: string[] = [];
-  for (const slot of shape) {
-    switch (slot) {
-      case "gap":
-        lines.push("");
-        break;
-      case "opening":
-        lines.push(fill(pick(pool.openings)));
-        break;
-      case "observation":
-        lines.push(fill(pick(pool.observations)));
-        break;
-      case "absurd":
-        lines.push(fill(pick(pool.absurd)));
-        break;
-      case "wish":
-        lines.push(fill(pick(pool.wishes)));
-        break;
-      case "turnWish": {
-        const turn = pick(corpus.turns);
-        const wish = fill(pick(pool.wishes));
-        lines.push(turn && wish ? `${turn} ${lowerFirst(wish)}` : wish);
-        break;
-      }
-      case "relation":
-        lines.push(fill(pick(corpus.relation[input.relation])));
-        break;
-      case "sincere":
-        lines.push(fill(pick(corpus.sincere)));
-        break;
-      case "closing":
-        // a letter's "With love," waits for a signature; here the sender's own words or nothing follow, so it ends
-        lines.push(fill(pick(corpus.closings[CLOSING[tone]])).replace(/,$/, "."));
-        break;
-      case "ps":
-        lines.push(fill(pick(corpus.ps)));
-        break;
+  const length = input.length ?? "card";
+  const passage = corpus.passages[input.occasion];
+  const gentle = tone === "wholesome" || tone === "sincere";
+  const wild = tone === "unhinged" || tone === "spicy";
+  const headlines = pool.headlines[HEADLINE[tone]].filter((line) => [...fill(line)].length <= LIMITS.h);
+  const headline = fill(pick(headlines));
+  // Keep the beginning stable as the sender tries different lengths.
+  const opening = fill(pick(pool.openings));
+  const wish = fill(pick(pool.wishes));
+  const paragraphs = [opening];
+  if (length === "note") {
+    const line = tone === "sincere" ? corpus.sincere : wild ? pool.absurd : pool.observations;
+    if (tone !== "wholesome") paragraphs.push(fill(pick(line)));
+    paragraphs.push(wish);
+    if (tone === "spicy") paragraphs.push(pick(corpus.ps));
+  } else {
+    const scenes = gentle ? passage.warm : wild ? passage.wild ?? pool.absurd : passage.dry;
+    // On subsequent drafts alternate the longer scenes with one-liners
+    // instead of bouncing between the same two paragraphs forever.
+    const backup = gentle ? corpus.sincere : wild ? pool.absurd : pool.observations;
+    const seen = scenes.every((line) => avoid.has(textOf(line)));
+    const useBackup = seen && random() < 0.55;
+    paragraphs.push(fill(pick(useBackup ? backup : scenes)));
+    if (tone === "spicy") paragraphs.push(fill(pick(pool.absurd)));
+    const personal = length === "letter" || tone === "sincere";
+    const relation = pick((personal ? corpus.personal : corpus.relation)[input.relation]);
+    if (tone === "sincere" && length === "letter" && !useBackup && (input.relation === "friend" || input.relation === "family" || input.relation === "partner")) {
+      paragraphs.push(fill(pick(corpus.sincere)));
     }
+    if (gentle) paragraphs.push(relation, wish);
+    else paragraphs.push(pick(corpus.turns) + " " + lowerFirst(wish), relation);
+
+    if (length === "letter") {
+      if (tone === "spicy") paragraphs.push(pick(corpus.closings.absurd));
+      else if (tone === "unhinged") paragraphs.push(fill(pick(pool.absurd)));
+      else if (tone === "witty" && avoid.has(passage.ending) && !occasionInfo(input.occasion).sensitive) paragraphs.push(pick(corpus.closings.playful));
+      else if (tone === "wholesome" && avoid.has(passage.ending) && input.relation === "family") paragraphs.push(pick(corpus.closings.warm));
+      else paragraphs.push(pick([passage.ending]));
+    }
+    if (tone === "spicy") paragraphs.push(pick(corpus.ps));
   }
 
-  const body = lines
-    // a slot with nothing left to say just disappears
-    .filter((line, i, all) => line !== "" || (i > 0 && all[i - 1] !== ""))
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  // Even an unusually long name and custom occasion must leave the ending intact.
+  const parts = paragraphs.filter(Boolean);
+  while ([...parts.join("\n\n")].length > LIMITS.b && parts.length > 2) parts.splice(1, 1);
+  const body = parts.join("\n\n");
   return { headline, body, softened: tone !== input.tone, used };
 }
 
@@ -173,6 +126,13 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
 export function corpusPhrases(corpus: LanguageCorpus): string[] {
   const out: string[] = [];
   const add = (lines: readonly Line[]) => lines.forEach((line) => out.push(textOf(line)));
+  for (const scene of Object.values(corpus.passages)) {
+    add(scene.warm);
+    add(scene.dry);
+    add(scene.wild ?? []);
+    out.push(scene.ending);
+  }
+  Object.values(corpus.personal).forEach(add);
   add(corpus.turns);
   add(corpus.sincere);
   Object.values(corpus.relation).forEach(add);

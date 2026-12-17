@@ -97,6 +97,218 @@ export const TAGLISH: LanguageCorpus = {
     "P.S. Kumain ka na ba? Kumain ka muna.",
     "P.S. Ang next greeting ko ay may kasama nang merienda. Siguro.",
   ],
+  passages: {
+    "birthday": {
+      warm: [
+        "Somewhere may photo ng batang ikaw na walang kaalam-alam kung gaano karaming tao ang sasaya dahil nakilala ka nila. Kasama ako doon.",
+        "Ang daming greetings today, pero sana may isa kang mabasa na mapapahinto ka muna at mapapaisip, “Grabe, mahal pala talaga ako.”",
+      ],
+      dry: [
+        "Life hack habang kinakantahan ka ng happy birthday at hindi mo alam saan ilalagay ang kamay mo. Mag-conduct ka. Ikaw ang may birthday, ikaw ang masusunod.",
+        "Ang gift ko sana sa'yo ay eight hours of uninterrupted sleep. Kaso pag tinanong kung anong size, napaamin akong kailangan mo ng family pack.",
+      ],
+      wild: [
+        "Nag-book ako ng marching band para sa'yo. Nasa EDSA pa sila. Happy birthday in advance na rin for next year, just in case.",
+        "May emergency meeting ang mga kandila. Apparently ang toxic daw ng work environment. Nagliwanag lang sila nang konti, pinatay na agad.",
+      ],
+      ending: "Ang saya ko na naabutan ko 'tong version mo.",
+    },
+    "christmas": {
+      warm: [
+        "Favorite ko yung tapos na ang Noche Buena pero walang gustong umalis sa table kasi ang sarap pa ng kwentuhan. Sana mahaba yung ganung moment mo tonight.",
+        "Sana may magsabi rin sa'yo ng “ako na, kain ka na muna.” Especially kung ikaw yung laging nag-aasikaso sa lahat.",
+      ],
+      dry: [
+        "Pag sinabi ng tita mo na last picture na, clarify mo kung last sa phone niya o last sa buong angkan. Magkaibang time zone yun.",
+        "Sana pag binuksan mo yung ice cream, ice cream talaga. Kahit once a year lang tayong maniwala sa miracles.",
+      ],
+      wild: [
+        "Nag-resign yung star sa Christmas tree. Mas fulfilling daw i-guide ang mga bisita papunta sa lumpia. Three wise men na ang pumila ulit.",
+        "May nag-caroling na ham sa tapat ng bahay. Ang ganda ng boses, very tender. Hindi ko kinayang sabihing may tinapay na kami.",
+      ],
+      ending: "Kahit tapos na ang holidays, sana dala mo pa rin yung gaan ng gabing 'to.",
+    },
+    "new-year": {
+      warm: [
+        "Ang cute isipin na kahit ang layo-layo natin, sabay tayong magka-countdown. Pagdating sa one, isa ka sa mga ipagwi-wish ko ng magandang taon.",
+        "May years na ang daming highlights. May years din na ang biggest win ay umabot tayo rito. Either way, I'm so glad you're here.",
+      ],
+      dry: [
+        "Resolution ko this year, lalagyan ko na ng actual date yung “tara soon.” Medyo intense. Free ka sa January?",
+        "Happy new year din sa unang document na lalagyan mo ng maling taon, buburahin mo, tapos mali pa rin. Tradition natin yan.",
+      ],
+      wild: [
+        "Nasa labas na si January. Sabi ko wait lang kasi may spaghetti pa tayo. Naglabas ng sariling Tupperware. Prepared ang loko.",
+        "Na-brief ko na yung twelve round fruits. Eleven said yes sa good fortune mo. Yung melon, for approval pa raw ng manager.",
+      ],
+      ending: "I'm looking forward sa mga kwento mo this year.",
+    },
+    "congratulations": {
+      warm: [
+        "Ang nakikita ng lahat ngayon yung good news. Ako, iniisip ko yung mga araw na ang tahimik, walang pumapalakpak, pero tinuloy mo pa rin.",
+        "Imagine mo kung puwede mong i-message yung dating ikaw na nagdududa pa. “Uy, natuloy.” Grabe siguro yung ngiti nun.",
+      ],
+      dry: [
+        "Pag may nag-congrats sa'yo, practice tayo ng “thank you” na walang kasunod na “wala lang yun.” Ang tagal mong pinagtrabahuhan yung wala lang na yun.",
+        "I tried to be chill about your news. Ngayon pati yung kausap ko sa elevator proud na rin sa'yo.",
+      ],
+      wild: [
+        "Nag-standing ovation kami sa jeep. Slight issue sa ceiling height pero solid ang support.",
+        "May statue ka na sa utak ko. Pinabantayan ko sa mga pusa kasi may history ng disrespect ang mga kalapati.",
+      ],
+      ending: "Sana kahit saglit, makita mo yung sarili mo the way I see you right now.",
+    },
+    "thank-you": {
+      warm: [
+        "Alam mo yung biglang makakahinga ka nang malalim tapos doon mo lang mare-realize kung gaano ka pala ka-tense? Ganun yung ginhawang binigay mo sa akin.",
+        "May sarili ka ring ganap that day. Pero you made time for me, at yun yung part na hindi ko makalimutan.",
+      ],
+      dry: [
+        "Ilang beses ko nang tinype yung thank you. Dinagdagan ko pa ng mga u para ramdam, pero parang kulang pa rin kahit umabot na sa next line.",
+        "May acceptance speech sana ako kaso alam natin pareho na pag may hawak akong mic, magiging karaoke night na 'to.",
+      ],
+      wild: [
+        "Pinadala ko sa courier yung gratitude ko. Tumawag sila. May truck daw ba akong kakilala?",
+        "Nagpa-print ako ng tarpaulin para mag-thank you. Ang tanong ng print shop, “buong barangay po ba ang size o ang audience?” Yes.",
+      ],
+      ending: "Pag ako naman yung may chance tumulong, ikaw yung maaalala ko.",
+    },
+    "anniversary": {
+      warm: [
+        "One date lang siya sa calendar, pero ang daming maliliit na decisions ang bumuo sa isang taon. Kasama yun lahat sa sine-celebrate ko today.",
+        "Usually yung big moments ang may photos. Sana may random na araw din this year na walang picture pero sobrang sarap balikan.",
+      ],
+      dry: [
+        "Another year already? May nag-fast forward yata habang nakapila ako sa kape. Parang last week lang yung last year.",
+        "Thank you sa calendar for reminding us na may valid reason tayong mag-dessert today. Very thoughtful, very timely.",
+      ],
+      wild: [
+        "Umikot ulit yung buong planet para ibalik sa'yo ang date na 'to. Effort level, celestial. Pamasahe, zero.",
+        "Nilagyan ko ng velvet rope yung date na 'to sa calendar. Yung ibang araw, hanggang general admission lang.",
+      ],
+      ending: "Cheers din sa lahat ng ordinary days in between.",
+    },
+    "farewell": {
+      warm: [
+        "Minsan delayed yung goodbye. May mangyayaring funny tapos lilingon ka para ikwento sa taong sanay kang nandiyan. Doon mo siya mafi-feel.",
+        "Ang dami palang random afternoons na gusto kong balikan. Wala namang special na nangyari. Ang saya lang ng company mo.",
+      ],
+      dry: [
+        "Super supportive ako sa next chapter mo. Yung part na aalis ka, medyo gusto ko pang i-negotiate.",
+        "Let's call this a pause sa kwentuhan. Baka bukas may urgent update na agad ako, like may nakita akong aso na naka-backpack.",
+      ],
+      ending: "Pag may time ka na, kwento mo sa akin yung first normal day mo diyan.",
+    },
+    "get-well": {
+      warm: [
+        "No need to reply. Gusto ko lang na pag binuksan mo ulit yung phone mo, may konting lambing kang mabasa.",
+        "Sana may quiet spot ka today, yung tamang lamig ng unan, at kasama na gets kung kailan mo gusto ng kausap at kailan gusto mo lang matulog.",
+      ],
+      dry: [
+        "Sana within reach ang tubig, snacks at charger. Ang sakit sa feelings pag nahanap mo na yung perfect position tapos may naiwan sa kabilang room.",
+        "No progress report needed. Kung trip mong mag-send ng blurry photo ng kisame, considered full update na yun.",
+      ],
+      ending: "Take your time. Iniisip kita kahit offline ka.",
+    },
+    "good-luck": {
+      warm: [
+        "Pag kinabahan ka mamaya, remember na yung taong nag-prepare para dito at yung taong papasok diyan, iisang tao lang. Dala mo lahat yun.",
+        "Kung puwede lang i-transfer yung confidence ko sa'yo, sinend ko na kanina pa. Walang fee, walang limit, all yours.",
+      ],
+      dry: [
+        "Ako na muna ang kakabahan for you. May experience ako dito, very flexible ang schedule ko today.",
+        "Act natural lang. Yung natural mo ha, kasi pag ako sinabihan niyan nakakalimutan ko bigla paano maglakad.",
+      ],
+      wild: [
+        "Naka-live location na yung suwerte mo. Pinapasunod ko sa'yo kahit mag-shortcut ka pa sa loob ng mall.",
+        "Nag-group chat kaming lahat ng lucky charms mo. Si four-leaf clover nag-heart react. Si rabbit nag-send ng 13-minute voice note.",
+      ],
+      ending: "Whatever happens, gusto kong marinig yung version mo ng kwento.",
+    },
+    "encouragement": {
+      warm: [
+        "Kung ang kaya mo lang today ay makaraos, okay na yun. You can tell me the messy version, kahit wala pang ending at hindi mo pa gets lahat.",
+        "I wish I could sit next to you at saluhin kahit isang maliit na bagay sa listahan mo. Kahit tahimik lang tayo, game ako.",
+      ],
+      dry: [
+        "Magse-send sana ako ng inspirational quote na may mountain sa background. Kaso parang ang dami mo nang inaakyat lately.",
+        "If you need a second opinion, ang vote ko ay merienda muna at isang mahabang sandal. Yung may matching buntong-hininga.",
+      ],
+      ending: "Sa akin puwede yung honest answer sa “kumusta ka?”",
+    },
+    "friendship": {
+      warm: [
+        "Favorite ko yung halfway pa lang sa kwento, pareho na tayong tumatawa. Good luck na lang sa ibang naghihintay ng context.",
+        "May entire chapters ng buhay ko na kaya mong ibalik with one very stupid joke. Ang swerte ko na may ganun tayo.",
+      ],
+      dry: [
+        "Thank you sa pagtawa sa tamang part kahit third time ko na palang kinukwento sa'yo. Very consistent performance.",
+        "I love that we can have five separate conversations, kalimutan yung tatlo, tapos balikan after two weeks na parang walang nangyari.",
+      ],
+      wild: [
+        "Protected species na ang inside jokes natin. Bawal i-explain sa outsiders kasi namamatay agad pag nilagyan ng context.",
+        "Pina-archive ko na yung kalokohan natin. Good luck sa future historians. May isang folder doon na puro “HAHAHA” lang.",
+      ],
+      ending: "Gawa pa tayo ng memories na iba-iba ang version natin pag matanda na tayo.",
+    },
+    "just-because": {
+      warm: [
+        "Random thought kanina, “kumusta na kaya siya?” Usually hanggang doon lang. Today naisip kong baka gusto mo ring malaman na naalala kita.",
+        "Ang saya makatanggap ng message in the middle of a regular day na may nakaalala sa'yo. So here, ikaw yun today.",
+      ],
+      dry: [
+        "Wala akong favor na hihingin after nito. Aware akong yan din ang sasabihin ng may favor na hihingin. Stay with me.",
+        "Puwede ko namang hintayin ang next special occasion, pero may date na naman akong kailangang tandaan. Mas efficient 'to.",
+      ],
+      wild: [
+        "Tinanong ko yung moon kung kumusta ka na. Sabi niya, “wala ka bang data?” Fair point. So here I am.",
+        "May nag-pop up na tiny marching band sa utak ko. Pangalan mo yung nasa banner. Wala akong further details at this time.",
+      ],
+      ending: "Yun lang. I'm really glad you're around.",
+    },
+    "custom": {
+      warm: [
+        "Sana may tiny detail today na maaalala mo years from now. Yung song na tumutugtog, yung ngiti ng kasama mo, o kahit yung lasa ng unang subo.",
+        "Ang bilis dumaan ng mga araw na ang tagal nating hinintay. Pause muna tayo, gusto kong ma-enjoy 'tong moment na 'to with you.",
+      ],
+      dry: [
+        "Nagtingin ako ng cards sa mall. Walang may ganito karaming dots para sa pangalan mo. Medyo specific yung brief ko.",
+        "Based sa research ko, puwede mong i-mention 'to hanggang may mag-ayang mag-dessert. Sample size, ako.",
+      ],
+      wild: [
+        "May tiny mayor na dumating with giant scissors. Nag-ribbon cutting, kumaway, umalis. Very efficient, no speech.",
+        "I asked for a little fanfare. May trombone na sa sala at may nagso-sound check sa kusina. Mukhang tuloy ang event.",
+      ],
+      ending: "I'm happy I get to celebrate this with you.",
+    },
+  },
+  personal: {
+    friend: [
+      "Sa'yo puwedeng magsimula sa gitna yung kwento. Minsan nakakalimutan kong rare pala yun hanggang sinubukan ko sa iba.",
+      "Kahit gaano pa katagal tayong walang usap, please know na matutuwa pa rin akong makita yung pangalan mo sa notifications ko.",
+      "Pag ikaw yung nagtanong ng “kumusta,” gusto kong sagutin nang totoo. Ang laking bagay ng ganung klaseng friendship.",
+    ],
+    colleague: [
+      "You make it easier to ask questions, lalo na yung mga feeling ko dapat alam ko na. Ang laking bagay nun sa work.",
+      "Pag naiisip ko kung anong klaseng teammate ang gusto kong maging, kasama doon yung paraan mo ng pakikinig sa ibang tao.",
+      "May days na ang bigat ng trabaho pero pag nakita kong ikaw yung kasama ko, mas kampante na ako. Thank you for that.",
+    ],
+    family: [
+      "Minsan naririnig ko yung sarili kong magsalita tapos mapapangiti ako. Ang dami ko palang ways mag-alaga na sa'yo ko natutunan.",
+      "Whenever I think of home, kasama dun yung boses mo sa kabilang room. Ang simple pero ang laki ng dating sa akin.",
+      "May family stories na kahit alam ko na yung ending, gusto ko pa ring marinig pag ikaw ang nagkukwento. Iba yung version mo.",
+    ],
+    partner: [
+      "Kahit gaano karami yung tao sa room, ikaw pa rin yung hinahanap ko pag may nakakatawa. Half the fun is seeing your face.",
+      "Akala ko dati yung big dates ang aabangan ko. Turns out sobrang saya ko na palang mag-grocery with you.",
+      "Alam mong ang dami kong side quest pag nagkukwento. I love that you listen pati sa details na walang kinalaman sa ending.",
+    ],
+    someone: [
+      "May mga taong after mong makausap, biglang mas magaan na yung feeling mo. You're one of those people for me.",
+      "Minsan nakakalimutan kong sabihin pag may nakapagpaganda ng araw ko. Today I'm making sure na alam mo.",
+      "Getting to know you is one of those little things na pinagpapasalamat ko talaga.",
+    ],
+  },
   occasions: {
     birthday: {
       headlines: {

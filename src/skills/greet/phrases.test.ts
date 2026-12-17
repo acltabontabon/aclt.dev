@@ -13,8 +13,8 @@ describe("the phrase table", () => {
   });
 
   it("never changes what was already there: links in the wild point at these positions", () => {
-    // the first 528 entries, as first shipped. Append after them; never edit them.
-    const frozen = createHash("sha256").update(PHRASES.slice(0, 528).join("\n")).digest("hex").slice(0, 16);
-    expect(frozen).toBe("8068571d277777af");
+    // All phrases before the longer cards and letters. Append after them; never edit them.
+    const frozen = createHash("sha256").update(PHRASES.slice(0, 3047).join("\n")).digest("hex").slice(0, 16);
+    expect(frozen).toBe("905367895b5f22f5");
   });
 });

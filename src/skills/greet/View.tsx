@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useBlock, useTerminal } from "@/terminal/context";
+import { useBlock } from "@/terminal/context";
 import type { SkillViewProps } from "../catalog";
 import { copyText, download, useMounted } from "../hooks";
 import { isRecord, useStored } from "../lib/storage";
@@ -8,11 +8,11 @@ import { Note } from "../ui";
 import { Composition, type EditApi } from "./Composition";
 import { EN } from "./corpus/en";
 import type { LanguageCorpus } from "./corpus/types";
-import { generate } from "./generate";
+import { generate, type Length } from "./generate";
 import { greetingImage } from "./image";
-import { arrivingYear, artsFor, MOTIF, paletteOf } from "./look";
+import { arrivingYear, artsFor, MOTIF, paletteOf, SCENE_NAME, sceneOf } from "./look";
 import { encode, LANGS, LIMITS, looksLikeGreeting, MAX_FRAGMENT, RELATIONS, TONES, validate, type ArtId, type DecodeError, type Greeting, type Lang, type Occasion, type Relation, type Tone } from "./payload";
-import { LANG_LABEL, OCCASION_INFO, TONE_INFO } from "./templates";
+import { effectiveTone, LANG_LABEL, OCCASION_INFO, TONE_INFO } from "./templates";
 import { Word, type WordOption } from "./Word";
 import w from "./workshop.module.css";
 
@@ -49,7 +49,7 @@ function cleanPrefs(raw: unknown) {
   if (!isRecord(raw)) return undefined;
   return {
     lang: LANGS.includes(raw.lang as Lang) ? (raw.lang as Lang) : PREFS.lang,
-    tone: TONES.includes(raw.tone as Tone) && raw.tone !== "sincere" ? (raw.tone as Tone) : PREFS.tone,
+    tone: TONES.includes(raw.tone as Tone) ? (raw.tone as Tone) : PREFS.tone,
   };
 }
 
@@ -69,7 +69,13 @@ const OCCASION_WORD: Record<Occasion, string> = {
   "just-because": "Just-because",
   custom: "Something else",
 };
-const TONE_WORD: Record<Tone, string> = { wholesome: "wholesome", witty: "witty", unhinged: "unhinged", spicy: "extra spicy", sincere: "emotionally available" };
+const TONE_WORD: Record<Tone, string> = { wholesome: "wholesome", witty: "witty", unhinged: "unhinged", spicy: "extra spicy", sincere: "heartfelt" };
+
+const LENGTHS: WordOption<Length>[] = [
+  { id: "note", label: "short note", motif: "╴" },
+  { id: "card", label: "card", motif: "╶─" },
+  { id: "letter", label: "full letter", motif: "╶──" },
+];
 
 const newSeed = () => 1 + Math.floor(Math.random() * 99999);
 
@@ -99,7 +105,6 @@ export default function GreetView({ args }: SkillViewProps) {
   const { block } = useBlock();
   const word = (args[0] ?? "").toLowerCase();
   const wish = word === "wish";
-  const { prefs: runtime, setPrefs: setRuntime } = useTerminal();
   const mounted = useMounted();
   const [broken, setBroken] = useState<DecodeError | null>(null);
 
@@ -124,15 +129,16 @@ export default function GreetView({ args }: SkillViewProps) {
   const [failedLang, setFailedLang] = useState<Lang | null>(null);
   const [langChoice, setLang] = useState<Lang | null>(null);
   const [relation, setRelation] = useState<Relation>("friend");
+  const [length, setLength] = useState<Length>("card");
   const [artChoice, setArt] = useState<ArtId | null>(null);
   const [date, setDate] = useState("");
   // wording and look move separately
   const [wordSeed, setWordSeed] = useState(() => ((block.seed >>> 0) % 99999) + 1);
-  const [lookSeed, setLookSeed] = useState(() => ((block.seed >>> 7) % 99999) + 1);
+  const [lookSeed] = useState(() => ((block.seed >>> 7) % 99999) + 1);
   const [edited, setEdited] = useState<{ headline: string; body: string } | null>(null);
   const [corpora, setCorpora] = useState<Partial<Record<Lang, LanguageCorpus>>>({ en: EN });
   // what an open menu is showing on the greeting, before it's chosen
-  const [peek, setPeek] = useState<{ occasion?: Occasion; tone?: Tone; lang?: Lang; relation?: Relation }>({});
+  const [peek, setPeek] = useState<{ occasion?: Occasion; tone?: Tone; lang?: Lang; relation?: Relation; length?: Length; art?: ArtId }>({});
   const [sealed, setSealed] = useState<{ url: string; copied: boolean } | null>(null);
   const [play, setPlay] = useState(0);
   const [problem, setProblem] = useState("");
@@ -155,14 +161,10 @@ export default function GreetView({ args }: SkillViewProps) {
   const tone = peek.tone ?? chosenTone;
   const lang = peek.lang ?? chosenLang;
   const shownRelation = peek.relation ?? relation;
-  const sincereUnlocked = runtime.unlocked.includes("sincere") || sincereAsked;
+  const shownLength = peek.length ?? length;
   const arts = artsFor(shownOccasion);
-  // each occasion opens in its own first look; "new look" moves through the others
-  const art = (artChoice && arts.includes(artChoice) ? artChoice : null) ?? arts[0];
-
-  useEffect(() => {
-    if (sincereAsked && !runtime.unlocked.includes("sincere")) setRuntime({ unlocked: [...runtime.unlocked, "sincere"] });
-  }, [sincereAsked, runtime.unlocked, setRuntime]);
+  const chosenArt = artChoice && arts.includes(artChoice) ? artChoice : arts[0];
+  const art = peek.art ?? chosenArt;
 
   useEffect(() => {
     if (corpora[lang]) return;
@@ -180,18 +182,22 @@ export default function GreetView({ args }: SkillViewProps) {
   const corpus = corpora[displayLang] ?? EN;
 
   const generated = useMemo(
-    () => generate(corpus, { occasion: shownOccasion, custom, to, tone, relation: shownRelation, seed: wordSeed, avoid }),
-    [corpus, shownOccasion, custom, to, tone, shownRelation, wordSeed, avoid],
+    () => generate(corpus, { occasion: shownOccasion, custom, to, tone, length: shownLength, relation: shownRelation, seed: wordSeed, avoid }),
+    [corpus, shownOccasion, custom, to, tone, shownLength, shownRelation, wordSeed, avoid],
   );
+  const peeking = Object.values(peek).some(Boolean);
+  const changingWords = peeking && !peek.art;
   useEffect(() => {
-    generated.used.forEach((text) => recent.current.add(text));
+    if (peeking) return;
+    generated.used.forEach((text) => {
+      recent.current.delete(text);
+      recent.current.add(text);
+    });
     // remember a few dozen, so the oldest come back eventually
     if (recent.current.size > 60) recent.current = new Set([...recent.current].slice(-40));
-  }, [generated]);
-
-  const peeking = Object.values(peek).some(Boolean);
-  const headline = (!peeking && edited?.headline) || generated.headline;
-  const body = (!peeking && edited?.body) || generated.body;
+  }, [generated, peeking]);
+  const headline = !changingWords && edited ? edited.headline : generated.headline;
+  const body = !changingWords && edited ? edited.body : generated.body;
   const name = to.trim();
 
   const shown: Greeting = {
@@ -204,7 +210,7 @@ export default function GreetView({ args }: SkillViewProps) {
     b: body,
     m: message,
     l: displayLang,
-    p: tone,
+    p: effectiveTone(shownOccasion, tone),
     a: art,
     d: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
     s: lookSeed,
@@ -212,16 +218,19 @@ export default function GreetView({ args }: SkillViewProps) {
   const draft = useMemo(() => validate(shown), [JSON.stringify(shown)]); // eslint-disable-line react-hooks/exhaustive-deps
   const year = arrivingYear(shown, mounted ? new Date() : new Date("2026-06-01T00:00:00Z"));
 
-  /** New words, unless the words were edited by hand (those stay). */
+  // Preserve the sender’s note, signature, date and chosen artwork.
   const freshWords = () => {
     setAvoid(new Set(recent.current));
     setWordSeed(newSeed());
     setEdited(null);
   };
-  const freshLook = () => {
-    setLookSeed(newSeed());
-    setArt(arts[(arts.indexOf(art) + 1) % arts.length]);
-  };
+  const lookOptions: WordOption<ArtId>[] = arts.map((id, i) => {
+    const [, a, b] = paletteOf(shownOccasion, i, shown.p).colors;
+    return {
+      id, label: SCENE_NAME[sceneOf(shownOccasion, i)], motif: "● ●",
+      style: { "--a": a, "--b": b } as React.CSSProperties,
+    };
+  });
 
   const seal = useCallback(async () => {
     setProblem("");
@@ -251,7 +260,7 @@ export default function GreetView({ args }: SkillViewProps) {
       // an earlier greeting further up the transcript keeps its hands off the keys
       const article = workshop.current?.closest("article");
       if (article?.nextElementSibling) return;
-      if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !sealed) {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !sealed && opened && !peeking && displayLang === chosenLang) {
         e.preventDefault();
         void seal();
       } else if (e.key === "Escape" && sealed && !full) setSealed(null);
@@ -259,7 +268,7 @@ export default function GreetView({ args }: SkillViewProps) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [wish, seal, sealed, full]);
+  }, [wish, seal, sealed, full, opened, peeking, displayLang, chosenLang]);
 
   if (wish) return <Wish />;
 
@@ -281,7 +290,7 @@ export default function GreetView({ args }: SkillViewProps) {
     motif: MOTIF[o.id],
     style: { "--a": paletteOf(o.id, 0, "witty").colors[1] } as React.CSSProperties,
   }));
-  const toneOptions: WordOption<Tone>[] = TONE_INFO.filter((t) => !t.hidden || sincereUnlocked).map((t) => ({ id: t.id, label: TONE_WORD[t.id], motif: t.note, data: t.id }));
+  const toneOptions: WordOption<Tone>[] = TONE_INFO.map((t) => ({ id: t.id, label: TONE_WORD[t.id], motif: t.note, data: t.id }));
   const langOptions: WordOption<Lang>[] = LANGS.map((l) => ({ id: l, label: LANG_LABEL[l] }));
   const relationOptions: WordOption<Relation>[] = RELATIONS.map((r) => ({ id: r, label: RELATION_PHRASE[r] }));
   const pending = !opened && !name;
@@ -305,7 +314,18 @@ export default function GreetView({ args }: SkillViewProps) {
         {occasion === "custom" && (
           <input className={w.inline} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="what for?" maxLength={LIMITS.c} aria-label="What's the occasion?" />
         )}{" "}
-        greeting for{" "}
+        <Word
+          label="Length"
+          value={length}
+          shown={LENGTHS.find((o) => o.id === length)!.label}
+          options={LENGTHS}
+          onPreview={(id) => setPeek((p) => ({ ...p, length: id ?? undefined }))}
+          onChoose={(id) => {
+            setLength(id);
+            setEdited(null);
+          }}
+        />{" "}
+        for{" "}
         <Word
           label="They're"
           value={relation}
@@ -326,7 +346,7 @@ export default function GreetView({ args }: SkillViewProps) {
           onPreview={(id) => setPeek((p) => ({ ...p, tone: id ?? undefined }))}
           onChoose={(id) => {
             setTone(id);
-            if (id !== "sincere") setStored((s) => ({ ...s, tone: id }));
+            setStored((s) => ({ ...s, tone: id }));
             setEdited(null);
           }}
           suffix={generated.softened ? <span className={w.aside}> (kept gentle)</span> : null}
@@ -346,14 +366,19 @@ export default function GreetView({ args }: SkillViewProps) {
         />
         .
       </div>
-      <p className={w.tools}>
+      <div className={w.tools}>
         <button type="button" onClick={freshWords} title="Same look, new wording">
           <span aria-hidden="true">↻</span> new words
         </button>
-        <button type="button" onClick={freshLook} title="Same words, a new look">
-          <span aria-hidden="true">◐</span> new look
-        </button>
-      </p>
+        <Word
+          label="Design"
+          value={chosenArt}
+          shown={lookOptions.find((o) => o.id === chosenArt)!.label}
+          options={lookOptions}
+          onPreview={(id) => setPeek((p) => ({ ...p, art: id ?? undefined }))}
+          onChoose={(id) => setArt(id)}
+        />
+      </div>
     </>
   );
 
@@ -374,7 +399,7 @@ export default function GreetView({ args }: SkillViewProps) {
 
   const sealFooter = (
     <div className={w.send}>
-      <button type="button" className={w.seal} onClick={() => void seal()} disabled={pending}>
+      <button type="button" className={w.seal} onClick={() => void seal()} disabled={pending || displayLang !== chosenLang}>
         Seal it and copy the link <span aria-hidden="true">→</span>
       </button>
       <span className={w.keys} aria-hidden="true">
@@ -384,6 +409,9 @@ export default function GreetView({ args }: SkillViewProps) {
         <button type="button" className={w.quiet} onClick={() => setEdited(null)}>
           back to the generated words
         </button>
+      )}
+      {draft && (
+        <button type="button" className={w.quiet} onClick={() => void saveImage()}>save as image</button>
       )}
       {problem && (
         <p className={w.problem} role="alert">
@@ -454,7 +482,7 @@ export default function GreetView({ args }: SkillViewProps) {
       {failedLang === lang && <Note tone="error">Couldn’t load {LANG_LABEL[lang]}. Showing English. Switch languages and back to retry.</Note>}
       {broken && <Note tone="error">{BROKEN[broken]}</Note>}
       <Composition
-        greeting={shown}
+        greeting={sealed && draft ? draft : shown}
         year={year}
         edit={sealed ? undefined : edit}
         header={sealed ? sealedHeader : sentence}

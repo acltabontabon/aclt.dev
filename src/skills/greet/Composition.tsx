@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArtRuntime } from "./art/runtime";
 import { Editable } from "./Editable";
-import { displayHeadline, nameFit, occasionTitle, paletteOf, scatter, TOUCH, variantOf } from "./look";
+import { displayHeadline, nameFit, occasionTitle, paletteOf, sceneOf, scatter, TOUCH, variantOf } from "./look";
 import { LIMITS, type Greeting } from "./payload";
 import st from "./stage.module.css";
 import { longDate as spellDate } from "@/terminal/lib/dates";
@@ -59,11 +59,12 @@ export function Composition({
   const [skipped, setSkipped] = useState(!opening);
   const [touched, setTouched] = useState(false);
   const variant = variantOf(greeting.o, greeting.a);
+  const scene = sceneOf(greeting.o, variant);
   const palette = useMemo(() => paletteOf(greeting.o, variant, greeting.p), [greeting.o, variant, greeting.p]);
   const config = useMemo(() => ({ occasion: greeting.o, variant, tone: greeting.p, seed: greeting.s, year }), [greeting.o, variant, greeting.p, greeting.s, year]);
   const nameText = edit ? edit.name : greeting.to;
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
-  const fit = box ? nameFit(nameText.trim() || "their name", box.w, box.h, greeting.o) : null;
+  const fit = box ? nameFit(nameText.trim() || "their name", box.w, box.h, scene) : null;
 
   useEffect(() => {
     if (!hero.current || !canvas.current) return;
@@ -79,7 +80,8 @@ export function Composition({
   useEffect(() => {
     if (letter.current) letter.current.inert = Boolean(edit?.pending);
   }, [edit?.pending]);
-  useEffect(() => runtime.current?.layout(), [nameText, greeting.p, greeting.o, edit?.pending, fit?.size, fit?.lines]);
+  useEffect(() => setTouched(false), [scene]);
+  useEffect(() => runtime.current?.layout(), [nameText, greeting.p, scene, edit?.pending, fit?.size, fit?.lines]);
   useEffect(() => {
     if (!play) return;
     setSkipped(false);
@@ -140,7 +142,7 @@ export function Composition({
       className={st.stage}
       style={style}
       data-tone={greeting.p}
-      data-occasion={greeting.o}
+      data-scene={scene}
       data-mode={edit ? "edit" : "view"}
       data-full={full || undefined}
       data-opening={!skipped || undefined}
@@ -193,8 +195,8 @@ export function Composition({
             </h1>
           </div>
         )}
-        <p className={st.touch} data-quiet data-hidden={touched || (edit && edit.pending) || undefined} aria-hidden="true">
-          {TOUCH[greeting.o]}
+        <p className={st.touch} data-quiet data-hidden={touched && !edit?.pending || undefined} aria-hidden="true">
+          {edit?.pending ? "Type a name to open the card" : TOUCH[scene]}
         </p>
       </div>
 

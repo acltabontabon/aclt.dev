@@ -45,7 +45,7 @@ const mix = (a: string, b: string, t: number) => {
 };
 
 /** The artwork that suits each occasion, its usual one first. A greeting's "look" is its position in this list. */
-const ARTS_FOR: Record<Occasion, ArtId[]> = {
+const ORIGINAL: Record<Occasion, (keyof typeof ALTERNATES)[]> = {
   birthday: ["cake", "gift", "fireworks", "hearts"],
   christmas: ["tree", "gift", "sky"],
   "new-year": ["fireworks", "sky", "trophy"],
@@ -61,17 +61,51 @@ const ARTS_FOR: Record<Occasion, ArtId[]> = {
   custom: ["gift", "trophy", "fireworks", "flowers"],
 };
 
+const EXTRA = ["orbit", "lanterns", "tide"] as const;
+export type Scene = Occasion | typeof EXTRA[number];
+
 export function artsFor(occasion: Occasion): ArtId[] {
-  return ARTS_FOR[occasion];
+  return [...ORIGINAL[occasion], ...EXTRA];
 }
 
 /** Which look of its occasion a greeting has; an artwork from elsewhere falls back to the first. */
 export function variantOf(occasion: Occasion, art: ArtId): number {
-  return Math.max(0, ARTS_FOR[occasion].indexOf(art));
+  return Math.max(0, artsFor(occasion).indexOf(art));
 }
 
+// The first look keeps each occasion's signature. Its alternatives actually
+// change the artwork, so the hint, palette, name placement and PNG must agree.
+const ALTERNATES: Record<Exclude<ArtId, typeof EXTRA[number]>, Occasion> = {
+  cake: "birthday", tree: "christmas", fireworks: "congratulations", trophy: "good-luck",
+  flowers: "get-well", hearts: "anniversary", gift: "friendship", sky: "farewell",
+};
+
+export function sceneOf(occasion: Occasion, variant: number): Scene {
+  if (!variant) return occasion;
+  const art = ORIGINAL[occasion][variant];
+  if (!art) return EXTRA[variant - ORIGINAL[occasion].length] ?? occasion;
+  if (art === "trophy" && occasion === "good-luck") return "congratulations";
+  if (art === "fireworks" && occasion === "congratulations") return "custom";
+  return ALTERNATES[art];
+}
+
+export const SCENE_NAME: Record<Scene, string> = {
+  birthday: "Candlelight", christmas: "First snow", "new-year": "Midnight",
+  congratulations: "Starburst", "thank-you": "Ripple", anniversary: "Silk threads",
+  farewell: "Distant shores", "get-well": "Wildflowers", "good-luck": "Lucky clover",
+  encouragement: "Kintsugi", friendship: "Woven", "just-because": "Wandering line",
+  custom: "Confetti", orbit: "Planetarium", lanterns: "Sky lanterns", tide: "Moon tide",
+};
+
+const LIGHT: Record<typeof EXTRA[number], typeof BASE[Occasion]> = {
+  orbit: { bg: "#09081c", ink: "#554b8c", a: "#b5adff", b: "#79e5f9", c: "#ffbbe7" },
+  lanterns: { bg: "#160914", ink: "#844051", a: "#ffd18c", b: "#ff8161", c: "#fff5c6" },
+  tide: { bg: "#04131c", ink: "#255776", a: "#aaf8de", b: "#6abfee", c: "#ffe4a2" },
+};
+
 export function paletteOf(occasion: Occasion, variant: number, tone: Tone): Palette {
-  const p = BASE[occasion];
+  const extra = EXTRA[variant - ORIGINAL[occasion].length];
+  const p = extra ? LIGHT[extra] : BASE[occasion];
   // the looks of one occasion: the same light, its colours moved round
   const orders: [string, string, string][] = [
     [p.a, p.b, p.c],
@@ -79,7 +113,7 @@ export function paletteOf(occasion: Occasion, variant: number, tone: Tone): Pale
     [p.c, p.a, p.b],
     [p.a, p.c, p.b],
   ];
-  let [a, b, c] = orders[variant % orders.length];
+  let [a, b, c] = orders[extra ? 0 : variant % orders.length];
   const ink = p.ink;
   let bg = p.bg;
   if (tone === "spicy") {
@@ -123,7 +157,10 @@ export function occasionTitle(occasion: Occasion, custom: string): string {
 }
 
 /** What touching the art does, said once, quietly. */
-export const TOUCH: Record<Occasion, string> = {
+export const TOUCH: Record<Scene, string> = {
+  orbit: "tap to send a shooting star",
+  lanterns: "tap to release a lantern",
+  tide: "tap to make a wave",
   birthday: "tap to blow out the candles",
   christmas: "tap to shake off the snow",
   "new-year": "tap the sky",
@@ -180,14 +217,14 @@ export function scatter(words: string[], seed: number): { size: number; turn: nu
 }
 
 /** How much of the art's height one line of the name may take. */
-const NAME_SCALE: Partial<Record<Occasion, number>> = { farewell: 0.4, christmas: 0.46, "get-well": 0.46 };
+const NAME_SCALE: Partial<Record<Scene, number>> = { farewell: 0.4, christmas: 0.46, "get-well": 0.46 };
 
 /**
  * How big the name is drawn, and on how many lines: one, unless breaking it
  * at a space makes it a good deal larger (a long name on a phone). Monospaced,
  * so a line of n characters is 0.6em × n wide.
  */
-export function nameFit(text: string, width: number, height: number, occasion: Occasion): { size: number; lines: 1 | 2 } {
+export function nameFit(text: string, width: number, height: number, occasion: Scene): { size: number; lines: 1 | 2 } {
   const chars = [...text];
   const room = Math.max(40, width - 40);
   const scale = NAME_SCALE[occasion] ?? 0.52;

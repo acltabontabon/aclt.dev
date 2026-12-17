@@ -304,6 +304,8 @@ describe("escape planner", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     HTMLElement.prototype.scrollIntoView = vi.fn();
     await mount(block(<EscapeView command="escape" args={[]} />));
+    const skip = [...host.querySelectorAll("button")].find((b) => b.textContent === "Skip to calendar")!;
+    act(() => skip.click());
   });
 
   afterEach(() => {
@@ -372,6 +374,8 @@ describe("escape planner", () => {
   });
 
   it("keeps the balance separate from the cost of a no-leave plan and restores focus on Escape", () => {
+    const adjust = [...host.querySelectorAll("button")].find((b) => b.textContent.includes("Adjust plan"))!;
+    act(() => adjust.click());
     const goal = button("Compare plans");
     act(() => goal.click());
     const free = [...host.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent.includes("no leave at all"))!;

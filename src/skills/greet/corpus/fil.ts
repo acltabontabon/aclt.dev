@@ -101,6 +101,218 @@ export const FIL: LanguageCorpus = {
     "P.S. Walang expiration date ang pagbating ito, hindi tulad ng tirang spaghetti sa ref.",
     "P.S. Kung umulan mamaya, hindi ko kasalanan. Pero sana may dala kang payong.",
   ],
+  passages: {
+    "birthday": {
+      warm: [
+        "Noong una kang tumawa, sino kaya ang nakarinig? Sana alam niya kung gaano karaming araw ang gumanda dahil sa tunog na iyon.",
+        "Kung masisilip lang sana ng batang ikaw ang araw na ito, makikita niya kung gaano karami ang natutuwang dumating ka sa buhay nila.",
+      ],
+      dry: [
+        "Ang hirap ngumiti habang kinakantahan ka ng lahat. Lalo na kung may humahabol pa sa unang linya at may bumibirit na sa dulo.",
+        "Ang regalo ko sana sa iyo ay walong oras na tulog na walang istorbo. Hindi raw nila alam kung paano babalutin.",
+      ],
+      wild: [
+        "Nagsumite ng reklamo ang mga kandila. Buong taon daw silang naghintay, tapos hihipan mo lang. Pinagbigyan ko na ng tig-isang lumpia.",
+        "May parada sana sa tapat ng bahay ninyo. Kaso nauna sa kainan ang banda. May tumutugtog pa rin ng tambol, pero kutsara na ang hawak.",
+      ],
+      ending: "Ang saya kong inabutan ko ang bahaging ito ng buhay mo.",
+    },
+    "christmas": {
+      warm: [
+        "Paborito ko ang sandaling tapos na ang kainan pero walang tumatayo. Ang sarap pa kasi ng kuwentuhan. Sana humaba ang gabing iyon para sa iyo.",
+        "Sana may magtabi ng paborito mong ulam at humila ng upuan para sa iyo. Ikaw naman ang maupo at pagsilbihan ngayong Pasko.",
+      ],
+      dry: [
+        "Kapag sinabing huling litrato na raw, huwag munang aalis. May isa pa para sa bawat teleponong hawak ng mga tita.",
+        "Kapag may nagtanong tungkol sa mga balak mo sa buhay, tingnan mo ang mesa at sabihin mong balak mo pang kumuha ng isa.",
+      ],
+      wild: [
+        "Bumaba ang bituin mula sa puno. Ginagabayan na niya ngayon ang mga pantas papunta sa leche flan. Pangatlong balik na nila.",
+        "May kumakatok na hamon sa pinto. Namamasko raw. Hindi ko muna pinapasok dahil baka makilala siya ng tinapay.",
+      ],
+      ending: "Sana kahit maitago na ang mga parol, may liwanag pa ring maiwan sa iyo.",
+    },
+    "new-year": {
+      warm: [
+        "Sa huling ilang segundo ng taon, sabay-sabay tayong nagbibilang kahit magkakalayo. Pagdating sa isa, kasama ka sa mga hiling ko.",
+        "May mga taon na napakaraming nangyayari. May mga taon ding sapat nang nagising ka araw-araw at sumubok ulit. Salamat at narito ka.",
+      ],
+      dry: [
+        "Ang balak kong baguhin ngayong taon ay ang pagsabi ng “minsan, kita tayo.” Lalagyan ko na ng petsa. Kailan ka puwede?",
+        "Bibigyan ko pa ng isang buwan ang kamay ko para masanay sa pagsulat ng bagong taon. Taun-taon naman siyang nangangapa.",
+      ],
+      wild: [
+        "Kinausap ko na ang Enero. Maghintay daw muna siya sa labas hanggang maubos natin ang spaghetti. Nagdala siya ng tinidor.",
+        "Nagpaalam ang bilog na prutas. Isang taon daw siyang nagpalaki para sa gabing ito. Pumalakpak naman ang barya sa bulsa ko.",
+      ],
+      ending: "Ang sarap isiping marami pa tayong araw na aabangan.",
+    },
+    "congratulations": {
+      warm: [
+        "Balita na ngayon ang tagumpay mo. Ang naiisip ko, lahat ng araw na walang nakatingin pero pinili mo pa ring ituloy.",
+        "Kung puwede lang sanang balikan ang araw na nagdududa ka pa, ibubulong ko sa iyo kung paano ito natuloy. Naiisip ko na ang ngiti mo.",
+      ],
+      dry: [
+        "Kapag may nagpuri sa iyo, subukan mong “salamat” lang ang isagot. Bawal muna ang “wala lang iyon.” Ang tagal mong pinaghirapan iyan.",
+        "Sinubukan kong manahimik tungkol sa balita mo. Ngayon pati ang tindera sa kanto ay tuwang-tuwa para sa iyo.",
+      ],
+      wild: [
+        "Nagtayo sila ng bantayog mo sa isip ko. Bantay-sarado ng mga pusa. Walang kalapating makalapit.",
+        "Tumayo ang buong bayan para pumalakpak. May isang nakaupo pa rin pero siya ang nagmamaneho ng dyip kaya pinabayaan na namin.",
+      ],
+      ending: "Sana ipagmalaki mo rin ang sarili mo gaya ng pagmamalaki ko sa iyo.",
+    },
+    "thank-you": {
+      warm: [
+        "Nang tulungan mo ako, saka ko lang napansing nakataas pala ang mga balikat ko sa bigat ng iniisip ko. Ang laking ginhawa ng ginawa mo.",
+        "May sarili ka ring mga iniintindi noong araw na iyon. Pero hinanapan mo pa rin ako ng oras. Iyon ang paulit-ulit kong naaalala.",
+      ],
+      dry: [
+        "Ilang beses ko nang binura at isinulat ulit ang salitang salamat. Hanggang ngayon parang kulang pa rin, kaya heto ang mas mahabang bersiyon.",
+        "Balak ko sanang magtalumpati. Naalala ko kung gaano kahirap bawiin sa akin ang mikropono kaya dito na lang.",
+      ],
+      wild: [
+        "Ipinitimbang ko sa palengke ang pasasalamat ko. Sabi ng tindera, dalhin ko raw sa timbangan ng mga trak.",
+        "Nagpadala ako ng banda para magpasalamat. Hanggang ngayon nasa kanto pa sila. May nakisabay kasing prusisyon.",
+      ],
+      ending: "Kapag ako naman ang may pagkakataong tumulong, maaalala kita.",
+    },
+    "anniversary": {
+      warm: [
+        "Isang petsa lang ito sa kalendaryo, pero ang daming maliliit na pasiya ang kinailangan para makarating dito. Lahat iyon, ipinagdiriwang ko rin.",
+        "Madalas ang may litrato lang ay ang malalaking okasyon. Sana may simpleng sandali rin ngayong taon na masarap balik-balikan kahit walang nakakuha.",
+      ],
+      dry: [
+        "Isa na namang taon ang lumipas. Parang kailan lang iyon. May nagmamadali yata sa pagpunit ng mga pahina ng kalendaryo.",
+        "May dahilan na naman para umorder ng panghimagas. Salamat sa taunang pagpapaalala, mahal kong kalendaryo.",
+      ],
+      wild: [
+        "Umikot ang buong daigdig para lang maibalik ang petsang ito. Ang sipag niya. Hindi man lang humingi ng pamasahe.",
+        "Nilagyan ko ng pulang karpet ang araw na ito sa kalendaryo. Nakasilip ang ibang petsa sa inggit.",
+      ],
+      ending: "Para rin ito sa lahat ng payak na araw sa pagitan.",
+    },
+    "farewell": {
+      warm: [
+        "Minsan huli nang dumarating ang lungkot ng pamamaalam. May nakakatawang mangyayari at mapapalingon ka sa dating puwesto ng gusto mong pagkuwentuhan.",
+        "Kung alam ko lang kung aling karaniwang hapon ang gugustuhin kong balikan, baka hinabaan ko pa ang kuwentuhan natin noon.",
+      ],
+      dry: [
+        "Pabor ako sa magagandang bagay na darating sa iyo. May kaunti lang akong tutol sa bahaging kailangan mong umalis.",
+        "Pahinga lang ito sa kuwentuhan. Baka bukas may maikuwento na agad akong hindi makapaghihintay, gaya ng nakita kong pusa.",
+      ],
+      ending: "Kapag handa ka na, ikuwento mo sa akin ang unang araw mo riyan.",
+    },
+    "get-well": {
+      warm: [
+        "Hindi mo kailangang sagutin ito. Gusto ko lang na sa susunod mong pagtingin sa telepono, may munting lambing na naghihintay sa iyo.",
+        "Sana may tahimik kang sulok, malambot na unan at kasamang alam kung kailan ka gustong makipagkuwentuhan at kung kailan ka gustong matulog.",
+      ],
+      dry: [
+        "Sana abot-kamay ang tubig at ang meryenda. Ang hirap pa namang tumayo kapag nahanap mo na ang tamang puwesto sa higaan.",
+        "Ipinauubaya ko sa iyo ang napakahalagang pasiya kung sa kaliwa o sa kanan ka muna hihiga. Wala nang ibang kailangang pagpasiyahan.",
+      ],
+      ending: "Dahan-dahan lang. Lagi kitang naiisip.",
+    },
+    "good-luck": {
+      warm: [
+        "Sa oras na kabahan ka, sana maalala mong ikaw rin ang taong naglaan ng panahon at pagod para makarating dito.",
+        "Kung puwede ko lang ibulsa ang tiwala ko sa iyo, isasama ko sana sa mga dala mo. Dukutin mo na lang kapag kailangan mo na.",
+      ],
+      dry: [
+        "Ako na muna ang kakabahan para sa iyo. May karanasan na ako riyan at libre pa ako ngayon.",
+        "Hinga nang malalim. Kapag may nagtanong kung handa ka na, tumango ka lang na parang alam mo kung saan ang palikuran.",
+      ],
+      wild: [
+        "Nasa biyahe na ang suwerte mo. Sinabihan ko nang sa unahan umupo para madaling makababa sa tapat mo.",
+        "Pinulong ko ang mga bituin kagabi. Matapos ang mahabang talakayan, nagkasundo silang lahat na papanig sa iyo.",
+      ],
+      ending: "Anuman ang kalabasan, gusto kong marinig ang kuwento mo.",
+    },
+    "encouragement": {
+      warm: [
+        "Kung ang kinaya mo lang ngayon ay malampasan ang araw na ito, salamat at kinaya mo. Puwede mong ikuwento sa akin kahit ang mga bahaging magulo pa.",
+        "Sana makaupo ako sa tabi mo at may maibawas kahit kaunti sa mga alalahanin mo. Kahit hindi tayo magsalita, ayos lang.",
+      ],
+      dry: [
+        "Magpapadala sana ako ng kasabihan na may larawan ng bundok. Naisip ko, baka sapat na muna ang mga inaakyat mo ngayon.",
+        "Kung gusto mo ng pangalawang opinyon, ang sa akin ay nararapat ka nang magmeryenda at sumandal nang matagal-tagal.",
+      ],
+      ending: "Hindi mo kailangang magpanggap na ayos ka kapag ako ang kausap mo.",
+    },
+    "friendship": {
+      warm: [
+        "Paborito ko iyong kalahati pa lang ng kuwento, tumatawa na tayong dalawa. Wala nang pag-asang maipaliwanag sa iba kung bakit.",
+        "May mga taon sa buhay ko na nababalikan ko agad sa isang biro na tayong dalawa lang ang nakakaintindi. Ang sarap magkaroon ng ganoon.",
+      ],
+      dry: [
+        "Salamat sa pagtawa sa tamang bahagi ng kuwento kahit pangatlong beses ko na palang naikuwento sa iyo.",
+        "Ang galing nating magkayayaan. Sa susunod, subukan naman nating tumuloy. Kahit para lang malaman natin ang pakiramdam.",
+      ],
+      wild: [
+        "Idineklara nang yamang pambansa ang mga biro natin. Ingatan daw at huwag ipaliwanag kahit kanino.",
+        "Ibinaon ko sa lupa ang mga kalokohan natin. Balang araw, malaking palaisipan ito sa mga naghuhukay ng kasaysayan.",
+      ],
+      ending: "Gawa pa tayo ng mga kuwentong pagtatalunan natin ang detalye pagdating ng araw.",
+    },
+    "just-because": {
+      warm: [
+        "Napaisip ako kanina kung kumusta ang araw mo. Madalas hanggang doon lang iyon. Ngayon gusto kong malaman mong naalala kita.",
+        "Ang sarap makatanggap ng munting bati sa gitna ng ordinaryong araw. Baka kailangan mo rin ngayon, kaya heto.",
+      ],
+      dry: [
+        "Wala akong hihiramin. Alam kong ganiyan din ang bungad ng taong may hihiramin, pero hanggang dito na talaga ang mensahe ko.",
+        "Puwede ko sanang hintayin ang susunod na okasyon. Kaso may petsa na naman akong kailangang tandaan. Mas madali ito.",
+      ],
+      wild: [
+        "May tumugtog na banda sa isip ko kanina. Tinanong ko kung para saan. Sinabi ang pangalan mo, tapos nagmeryenda na sila.",
+        "Tinanong ko ang buwan kung kumusta ka. Sabi niya, may telepono naman daw ako. May punto siya.",
+      ],
+      ending: "Masaya akong narito ka. Iyon lang talaga.",
+    },
+    "custom": {
+      warm: [
+        "Sana may isang detalye ngayong araw na maalala mo pagkaraan ng maraming taon. Isang awit, isang tinig o ang ngiti ng isang kasama mo.",
+        "Ang bilis lumipas ng mga araw na ang tagal nating hinintay. Gusto ko munang huminto sandali at makisaya sa iyo.",
+      ],
+      dry: [
+        "Naghanap ako ng kard sa tindahan. Wala raw silang kayang isulat ang pangalan mo gamit ang ganito karaming tuldok.",
+        "Ayon sa sarili kong pagsusuri, puwedeng banggitin ang okasyong ito nang paulit-ulit hanggang may mag-ayang kumain.",
+      ],
+      wild: [
+        "May dumating na maliit na alkalde na may dalang malaking gunting. Pinutol ang laso, kumaway at umalis. Hindi ko rin alam kung sino iyon.",
+        "Humiling ako ng kaunting tugtugan. Ngayon may trombon sa sala. Mukhang tama naman ang takbo ng pagdiriwang.",
+      ],
+      ending: "Salamat at nakikibahagi ako sa araw na ito.",
+    },
+  },
+  personal: {
+    friend: [
+      "Sa iyo puwedeng magsimula sa gitna ang kuwento. Kapag may iba akong kausap, saka ko naaalalang bihira pala ang ganoon.",
+      "Kahit matagalan tayong hindi magkita, alam kong may puwang pa rin ako sa tabi mo. Ganoon ka rin sa akin.",
+      "Kapag ikaw ang nangumusta, gusto kong sagutin nang totoo. Ang laking ginhawa ng may kaibigang ganoon.",
+    ],
+    colleague: [
+      "Kapag kasama ka sa trabaho, mas madaling itanong ang mga bagay na akala ko ako lang ang hindi nakakaalam. Salamat sa tiyaga mo.",
+      "Sa paraan ng pakikinig mo sa mga kasama natin, marami akong natutuhan tungkol sa pakikisama.",
+      "Masarap pumasok kapag alam kong may katrabahong tulad mo. Sana alam mo kung gaano kalaking bagay iyon.",
+    ],
+    family: [
+      "Minsan may nasasabi akong ikaw na ikaw. Napapangiti ako kasi pati pala ang paraan ko ng pag-aalaga sa iba, sa iyo ko nakuha.",
+      "Kapag naiisip ko ang bahay, isa sa mga una kong naaalala ang boses mo mula sa kabilang silid.",
+      "May mga kuwento sa pamilya natin na sa iyo ko lang gustong marinig. Kahit alam ko na ang dulo, gusto ko pa rin ang pagkukuwento mo.",
+    ],
+    partner: [
+      "Sa dami ng tao sa silid, ikaw pa rin ang hinahanap ko kapag may nakakatawa. Gusto kong makita kung tumatawa ka rin.",
+      "Akala ko dati, ang aabangan ko ay ang malalaking okasyon. Ang saya-saya ko pala kahit namamalengke lang tayo.",
+      "Alam mong maligoy akong magkuwento. Mahal kita dahil kahit ang maliliit na detalyeng wala namang kinalaman sa kuwento, pinakikinggan mo.",
+    ],
+    someone: [
+      "May mga taong pagkauwi mo, mapapansin mong mas magaan na ang loob mo. Ganoon ang pakiramdam ko pagkatapos kitang makausap.",
+      "Hindi ko laging nasasabi kapag may nagpaganda ng araw ko. Ngayon, gusto kong sabihin sa iyo.",
+      "Isa sa mga tahimik na suwerteng ipinagpapasalamat ko ang pagkakataong makilala ka.",
+    ],
+  },
   occasions: {
     birthday: {
       headlines: {

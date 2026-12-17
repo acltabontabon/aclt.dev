@@ -32,12 +32,12 @@ export const OCCASION_INFO: OccasionInfo[] = [
   { id: "custom", label: "custom", art: "gift", transmission: "{what}" },
 ];
 
-export const TONE_INFO: { id: Tone; label: string; note: string; hidden?: boolean }[] = [
-  { id: "wholesome", label: "Wholesome", note: "Warm, thoughtful, sincere." },
+export const TONE_INFO: { id: Tone; label: string; note: string }[] = [
+  { id: "wholesome", label: "Wholesome", note: "A little sunshine and a good wish." },
+  { id: "sincere", label: "Heartfelt", note: "The things you mean to say more often." },
   { id: "witty", label: "Witty", note: "Light, everyday humour. No jargon required." },
   { id: "unhinged", label: "Unhinged", note: "Deadpan and absurd. Questionable emotional intelligence, never mean." },
   { id: "spicy", label: "Extra Spicy", note: "Elaborate, ridiculous, a lot. Still ends kindly." },
-  { id: "sincere", label: "Emotionally Available", note: "Rare runtime configuration. Vulnerability detected.", hidden: true },
 ];
 
 export const LANG_LABEL: Record<Lang, string> = { en: "English", fil: "Filipino", taglish: "Taglish" };

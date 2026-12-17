@@ -423,3 +423,55 @@
   font: inherit;
   white-space: pre;
 }
+
+.tools {
+  flex-wrap: wrap;
+  align-items: baseline;
+  max-width: 100%;
+
+  & .wordButton {
+    color: var(--a);
+  }
+
+  & .wordButton::before {
+    content: "◐ ";
+  }
+
+  & .menu {
+    left: auto;
+    right: 0;
+  }
+
+  & .motif {
+    background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.menu {
+  max-height: min(60dvh, 30rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 32rem) {
+  .menu {
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+
+  .option {
+    gap: 0.35rem;
+    padding-inline: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+
+  .menu[aria-label="Occasion"] .motif {
+    display: none;
+  }
+
+  .tools .menu {
+    left: -0.75rem;
+    right: auto;
+  }
+}

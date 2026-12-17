@@ -74,9 +74,20 @@ export function Word<T extends string>({
     setShift(0);
     const r = list.current.getBoundingClientRect();
     const over = r.right - (window.innerWidth - 12);
-    if (over > 0) setShift(-Math.min(over, r.left - 12));
+    if (r.left < 12) setShift(12 - r.left);
+    else if (over > 0) setShift(-Math.min(over, r.left - 12));
     list.current.focus({ preventScroll: true });
   }, [open]);
+
+  useLayoutEffectInBrowser(() => {
+    if (!open || !list.current) return;
+    const menu = list.current;
+    const option = menu.children[active] as HTMLElement;
+    if (option.offsetTop < menu.scrollTop) menu.scrollTop = option.offsetTop;
+    else if (option.offsetTop + option.offsetHeight > menu.scrollTop + menu.clientHeight) {
+      menu.scrollTop = option.offsetTop + option.offsetHeight - menu.clientHeight;
+    }
+  }, [open, active]);
 
   const choose = (index: number) => {
     onChoose(options[index].id);

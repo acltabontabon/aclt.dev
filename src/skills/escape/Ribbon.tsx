@@ -1,7 +1,8 @@
 import { useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { dateOf, MONTHS, monthOf, yearOf } from "../lib/days";
 import type { DayInfo, Window } from "./plan";
-import { plural, shortSpan, spanLabel } from "./words";
+import { runsOf } from "./tally";
+import { plural, runLabel, shortSpan, spanLabel } from "./words";
 import s from "./escape.module.css";
 
 /**
@@ -21,6 +22,7 @@ export function Ribbon({
   onSelect,
   onShow,
   onDetails,
+  expanded,
   names,
   today,
 }: {
@@ -33,11 +35,16 @@ export function Ribbon({
   onSelect: (start: number) => void;
   onShow: (day: number) => void;
   onDetails: () => void;
+  expanded: boolean;
   names: (w: Window) => string;
   today: number;
 }) {
   const current = Math.max(0, breaks.findIndex((w) => w.start === selected));
   const active = breaks[current];
+  const runs = runsOf(active?.leave ?? []);
+  const filing = !runs.length ? "no leave needed" : runs.length <= 2
+    ? "file " + runs.map(runLabel).join(" & ")
+    : plural(active.leave.length, "leave day");
   const stepBy = (delta: number) => onSelect(breaks[(current + delta + breaks.length) % breaks.length].start);
   const span = to - from + 1;
   const refs = useRef(new Map<number, HTMLButtonElement | null>());
@@ -105,11 +112,11 @@ export function Ribbon({
           )}
           <p aria-live="polite" aria-atomic="true">
             <b>{shortSpan(active.start, active.end, today)}</b>
-            <span>{plural(active.length, "day")} off · {active.leave.length ? plural(active.leave.length, "leave day") : "no leave needed"}</span>
+            <span>{plural(active.length, "day")} off · {filing}</span>
           </p>
           <div className={s.breakActions}>
             <button type="button" className={s.action} onClick={() => onShow(active.leave[0] ?? active.start)}>Show dates ↓</button>
-            <button type="button" className={s.action} onClick={onDetails}>Details &amp; export</button>
+            <button type="button" className={s.action} aria-expanded={expanded} onClick={onDetails}>{expanded ? "Hide details" : "Details & export"}</button>
           </div>
         </div>
       )}

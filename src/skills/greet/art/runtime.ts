@@ -1,6 +1,6 @@
 import { FramePacer } from "@/frame";
 import type { Occasion, Tone } from "../payload";
-import { motionOf, paletteOf } from "../look";
+import { motionOf, paletteOf, sceneOf } from "../look";
 import {
   buildAtlas,
   clamp,
@@ -242,7 +242,7 @@ export class ArtRuntime {
 
   private start(config: ArtConfig): Running {
     const world = this.world!;
-    const spec = SYSTEMS[config.occasion];
+    const spec = SYSTEMS[sceneOf(config.occasion, config.variant)];
     const palette = paletteOf(config.occasion, config.variant, config.tone);
     const glyphs = [...spec.glyphs, ...ODD];
     const system = spec.create(world, { seed: config.seed, year: config.year, odd: 256 + spec.glyphs.length });
@@ -254,7 +254,7 @@ export class ArtRuntime {
     for (const run of [this.current, this.outgoing]) {
       if (!run) continue;
       const [occasion, variant, tone] = run.key.split("|");
-      const spec = SYSTEMS[occasion as Occasion];
+      const spec = SYSTEMS[sceneOf(occasion as Occasion, Number(variant))];
       run.atlas = buildAtlas([...spec.glyphs, ...ODD], paletteOf(occasion as Occasion, Number(variant), tone as Tone).colors, this.size.W, this.size.H);
     }
   }
@@ -382,7 +382,7 @@ export function stillArt(
   world.hero = { x: 0, y: 0, w: width, h: height };
   setMask(world, name.length ? rasterize(world, name) : null);
   settle(world, 1, true);
-  const spec = SYSTEMS[config.occasion];
+  const spec = SYSTEMS[sceneOf(config.occasion, config.variant)];
   const palette = paletteOf(config.occasion, config.variant, config.tone);
   const system = spec.create(world, { seed: config.seed, year: config.year, odd: 256 + spec.glyphs.length });
   const layer = createLayer(world);

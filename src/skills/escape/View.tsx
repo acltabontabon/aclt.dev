@@ -32,6 +32,7 @@ import { useForecast, useHere } from "./weather/useWeather";
 import { BETTER_LINES, breakNames, chanceLine, chanceNames, COMMENTARY, dismissWord, editRemark, INSIGHT_LINES, ledgerLine, TAGLINE, voice, type ChanceFlavor, type WeatherFacts } from "./flavor";
 import { Exports } from "./Exports";
 import { awayOf, baselineOf, discoveries, everyBreak, ledger as ledgerOf, shift, shiftText, type DiscoveryId } from "./tally";
+import { Journey } from "./Journey";
 import { Ledger } from "./Ledger";
 import { Ribbon } from "./Ribbon";
 import { Strategies } from "./Strategies";
@@ -182,7 +183,19 @@ export default function EscapeView({ args }: SkillViewProps) {
   const start = useMemo(() => opening(args), [args]);
   const parsed = useMemo(() => parseArgs(start.rest), [start.rest]);
   const [perspective, setPerspective] = useState<Perspective>(start.perspective);
-  const [stored, setStored] = useStored<Stored>("act.escape", DEFAULTS, clean);
+  const [stored, setStored, loaded] = useStored<Stored>("act.escape", DEFAULTS, clean);
+
+  // Commands with dates, a strategy or flags already express an intent.
+  // A calendar edited by hand opens where the visitor left it.
+  const [route, setRoute] = useState<"start" | "guide" | "plan">(args.length ? "plan" : "start");
+  const fixedCount = stored.fixed.pins.length + stored.fixed.guards.length;
+  const guiding = route === "guide" || (route === "start" && fixedCount === 0);
+  useEffect(() => {
+    if (route === "start" && loaded && fixedCount > 0) setRoute("plan");
+  }, [route, loaded, fixedCount]);
+  const [customizing, setCustomizing] = useState(false);
+  const planStart = useRef<HTMLDivElement>(null);
+  const moveFocus = useRef(false);
 
   // arguments win for this block until the matching control is touched; changes are saved
   const flagStrategy = typeof parsed.flags.strategy === "string" ? parseStrategy(parsed.flags.strategy) : undefined;
@@ -216,10 +229,10 @@ export default function EscapeView({ args }: SkillViewProps) {
   const [selection, setSelection] = useState<Selection | null>(null);
   /** The first date of a range being chosen one tap at a time. */
   const [rangeFrom, setRangeFrom] = useState<number | null>(null);
-  const [showOpps, setShowOpps] = useState(true);
+  const [showOpps, setShowOpps] = useState(false);
   const [played, setPlayed] = useState(false);
   const [feedback, setFeedback] = useState<{ label: string; before: Snapshot; n: number } | null>(null);
-  const lensRef = useRef<HTMLDivElement>(null);
+  const [details, setDetails] = useState(false);
 
   // the visitor's own dates, with an undo history; the fixed ones are saved
   const [history, setHistory] = useState<History>(() => historyOf(NO_EDITS));
@@ -233,14 +246,14 @@ export default function EscapeView({ args }: SkillViewProps) {
   const edits = history.present;
 
   // a Philippine calendar: today is Manila's today, wherever the visitor's clock is
-  const today = mounted ? todayIn("Asia/Manila") : null;
+  const today = mounted && !(guiding && route === "start") ? todayIn("Asia/Manila") : null;
   const range = useMemo(() => {
     if (today === null || perspective === "holidays") return null;
     return rangeWord === null ? rangeFor(parsed.words, parsed.flags, today) : rangeFor(rangeWord ? [rangeWord] : [], {}, today);
   }, [today, parsed, rangeWord, perspective]);
 
   // the workplace's local days: loaded only once one is named (or the chooser opens)
-  const localState = useLocal(!!settings.workplace || panel === "calendar");
+  const localState = useLocal(today !== null && (!!settings.workplace || panel === "calendar"));
   const localData = localState.status === "ready" ? localState.data : null;
   const workplace = localData?.places.find((x) => x.id === settings.workplace) ?? null;
   const localWaiting = !!settings.workplace && (localState.status === "idle" || localState.status === "loading");
@@ -373,14 +386,14 @@ export default function EscapeView({ args }: SkillViewProps) {
   const effective: StrategyId = plannable === 0 ? "government" : strategy === "fugitive" && !weatherInput ? "annual" : strategy;
   const options = useMemo(
     () =>
-      st && ground
+      st && ground && (panel === "goal" || previous !== null)
         ? STRATEGIES.filter((info) => !info.weather || !!st.weather).map((info) => {
             const plan = arrange(st, ground, info.id, k, null).plan;
             const away = awayOf(st, new Set(plan.leave.map((l) => l.day)));
             return { ...info, plan, perCredit: plan.credits > 0 ? (away - baselineOf(st)) / plan.credits : null };
           })
         : [],
-    [st, ground, k],
+    [st, ground, k, panel, previous],
   );
   const arranged = useMemo(() => (st && ground ? arrange(st, ground, effective, k, edits.held) : null), [st, ground, effective, k, edits.held]);
   const plan: Plan | undefined = arranged?.plan;
@@ -478,10 +491,24 @@ export default function EscapeView({ args }: SkillViewProps) {
     if (id !== effective) setPrevious(effective);
     setStrategy(id);
     if (id !== "government") setLastPaid(id);
-    if (id !== "government" && plannable === 0) setVacation(1);
+    if (id !== "government" && plannable === 0 && arsenal.leave.vacation.credits === 0) setVacation(1);
+  };
+  const finishJourney = (days?: number, goal?: StrategyId) => {
+    if (days !== undefined && days !== arsenal.leave.vacation.credits) setVacation(days);
+    if (goal) {
+      setPrevious(null);
+      setStrategy(goal);
+      if (goal !== "government") setLastPaid(goal);
+      setFocus(null);
+      setSelection(null);
+      setRangeFrom(null);
+    }
+    moveFocus.current = true;
+    setRoute("plan");
   };
   // Let the grid reveal the selected month after the editor has rendered.
   const showOnCalendar = (sel: Selection) => {
+    setDetails(false);
     setRangeFrom(null);
     setSelection({ ...sel, reveal: true });
     setPlayed(true);
@@ -1214,6 +1241,14 @@ export default function EscapeView({ args }: SkillViewProps) {
   const pendingChance = openPick ? { band: { start: openPick.run.start, end: openPick.run.end }, add: openPick.take.map((t) => t.day), release: openPick.release.map((r) => r.day) } : undefined;
 
   const ready = !!range && !!st && !!plan && !!pools && !localWaiting && !!arranged && !!ledgerData;
+  useEffect(() => {
+    if (!moveFocus.current || (!guiding && !ready)) return;
+    moveFocus.current = false;
+    const target = planStart.current;
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    if (target.getBoundingClientRect().top < 0) target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+  }, [guiding, ready]);
   const conflicts = ground?.conflicts ?? [];
   const pinnedCount = arranged?.fixed.length ?? 0;
   const toolbar = (
@@ -1323,10 +1358,20 @@ export default function EscapeView({ args }: SkillViewProps) {
   );
 
   return (
-    <div className={s.escape} data-escape>
+    <div className={s.escape} data-escape ref={planStart} tabIndex={-1}>
       <Top name="Strategic Disappearance Plan">{TAGLINE}</Top>
 
-      {perspective === "holidays" ? (
+      {guiding && loaded ? (
+        <Journey
+          balance={arsenal.leave.vacation.credits}
+          reserved={arsenal.leave.vacation.reserved}
+          otherLeave={CATEGORIES.some((c) => c !== "vacation" && arsenal.leave[c].on && !arsenal.leave[c].shared && arsenal.leave[c].credits > 0)}
+          fixed={stored.fixed.pins.length}
+          calendar={`${workweekLabel(settings.workdays)} · PH holidays`}
+          onFinish={finishJourney}
+          onSkip={() => finishJourney()}
+        />
+      ) : perspective === "holidays" ? (
         <HolidaysPerspective
           year={shownYear}
           setYear={setAlmanacYear}
@@ -1348,10 +1393,19 @@ export default function EscapeView({ args }: SkillViewProps) {
       ) : (
         <>
           <section className={s.result} aria-label={info.name}>
-            <p className={s.kicker}>
-              {info.name} <span className={s.dim}>· {range.label}</span>
-              {pinnedCount > 0 && <span className={p.dim}> · around {plural(pinnedCount, "date")} you fixed</span>}
-            </p>
+            <div className={s.planLine}>
+              <p className={s.kicker}>
+                {info.name} <span className={s.dim}>· {range.label}</span>
+                {pinnedCount > 0 && <span className={p.dim}> · around {plural(pinnedCount, "date")} you fixed</span>}
+              </p>
+              <button type="button" className={s.action} onClick={() => {
+                setCustomizing(false);
+                setDetails(false);
+                setPanel(null);
+                moveFocus.current = true;
+                setRoute("guide");
+              }}>plan again</button>
+            </div>
             <Ledger
               data={ledgerData}
               spent={plan.credits}
@@ -1372,9 +1426,11 @@ export default function EscapeView({ args }: SkillViewProps) {
                     selected={alternative || !focused ? undefined : focused.start}
                     onSelect={(startDay) => setFocus({ key: fkey, f: { kind: "plan", start: startDay } })}
                     onShow={(day) => showOnCalendar({ start: day, end: day, anchor: day })}
+                    expanded={details}
                     onDetails={() => {
-                      lensRef.current?.focus({ preventScroll: true });
-                      lensRef.current?.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+                      setDetails(!details);
+                      setCustomizing(false);
+                      setPanel(null);
                     }}
                     names={nameOf}
                     today={today!}
@@ -1453,10 +1509,20 @@ export default function EscapeView({ args }: SkillViewProps) {
                 </p>
               ))}
             </Ledger>
-            <SetupLine items={setupItems(range)} open={panel} onOpen={setPanel} />
+            <div className={s.refine}>
+              <button type="button" className={s.action} aria-expanded={customizing} onClick={() => {
+                setPanel(null);
+                setDetails(false);
+                setCustomizing(!customizing);
+              }}>
+                <span aria-hidden="true">{customizing ? "−" : "+"} </span>Adjust plan
+              </button>
+              <span>{customizing ? "Choose a setting below" : "Dates, work week, leave, weather & paydays"}</span>
+            </div>
+            {customizing && <SetupLine items={setupItems(range)} open={panel} onOpen={setPanel} />}
           </section>
 
-          {effective === "fugitive" && trade.length > 1 && activity && (
+          {customizing && effective === "fugitive" && trade.length > 1 && activity && (
             <div className={s.trade}>
               <p className={s.dim}>Days away against days in favorable conditions for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} ({planBasis ? "the forecast where it reaches, monthly averages beyond" : "monthly averages"}), same leave. None of these is better at both.</p>
               <table className={s.tradeTable}>
@@ -1488,82 +1554,8 @@ export default function EscapeView({ args }: SkillViewProps) {
             </p>
           )}
 
-          <section className={p.playground} aria-label="The year">
-            <p className={s.sectionHead}>
-              <span>Escape calendar</span>
-              <span className={s.dim}>
-                {rangeLabel(range.from, range.to)}
-                {workplace ? ` · ${workplace.name}'s local days included` : ""}
-              </span>
-            </p>
-            {toolbar}
-            {conflicts.length > 0 && (
-              <div className={p.conflicts} role="status">
-                <p>
-                  {plural(conflicts.length, "date you fixed doesn't", "dates you fixed don't")} fit the plan as it is now:
-                </p>
-                <ul>
-                  {conflicts.map((c) => (
-                    <li key={c.day}>
-                      <button type="button" className={p.link} onClick={() => showOnCalendar({ start: c.day, end: c.day, anchor: c.day })}>
-                        {dayTitle(c.day, today!)}
-                      </button>{" "}
-                      ({CATEGORY[c.category].short}):{" "}
-                      {c.why === "off" ? "it's a day off now, so it needs no leave" : c.why === "outside" ? "outside this plan's dates" : c.why === "blocked" ? "your employer's exceptions block leave on it" : c.why === "window" ? `${CATEGORY[c.category].name.toLowerCase()} can't be used on it` : `not enough ${CATEGORY[c.category].name.toLowerCase()} for it`}
-                      .
-                    </li>
-                  ))}
-                </ul>
-                <p>
-                  <button type="button" className={p.secondary} onClick={() => edit({ type: "remove", days: conflicts.map((c) => c.day), auto }, "Conflicts cleared")}>
-                    Unfix {conflicts.length === 1 ? "it" : "them"}
-                  </button>
-                </p>
-              </div>
-            )}
-            <Year
-              key={`${range.from}-${range.to}`}
-              byDay={byDay}
-              rows={rows}
-              chosen={allBreaks}
-              leaveKinds={leaveKinds}
-              windowDays={birthdayDays.size > 0 && birthdayDays.size <= 31 ? birthdayDays : undefined}
-              seasons={seasons}
-              focused={focused}
-              peek={peek}
-              opportunities={opps}
-              pins={pinSet}
-              guards={guards}
-              today={today!}
-              from={range.from}
-              to={range.to}
-              selection={selection}
-              onSelect={onSelect}
-              restWord={restWord}
-              workdays={settings.workdays}
-              names
-              inspector={inspector}
-              signals={signals}
-              pending={pendingChance}
-              fresh={freshDays}
-              legend={
-                <Legend
-                  marks={marks}
-                  heavy={!!opps && opps.size > 0}
-                  restWord={restWord}
-                  kinds={kindsSpent.map(([c]) => c)}
-                  window={birthdayDays.size > 0 && birthdayDays.size <= 31}
-                  pinned={pinSet.size > 0}
-                  guarded={guards.size > 0}
-                  chance={picks.length > 0}
-                  hazard={hazards.size > 0}
-                />
-              }
-            />
-          </section>
-
-          <div ref={lensRef} tabIndex={-1} className={s.lensWrap}>
-            {focused ? (
+          {focused && details && (
+            <div className={s.lensWrap}>
               <Lens
                 w={focused}
                 byDay={byDay}
@@ -1685,28 +1677,103 @@ export default function EscapeView({ args }: SkillViewProps) {
                   )
                 }
               />
-            ) : (
-              <p className={s.footnote}>{effective === "government" ? "No long weekends in that range. The calendar has been unkind." : "Nothing fits those credits in that range. One more usually does it."}</p>
+            </div>
+          )}
+
+          <section className={p.playground} aria-label="The year">
+            <p className={s.sectionHead}>
+              <span>Escape calendar</span>
+              <span className={s.dim}>
+                {rangeLabel(range.from, range.to)}
+                {workplace ? ` · ${workplace.name}'s local days included` : ""}
+              </span>
+            </p>
+            {toolbar}
+            {conflicts.length > 0 && (
+              <div className={p.conflicts} role="status">
+                <p>
+                  {plural(conflicts.length, "date you fixed doesn't", "dates you fixed don't")} fit the plan as it is now:
+                </p>
+                <ul>
+                  {conflicts.map((c) => (
+                    <li key={c.day}>
+                      <button type="button" className={p.link} onClick={() => showOnCalendar({ start: c.day, end: c.day, anchor: c.day })}>
+                        {dayTitle(c.day, today!)}
+                      </button>{" "}
+                      ({CATEGORY[c.category].short}):{" "}
+                      {c.why === "off" ? "it's a day off now, so it needs no leave" : c.why === "outside" ? "outside this plan's dates" : c.why === "blocked" ? "your employer's exceptions block leave on it" : c.why === "window" ? `${CATEGORY[c.category].name.toLowerCase()} can't be used on it` : `not enough ${CATEGORY[c.category].name.toLowerCase()} for it`}
+                      .
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  <button type="button" className={p.secondary} onClick={() => edit({ type: "remove", days: conflicts.map((c) => c.day), auto }, "Conflicts cleared")}>
+                    Unfix {conflicts.length === 1 ? "it" : "them"}
+                  </button>
+                </p>
+              </div>
             )}
-          </div>
+            <Year
+              key={`${range.from}-${range.to}`}
+              byDay={byDay}
+              rows={rows}
+              chosen={allBreaks}
+              leaveKinds={leaveKinds}
+              windowDays={birthdayDays.size > 0 && birthdayDays.size <= 31 ? birthdayDays : undefined}
+              seasons={seasons}
+              focused={focused}
+              peek={peek}
+              opportunities={opps}
+              pins={pinSet}
+              guards={guards}
+              today={today!}
+              from={range.from}
+              to={range.to}
+              selection={selection}
+              onSelect={onSelect}
+              restWord={restWord}
+              workdays={settings.workdays}
+              names
+              inspector={inspector}
+              signals={signals}
+              pending={pendingChance}
+              fresh={freshDays}
+              legend={
+                <Legend
+                  marks={marks}
+                  heavy={!!opps && opps.size > 0}
+                  restWord={restWord}
+                  kinds={kindsSpent.map(([c]) => c)}
+                  window={birthdayDays.size > 0 && birthdayDays.size <= 31}
+                  pinned={pinSet.size > 0}
+                  guarded={guards.size > 0}
+                  chance={picks.length > 0}
+                  hazard={hazards.size > 0}
+                />
+              }
+            />
+          </section>
 
           {intel && (
-            <Insights
-              lead={intel.lead.slice(0, 1)}
-              more={depth >= 1 ? [...intel.lead.slice(1), ...intel.more] : intel.lead.slice(1)}
-              restWord={restWord}
-              model={model.id}
-              seed={block.seed}
-              actions={{
-                onBreak: (startDay) => {
-                  setFocus({ key: fkey, f: { kind: "plan", start: startDay } });
-                  showOnCalendar({ start: startDay, end: startDay, anchor: startDay });
-                },
-                onWindow: (w) => showOnCalendar({ start: w.start, end: w.end, anchor: w.start }),
-                onDays: (from, to) => showOnCalendar({ start: from, end: to, anchor: from }),
-                onUse: (next) => edit({ type: "adopt", days: next.leave.map((l) => l.day) }, "Suggestion adopted"),
-              }}
-            />
+            <details className={s.fold}>
+              <summary>More ways to use your leave</summary>
+              <Insights
+                lead={intel.lead.slice(0, 1)}
+                more={depth >= 1 ? [...intel.lead.slice(1), ...intel.more] : intel.lead.slice(1)}
+                restWord={restWord}
+                model={model.id}
+                seed={block.seed}
+                actions={{
+                  onBreak: (startDay) => {
+                    setFocus({ key: fkey, f: { kind: "plan", start: startDay } });
+                    showOnCalendar({ start: startDay, end: startDay, anchor: startDay });
+                  },
+                  onWindow: (w) => showOnCalendar({ start: w.start, end: w.end, anchor: w.start }),
+                  onDays: (from, to) => showOnCalendar({ start: from, end: to, anchor: from }),
+                  onUse: (next) => edit({ type: "adopt", days: next.leave.map((l) => l.day) }, "Suggestion adopted"),
+                }}
+              />
+            </details>
           )}
 
           {depth >= 1 && reviewData && allBreaks.length > 0 && (
@@ -1752,14 +1819,12 @@ export default function EscapeView({ args }: SkillViewProps) {
         </>
       )}
 
-      <Next>
-        <Cmd chip to="/payday">
-          and payday?
-        </Cmd>
-        <Cmd chip to="/focus">
-          until then, focus
-        </Cmd>
-      </Next>
+      {!guiding && (
+        <Next>
+          <Cmd chip to="/payday">and payday?</Cmd>
+          <Cmd chip to="/focus">until then, focus</Cmd>
+        </Next>
+      )}
     </div>
   );
 }

@@ -1309,7 +1309,122 @@ const meander: SystemSpec = {
   },
 };
 
+// Three night skies for any occasion. Use the same grid as the lettering so
+// even a still frame has the texture of a print made from terminal glyphs.
+const orbit: SystemSpec = {
+  glyphs: ["·", "✧", "✦", "●", "°", "╱"],
+  create(_w, x) {
+    const random = rng(x.seed);
+    const rings = [0.31, 0.39, 0.47].map((radius, i) => ({
+      radius, phase: random() * 2 * Math.PI, tilt: [-0.42, 0.27, -0.18][i],
+    }));
+    let meteor: { x: number; y: number; start: number } | undefined;
+    return {
+      step(w, L, _dt, age) {
+        const t = age * w.motion.speed;
+        for (let i = 0; i < w.hash.length; i++) {
+          if (w.hash[i] < 0.963) continue;
+          put(w, L, i % w.cols, Math.floor(i / w.cols), G(w.hash[i] > 0.997 ? 1 : 0), 0.36 + 0.26 * Math.cos(t + i), 1);
+        }
+        for (const [i, ring] of rings.entries()) {
+          const angle = ring.phase + t * (0.36 - i * 0.08);
+          const steps = Math.ceil(w.w / 3);
+          for (let j = 0; j < steps; j++) {
+            const a = j / steps * Math.PI * 2;
+            const u = Math.cos(a) * ring.radius;
+            const v = Math.sin(a) * ring.radius * 0.72 + ring.tilt * u;
+            putPx(w, L, w.w * (0.5 + u), w.h * (0.5 + v), G(0), 0.29 + 0.17 * Math.sin(a - angle), i + 1);
+          }
+          const u = Math.cos(angle) * ring.radius;
+          const v = Math.sin(angle) * ring.radius * 0.72 + ring.tilt * u;
+          putPx(w, L, w.w * (0.5 + u), w.h * (0.5 + v), G(2 + i), 0.98, i + 1);
+        }
+        if (meteor) {
+          for (let j = 0; j < 14; j++) {
+            const u = (age - meteor.start) * 1.2 - j * 0.022;
+            putPx(w, L, meteor.x + w.w * (0.5 - u), meteor.y + w.h * (u - 0.5), G(j ? 5 : 2), 1 - j / 14, 3);
+          }
+          if (age - meteor.start > 1.6) meteor = undefined;
+        }
+        sculpt(w, L, { color: (c, r) => Math.sin(c * 0.06 + r * 0.18 - t * 0.5) > 0 ? 1 : 2, alpha: 1, odd: x.odd });
+      },
+      touch(_w, tx, ty, age) { meteor = { x: tx, y: ty, start: age }; },
+    };
+  },
+};
+
+const lanterns: SystemSpec = {
+  glyphs: ["╭", "╮", "╰", "╯", "▥", "✦", "·", "▫", "˙"],
+  create(w, x) {
+    const random = rng(x.seed);
+    const lights = Array.from({ length: Math.round(w.w / 37 * w.motion.density) }, (_, i) => ({
+      u: random(), v: random(), speed: 0.027 + random() * 0.04, large: i % 3 === 0,
+    }));
+    return {
+      step(w, L, dt, age) {
+        const t = age * w.motion.speed;
+        for (const [i, light] of lights.entries()) {
+          light.v -= dt * light.speed * w.motion.speed;
+          if (light.v < -0.12) light.v += 1.24;
+          const c = Math.round(light.u * (w.cols - 4) + 2 + Math.sin(t * 0.55 + i) * 1.6);
+          const r = Math.round(light.v * w.rows);
+          const glow = 0.72 + 0.18 * Math.sin(t * 2.5 + i);
+          if (light.large) {
+            for (const side of [-1, 1]) {
+              put(w, L, c + side, r - 1, G(side < 0 ? 0 : 1), glow, 2);
+              put(w, L, c + side, r, G(side < 0 ? 2 : 3), glow, 2);
+            }
+            put(w, L, c, r - 1, G(4), glow, 1);
+          }
+          put(w, L, c, r, G(light.large ? 5 : 7), glow, light.large ? 3 : 1);
+          put(w, L, c, r + 1, G(8), glow * 0.65, 2);
+          put(w, L, c + (i % 2 ? -1 : 1), r + 2, G(6), glow * 0.45, 1);
+        }
+        sculpt(w, L, { color: (_c, r) => r > w.center.y / w.ch ? 1 : 3, alpha: 1, odd: x.odd });
+      },
+      touch(w, tx, ty) {
+        lights.push({ u: tx / w.w, v: ty / w.h, speed: 0.12, large: true });
+        lights.shift();
+      },
+    };
+  },
+};
+
+const tide: SystemSpec = {
+  glyphs: ["·", "~", "≈", "─", "✧", "☾"],
+  create(_w, x) {
+    const moon = 0.2 + rng(x.seed)() * 0.6;
+    let ripple = { u: 0, start: -10 };
+    return {
+      step(w, L, _dt, age) {
+        const t = age * w.motion.speed;
+        const since = age - ripple.start;
+        for (let c = 0; c < w.cols; c++) {
+          const u = c / w.cols;
+          const d = Math.abs(u - ripple.u) - since * 0.4;
+          const wave = Math.exp(-120 * d * d - since) * 0.28;
+          for (let r = 0; r < w.rows; r++) {
+            const n = w.hash[r * w.cols + c];
+            const v = r / w.rows;
+            if (v < 0.42 && n > 0.945) put(w, L, c, r, G(n > 0.995 ? 4 : 0), 0.35 + 0.22 * Math.sin(t + n * 800), 1);
+            const depth = v - 0.73 + wave + 0.06 * Math.sin(u * 8 + t) + 0.026 * Math.sin(u * 19 - t);
+            if (depth < 0) continue;
+            const foam = depth < 1 / w.rows;
+            const shine = Math.abs(u - moon + 0.035 * Math.sin(r * 3 + t)) < 0.08 * n;
+            const light = 0.5 + 0.5 * Math.sin(r * 2 + u * 34 + t + n * 3);
+            put(w, L, c, r, G(shine ? 3 : foam ? 1 : n > 0.6 ? 2 : 0), (foam ? 0.74 : 0.24 + light * 0.48) * clamp((1 - v) * 5), shine ? 3 : foam ? 1 : 2);
+          }
+        }
+        putPx(w, L, w.w * moon, w.h * 0.14, G(5), 1, 3);
+        sculpt(w, L, { color: (c, r) => r > w.rows * 0.55 + Math.sin(c * 0.16 + t) ? 2 : 1, alpha: 1, odd: x.odd });
+      },
+      touch(w, tx, _ty, age) { ripple = { u: tx / w.w, start: age }; },
+    };
+  },
+};
+
 export const SYSTEMS = {
+  orbit, lanterns, tide,
   birthday: constellation(true),
   christmas: winter,
   "new-year": newYear,

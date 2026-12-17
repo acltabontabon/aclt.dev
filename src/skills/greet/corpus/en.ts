@@ -110,6 +110,218 @@ export const EN: LanguageCorpus = {
     "P.S. Read the serious part again. That's the part I meant most.",
     "P.S. There will be a sequel. It will have more fireworks.",
   ],
+  passages: {
+    "birthday": {
+      warm: [
+        "One day, years ago, somebody heard you laugh for the very first time. They had no idea how many ordinary days that sound would end up saving.",
+        "I keep thinking about the little kid you used to be. I wish they could peek in for a minute and see how many people are glad you grew up.",
+      ],
+      dry: [
+        "The worst part of a birthday is figuring out what to do with your hands while people sing at you. Conduct them. This is your only chance.",
+        "I considered getting you something practical this year. Unfortunately, the person at the counter said they couldn't gift-wrap eight uninterrupted hours of sleep.",
+      ],
+      wild: [
+        "I hired a skywriter. He got as far as HAPPY BIR before a cloud ate the plane. He's fine. The cloud has asked for a slice.",
+        "The little plastic table from the top of a pizza has been set for one. Somewhere tonight, a very small version of you is having a magnificent dinner.",
+      ],
+      ending: "I'm so glad I get to be here for this part of your life.",
+    },
+    "christmas": {
+      warm: [
+        "My favourite part comes after the meal, when the plates are empty and nobody gets up because the stories are still good. I hope you get a long stretch of that.",
+        "I hope somebody saves you a seat, puts a little of your favourite food aside, and notices when you finally sit down to eat.",
+      ],
+      dry: [
+        "Every family has a photographer who says “one more” with absolutely no legal obligation to mean it. Blink now, while you can.",
+        "If you open an ice cream tub and find actual ice cream, call me immediately. I've been researching this phenomenon for years.",
+      ],
+      wild: [
+        "A star has fallen off the tree and taken a job guiding people to the dessert table. Several wise men are already on their third plate.",
+        "The last piece of ham is being escorted to your house by twelve very serious carollers. Please pretend to be surprised.",
+      ],
+      ending: "When the lights come down, I hope the warmth stays.",
+    },
+    "new-year": {
+      warm: [
+        "I like that for a few seconds before midnight so many people are counting together. When we get to one, I'll be wishing good things for you.",
+        "Some years are measured in milestones. Others in mornings when you got up and tried again. I'm glad you're here at the start of another one.",
+      ],
+      dry: [
+        "My resolution is to stop saying “we should do that sometime” and start offering actual dates. Terrifying stuff. Are you free in January?",
+        "Here's to writing the wrong year, crossing it out and somehow writing the wrong year again. A little tradition worth keeping.",
+      ],
+      wild: [
+        "I've reserved you a window seat on the next trip around the sun. The planet is already moving, so boarding will be extremely informal.",
+        "January has requested a running start. I said no. It can wait outside until we've finished the leftovers and located our slippers.",
+      ],
+      ending: "I'm glad there's more time ahead of us.",
+    },
+    "congratulations": {
+      warm: [
+        "Everyone gets to see the good news. I keep thinking of all the unremarkable days that had to go right, and the rough ones you worked through anyway.",
+        "I wish you could go back for a minute and tell the version of you who was still wondering if it would work out. Imagine that smile.",
+      ],
+      dry: [
+        "I practised being casual about your news. Lasted about four seconds. Now people who have never met you are very well informed.",
+        "When someone asks how you did it, please resist the urge to say “oh, it was nothing.” We both know nothing takes considerably less effort.",
+      ],
+      wild: [
+        "I tried to arrange a standing ovation in the lift. Everyone was already standing, so I pressed every floor to make it last.",
+        "They've put up a statue of you in my head. The pigeons have strict instructions and a very generous alternative statue.",
+      ],
+      ending: "Please take a minute to be as proud of yourself as I am of you.",
+    },
+    "thank-you": {
+      warm: [
+        "There's a moment after someone helps when your shoulders drop and you realise how long you've been holding them up. You gave me that moment.",
+        "I've been thinking about the time you gave me. You had a whole day of your own going on, and you made room in it for me.",
+      ],
+      dry: [
+        "I've typed “thank you” so many times that the words look strange now. I stand by every single one, including the one with three extra vowels.",
+        "I briefly considered a thank-you speech. Thankfully for both of us, I remembered what happens when someone hands me a microphone.",
+      ],
+      wild: [
+        "I put my gratitude on the kitchen scales. They said “one at a time, please.” I think that gives you some idea of the situation.",
+        "I sent a tiny marching band to express my thanks. They are stuck at a particularly tall kerb, so I'm going first.",
+      ],
+      ending: "I'll remember how that felt the next time I can do the same for someone else.",
+    },
+    "anniversary": {
+      warm: [
+        "A year sounds like a single thing until you think about all the small choices that went into it. Today feels like a good day to honour those, too.",
+        "The photos tend to be of the big days. I hope there's a quiet, unphotographed moment from this year that you keep coming back to and smiling about.",
+      ],
+      dry: [
+        "The calendar has very politely reminded us to put everything else on hold and order something that comes with a dessert menu.",
+        "Another year already. Whoever is in charge of time might want to check the settings. That last one went by suspiciously fast.",
+      ],
+      wild: [
+        "The earth completed another lap just to bring this date back to you. Show-off behaviour from a rock, but I respect it.",
+        "I've put a little velvet rope around this square on the calendar. The other dates can admire it from a respectful distance.",
+      ],
+      ending: "Here's to the days in between, too.",
+    },
+    "farewell": {
+      warm: [
+        "It's usually a few days later that a goodbye sinks in. Something funny happens, and for a second you turn to tell the person who used to be right there.",
+        "I wish there were a way to know which ordinary afternoon you'd want back someday. I think there are quite a few I'd pick from our time together.",
+      ],
+      dry: [
+        "I'm very much in favour of good things happening to you. I do have some notes about the part where you have to leave.",
+        "I'm calling this a very long pause in the conversation. I'll probably break it with something incredibly important, like a photo of a dog.",
+      ],
+      ending: "I'd like to hear how the first ordinary day over there goes.",
+    },
+    "get-well": {
+      warm: [
+        "You can leave this message unanswered. I just wanted there to be something kind waiting for you the next time you reached for your phone.",
+        "If today is a slow day, I hope there's a comfortable spot, a little quiet, and somebody nearby who knows just how you like things.",
+      ],
+      dry: [
+        "I hope the remote, your drink and the good snacks are all within reach. It's a small detail until you've just got comfortable.",
+        "No need to send a progress report. A very moving picture of the ceiling will be accepted if you feel like sharing.",
+      ],
+      ending: "Take all the time you need. I'll be thinking of you.",
+    },
+    "good-luck": {
+      warm: [
+        "When it's nearly time, I hope you remember that the person who did all that preparation is the same person walking in today.",
+        "I wish I could bottle the confidence I have in you and slip it into your pocket. Open it just before you go in.",
+      ],
+      dry: [
+        "I'll be over here pretending to be perfectly calm on your behalf. One of us ought to try it, and you've got enough to do.",
+        "My advice is to take a deep breath and listen to the person who knows your situation best. Conveniently, that's you.",
+      ],
+      wild: [
+        "I've assembled a pit crew of four-leaf clovers. None of them can drive, but the atmosphere in the garage is outstanding.",
+        "Luck has your address, two forms of identification and strict instructions to arrive early. I've also sent it a map.",
+      ],
+      ending: "Whatever happens, I want to hear how it felt to give it a go.",
+    },
+    "encouragement": {
+      warm: [
+        "If all you managed today was to get through it, I'm glad you did. You can tell me the messy version, even if it doesn't have an ending yet.",
+        "I wish I could sit beside you for a while and take one small thing off your hands. We wouldn't have to talk about any of it.",
+      ],
+      dry: [
+        "I was going to send a motivational quote over a picture of a mountain. Then I thought you probably have quite enough to climb right now.",
+        "If you need a second opinion, mine is that you've done enough to deserve a snack and a good long sit.",
+      ],
+      ending: "You can be exactly where you are with me.",
+    },
+    "friendship": {
+      warm: [
+        "I love the bit where a story gets halfway out and we both start laughing. Nobody else has a clue, and there's no chance of explaining it now.",
+        "There are whole years of my life I can find my way back to through a joke only you would understand. What a lovely thing to have.",
+      ],
+      dry: [
+        "The real test of friendship is telling the same story twice and still getting a laugh in the right place. Thank you for your service.",
+        "I appreciate that we can have three conversations going at once, abandon two for a week and pick them up without a formal apology.",
+      ],
+      wild: [
+        "Our friendship has been declared a protected habitat. The rare and beautiful inside joke will continue to thrive here, safe from explanation.",
+        "I've had our nonsense preserved in amber. In a million years a very confused scientist is going to have an incredible afternoon.",
+      ],
+      ending: "Let's give our future selves more stories to get wrong.",
+    },
+    "just-because": {
+      warm: [
+        "For a minute today I found myself wondering how your day was going. Usually I leave it at that. This time I wanted you to know.",
+        "I like getting a message in the middle of an ordinary day that tells me I crossed somebody's mind. Today you crossed mine.",
+      ],
+      dry: [
+        "There's no favour coming at the end of this message. I realise that sounds exactly like something someone about to ask a favour would say.",
+        "I could have waited for a special occasion, but then I'd have had to remember a date. This seemed safer.",
+      ],
+      wild: [
+        "A small brass band has appeared in the produce aisle of my mind. They're playing your theme song between the pears and the avocados.",
+        "I asked the universe for a sign. It sent me an unlabelled button. I pressed it and apparently you get this message.",
+      ],
+      ending: "That's all I came to say. I'm glad you're here.",
+    },
+    "custom": {
+      warm: [
+        "Of all the little details of today, I hope one sticks with you for years. A voice in the room, a song playing somewhere, the look on somebody's face.",
+        "I wanted to stop for a minute and make a memory of this with you. Life moves so quickly past days we once spent a long time waiting for.",
+      ],
+      dry: [
+        "I thought about getting a card from the shop. None of them could spell your name in quite this many tiny dots.",
+        "I've checked the etiquette for this occasion. Apparently it's perfectly acceptable to keep mentioning it until somebody offers you dessert.",
+      ],
+      wild: [
+        "A very small mayor has just cut a ribbon with very large scissors. Nobody knows where he came from, but the timing was impeccable.",
+        "I asked for a little fanfare and now there's a tuba in the hallway. I'm taking this as a sign we're doing it properly.",
+      ],
+      ending: "I'm glad I get to mark this moment with you.",
+    },
+  },
+  personal: {
+    friend: [
+      "I can start a story in the middle with you. I forget how rare that is until I try it with somebody else.",
+      "If you ever wonder who would be happy to hear from you after a long silence, put my name at the top of the list.",
+      "You make it easy to be honest about how my day really went. That's one of my favourite things about being your friend.",
+    ],
+    colleague: [
+      "You make it easier to ask the question everybody else is quietly wondering about. I wish more people knew how much that matters at work.",
+      "When I think about what makes a good team, I think of the way you make room for other people to do good work.",
+      "Some of the best things I've learned at work have come from watching how you treat people. Thank you for that.",
+    ],
+    family: [
+      "There are ways I look after people that I learned from you. Every now and then I hear myself say something you would say, and it makes me smile.",
+      "When I think of home, I think of small things. The sound of your voice coming from the next room is one of them.",
+      "I love that there are pieces of our family story that only we can tell. I want to hear your version again.",
+    ],
+    partner: [
+      "I still look for you when something funny happens in a room full of people. Half the fun is getting to see your face.",
+      "I used to wonder what the big moments of being in love would feel like. It turns out I really love going to the grocery store with you.",
+      "You know the long way I tell a story, all the unnecessary details and little detours. I love that you let me take my time.",
+    ],
+    someone: [
+      "Some people leave you feeling a little more at ease than when you arrived. That's how I feel around you.",
+      "I don't always think to tell people when they've made a good impression on me. I'm making a point of telling you today.",
+      "Getting to know you has been one of those quiet bits of good luck that I'm grateful for.",
+    ],
+  },
   occasions: {
     birthday: {
       headlines: {
