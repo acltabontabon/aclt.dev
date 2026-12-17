@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Art } from "../art/Art";
 import { KITCHEN } from "../art/kitchen";
 import { useFrames } from "../art/motion";
@@ -184,8 +185,18 @@ export function TopicView({ args }: ViewProps) {
 /** A bowl on the counter, steaming while someone says hello: as big as the effort it was asked with. */
 function HelloBowl({ effort }: { effort: EffortId }) {
   const frames = KITCHEN[effort];
-  const frame = useFrames(frames.length, 700, true);
-  return <Art className={s.helloBowl} lines={frames[frame] ?? frames[0]} />;
+  // it steams while it can be seen: a hello scrolled away long ago doesn't keep a timer going
+  const bowl = useRef<HTMLSpanElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = bowl.current;
+    if (!el || typeof IntersectionObserver === "undefined") return setSeen(true);
+    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const frame = useFrames(frames.length, 700, seen);
+  return <Art ref={bowl} className={s.helloBowl} lines={frames[frame] ?? frames[0]} />;
 }
 
 /** Hello, back, in the personality's voice. More effort, more ways to carry on; never more words for their own sake. */

@@ -104,7 +104,7 @@ export default function Signature({ effort, model = "crisgpt", className }: { ef
     let frame = 0;
     const paints = new FramePacer();
     let last = 0;
-    let visible = true;
+    let visible = document.visibilityState !== "hidden";
     let onScreen = true;
     let active = 0; // performance.now() of the last sign of life
     let t = 0; // the broth's own time: it stands still while the bowl is cold
@@ -204,7 +204,14 @@ export default function Signature({ effort, model = "crisgpt", className }: { ef
       ink(inkOf(broth(t, simmerFor(cook.current.effort, cook.current.model), stir)));
       ink(fixed);
       ctx.globalAlpha = 1;
-      host.dataset.live = "";
+      // the canvas has the picture from here; said once, not every frame
+      if (!("live" in host.dataset)) host.dataset.live = "";
+    };
+
+    // a ResizeObserver reports the size it starts with too: only a real change is worth measuring again
+    const resized = () => {
+      const rect = el.getBoundingClientRect();
+      return rect.width !== width || rect.height !== height;
     };
 
     const picture = () => {
@@ -253,7 +260,9 @@ export default function Signature({ effort, model = "crisgpt", className }: { ef
 
     if (still) {
       picture();
-      const resize = new ResizeObserver(() => picture());
+      const resize = new ResizeObserver(() => {
+        if (resized()) picture();
+      });
       resize.observe(host);
       kick.current = () => {
         colours();
@@ -272,6 +281,7 @@ export default function Signature({ effort, model = "crisgpt", className }: { ef
     active = performance.now();
 
     const resize = new ResizeObserver(() => {
+      if (!resized()) return;
       measure();
       if (!frame) draw();
     });
@@ -293,6 +303,8 @@ export default function Signature({ effort, model = "crisgpt", className }: { ef
     let py = 0;
     let pt = 0;
     const onMove = (event: PointerEvent) => {
+      // nobody can see the steam: no layout read for every move of the mouse
+      if (!onScreen || !visible) return;
       const rect = el.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
@@ -312,6 +324,8 @@ export default function Signature({ effort, model = "crisgpt", className }: { ef
     const onInput = (event: Event) => {
       const input = event.target as HTMLInputElement | null;
       if (!input || input.id !== "prompt") return;
+      // typing with the bowl scrolled away (after the first answer) mustn't save up puffs that all rise at once when it's back
+      if (!onScreen || !visible) return;
       wake();
       const line = input.getBoundingClientRect();
       const char = parseFloat(getComputedStyle(input).fontSize) * 0.6;
@@ -322,6 +336,7 @@ export default function Signature({ effort, model = "crisgpt", className }: { ef
     };
 
     const onTap = (event: PointerEvent) => {
+      if (!onScreen || !visible) return;
       const rect = el.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;

@@ -82,6 +82,10 @@ export default function DuckView({ args }: SkillViewProps) {
   const pond = useRef<PondHandle>(null);
   const surface = useRef<SurfaceHandle>(null);
   const ending = useRef<SurfaceHandle>(null);
+  // the buttons that open and close a question go away when pressed: these are where the keyboard goes instead
+  const firstEnding = useRef<HTMLButtonElement>(null);
+  const keepIt = useRef<HTMLButtonElement>(null);
+  const forgetNow = useRef<HTMLButtonElement>(null);
   const pause = useRef(0);
   const lastSpoke = useRef(-2);
   const quoted = useRef(new Set<string>());
@@ -332,7 +336,14 @@ export default function DuckView({ args }: SkillViewProps) {
                     </button>
                   )}
                 </span>
-                <button type="button" className={s.act} onClick={() => setClosing(true)}>
+                <button
+                  type="button"
+                  className={s.act}
+                  onClick={() => {
+                    setClosing(true);
+                    window.setTimeout(() => firstEnding.current?.focus(), 0);
+                  }}
+                >
                   I'm done thinking
                 </button>
               </div>
@@ -343,16 +354,23 @@ export default function DuckView({ args }: SkillViewProps) {
             <div className={s.closing}>
               <p className={s.question}>How did it end?</p>
               <ul className={s.endings}>
-                {ENDINGS.map((e) => (
+                {ENDINGS.map((e, i) => (
                   <li key={e.id}>
-                    <button type="button" className={s.endingChoice} onClick={() => end(e.id)}>
+                    <button ref={i === 0 ? firstEnding : undefined} type="button" className={s.endingChoice} onClick={() => end(e.id)}>
                       {e.label}
                     </button>
                   </li>
                 ))}
               </ul>
               <div className={s.actions}>
-                <button type="button" className={s.act} onClick={() => setClosing(false)}>
+                <button
+                  type="button"
+                  className={s.act}
+                  onClick={() => {
+                    setClosing(false);
+                    window.setTimeout(() => surface.current?.focus(), 0);
+                  }}
+                >
                   actually, keep thinking
                 </button>
               </div>
@@ -452,7 +470,15 @@ export default function DuckView({ args }: SkillViewProps) {
                 <button type="button" className={s.act} data-strong onClick={forget}>
                   forget it
                 </button>{" "}
-                <button type="button" className={s.act} onClick={() => setForgetting(false)}>
+                <button
+                  ref={keepIt}
+                  type="button"
+                  className={s.act}
+                  onClick={() => {
+                    setForgetting(false);
+                    window.setTimeout(() => forgetNow.current?.focus(), 0);
+                  }}
+                >
                   keep it
                 </button>
               </p>
@@ -462,7 +488,15 @@ export default function DuckView({ args }: SkillViewProps) {
                 {(hasNotes(thinking) || draft.trim() !== "") && (
                   <>
                     {" "}
-                    <button type="button" className={s.act} onClick={() => setForgetting(true)}>
+                    <button
+                      ref={forgetNow}
+                      type="button"
+                      className={s.act}
+                      onClick={() => {
+                        setForgetting(true);
+                        window.setTimeout(() => keepIt.current?.focus(), 0);
+                      }}
+                    >
                       forget it now
                     </button>
                   </>

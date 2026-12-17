@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useLayoutEffectInBrowser } from "../hooks";
 import { shortDate, WEEKDAYS, WEEKDAYS_SHORT, weekday } from "../lib/days";
 import { nominalDays, WEEKDAY_NAMES, type Rule, type Schedule } from "./schedule";
 import { ADJUSTS, adjustLabel, dayLabel, FREQUENCIES, frequencyLabel, hourLabel, offLabel, WEEK_ORDER, type Frequency } from "./words";
@@ -53,13 +54,21 @@ function Phrase({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- close only touches stable refs and setters
   }, [open]);
 
-  // keep the panel on screen, and put focus on the current choice
+  // keep the panel on screen, before it is painted: measured without the shift it opened with (the last opening's)
+  useLayoutEffectInBrowser(() => {
+    const el = panel.current;
+    if (!open || !el) return;
+    const before = el.style.translate;
+    el.style.translate = "0px 0px";
+    const r = el.getBoundingClientRect();
+    el.style.translate = before;
+    const over = r.right - (window.innerWidth - 12);
+    setShift(over > 0 ? -Math.min(over, r.left - 12) : 0);
+  }, [open]);
+
+  // and put focus on the current choice
   useEffect(() => {
     if (!open || !panel.current) return;
-    setShift(0);
-    const r = panel.current.getBoundingClientRect();
-    const over = r.right - (window.innerWidth - 12);
-    if (over > 0) setShift(-Math.min(over, r.left - 12));
     const current = panel.current.querySelector<HTMLElement>("[data-opt][aria-pressed='true'], [data-opt][aria-checked='true']") ?? panel.current.querySelector<HTMLElement>("[data-opt]");
     current?.focus({ preventScroll: true });
   }, [open]);

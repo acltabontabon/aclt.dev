@@ -89,7 +89,8 @@
       color: var(--s-fg);
     }
 
-    &:hover span {
+    /* the circular arrows turn; "← keep editing" would point the wrong way */
+    &:hover span[data-turn] {
       rotate: 180deg;
     }
 

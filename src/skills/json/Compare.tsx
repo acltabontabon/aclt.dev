@@ -38,6 +38,8 @@ interface Props {
   onA: (text: string) => void;
   onB: (text: string) => void;
   onSwap: () => void;
+  /** Escape in either editor: the way out of a field that keeps Tab for indenting. */
+  onEscape: () => void;
   emptyB: ReactNode;
 }
 
@@ -50,7 +52,7 @@ function errorMarks(side: Side): Mark[] {
   return [{ from: e.at, to: Math.max(e.to, e.at + 1), className: j.markError, message: e.message, tone: "error" }];
 }
 
-export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA, onB, onSwap, emptyB }: Props) {
+export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA, onB, onSwap, onEscape, emptyB }: Props) {
   const editorB = useRef<EditorHandle>(null);
   const list = useRef<HTMLDivElement>(null);
   const [arrays, setArrays] = useState<ArrayMode>("order");
@@ -274,19 +276,20 @@ export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA
   return (
     <div className={j.compare}>
       <div className={j.pair}>
-        <div className={j.side}>
+        {/* data-side says which payload a file dropped here belongs to */}
+        <div className={j.side} data-side="a">
           <p className={j.sideHead}>
             <span>before</span>
             <span className={j.dim}>{sideState(a)}</span>
           </p>
-          <Editor ref={editorA} value={a.text} onChange={onA} label="The payload before" marks={[...errorMarks(a), ...focusMarks("a")]} indentUnit={INDENTS[indent]} compact plain={a.text.length > 1_000_000} />
+          <Editor ref={editorA} value={a.text} onChange={onA} label="The payload before" marks={[...errorMarks(a), ...focusMarks("a")]} indentUnit={INDENTS[indent]} compact plain={a.text.length > 1_000_000} onEscape={onEscape} />
         </div>
-        <div className={j.side}>
+        <div className={j.side} data-side="b">
           <p className={j.sideHead}>
             <span>after</span>
             <span className={j.dim}>{sideState(b)}</span>
           </p>
-          <Editor ref={editorB} value={b.text} onChange={onB} label="The payload after" marks={[...errorMarks(b), ...focusMarks("b")]} indentUnit={INDENTS[indent]} compact plain={b.text.length > 1_000_000} empty={emptyB} />
+          <Editor ref={editorB} value={b.text} onChange={onB} label="The payload after" marks={[...errorMarks(b), ...focusMarks("b")]} indentUnit={INDENTS[indent]} compact plain={b.text.length > 1_000_000} empty={emptyB} onEscape={onEscape} />
         </div>
       </div>
 

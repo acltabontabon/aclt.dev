@@ -62,7 +62,18 @@ function useTimer() {
     loaded: false,
   });
   useEffect(() => {
-    const load = () => setValue({ state: loadState(), prefs: loadPrefs(), history: loadHistory(), intent: loadIntent(), loaded: true });
+    // every read is a new object: keep the ones that say the same thing, so a keystroke in the intent
+    // or a drag on the figures doesn't hand the picture a "new" scene and redraw the whole land
+    const same = <T,>(was: T, now: T) => (JSON.stringify(was) === JSON.stringify(now) ? was : now);
+    const load = () =>
+      setValue((was) => {
+        const state = same(was.state, loadState());
+        const prefs = same(was.prefs, loadPrefs());
+        const history = same(was.history, loadHistory());
+        const intent = loadIntent();
+        if (was.loaded && state === was.state && prefs === was.prefs && history === was.history && intent === was.intent) return was;
+        return { state, prefs, history, intent, loaded: true };
+      });
     load();
     return subscribe(load);
   }, []);
@@ -487,6 +498,11 @@ function Dial({
   const typed = useRef({ text: "", at: 0 });
   const drag = useRef<{ y: number; from: number; moved: boolean } | null>(null);
   const [lo, hi] = limits;
+  // a drag reports every pixel, and a held arrow key goes on past the end: only a real change is saved
+  const set = (m: number) => {
+    const value = Math.min(hi, Math.max(lo, Math.round(m)));
+    if (value !== minutes) onChange(value);
+  };
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
     // Cmd+1 and Ctrl+PageUp switch browser tabs: not the dial's to take
@@ -494,20 +510,20 @@ function Dial({
     const step = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : e.key === "PageUp" ? 5 : e.key === "PageDown" ? -5 : 0;
     if (step) {
       e.preventDefault();
-      onChange(minutes + step);
+      set(minutes + step);
     } else if (e.key === "Home") {
       e.preventDefault();
-      onChange(lo);
+      set(lo);
     } else if (e.key === "End") {
       e.preventDefault();
-      onChange(hi);
+      set(hi);
     } else if (/^\d$/.test(e.key)) {
       e.preventDefault();
       const at = Date.now();
       const text = at - typed.current.at < 1200 ? typed.current.text + e.key : e.key;
       typed.current = { text: text.slice(-3), at };
       const value = Number(typed.current.text);
-      if (value >= lo) onChange(Math.min(hi, value));
+      if (value >= lo) set(value);
     }
   };
 
@@ -522,7 +538,7 @@ function Dial({
     const dy = d.y - e.clientY;
     if (!d.moved && Math.abs(dy) < 6) return;
     d.moved = true;
-    onChange(d.from + Math.round(dy / 10));
+    set(d.from + Math.round(dy / 10));
   };
   const onPointerUp = () => {
     drag.current = null;

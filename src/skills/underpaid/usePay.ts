@@ -42,7 +42,9 @@ export function usePay(asked: ReturnType<typeof readArgs>) {
     setWallet(entries);
     setSaved(stored);
     if (stored.market && stored.per) setPeriods({ [stored.market]: stored.per });
+    // only a removal (here, or everything from /privacy) clears: another tab saving, or /capitalism remembering as it's typed, must not wipe what's typed here
     const clear = (e: StorageEvent) => {
+      if (e.newValue !== null) return;
       if (e.key === STORE_KEY || e.key === null) {
         setSaved(EMPTY);
         setWallet({});

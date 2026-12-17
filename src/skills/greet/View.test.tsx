@@ -12,6 +12,7 @@ vi.mock("./art/runtime", () => ({
     layout() {}
     destroy() {}
     replay() {}
+    rest() {}
   },
 }));
 

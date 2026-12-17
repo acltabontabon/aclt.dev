@@ -42,6 +42,9 @@ export const Coast = memo(function Coast({ paydays, today, typical, breaks, holi
 
   const gaps = paydays.slice(1).map((p, i) => ({ from: paydays[i].day, to: p.day, length: p.day - paydays[i].day }));
 
+  // focus is kept by position: a new rule can leave fewer long weekends than the one still focused
+  const current = focus && (focus.kind === "payday" ? paydays : focus.kind === "gap" ? gaps : breaks)[focus.i] ? focus : null;
+
   const story = (f: Focus | null): ReactNode => {
     if (f?.kind === "payday") {
       const p = paydays[f.i];
@@ -130,7 +133,7 @@ export const Coast = memo(function Coast({ paydays, today, typical, breaks, holi
             type="button"
             className={c.break}
             style={{ "--a": `${at(w.start)}%`, "--b": `${at(w.end + 1)}%` } as CSSProperties}
-            aria-pressed={focus?.kind === "break" && focus.i === i}
+            aria-pressed={current?.kind === "break" && current.i === i}
             aria-label={`Long weekend, ${rangeLabel(w.start, w.end)}`}
             {...hover({ kind: "break", i })}
           />
@@ -145,7 +148,7 @@ export const Coast = memo(function Coast({ paydays, today, typical, breaks, holi
               className={c.gap}
               data-odd={odd}
               style={{ "--a": `${at(g.from + 0.5)}%`, "--b": `${at(g.to + 0.5)}%` } as CSSProperties}
-              aria-pressed={focus?.kind === "gap" && focus.i === i}
+              aria-pressed={current?.kind === "gap" && current.i === i}
               aria-label={`${g.length} days, ${shortDate(g.from)} to ${shortDate(g.to)}`}
               tabIndex={-1}
               {...hover({ kind: "gap", i })}
@@ -171,7 +174,7 @@ export const Coast = memo(function Coast({ paydays, today, typical, breaks, holi
                 type="button"
                 className={c.mark}
                 style={pos(p.day + 0.5)}
-                aria-pressed={focus?.kind === "payday" && focus.i === i}
+                aria-pressed={current?.kind === "payday" && current.i === i}
                 {...hover({ kind: "payday", i })}
               >
                 <span className={c.tick} aria-hidden="true" />
@@ -189,7 +192,7 @@ export const Coast = memo(function Coast({ paydays, today, typical, breaks, holi
         })}
       </div>
       <p className={c.readout} aria-live="polite">
-        {story(focus)}
+        {story(current)}
       </p>
     </section>
   );

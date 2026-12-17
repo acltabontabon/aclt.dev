@@ -1,4 +1,4 @@
-import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { copyText } from "../hooks";
 import { dateOf, MONTHS, monthOf, shortDate, WEEKDAYS_SHORT, weekday, yearOf } from "../lib/days";
 import { CATEGORIES, CATEGORY, type Category } from "./leave";
@@ -29,12 +29,16 @@ function Action({ onClick, children, className }: { onClick: () => void; childre
 
 export function CopyAction({ text, children, className }: { text: string; children: ReactNode; className?: string }) {
   const [done, setDone] = useState<null | boolean>(null);
+  // one timer: a second copy keeps its word for the whole time, and nothing fires after the button is gone
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   return (
     <Action
       className={className}
       onClick={async () => {
         setDone(await copyText(text));
-        window.setTimeout(() => setDone(null), 1600);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setDone(null), 1600);
       }}
     >
       <span aria-live="polite">{done === null ? children : done ? "copied" : "couldn't copy"}</span>

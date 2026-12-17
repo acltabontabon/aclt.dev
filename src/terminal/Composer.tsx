@@ -106,7 +106,8 @@ function Selector({
   panel: PrefKind;
   prefs: Prefs;
   onChoose: (id: string) => void;
-  onClose: () => void;
+  /** `restore`: hand focus back to what opened it (false when the visitor has already put it somewhere else). */
+  onClose: (restore?: boolean) => void;
   /** Pressing on past the last effort. Something answers, eventually. */
   onOvershoot: () => void;
   onPreviewTheme: (theme: string | null) => void;
@@ -175,8 +176,8 @@ function Selector({
         aria-activedescendant={`opt-${options[active]?.id}`}
         onKeyDown={onKeyDown}
         onBlur={(event) => {
-          // a click on the control that opened it toggles it; anywhere else closes it
-          if (!event.currentTarget.closest("[data-anchor]")?.contains(event.relatedTarget as Node | null)) onClose();
+          // a click on the control that opened it toggles it; anywhere else closes it, leaving focus where the click put it
+          if (!event.currentTarget.closest("[data-anchor]")?.contains(event.relatedTarget as Node | null)) onClose(!event.relatedTarget);
         }}
       >
         {options.map((option, index) => {
@@ -367,10 +368,11 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   };
 
   /** A picker closes and hands focus back to what opened it; the draft and the page stay as they were. */
-  const closePanel = () => {
+  const closePanel = (restore = true) => {
     setPanel(null);
     const back = opener.current;
     opener.current = null;
+    if (!restore) return;
     if (back?.isConnected) back.focus({ preventScroll: true });
     else if (finePointer()) input.current?.focus({ preventScroll: true });
   };
@@ -433,11 +435,17 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
       if (root.current) lastTop.current = root.current.getBoundingClientRect().top;
     };
     measure();
+    // and again just before anything that can end the welcome: the page can settle without a scroll (the
+    // status line's second sentence wrapping on a phone), and a stale start makes the glide jump
     window.addEventListener("scroll", measure, { passive: true });
     window.addEventListener("resize", measure);
+    window.addEventListener("pointerdown", measure, { capture: true, passive: true });
+    window.addEventListener("keydown", measure, { capture: true });
     return () => {
       window.removeEventListener("scroll", measure);
       window.removeEventListener("resize", measure);
+      window.removeEventListener("pointerdown", measure, { capture: true });
+      window.removeEventListener("keydown", measure, { capture: true });
     };
   }, [stage]);
 
@@ -582,7 +590,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           closePanel();
           onConfigure("theme", "broth");
         }}
-        onClose={closePanel}
+        onClose={(restore) => closePanel(restore)}
         onChoose={(id) => {
           closePanel();
           onConfigure(which, id);
@@ -754,6 +762,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               className={`${s.pill} ${s.pillModel}`}
               aria-haspopup="listbox"
               aria-expanded={panel === "model"}
+              // keep focus in the open picker, so this click closes it (Safari never focuses a clicked button: the picker would close on blur, then this click open it again)
+              onMouseDown={(event) => panel === "model" && event.preventDefault()}
               onClick={(event) => togglePanel("model", event.currentTarget)}
             >
               <span className="visually-hidden">Personality: </span>
@@ -770,6 +780,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               className={`${s.pill} ${s.pillEffort}`}
               aria-haspopup="listbox"
               aria-expanded={panel === "effort"}
+              onMouseDown={(event) => panel === "effort" && event.preventDefault()}
               onClick={(event) => togglePanel("effort", event.currentTarget)}
             >
               <span className="visually-hidden">Noodle effort: </span>

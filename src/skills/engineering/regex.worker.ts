@@ -11,7 +11,11 @@ export interface RegexRequest {
   text: string;
 }
 
-export type RegexResponse = { id: number; ok: true; result: MatchResult; ms: number } | { id: number; ok: false; error: string };
+export type RegexResponse =
+  | { id: number; ok: true; result: MatchResult; ms: number }
+  | { id: number; ok: false; error: string }
+  /** Sent once, as soon as the matcher's code has loaded: the second a run gets starts counting from here. */
+  | { ready: true };
 
 const scope = self as unknown as {
   onmessage: ((event: MessageEvent<RegexRequest>) => void) | null;
@@ -28,3 +32,5 @@ scope.onmessage = (event) => {
     scope.postMessage({ id, ok: false, error: (e as Error).message });
   }
 };
+
+scope.postMessage({ ready: true });

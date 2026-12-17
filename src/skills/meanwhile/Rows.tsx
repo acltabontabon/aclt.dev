@@ -177,8 +177,11 @@ function TimeField({ value, name, disabled, onSubmit }: { value: string; name: s
   // finishing from the keyboard puts focus back on the time, which is a new element by then
   const back = useRef(false);
   useEffect(() => {
-    if (editing) input.current?.select();
-    else if (back.current) {
+    if (editing) {
+      // select() alone doesn't move focus everywhere (Safari): without it the field would sit there unfocused and never close
+      input.current?.focus();
+      input.current?.select();
+    } else if (back.current) {
       back.current = false;
       button.current?.focus();
     }
@@ -250,10 +253,12 @@ function PlaceAdder({ onAdd, taken }: { onAdd: (text: string) => string | null; 
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  // the suggestions float over the threads: only while the field is being typed in
+  const [focused, setFocused] = useState(false);
   const id = useId();
   const query = normalize(text);
-  const matches = query.length === 0 ? [] : PLACE_NAMES.filter((n) => !taken.includes(n) && normalize(n).startsWith(query)).slice(0, 6);
-  const contains = query.length < 2 ? [] : PLACE_NAMES.filter((n) => !taken.includes(n) && !matches.includes(n) && normalize(n).includes(query)).slice(0, 6 - matches.length);
+  const matches = query.length === 0 || !focused ? [] : PLACE_NAMES.filter((n) => !taken.includes(n) && normalize(n).startsWith(query)).slice(0, 6);
+  const contains = query.length < 2 || !focused ? [] : PLACE_NAMES.filter((n) => !taken.includes(n) && !matches.includes(n) && normalize(n).includes(query)).slice(0, 6 - matches.length);
   const options = [...matches, ...contains];
 
   const add = (value: string) => {
@@ -307,6 +312,8 @@ function PlaceAdder({ onAdd, taken }: { onAdd: (text: string) => string | null; 
           setActive(0);
           setError(null);
         }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         onKeyDown={onKeyDown}
       />
       {options.length > 0 && (

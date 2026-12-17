@@ -330,9 +330,11 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
   /** Without a pointer: stir for a moment, or lift a noodle and eat it. */
   const keys = useCallback(
     (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).tagName === "INPUT") return;
+      // a held key repeats: one stir or one lift per press, or the timers pile up on the same noodle
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).tagName === "INPUT") return;
       const b = bowl.current;
-      if (e.key === "s") {
+      const key = e.key.toLowerCase();
+      if (key === "s") {
         touched();
         let t = 0;
         const turn = window.setInterval(() => {
@@ -346,21 +348,22 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
           }
         }, 50);
         ticking.current.add(turn);
-      } else if (e.key === "e") {
+      } else if (key === "e") {
         touched();
         const strand = b.strands.find((x) => x.eaten === undefined);
         if (!strand) return;
         const i = Math.floor(strand.n / 2);
-        b.hold = { kind: "strand", id: strand.id, index: i, x: strand.x[i], z: strand.z[i], y: 0 };
+        const held = (b.hold = { kind: "strand", id: strand.id, index: i, x: strand.x[i], z: strand.z[i], y: 0 });
         react([{ type: "tap" }]);
         const lift = window.setInterval(() => {
-          if (!b.hold) {
+          // eaten, or taken over by the chopsticks: the key's lift is done
+          if (b.hold !== held) {
             window.clearInterval(lift);
             ticking.current.delete(lift);
             return;
           }
-          b.hold.y += 0.03;
-          b.hold.x *= 0.97;
+          held.y += 0.03;
+          held.x *= 0.97;
         }, 30);
         ticking.current.add(lift);
       }
@@ -371,7 +374,11 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
 
   // ——— coming and going ———
 
+  const gone = useRef(false);
   const leave = useCallback(() => {
+    // Escape and "back" can both land inside the fade: leave once
+    if (gone.current) return;
+    gone.current = true;
     setLeaving(true);
     const parting = remarks.about("idle") ?? "Some moments are better left uninterrupted.";
     window.setTimeout(() => onLeave(parting), calm ? 0 : 400);

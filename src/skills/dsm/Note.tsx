@@ -42,6 +42,18 @@ export function Note({ line, today, hot, fresh, onHot, onState, onPreview, onEdi
 }) {
   const { entry, moment, state, text, since, then, later } = line;
   const [editing, setEditing] = useState(false);
+  // leaving the rewrite (saved, cancelled, Escape) puts the cursor back on "edit", not on the page itself
+  const editButton = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false);
+  useEffect(() => {
+    if (editing || !returning.current) return;
+    returning.current = false;
+    editButton.current?.focus({ preventScroll: true });
+  }, [editing]);
+  const done = () => {
+    returning.current = true;
+    setEditing(false);
+  };
   // touch has no hover: a tap on the words shows what can be done to them
   const [open, setOpen] = useState(false);
   const notes: ReactNode[] = [];
@@ -60,13 +72,13 @@ export function Note({ line, today, hot, fresh, onHot, onState, onPreview, onEdi
         if (window.matchMedia("(hover: none)").matches) setOpen(!open);
       }}>
         {editing
-          ? <Rewrite text={text} onDone={() => setEditing(false)} onSave={value => onEdit(entry, value)} onDelete={() => onDelete(entry)} />
+          ? <Rewrite text={text} onDone={done} onSave={value => onEdit(entry, value)} onDelete={() => onDelete(entry)} />
           : <p className={s.text}><Words text={text} query={query} onTicket={onTicket} /></p>}
         {notes.length > 0 && !editing && <p className={s.meta}>{notes}</p>}
       </div>
       {!editing && <span className={s.acts}>
         {quick && <button type="button" onClick={() => onState(entry, quick)}>{quick}</button>}
-        <button type="button" onClick={() => setEditing(true)} aria-label={`Edit “${text.slice(0, 40)}”`}>edit</button>
+        <button ref={editButton} type="button" onClick={() => setEditing(true)} aria-label={`Edit “${text.slice(0, 40)}”`}>edit</button>
       </span>}
     </li>
   );

@@ -244,6 +244,18 @@ export default function DecideView({ args }: SkillViewProps) {
     };
   }, [running]);
 
+  // the controls swap as the machine works (delegate → the verdict's actions → delegate again), and the
+  // button just pressed is often the one that goes: the keyboard moves to what took its place
+  const controls = useRef<HTMLDivElement>(null);
+  const inControls = useRef(false);
+  const delegateButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const el = controls.current;
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (!el || !lost || !inControls.current) return;
+    (settled ? el.querySelector("button") : delegateButton.current)?.focus({ preventScroll: true });
+  }, [settled, sealed, run]);
+
   const onSettle = useCallback((id: number) => {
     setSettled((was) => was || id === runs.current);
   }, []);
@@ -588,7 +600,15 @@ export default function DecideView({ args }: SkillViewProps) {
         </section>
       )}
 
-      <div className={s.controls}>
+      <div
+        ref={controls}
+        className={s.controls}
+        onFocus={() => (inControls.current = true)}
+        onBlur={(e) => {
+          // a button removed while focused blurs with nowhere to go: that isn't the visitor leaving
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) inControls.current = false;
+        }}
+      >
         {settled ? (
           <div className={s.actions}>
             {!sealed && (
@@ -636,7 +656,7 @@ export default function DecideView({ args }: SkillViewProps) {
               {mode === "teams" && <span> teams</span>}
               <span className={s.dim}>.</span>
             </p>
-            <button type="button" className={s.delegate} onClick={running ? () => machine.current?.skip() : delegate} aria-disabled={!readiness.ok || undefined} data-running={running || undefined}>
+            <button ref={delegateButton} type="button" className={s.delegate} onClick={running ? () => machine.current?.skip() : delegate} aria-disabled={!readiness.ok || undefined} data-running={running || undefined}>
               <span>{running ? "Delegating" : "Delegate accountability"}</span>
               <kbd aria-hidden="true">{running ? "skip" : "⏎"}</kbd>
             </button>

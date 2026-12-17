@@ -47,8 +47,11 @@ export function Archive({ days, today, hot, onHot, actions, initialPeriod = "all
   const [kind, setKind] = useState<State | "">("");
   const [period, setPeriod] = useState<Period>(initialPeriod);
   const [day, setDay] = useState<number>();
-  const [from, setFrom] = useState(fromDay(today - 6));
-  const [to, setTo] = useState(fromDay(today));
+  // the range defaults to the last week, worked out when shown: `today` is still 0 on the first render
+  const [fromSet, setFrom] = useState("");
+  const [toSet, setTo] = useState("");
+  const from = fromSet || fromDay(today - 6);
+  const to = toSet || fromDay(today);
   const [limit, setLimit] = useState(PAGE);
   const search = useRef<HTMLInputElement>(null);
 

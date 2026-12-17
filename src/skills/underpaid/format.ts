@@ -51,11 +51,14 @@ export const MEASURE_NAME: Record<Measure, string> = {
   mean: "average",
 };
 
+/** Spelled by hand, never by Intl: the page is prerendered in Node and hydrated in the browser, and both must say the same. */
+export const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
+
 /** "May 2025", "June 2024", "2024". */
 export function periodName(period: string): string {
   const [y, m] = period.split("-");
   if (!m) return y;
-  return `${new Date(Date.UTC(2000, Number(m) - 1, 1)).toLocaleString("en-US", { month: "long", timeZone: "UTC" })} ${y}`;
+  return `${MONTH_NAMES[Number(m) - 1]} ${y}`;
 }
 
 /**

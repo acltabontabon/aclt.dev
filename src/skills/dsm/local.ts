@@ -28,7 +28,8 @@ export function loadDraft(): { text: string; chosen: Kind | null } {
 
 export function saveDraft(text: string, chosen: Kind | null) {
   try {
-    if (text) sessionStorage.setItem(DRAFT, chosen ? PREFIX + chosen + ":" + text : text);
+    // a mark chosen before anything is written is kept too, so a reload doesn't quietly switch it back
+    if (text || chosen) sessionStorage.setItem(DRAFT, chosen ? PREFIX + chosen + ":" + text : text);
     else sessionStorage.removeItem(DRAFT);
   } catch {
     /* a private window without storage keeps the draft in memory only */

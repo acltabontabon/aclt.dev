@@ -123,6 +123,9 @@ export class ArtRuntime {
   private last = 0;
   private visible = document.visibilityState !== "hidden";
   private onScreen = true;
+  /** Covered by something else of the page's own (the full-screen preview), where no observer can tell. */
+  private resting = false;
+  private dead = false;
   private opening: number;
   private reduced: boolean;
   private observers: { disconnect(): void }[] = [];
@@ -156,6 +159,7 @@ export class ArtRuntime {
     });
     this.listen(hero, "pointerup", (e) => this.tap(e as PointerEvent));
     void document.fonts?.ready.then(() => {
+      if (this.dead) return;
       this.rebuildAtlases();
       this.nameKey = "";
       this.layout();
@@ -167,7 +171,7 @@ export class ArtRuntime {
 
   private wake() {
     cancelAnimationFrame(this.frame);
-    if (this.reduced || !this.visible || !this.onScreen) return;
+    if (this.dead || this.reduced || this.resting || !this.visible || !this.onScreen) return;
     this.last = performance.now();
     this.frame = requestAnimationFrame(this.tick);
   }
@@ -178,9 +182,17 @@ export class ArtRuntime {
   }
 
   destroy() {
+    this.dead = true;
     cancelAnimationFrame(this.frame);
     this.observers.forEach((o) => o.disconnect());
     this.listeners.forEach(([t, type, fn]) => t.removeEventListener(type, fn));
+  }
+
+  /** Stops drawing while the art is hidden behind something else on the page, and picks up again after. */
+  rest(on: boolean) {
+    if (this.resting === on) return;
+    this.resting = on;
+    this.wake();
   }
 
   /** Occasion, look, personality: a change morphs one artwork into the next. */

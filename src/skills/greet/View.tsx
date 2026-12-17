@@ -143,6 +143,13 @@ export default function GreetView({ args }: SkillViewProps) {
   const [play, setPlay] = useState(0);
   const [problem, setProblem] = useState("");
   const [full, setFull] = useState(false);
+  // a copy says it happened on the button that did it, for a moment
+  const [copied, setCopied] = useState<{ what: "link" | "text"; ok: boolean } | null>(null);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
   // the control that opened the full-screen preview, which gets focus back when it closes
   const fullFrom = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -368,7 +375,7 @@ export default function GreetView({ args }: SkillViewProps) {
       </div>
       <div className={w.tools}>
         <button type="button" onClick={freshWords} title="Same look, new wording">
-          <span aria-hidden="true">↻</span> new words
+          <span aria-hidden="true" data-turn>↻</span> new words
         </button>
         <Word
           label="Design"
@@ -428,7 +435,7 @@ export default function GreetView({ args }: SkillViewProps) {
       </p>
       <p className={w.tools}>
         <button type="button" onClick={() => setPlay((n) => n + 1)}>
-          <span aria-hidden="true">↺</span> play it again
+          <span aria-hidden="true" data-turn>↺</span> play it again
         </button>
         <button type="button" onClick={() => setSealed(null)}>
           <span aria-hidden="true">←</span> keep editing
@@ -445,8 +452,16 @@ export default function GreetView({ args }: SkillViewProps) {
       </p>
       {!sealed.copied && <input className={w.url} readOnly value={sealed.url} onFocus={(e) => e.currentTarget.select()} aria-label="The link" />}
       <p className={w.actions}>
-        <button type="button" onClick={() => void copyText(sealed.url).then((ok) => setSealed({ ...sealed, copied: ok }))}>
-          copy it again
+        <button
+          type="button"
+          onClick={() =>
+            void copyText(sealed.url).then((ok) => {
+              setSealed({ ...sealed, copied: ok });
+              setCopied({ what: "link", ok });
+            })
+          }
+        >
+          {copied?.what === "link" ? (copied.ok ? "copied" : "the clipboard said no") : "copy it again"}
         </button>
         {typeof navigator !== "undefined" && "share" in navigator && (
           <button type="button" onClick={() => void nativeShare()}>
@@ -456,8 +471,8 @@ export default function GreetView({ args }: SkillViewProps) {
         <button type="button" onClick={() => void saveImage()}>
           save as image
         </button>
-        <button type="button" onClick={() => void copyText(plain)}>
-          copy as text
+        <button type="button" onClick={() => void copyText(plain).then((ok) => setCopied({ what: "text", ok }))}>
+          {copied?.what === "text" ? (copied.ok ? "copied" : "the clipboard said no") : "copy as text"}
         </button>
         <button
           type="button"
@@ -489,6 +504,7 @@ export default function GreetView({ args }: SkillViewProps) {
         footer={sealed ? sealedFooter : sealFooter}
         play={play}
         opening={false}
+        resting={full}
       />
       {full &&
         draft &&

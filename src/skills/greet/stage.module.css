@@ -335,19 +335,77 @@
 
 .dateEdit {
   position: relative;
-  border-bottom: 1px dotted color-mix(in srgb, var(--s-fg-3) 60%, transparent);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6ch;
 
+  /* the picker opens under the words, so the field sits there, unseen */
   & input {
     position: absolute;
-    inset: 0;
+    inset: auto 0 0 0;
     width: 100%;
+    height: 1px;
+    border: 0;
+    padding: 0;
     opacity: 0;
     color-scheme: dark;
-    cursor: pointer;
+    pointer-events: none;
   }
 
-  &:focus-within {
+  /* no picker in this browser: the field itself, in plain sight */
+  &[data-field] {
+    & .dateOpen {
+      display: none;
+    }
+
+    & input {
+      position: static;
+      width: auto;
+      height: auto;
+      border-bottom: 1px solid var(--a);
+      background: none;
+      color: var(--s-fg);
+      font: inherit;
+      opacity: 1;
+      pointer-events: auto;
+      outline: none;
+    }
+  }
+}
+
+.dateOpen,
+.dateClear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.dateOpen {
+  border-bottom: 1px dotted color-mix(in srgb, var(--s-fg-3) 60%, transparent);
+
+  &:hover,
+  &:focus-visible {
     color: var(--a);
+    border-bottom-color: currentColor;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--a);
+    outline-offset: 3px;
+  }
+}
+
+.dateClear {
+  opacity: 0.6;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--a);
+    opacity: 1;
   }
 }
 

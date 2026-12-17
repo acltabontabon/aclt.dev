@@ -56,6 +56,9 @@ export default function PaydayView({ args }: SkillViewProps) {
   const [pointed, setPointed] = useState<number | null>(null);
 
   const cycle: Cycle | null = useMemo(() => (now === null ? null : locate(shown, now, 10)), [shown, now]);
+  // opening a panel focuses (and so previews) the current choice: that isn't a preview of anything
+  const ruleKey = JSON.stringify(rule);
+  const previewRule = useCallback((next: Rule | null) => setPreview(next && JSON.stringify(next) !== ruleKey ? next : null), [ruleKey]);
   const setRule = useCallback(
     (next: Rule) => {
       setPreview(null);
@@ -79,7 +82,7 @@ export default function PaydayView({ args }: SkillViewProps) {
         </div>
       )}
 
-      <RuleSentence rule={rule} setRule={setRule} onPreview={setPreview} today={cycle?.today ?? null} nextDay={cycle?.next.nominal ?? null} initiallyOpen={configure} />
+      <RuleSentence rule={rule} setRule={setRule} onPreview={previewRule} today={cycle?.today ?? null} nextDay={cycle?.next.nominal ?? null} initiallyOpen={configure} />
 
       {cycle && <Ahead cycle={cycle} rule={shown} depth={depth} />}
 

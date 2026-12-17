@@ -230,6 +230,7 @@ export const Editor = memo(
     };
 
     const caretFrame = useRef(0);
+    useEffect(() => () => cancelAnimationFrame(caretFrame.current), []);
     const onSelect = () => {
       if (!onCaret) return;
       cancelAnimationFrame(caretFrame.current);

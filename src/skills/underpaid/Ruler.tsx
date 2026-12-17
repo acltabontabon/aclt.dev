@@ -108,6 +108,8 @@ export function Ruler({
       setTouched(true);
       onOffer(Math.max(step, Math.round((current + by * step * (e.shiftKey ? 10 : 1)) / step) * step));
     } else if (e.key === "Home" || e.key === "Escape") {
+      // Home is the real salary here, never the range's own minimum (that would try a salary of nothing)
+      if (e.key === "Home") e.preventDefault();
       if (!trying) return;
       e.preventDefault();
       e.stopPropagation();

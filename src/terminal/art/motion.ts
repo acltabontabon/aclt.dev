@@ -12,7 +12,10 @@ export function useFrames(count: number, ms: number, active: boolean): number {
       setFrame(0);
       return;
     }
-    const timer = window.setInterval(() => setFrame((f) => (f + 1) % count), ms);
+    // a hidden tab keeps its timers (slowed), but nobody is there to see a frame
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "hidden") setFrame((f) => (f + 1) % count);
+    }, ms);
     return () => window.clearInterval(timer);
   }, [active, count, ms]);
   return frame;

@@ -118,6 +118,9 @@ export function Note({
   const written = useRef<HTMLDivElement>(null);
   // finishing from the keyboard puts focus back on the note, which is a new element by then
   const back = useRef(false);
+  // set once the edit is finished (saved or put back): the field leaving the page can still blur it,
+  // and that blur mustn't save what Escape just put back, or save a second time
+  const finished = useRef(false);
 
   useEffect(() => {
     if (editing) surface.current?.focus();
@@ -131,9 +134,12 @@ export function Note({
     // selecting text to copy it is not asking to edit it
     if (window.getSelection()?.toString()) return;
     setDraft(entry.text);
+    finished.current = false;
     setEditing(true);
   };
   const save = () => {
+    if (finished.current) return;
+    finished.current = true;
     setEditing(false);
     if (draft !== entry.text) onEdit(draft);
   };
@@ -169,6 +175,7 @@ export function Note({
             }}
             onEscape={() => {
               back.current = true;
+              finished.current = true;
               setEditing(false);
             }}
             onBlur={save}

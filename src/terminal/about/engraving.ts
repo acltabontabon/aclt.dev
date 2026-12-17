@@ -351,13 +351,16 @@ export class Engraving {
       this.needDraw = true;
       this.schedule();
     };
+    // the tab coming back says nothing about whether the print is on screen: keep the two apart
+    let intersecting = true;
     const see = new IntersectionObserver(([entry]) => {
-      this.inView = entry.isIntersecting && visible();
+      intersecting = entry.isIntersecting;
+      this.inView = intersecting && visible();
       wake();
     });
     see.observe(root);
     const onVisibility = () => {
-      this.inView = visible();
+      this.inView = intersecting && visible();
       wake();
     };
     document.addEventListener("visibilitychange", onVisibility);

@@ -10,6 +10,8 @@ import k from "../skills.module.css";
 import e from "./engineering.module.css";
 
 const TIMEOUT_MS = 1000;
+/** How long the matcher's own code may take to arrive before that is given up on. */
+const STARTUP_MS = 15_000;
 const TABLE_ROWS = 200;
 const MAX_TEXT = 100_000;
 
@@ -125,20 +127,44 @@ export default function RegexView({ args }: SkillViewProps) {
 
   /* ───────── the worker: created in the browser, killed when it takes too long ───────── */
   const worker = useRef<Worker | null>(null);
+  // whether the worker's code has loaded: until then a run is waiting for the download, not matching
+  const ready = useRef(false);
   const pending = useRef<{ id: number; key: string; timer: number } | null>(null);
   const nextId = useRef(0);
 
   const kill = useCallback(() => {
     worker.current?.terminate();
     worker.current = null;
+    ready.current = false;
     if (pending.current) window.clearTimeout(pending.current.timer);
     pending.current = null;
   }, []);
 
+  // the second is the pattern's, so it starts once the matcher is running; a matcher that never loads gives up later
+  const arm = useCallback(
+    (runKey: string) =>
+      window.setTimeout(
+        () => {
+          const loading = !ready.current;
+          kill();
+          setRun(loading ? { status: "error", key: runKey, error: "The matcher didn’t start. Check the connection; the next edit tries again." } : { status: "timeout", key: runKey });
+        },
+        ready.current ? TIMEOUT_MS : STARTUP_MS,
+      ),
+    [kill],
+  );
+
   const start = useCallback(
     (request: Omit<RegexRequest, "id">) => {
-      // a run still going is probably stuck: don't queue behind it
-      if (pending.current) kill();
+      if (pending.current) {
+        // a run still going on a running matcher is probably stuck: don't queue behind it.
+        // One still loading isn't: restarting it would only begin the download again
+        if (ready.current) kill();
+        else {
+          window.clearTimeout(pending.current.timer);
+          pending.current = null;
+        }
+      }
       if (!worker.current) {
         let w: Worker;
         try {
@@ -148,11 +174,20 @@ export default function RegexView({ args }: SkillViewProps) {
           return;
         }
         w.onmessage = (event: MessageEvent<RegexResponse>) => {
+          if (worker.current !== w) return;
+          const data = event.data;
           const p = pending.current;
-          if (!p || event.data.id !== p.id) return;
+          if ("ready" in data) {
+            ready.current = true;
+            if (p) {
+              window.clearTimeout(p.timer);
+              p.timer = arm(p.key);
+            }
+            return;
+          }
+          if (!p || data.id !== p.id) return;
           window.clearTimeout(p.timer);
           pending.current = null;
-          const data = event.data;
           setRun(data.ok ? { status: "done", key: p.key, result: data.result, ms: data.ms } : { status: "error", key: p.key, error: data.error });
         };
         w.onerror = (event) => {
@@ -165,14 +200,10 @@ export default function RegexView({ args }: SkillViewProps) {
       }
       const id = ++nextId.current;
       const runKey = keyOf(request.pattern, request.flags, request.text);
-      const timer = window.setTimeout(() => {
-        kill();
-        setRun({ status: "timeout", key: runKey });
-      }, TIMEOUT_MS);
-      pending.current = { id, key: runKey, timer };
+      pending.current = { id, key: runKey, timer: arm(runKey) };
       worker.current.postMessage({ id, ...request } satisfies RegexRequest);
     },
-    [kill],
+    [kill, arm],
   );
 
   useEffect(() => kill, [kill]);
@@ -190,6 +221,8 @@ export default function RegexView({ args }: SkillViewProps) {
 
   const current = run.status !== "waiting" && run.key === key ? run : null;
   const tokens = useMemo(() => (depth >= 1 && compiled.ok ? explain(pattern, flags) : []), [depth, compiled.ok, pattern, flags]);
+  // the same array while the pattern stays, so the railroad isn't laid out again on every keystroke in the test text
+  const drawn = useMemo(() => tokens.slice(0, 200), [tokens]);
   const literal = compiled.ok ? toLiteral(pattern, flags) : "";
 
   return (
@@ -249,7 +282,7 @@ export default function RegexView({ args }: SkillViewProps) {
 
       {compiled.ok && current?.status === "timeout" && (
         <Note tone="error">
-          Stopped after {TIMEOUT_MS / 1000} second. Worker startup, a long input or excessive backtracking can cause a timeout.
+          Stopped after {TIMEOUT_MS / 1000} second. A long input or excessive backtracking can cause a timeout.
           Try a shorter sample or simplify the pattern. The next edit starts a fresh matcher.
         </Note>
       )}
@@ -279,7 +312,7 @@ export default function RegexView({ args }: SkillViewProps) {
             </p>
             <Toolbar label="Pattern actions">
               <CopyButton text={literal} label="copy as /literal/" />
-              {(pattern !== SAMPLE.pattern || text !== SAMPLE.text) && (
+              {(pattern !== SAMPLE.pattern || flags !== SAMPLE.flags || text !== SAMPLE.text) && (
                 <Button
                   onClick={() => {
                     setPattern(SAMPLE.pattern);
@@ -305,7 +338,7 @@ export default function RegexView({ args }: SkillViewProps) {
 
       {tokens.length > 0 && (
         <Section label="the pattern, drawn" meta="common syntax only">
-          <Railroad tokens={tokens.slice(0, 200)} />
+          <Railroad tokens={drawn} />
           {depth >= 2 && (
             <ul className={e.tokens}>
               {tokens.slice(0, 80).map((t, i) => (

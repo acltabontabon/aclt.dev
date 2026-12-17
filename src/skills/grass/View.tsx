@@ -191,7 +191,8 @@ export default function GrassView({ args }: SkillViewProps) {
     const on = !rain;
     setRain(on);
     meadow.current?.setRain(on);
-    if (on) window.setTimeout(() => say("rain"), 5000);
+    // only if it's still raining by then: cleared within five seconds, there's nothing to remark on
+    if (on) window.setTimeout(() => raining.current && say("rain"), 5000);
   };
 
   // ─── sound: off until asked for, never remembered ───
@@ -239,6 +240,8 @@ export default function GrassView({ args }: SkillViewProps) {
   const stay = () => {
     setOutside(false);
     meadow.current?.setResting(false);
+    // the button that was pressed goes away with the note: the keyboard lands back in the meadow
+    scene.current?.focus({ preventScroll: true });
   };
 
   // ─── immersion: the meadow takes the window, until Escape, back or its own control ───

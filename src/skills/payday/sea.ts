@@ -139,11 +139,16 @@ export class Sea {
     const onLeave = (e: PointerEvent) => {
       if (e.pointerType === "mouse") this.point(null);
     };
+    // a tap leaves its day named until the next tap: one anywhere else lets it go
+    const onOutside = (e: PointerEvent) => {
+      if (this.pointer !== null && !canvas.contains(e.target as Node)) this.point(null);
+    };
     document.addEventListener("visibilitychange", onVisibility);
     media.addEventListener("change", onMotion);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerdown", onMove);
     canvas.addEventListener("pointerleave", onLeave);
+    document.addEventListener("pointerdown", onOutside);
     this.cleanups.push(
       () => resize.disconnect(),
       () => seen.disconnect(),
@@ -153,6 +158,7 @@ export class Sea {
       () => canvas.removeEventListener("pointermove", onMove),
       () => canvas.removeEventListener("pointerdown", onMove),
       () => canvas.removeEventListener("pointerleave", onLeave),
+      () => document.removeEventListener("pointerdown", onOutside),
     );
     void document.fonts?.ready.then(() => this.paint());
     this.resize();

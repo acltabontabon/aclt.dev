@@ -157,7 +157,8 @@ export function Decay({ amount, mode, inputs, set, seed }: { amount: number; mod
         </dl>
       </div>
 
-      <Landscape at={at} onPick={(i) => set({ oldPeriod: MONTHS[i].period })} />
+      {/* a drag reports every pointer move: only a new month is worth recomputing the page for */}
+      <Landscape at={at} onPick={(i) => i !== at && set({ oldPeriod: MONTHS[i].period })} />
       <p className={c.small}>
         Drag along the months, or use the arrow keys. {CPI.publisher} consumer price index, all items, 2018 = 100, through {periodLabel(CPI.latest)}; a month is compared with the latest month, nothing is
         projected.

@@ -46,7 +46,9 @@ export function startSound(level: number, primed: Primed | null, onBlocked: () =
   master.gain.value = 0;
   master.connect(ctx.destination);
   // never sudden: everything comes up slowly from nothing
-  master.gain.linearRampToValueAtTime(level, ctx.currentTime + 5);
+  const risen = ctx.currentTime + 5;
+  let target = level;
+  master.gain.linearRampToValueAtTime(level, risen);
   const fx = ctx.createDynamicsCompressor();
   fx.threshold.value = -20;
   fx.connect(master);
@@ -183,10 +185,13 @@ export function startSound(level: number, primed: Primed | null, onBlocked: () =
   let swishing = 0;
   return {
     volume(next) {
+      // the bowl sets the level it started with as soon as it has a sound: that must not cut the fade-in short
+      if (stopped || next === target) return;
+      target = next;
       const at = ctx.currentTime;
       master.gain.cancelScheduledValues(at);
       master.gain.setValueAtTime(master.gain.value, at);
-      master.gain.linearRampToValueAtTime(next, at + 0.2);
+      master.gain.linearRampToValueAtTime(next, Math.max(at + 0.2, risen));
     },
     tap() {
       // two wooden taps, chopsticks finding each other

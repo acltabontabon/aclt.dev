@@ -284,7 +284,8 @@
     animation: wipe 820ms var(--ease) both;
   }
 
-  .pen[data-writing] > g {
+  /* only while the line is actually being written: a draft left waiting doesn't keep the page repainting */
+  .page:has([data-writing] textarea:focus) .pen[data-writing] > g {
     animation: scribble 1.6s ease-in-out infinite;
   }
 }

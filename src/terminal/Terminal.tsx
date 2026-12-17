@@ -142,11 +142,15 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
     }
   }, []);
 
+  // one expression at a time: a new one gets its own 2.6s, not what was left of the last one's
+  const moodTimer = useRef(0);
   const react = useCallback((expression: Expression | undefined) => {
     if (!expression) return;
     setMood(expression);
-    window.setTimeout(() => setMood("neutral"), 2600);
+    window.clearTimeout(moodTimer.current);
+    moodTimer.current = window.setTimeout(() => setMood("neutral"), 2600);
   }, []);
+  useEffect(() => () => window.clearTimeout(moodTimer.current), []);
 
   /** Adds a response for a command that has no page of its own. */
   const addLocal = useCallback(

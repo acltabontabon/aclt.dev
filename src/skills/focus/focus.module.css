@@ -199,7 +199,6 @@
   max-width: 100%;
   height: var(--num);
   outline: none;
-  touch-action: none;
   user-select: none;
 
   &[data-hidden] {
@@ -209,6 +208,8 @@
 
 .dial[data-editable] .numerals {
   cursor: ns-resize;
+  /* dragged up and down to set the length; while a session runs, a swipe here scrolls the page */
+  touch-action: none;
   border-radius: 2px;
 
   &:focus-visible {

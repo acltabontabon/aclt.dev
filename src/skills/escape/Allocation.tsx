@@ -47,6 +47,11 @@ function Count({ value, onChange, max = MAX_CREDITS, label }: { value: number; o
         onBlur={() => {
           const read = wholeCredits(text, max);
           setNote(read.note);
+          // an empty field or a stray letter keeps the credits as they were, as the balance does
+          if (!text.trim() || !Number.isFinite(Number(text.trim().replace(",", ".")))) {
+            setText(String(value));
+            return;
+          }
           setText(String(read.value));
           if (read.value !== value) onChange(read.value);
         }}

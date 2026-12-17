@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { marketInfo, type Measure } from "./data";
-import { cash, short, times } from "./format";
+import { cash, MONTH_NAMES, short, times } from "./format";
 import { DAY, type Fact as FactData, type Side } from "./realities";
 import type { Period } from "./state";
 import { FACT_LINES, pick } from "./words";
@@ -28,7 +28,8 @@ function span(minutes: number): string {
 
 /** Day 273 of a common year: "September 30". */
 function dateOf(day: number): string {
-  return new Date(Date.UTC(2025, 0, Math.min(365, day))).toLocaleString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+  const d = new Date(Date.UTC(2025, 0, Math.min(365, day)));
+  return `${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
 
 const one = (n: number) => (n >= 10 ? Math.round(n).toLocaleString("en-US") : (Math.round(n * 10) / 10).toFixed(1));

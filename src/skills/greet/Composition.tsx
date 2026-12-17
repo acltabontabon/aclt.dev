@@ -38,6 +38,7 @@ export function Composition({
   play = 0,
   opening = false,
   full = false,
+  resting = false,
 }: {
   greeting: Greeting;
   year: number;
@@ -51,6 +52,8 @@ export function Composition({
   opening?: boolean;
   /** The whole page, not a part of one. */
   full?: boolean;
+  /** Hidden behind something else on the page: the artwork stops drawing until it isn't. */
+  resting?: boolean;
 }) {
   const hero = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -76,6 +79,7 @@ export function Composition({
   }, []);
 
   useEffect(() => runtime.current?.configure(config), [config]);
+  useEffect(() => runtime.current?.rest(resting), [resting]);
   // the letter waits, untouchable, until there's someone to write it to
   useEffect(() => {
     if (letter.current) letter.current.inert = Boolean(edit?.pending);
@@ -241,12 +245,7 @@ export function Composition({
               ) : (
                 <span>{sender}</span>
               )}
-              {edit ? (
-                <span className={st.dateEdit}>
-                  <span aria-hidden="true">{greeting.d ? longDate(greeting.d) : "add a date"}</span>
-                  <input type="date" value={greeting.d} onChange={(e) => edit.setDate(e.target.value)} aria-label="Date (optional)" />
-                </span>
-              ) : null}
+              {edit ? <DateEdit value={greeting.d} onChange={edit.setDate} /> : null}
             </p>
           </div>
         </div>
@@ -254,5 +253,50 @@ export function Composition({
 
       {footer && <footer className={st.after}>{footer}</footer>}
     </article>
+  );
+}
+
+/**
+ * The letter's date, set where it stands. The words are a button that opens
+ * the browser's own date picker under them (`showPicker`); a browser without
+ * one gets the date field itself, in plain sight. Once there is a date, a
+ * small × takes it away again.
+ */
+function DateEdit({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [field, setField] = useState(false);
+
+  const open = () => {
+    const el = input.current;
+    if (!el) return;
+    try {
+      el.showPicker();
+    } catch {
+      setField(true);
+      requestAnimationFrame(() => input.current?.focus());
+    }
+  };
+
+  return (
+    <span className={st.dateEdit} data-field={field || undefined}>
+      <button type="button" className={st.dateOpen} onClick={open} aria-label={value ? `Date: ${longDate(value)}. Change it` : "Add a date (optional)"}>
+        {value ? longDate(value) : "add a date"}
+      </button>
+      <input
+        ref={input}
+        type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={() => setField(false)}
+        aria-label="Date (optional)"
+        tabIndex={field ? 0 : -1}
+        aria-hidden={field ? undefined : true}
+      />
+      {value && (
+        <button type="button" className={st.dateClear} onClick={() => onChange("")} aria-label="Remove the date">
+          ×
+        </button>
+      )}
+    </span>
   );
 }

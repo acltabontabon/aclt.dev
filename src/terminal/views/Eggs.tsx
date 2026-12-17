@@ -35,14 +35,15 @@ function diagram(count: number): string {
 function Microservices() {
   const [count, setCount] = useState(1);
   useEffect(() => {
-    if (prefersReducedMotion()) {
-      setCount(SERVICES.length);
-      return;
-    }
-    const timer = window.setInterval(() => setCount((n) => (n >= SERVICES.length ? n : n + 1)), 320);
-    return () => window.clearInterval(timer);
+    if (prefersReducedMotion()) setCount(SERVICES.length);
   }, []);
   const done = count >= SERVICES.length;
+  // one more box every 320ms, and no timer once the diagram is complete
+  useEffect(() => {
+    if (done || prefersReducedMotion()) return;
+    const timer = window.setTimeout(() => setCount((n) => Math.min(SERVICES.length, n + 1)), 320);
+    return () => window.clearTimeout(timer);
+  }, [count, done]);
   return (
     <>
       <Lead>You had one problem.</Lead>

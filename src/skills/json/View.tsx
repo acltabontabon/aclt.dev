@@ -713,7 +713,7 @@ export default function JsonView({ args }: SkillViewProps) {
           />
         )}
         {lens === "compare" && (
-          <div data-side="b">
+          <div>
             <Compare
               key={epoch}
               a={{ text, analysis: A.read?.analysis ?? null, current: A.read?.text === text }}
@@ -727,6 +727,7 @@ export default function JsonView({ args }: SkillViewProps) {
                 setText(other);
                 setOther(text);
               }}
+              onEscape={() => root.current?.focus()}
               emptyB={
                 <div className={j.emptyState}>
                   <p>Paste the other version here.</p>

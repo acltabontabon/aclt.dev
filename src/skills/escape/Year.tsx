@@ -136,6 +136,7 @@ export function Year({
   const [hover, setHover] = useState<number | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const [active, setActive] = useState(false);
+  const quiet = useRef(false);
   // the drag lives in a ref for the event handlers (pointer events can outrun a render) and in state for drawing
   const [drag, setDragState] = useState<{ anchor: number; at: number } | null>(null);
   const dragRef = useRef<{ anchor: number; at: number } | null>(null);
@@ -229,6 +230,7 @@ export function Year({
   const onKeyDown = (event: KeyboardEvent) => {
     // keys typed inside the inspector are the inspector's
     if (event.target !== event.currentTarget || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (!active) setActive(true);
     const at = cursor ?? home;
     const step: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 7, ArrowUp: -7 };
     if (event.key in step) {
@@ -312,7 +314,7 @@ export function Year({
         tabIndex={0}
         onKeyDown={onKeyDown}
         onFocus={(event) => {
-          if (event.target !== event.currentTarget) return;
+          if (event.target !== event.currentTarget || quiet.current) return;
           setActive(true);
           if (cursor === null || cursor < first || cursor > last) setCursor(selection?.anchor ?? focused?.start ?? home);
         }}
@@ -396,11 +398,19 @@ export function Year({
                   const d = dragRef.current;
                   if (d && d.at !== day) setDrag({ ...d, at: day });
                 }}
-                onPointerLeave={() => setHover(null)}
+                onPointerLeave={(event) => {
+                  // straight onto the next date: its own enter takes over, without a render of the whole year in between
+                  const to = event.relatedTarget;
+                  if (!(to instanceof Element && to.closest(`[id^="${id}-"]`))) setHover(null);
+                }}
                 onPointerDown={(event) => {
                   pointer.current = event.pointerType;
                   if (!editable || event.pointerType !== "mouse" || event.button !== 0 || event.shiftKey) return;
                   event.preventDefault();
+                  // the press doesn't focus (that would start a text selection drag), so take it quietly: the arrow keys carry on from here, and the cursor ring waits for a key
+                  quiet.current = true;
+                  grid.current?.focus({ preventScroll: true });
+                  quiet.current = false;
                   setCursor(day);
                   setDrag({ anchor: day, at: day });
                 }}

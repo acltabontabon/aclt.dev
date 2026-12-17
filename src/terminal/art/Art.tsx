@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { useFrames } from "./motion";
 import s from "../terminal.module.css";
 
@@ -6,9 +7,10 @@ import s from "../terminal.module.css";
  * character the font doesn't carry (≋, ♨) can fall back to another typeface
  * without knocking the drawing out of alignment.
  */
-export function Art({ lines, className, label }: { lines: readonly string[]; className?: string; label?: string }) {
+export function Art({ lines, className, label, ref }: { lines: readonly string[]; className?: string; label?: string; ref?: Ref<HTMLSpanElement> }) {
   return (
     <span
+      ref={ref}
       className={[s.art, className].filter(Boolean).join(" ")}
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
     >
