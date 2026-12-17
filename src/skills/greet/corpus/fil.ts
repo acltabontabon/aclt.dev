@@ -1,4 +1,5 @@
 import type { LanguageCorpus } from "./types";
+import { VOICES } from "./voices/fil";
 
 /**
  * Filipino corpus. Written in Filipino, not translated: warm, a little
@@ -8,6 +9,7 @@ import type { LanguageCorpus } from "./types";
  * the few respectful ones are for family.
  */
 export const FIL: LanguageCorpus = {
+  voices: VOICES,
   turns: [
     "Pero seryoso,",
     "Pero totoo,",

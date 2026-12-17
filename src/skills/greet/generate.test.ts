@@ -5,7 +5,7 @@ import { TAGLISH } from "./corpus/taglish";
 import type { LanguageCorpus, Line } from "./corpus/types";
 import { generate } from "./generate";
 import { OCCASIONS, RELATIONS, TONES, type Occasion, type Tone } from "./payload";
-import { occasionInfo } from "./templates";
+import { effectiveTone, occasionInfo } from "./templates";
 
 const CORPORA: [string, LanguageCorpus][] = [
   ["en", EN],
@@ -47,6 +47,55 @@ describe("the corpora", () => {
       });
     });
   }
+});
+
+describe("the personalities' own voices", () => {
+  for (const [lang, corpus] of CORPORA) {
+    for (const tone of TONES) {
+      it(`${lang} ${tone}: 30+ lines for every occasion it's used for, to the writing rules`, () => {
+        const voice = corpus.voices?.[tone];
+        expect(voice, `${lang} ${tone}`).toBeDefined();
+        expect(voice!.closings.length).toBeGreaterThanOrEqual(10);
+        for (const line of voice!.closings) expect(line, line).not.toMatch(/\{to\}|\{what\}|\{WHAT\}/);
+        for (const occasion of OCCASIONS) {
+          const lines = voice!.occasions[occasion];
+          // Unhinged and Extra Spicy are never used for the sensitive occasions
+          if (effectiveTone(occasion, tone) !== tone) {
+            expect(lines, `${occasion} is never ${tone}`).toBeUndefined();
+            continue;
+          }
+          expect(lines, `${lang} ${tone} ${occasion}`).toBeDefined();
+          const { headlines, openings, middles, wishes } = lines!;
+          expect(headlines.length + openings.length + middles.length + wishes.length, `${tone} ${occasion}`).toBeGreaterThanOrEqual(30);
+          expect(headlines.length).toBeGreaterThanOrEqual(5);
+          expect(openings.length).toBeGreaterThanOrEqual(6);
+          expect(middles.length).toBeGreaterThanOrEqual(10);
+          expect(wishes.length).toBeGreaterThanOrEqual(6);
+          for (const headline of headlines) {
+            expect(headline.length, headline).toBeLessThanOrEqual(40);
+            expect(headline.replace(/\{WHAT\}/g, ""), headline).toBe(headline.replace(/\{WHAT\}/g, "").toUpperCase());
+          }
+          for (const line of openings) expect(text(line), `opening for ${occasion}`).toContain("{to}");
+          for (const line of [...openings, ...wishes]) expect(text(line).length, text(line)).toBeLessThanOrEqual(180);
+          for (const line of middles) expect(text(line).length, text(line)).toBeLessThanOrEqual(280);
+          for (const line of [...headlines, ...openings, ...middles, ...wishes]) expect(text(line), text(line)).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
+          if (occasion !== "custom") for (const line of [...headlines, ...openings, ...middles, ...wishes]) expect(text(line), text(line)).not.toMatch(/\{what\}|\{WHAT\}/);
+        }
+      });
+    }
+  }
+
+  it("changes the card when the personality changes", () => {
+    for (const [, corpus] of CORPORA) {
+      for (const occasion of OCCASIONS.filter((o) => !occasionInfo(o).sensitive)) {
+        for (let seed = 1; seed <= 5; seed++) {
+          const cards = TONES.map((tone) => generate(corpus, input(occasion, tone, seed)));
+          expect(new Set(cards.map((c) => c.body.split("\n\n")[0])).size, `${occasion} openings`).toBe(TONES.length);
+          expect(new Set(cards.map((c) => c.headline)).size, `${occasion} headlines`).toBe(TONES.length);
+        }
+      }
+    }
+  });
 });
 
 describe("generate", () => {

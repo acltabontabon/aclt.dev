@@ -3,7 +3,7 @@
  * after #), which browsers never send to the server. No database, no
  * shortener, nothing to revoke: the link *is* the greeting.
  *
- *   https://aclt.dev/greet#2z.<base64url of deflated JSON>
+ *   https://aclt.dev/greet/#3.<base64url of bytes>   ("3z." when deflating them is shorter)
  *
  * The number is the format, "z" means deflated. The approved wording is
  * always reproduced exactly, so changing the templates later never changes a
@@ -13,6 +13,10 @@
  *   2: a compact array. Sentences that come from the templates travel as their
  *      position in the frozen PHRASES table (phrases.ts, append-only), so only
  *      what the sender typed or edited is spelled out. Several times shorter.
+ *      Still read, no longer written.
+ *   3: the same array, written as bytes instead of JSON (varints and
+ *      length-prefixed UTF-8, see toBytes): about a third shorter again. Read
+ *      back into the version 2 array, so both share every check.
  *
  * Everything decoded is untrusted: lengths are bounded before and after
  * decompression, every field is checked against a strict schema, and the
@@ -21,6 +25,7 @@
 
 import { GALLERY_IDS } from "./art/gallery/ids";
 import { MAX_FRAGMENT } from "./link";
+import { SHARD_SIZE } from "./phrases/size";
 import { lowerFirst } from "./templates";
 
 export { giftFragment, looksLikeGreeting, MAX_FRAGMENT } from "./link";
@@ -274,7 +279,7 @@ function pack(greeting: Greeting, PHRASES: readonly string[]): unknown[] {
 }
 
 /** Reads a version 2 array back into a greeting, or null if anything is off. */
-function unpack(raw: unknown, PHRASES: readonly string[]): Greeting | null {
+function unpack(raw: unknown, phrase: (i: number) => string | undefined): Greeting | null {
   if (!Array.isArray(raw) || raw.length < 9 || raw.length > 13 || raw[0] !== 2) return null;
   const [, o, l, p, a, s, to, h, b, from = "", c = "", d = "", m = ""] = raw as unknown[];
   const index = (value: unknown, list: readonly string[]) => (Number.isInteger(value) && (value as number) >= 0 && (value as number) < list.length ? list[value as number] : null);
@@ -293,10 +298,13 @@ function unpack(raw: unknown, PHRASES: readonly string[]): Greeting | null {
     if (tokens.length > MAX_TOKENS) return null;
     let text = "";
     for (const token of tokens) {
-      if (typeof token === "string") text += token;
-      else if (Number.isInteger(token) && token >= 0 && token < PHRASES.length) text += fill(PHRASES[token]);
-      else if (Number.isInteger(token) && token < 0 && -token - 1 < PHRASES.length) text += lowerFirst(fill(PHRASES[-token - 1]));
-      else return null;
+      if (typeof token === "string") {
+        text += token;
+        continue;
+      }
+      const sentence = Number.isInteger(token) ? phrase(token >= 0 ? token : -token - 1) : undefined;
+      if (sentence === undefined) return null;
+      text += token >= 0 ? fill(sentence) : lowerFirst(fill(sentence));
       if (text.length > budget) return null;
     }
     budget -= text.length;
@@ -315,16 +323,173 @@ function unpack(raw: unknown, PHRASES: readonly string[]): Greeting | null {
 
 /**
  * The table of template sentences is large and only needed when a link is
- * sealed or opened, both of which wait anyway: it arrives as a chunk of its
- * own, so the workshop's first paint doesn't carry it.
+ * sealed or opened, both of which wait anyway. It is kept in shards of
+ * SHARD_SIZE (phrases/000.ts, …), each a chunk of its own: opening a link
+ * fetches only the shards its sentences are in; sealing one needs them all.
  */
-export const loadPhrases = () => import("./phrases").then((m) => m.PHRASES);
+const SHARDS = import.meta.glob<readonly string[]>("./phrases/[0-9][0-9][0-9].ts", { import: "SHARD" });
+const ORDER = Object.keys(SHARDS).sort();
+const fetched = new Map<number, Promise<readonly string[]>>();
+const shard = (n: number) => {
+  let load = fetched.get(n);
+  if (!load) {
+    // a failed download is forgotten, so the next attempt asks again
+    load = SHARDS[ORDER[n]]().catch((error: unknown) => {
+      fetched.delete(n);
+      throw error;
+    });
+    fetched.set(n, load);
+  }
+  return load;
+};
+
+/** The whole table, in order: what sealing a link matches the wording against. */
+export const loadPhrases = async (): Promise<readonly string[]> => (await Promise.all(ORDER.map((_, n) => shard(n)))).flat();
+
+/** A lookup over the shards that hold these positions, fetched first; a position no shard holds reads as undefined. */
+async function phrasesAt(positions: readonly number[]): Promise<(i: number) => string | undefined> {
+  const needed = [...new Set(positions.map((i) => Math.floor(i / SHARD_SIZE)))].filter((n) => n >= 0 && n < ORDER.length);
+  const loaded = new Map(await Promise.all(needed.map(async (n) => [n, await shard(n)] as const)));
+  return (i) => (i >= 0 ? loaded.get(Math.floor(i / SHARD_SIZE))?.[i % SHARD_SIZE] : undefined);
+}
+
+/** Every sentence number a version 2 array points at (bounded by the fragment's own size). */
+function references(raw: unknown): number[] {
+  const out: number[] = [];
+  if (!Array.isArray(raw)) return out;
+  const visit = (line: unknown) => {
+    for (const token of Array.isArray(line) ? line : [line]) if (Number.isInteger(token)) out.push(token >= 0 ? token : -token - 1);
+  };
+  visit(raw[7]);
+  if (Array.isArray(raw[8])) raw[8].slice(0, MAX_LINES).forEach(visit);
+  return out;
+}
+
+// ───────── version 3: the version 2 array, as bytes ─────────
+
+const DAY_MS = 86_400_000;
+const utf8 = new TextEncoder();
+
+/**
+ * Writes a version 2 array as bytes. Numbers are unsigned varints; a string is
+ * its UTF-8 length then its bytes; a line is its token count then its tokens,
+ * where a token t is a sentence (t even: sentence t/2), a sentence with its
+ * first letter lowered (t = 1, then its number), or text the sender wrote
+ * (t = 2·(bytes + 1) + 1, then the bytes). After the body, a count says how
+ * many of the optional fields follow: from, the custom occasion, the date (as
+ * days since 1970, plus one) and the personal message.
+ */
+function toBytes(packed: unknown[]): Uint8Array {
+  const out: number[] = [];
+  const uint = (value: number) => {
+    let v = value;
+    while (v >= 0x80) {
+      out.push((v % 0x80) | 0x80);
+      v = Math.floor(v / 0x80);
+    }
+    out.push(v);
+  };
+  const bytes = (text: string) => {
+    const b = utf8.encode(text);
+    uint(b.length);
+    for (const x of b) out.push(x);
+  };
+  const line = (value: unknown) => {
+    const tokens = Array.isArray(value) ? value : value === "" ? [] : [value];
+    uint(tokens.length);
+    for (const token of tokens) {
+      if (typeof token === "string") {
+        const b = utf8.encode(token);
+        uint(2 * (b.length + 1) + 1);
+        for (const x of b) out.push(x);
+      } else if (token >= 0) uint(token * 2);
+      else {
+        uint(1);
+        uint(-token - 1);
+      }
+    }
+  };
+  const [, o, l, p, a, seed, to, h, body, ...rest] = packed as [number, number, number, number, number, number, string, unknown, unknown[], ...string[]];
+  [o, l, p, a, seed].forEach(uint);
+  bytes(to);
+  line(h);
+  uint(body.length);
+  body.forEach(line);
+  uint(rest.length);
+  rest.forEach((field, i) => {
+    if (i === 2) uint(field ? Math.round(Date.parse(`${field}T00:00:00Z`) / DAY_MS) + 1 : 0);
+    else bytes(field);
+  });
+  return new Uint8Array(out);
+}
+
+/** Reads bytes written by toBytes back into the version 2 array, or null at the first thing out of place. */
+function fromBytes(data: Uint8Array): unknown[] | null {
+  let at = 0;
+  const strict = new TextDecoder("utf-8", { fatal: true });
+  const uint = (): number => {
+    let value = 0;
+    let scale = 1;
+    for (let i = 0; i < 5; i++) {
+      if (at >= data.length) throw new Error("end");
+      const byte = data[at++];
+      value += (byte & 0x7f) * scale;
+      if (byte < 0x80) return value;
+      scale *= 0x80;
+    }
+    throw new Error("varint");
+  };
+  const take = (n: number) => {
+    if (n > data.length - at) throw new Error("end");
+    const slice = data.subarray(at, at + n);
+    at += n;
+    return strict.decode(slice);
+  };
+  const line = (): Token[] => {
+    const n = uint();
+    if (n > MAX_TOKENS) throw new Error("tokens");
+    const tokens: Token[] = [];
+    for (let i = 0; i < n; i++) {
+      const t = uint();
+      if (t % 2 === 0) tokens.push(t / 2);
+      else if (t === 1) tokens.push(-uint() - 1);
+      else {
+        const length = (t - 1) / 2 - 1;
+        if (length < 1) throw new Error("literal");
+        tokens.push(take(length));
+      }
+    }
+    return tokens;
+  };
+  try {
+    const head = [uint(), uint(), uint(), uint(), uint()];
+    const to = take(uint());
+    const h = line();
+    const count = uint();
+    if (count > MAX_LINES) return null;
+    const body: Token[][] = [];
+    for (let i = 0; i < count; i++) body.push(line());
+    const optional = uint();
+    if (optional > 4) return null;
+    const rest: string[] = [];
+    for (let i = 0; i < optional; i++) {
+      if (i === 2) {
+        const day = uint();
+        rest.push(day ? new Date((day - 1) * DAY_MS).toISOString().slice(0, 10) : "");
+      } else rest.push(take(uint()));
+    }
+    if (at !== data.length) return null;
+    return [2, ...head, to, h, body, ...rest];
+  } catch {
+    return null;
+  }
+}
 
 export async function encode(greeting: Greeting): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(pack(greeting, await loadPhrases())));
-  const plain = `2.${toBase64Url(json)}`;
+  const bytes = toBytes(pack(greeting, await loadPhrases()));
+  const plain = `3.${toBase64Url(bytes)}`;
   if (!canCompress()) return plain;
-  const packed = `2z.${toBase64Url(await deflate(json))}`;
+  const packed = `3z.${toBase64Url(await deflate(bytes))}`;
   return packed.length < plain.length ? packed : plain;
 }
 
@@ -334,7 +499,7 @@ export async function decode(fragment: string): Promise<{ ok: true; greeting: Gr
   if (text.length > MAX_FRAGMENT) return { ok: false, error: "too-large" };
   const match = /^(\d+)(z?)\.(.*)$/.exec(text);
   if (!match) return { ok: false, error: "malformed" };
-  if (match[1] !== "1" && match[1] !== "2") return { ok: false, error: "version" };
+  if (match[1] !== "1" && match[1] !== "2" && match[1] !== "3") return { ok: false, error: "version" };
   const bytes = fromBase64Url(match[3]);
   if (!bytes) return { ok: false, error: "malformed" };
   let json: Uint8Array = bytes;
@@ -347,20 +512,25 @@ export async function decode(fragment: string): Promise<{ ok: true; greeting: Gr
     return { ok: false, error: "too-large" };
   }
   let raw: unknown;
-  try {
-    raw = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(json));
-  } catch {
-    return { ok: false, error: "malformed" };
+  if (match[1] === "3") {
+    raw = fromBytes(json);
+    if (!raw) return { ok: false, error: "malformed" };
+  } else {
+    try {
+      raw = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(json));
+    } catch {
+      return { ok: false, error: "malformed" };
+    }
   }
   let greeting: Greeting | null;
-  if (match[1] === "2") {
-    let phrases: readonly string[];
+  if (match[1] !== "1") {
+    let phrase: (i: number) => string | undefined;
     try {
-      phrases = await loadPhrases();
+      phrase = await phrasesAt(references(raw));
     } catch {
       return { ok: false, error: "unavailable" };
     }
-    greeting = unpack(raw, phrases);
+    greeting = unpack(raw, phrase);
   } else greeting = validate(raw);
   return greeting ? { ok: true, greeting } : { ok: false, error: "invalid" };
 }

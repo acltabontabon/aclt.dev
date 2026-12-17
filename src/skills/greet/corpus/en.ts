@@ -1,4 +1,5 @@
 import type { LanguageCorpus } from "./types";
+import { VOICES } from "./voices/en";
 
 /**
  * English corpus. Deadpan, warm, understated, never mean. Humour is for
@@ -12,6 +13,7 @@ import type { LanguageCorpus } from "./types";
  * to Extra Spicy alone.
  */
 export const EN: LanguageCorpus = {
+  voices: VOICES,
   turns: [
     "All jokes aside,",
     "But seriously,",

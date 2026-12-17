@@ -1,4 +1,4 @@
-import type { Occasion, Relation } from "../payload";
+import type { Occasion, Relation, Tone } from "../payload";
 
 /**
  * The greeting corpus: hand-picked sentence fragments, per language, that
@@ -29,6 +29,29 @@ export interface OccasionCorpus {
   wishes: Line[];
 }
 
+/**
+ * One personality's own way of saying it, for one occasion: what makes a
+ * witty card read nothing like a heartfelt one. The generator prefers these
+ * over the shared lists above, so changing the personality changes the card.
+ */
+export interface VoiceLines {
+  /** Capitals, ≤ 40 characters; {WHAT} for a custom occasion. */
+  headlines: string[];
+  /** The first line, addressing {to} by name, in this voice. ≤ 180 characters. */
+  openings: Line[];
+  /** The heart of the card in this voice: one to three sentences, ≤ 280 characters. */
+  middles: Line[];
+  /** A wish in this voice that reads on its own and after "All jokes aside," with its first letter lowered. ≤ 180 characters. */
+  wishes: Line[];
+}
+
+export interface Voice {
+  /** Sign-offs in this voice, for the end of a letter. No placeholders. */
+  closings: string[];
+  /** Unhinged and Extra Spicy leave out the sensitive occasions (farewell, get well, encouragement): they're never used there. */
+  occasions: Partial<Record<Occasion, VoiceLines>>;
+}
+
 export interface LanguageCorpus {
   /** Turns from a joke to sincerity, ending in a comma: "All jokes aside,". */
   turns: string[];
@@ -43,4 +66,6 @@ export interface LanguageCorpus {
   /** Postscripts for Extra Spicy, starting "P.S.". */
   ps: string[];
   occasions: Record<Occasion, OccasionCorpus>;
+  /** Each personality's own lines (corpus/voices/). */
+  voices?: Partial<Record<Tone, Voice>>;
 }

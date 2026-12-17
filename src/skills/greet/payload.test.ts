@@ -24,7 +24,7 @@ const sample: Greeting = {
 describe("greeting links", () => {
   it("round-trips exactly, Unicode included", async () => {
     const fragment = await encode(sample);
-    expect(fragment).toMatch(/^2z?\.[A-Za-z0-9_-]+$/);
+    expect(fragment).toMatch(/^3z?\.[A-Za-z0-9_-]+$/);
     expect(looksLikeGreeting(`#${fragment}`)).toBe(true);
     const result = await decode(`#${fragment}`);
     expect(result).toEqual({ ok: true, greeting: sample });
@@ -39,6 +39,24 @@ describe("greeting links", () => {
     expect(ARTS.slice(0, 11)).toEqual(["cake", "tree", "fireworks", "flowers", "hearts", "gift", "trophy", "sky", "orbit", "lanterns", "tide"]);
   });
 
+  it("still opens version 2 links, sentences by number", async () => {
+    const v2 = [2, 0, 0, 1, 0, 42, "Maya", 0, [["Dear ", 6], "", "See you soon."], "Cris"];
+    const result = await decode(`2.${Buffer.from(JSON.stringify(v2)).toString("base64url")}`);
+    expect(result).toMatchObject({ ok: true, greeting: { o: "birthday", p: "witty", to: "Maya", from: "Cris", s: 42, h: "HAPPY BIRTHDAY", b: "Dear Happy birthday, Maya!\n\nSee you soon." } });
+  });
+
+  it("refuses version 3 bytes that are cut short, run on, or point nowhere", async () => {
+    const good = await encode(sample);
+    const bytes = Buffer.from(good.replace(/^3z?\./, ""), "base64url");
+    if (good.startsWith("3.")) {
+      expect(await decode(`3.${Buffer.from(bytes.subarray(0, bytes.length - 1)).toString("base64url")}`)).toEqual({ ok: false, error: "malformed" });
+      expect(await decode(`3.${Buffer.concat([bytes, Buffer.from([0])]).toString("base64url")}`)).toEqual({ ok: false, error: "malformed" });
+    }
+    expect(await decode(`3.${Buffer.from([0xff, 0xff, 0xff, 0xff, 0xff, 0xff]).toString("base64url")}`)).toMatchObject({ ok: false });
+    // a sentence number past the table's end
+    expect(await decode(`3.${Buffer.from([0, 0, 1, 0, 1, 4, 77, 97, 121, 97, 1, 0xfe, 0xff, 0x7f, 0, 0]).toString("base64url")}`)).toMatchObject({ ok: false });
+  });
+
   it("still opens uncompressed links", async () => {
     const plain = `1.${Buffer.from(JSON.stringify(sample)).toString("base64url")}`;
     expect(await decode(plain)).toEqual({ ok: true, greeting: sample });
@@ -46,7 +64,7 @@ describe("greeting links", () => {
 
   it("refuses other versions, junk and oversized fragments", async () => {
     expect(await decode("")).toEqual({ ok: false, error: "empty" });
-    expect(await decode("3.abc")).toEqual({ ok: false, error: "version" });
+    expect(await decode("4.abc")).toEqual({ ok: false, error: "version" });
     expect(await decode("1.***")).toEqual({ ok: false, error: "malformed" });
     expect(await decode("1z.AAAA")).toEqual({ ok: false, error: "malformed" });
     expect(await decode(`1.${"A".repeat(7000)}`)).toEqual({ ok: false, error: "too-large" });

@@ -1,10 +1,12 @@
 import type { LanguageCorpus } from "./types";
+import { VOICES } from "./voices/taglish";
 
 /**
  * Taglish: the way Filipinos actually type to each other, English and Tagalog
  * switching mid-sentence. Written natively, not translated from en.ts.
  */
 export const TAGLISH: LanguageCorpus = {
+  voices: VOICES,
   turns: [
     "Pero seriously,",
     "Pero totoo,",

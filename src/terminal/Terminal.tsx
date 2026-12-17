@@ -60,11 +60,7 @@ function routeBlock(location: PageLocation, prefs: Prefs, session: Session, id: 
 }
 
 /** A greeting link is a gift, not a terminal session: it gets the whole page (src/skills/greet/Stage.tsx). */
-const GiftPage = reloadable(() => {
-  // the sentence table a link points into is a chunk of its own: fetch it alongside the page, not after it
-  void import("@/skills/greet/phrases").catch(() => undefined);
-  return import("@/skills/greet/Stage");
-}, "GiftPage");
+const GiftPage = reloadable(() => import("@/skills/greet/Stage"), "GiftPage");
 /** The greeting is in the link (or this history entry), so loading the page again loses nothing. */
 const giftReload = () => ({ safe: true, lands: true });
 

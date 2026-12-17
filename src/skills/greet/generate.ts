@@ -6,7 +6,9 @@ import { effectiveTone, lowerFirst, occasionInfo } from "./templates";
 /**
  * Builds a greeting from the corpus (corpus/*.ts): a shape is picked for the
  * personality (which kinds of sentence, in what order, how long), then each
- * slot is filled with a sentence of that kind. No sentence appears twice in
+ * slot is filled with a sentence of that kind, from the personality's own
+ * voice first (corpus/voices/), so a witty card and a heartfelt one share
+ * nothing but the occasion. No sentence appears twice in
  * one greeting, relationship-specific lines only go to that relationship,
  * and sentences used recently in this visit are passed over while there are
  * others, so "another version" reads like another version.
@@ -73,19 +75,29 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
     return chosen;
   };
 
+  const voiceOf = corpus.voices?.[tone];
+  const voice = voiceOf?.occasions[input.occasion];
+  /** The personality's own line while it has a fresh one, else the shared list. */
+  const own = (mine: readonly Line[] | undefined, shared: readonly Line[]): string => {
+    const fresh = (mine ?? []).filter((line) => fits(line, input.relation)).map(textOf).filter((text) => !used.includes(text) && !avoid.has(text));
+    return fresh.length ? pick(mine!) : pick(shared.length ? shared : mine ?? []);
+  };
+
   const length = input.length ?? "card";
   const passage = corpus.passages[input.occasion];
   const gentle = tone === "wholesome" || tone === "sincere";
   const wild = tone === "unhinged" || tone === "spicy";
   const headlines = pool.headlines[HEADLINE[tone]].filter((line) => [...fill(line)].length <= LIMITS.h);
-  const headline = fill(pick(headlines));
+  const ownHeadlines = (voice?.headlines ?? []).filter((line) => [...fill(line)].length <= LIMITS.h);
+  const headline = fill(own(ownHeadlines, headlines));
   // Keep the beginning stable as the sender tries different lengths.
-  const opening = fill(pick(pool.openings));
-  const wish = fill(pick(pool.wishes));
+  const opening = fill(own(voice?.openings, pool.openings));
+  const wish = fill(own(voice?.wishes, pool.wishes));
   const paragraphs = [opening];
   if (length === "note") {
     const line = tone === "sincere" ? corpus.sincere : wild ? pool.absurd : pool.observations;
-    if (tone !== "wholesome") paragraphs.push(fill(pick(line)));
+    if (voice?.middles.length) paragraphs.push(fill(own(voice.middles, line)));
+    else if (tone !== "wholesome") paragraphs.push(fill(pick(line)));
     paragraphs.push(wish);
     if (tone === "spicy") paragraphs.push(pick(corpus.ps));
   } else {
@@ -95,7 +107,9 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
     const backup = gentle ? corpus.sincere : wild ? pool.absurd : pool.observations;
     const seen = scenes.every((line) => avoid.has(textOf(line)));
     const useBackup = seen && random() < 0.55;
-    paragraphs.push(fill(pick(useBackup ? backup : scenes)));
+    // the personality's own middle most of the time, the longer shared scenes now and then
+    if (voice?.middles.length && random() < 0.65) paragraphs.push(fill(own(voice.middles, useBackup ? backup : scenes)));
+    else paragraphs.push(fill(pick(useBackup ? backup : scenes)));
     if (tone === "spicy") paragraphs.push(fill(pick(pool.absurd)));
     const personal = length === "letter" || tone === "sincere";
     const relation = pick((personal ? corpus.personal : corpus.relation)[input.relation]);
@@ -106,7 +120,8 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
     else paragraphs.push(pick(corpus.turns) + " " + lowerFirst(wish), relation);
 
     if (length === "letter") {
-      if (tone === "spicy") paragraphs.push(pick(corpus.closings.absurd));
+      if (voiceOf?.closings.length && random() < 0.5) paragraphs.push(pick(voiceOf.closings));
+      else if (tone === "spicy") paragraphs.push(pick(corpus.closings.absurd));
       else if (tone === "unhinged") paragraphs.push(fill(pick(pool.absurd)));
       else if (tone === "witty" && avoid.has(passage.ending) && !occasionInfo(input.occasion).sensitive) paragraphs.push(pick(corpus.closings.playful));
       else if (tone === "wholesome" && avoid.has(passage.ending) && input.relation === "family") paragraphs.push(pick(corpus.closings.warm));
@@ -144,6 +159,15 @@ export function corpusPhrases(corpus: LanguageCorpus): string[] {
     add(occasion.observations);
     add(occasion.absurd);
     add(occasion.wishes);
+  }
+  for (const voice of Object.values(corpus.voices ?? {})) {
+    add(voice.closings);
+    for (const lines of Object.values(voice.occasions)) {
+      add(lines.headlines);
+      add(lines.openings);
+      add(lines.middles);
+      add(lines.wishes);
+    }
   }
   return [...new Set(out)];
 }
