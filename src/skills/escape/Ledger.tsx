@@ -30,6 +30,47 @@ function Flight({ trip }: { trip: number }) {
   );
 }
 
+/**
+ * The arithmetic, drawn: (days away − days you'd have anyway) ÷ leave days =
+ * what each leave day buys. Beside it, why that can be more than one: a
+ * Friday of leave and a weekend are three days away.
+ */
+function Sum({ total, baseline, spent, each }: { total: number; baseline: number; spent: number; each: number }) {
+  const term = (n: ReactNode, label: string, kind?: string) => (
+    <span className={s.term} data-k={kind}>
+      <b>{n}</b>
+      <small>{label}</small>
+    </span>
+  );
+  return (
+    <div className={s.sum}>
+      <p className={s.sumLine} role="img" aria-label={`(${total} days away minus ${baseline} you'd have anyway) divided by ${spent} leave days is ${each.toFixed(1)} days away per leave day`}>
+        <span className={s.paren} aria-hidden="true">(</span>
+        {term(total, "days away")}
+        <span className={s.op} aria-hidden="true">−</span>
+        {term(baseline, "yours anyway", "free")}
+        <span className={s.paren} aria-hidden="true">)</span>
+        <span className={s.op} aria-hidden="true">÷</span>
+        {term(spent, spent === 1 ? "leave day" : "leave days", "leave")}
+        <span className={s.op} aria-hidden="true">=</span>
+        {term(each.toFixed(1), "per leave day", "each")}
+      </p>
+      <figure className={s.why} aria-label="Why: one leave day on a Friday plus a weekend is three days away">
+        <svg viewBox="0 0 66 26" aria-hidden="true">
+          <rect x="1" y="7" width="19" height="13" rx="2" className={s.whyLeave} />
+          <rect x="23.5" y="7" width="19" height="13" rx="2" className={s.whyRest} />
+          <rect x="46" y="7" width="19" height="13" rx="2" className={s.whyRest} />
+          <text x="10.5" y="16.6">F</text>
+          <text x="33" y="16.6">S</text>
+          <text x="55.5" y="16.6">S</text>
+          <path d="M1 3.5V1.5H65V3.5" className={s.whyBrace} />
+        </svg>
+        <figcaption>1 leave day + a weekend = 3 days away</figcaption>
+      </figure>
+    </div>
+  );
+}
+
 type Kind = "leave" | "holiday" | "tentative" | "company" | "rest";
 
 const segmentsOf = (p: Parts): [Kind, number][] =>
@@ -148,16 +189,7 @@ export function Ledger({
               <span className={s.dim}>every date counted once</span>
             </p>
           </div>
-          {data.perCredit !== null && spent > 0 && (
-            <p className={s.ratio}>
-              <b>{data.perCredit.toFixed(1)}</b> = ({plural(total, "day")} away − {data.baseline} you'd have anyway) ÷ {spent} leave {spent === 1 ? "day" : "days"}
-              <span className={s.dim}>
-                {" "}
-                A plain weekend is two days off but not a break; join a Friday to it and all three count, which is why a leave day can add more than itself.
-                {data.ratio !== null && data.ratio.toFixed(1) !== data.perCredit.toFixed(1) && ` Counted over the breaks you file for alone it would be ${data.ratio.toFixed(1)}, but some of those days were in long weekends you had anyway.`}
-              </span>
-            </p>
-          )}
+          {data.perCredit !== null && spent > 0 && <Sum total={total} baseline={data.baseline} spent={spent} each={data.perCredit} />}
           {adds}
           {remark && <p className={s.remarkLine}>{remark}</p>}
         </details>

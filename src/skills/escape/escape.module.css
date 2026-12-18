@@ -3417,6 +3417,264 @@
   .wantTwin { grid-column: 1 / -1; }
 }
 
+/* the arithmetic, drawn: big figures with their names under them, and a picture of why */
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 5ch;
+  margin-top: 0.6rem;
+}
+
+.sumLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.4rem 1.6ch;
+  margin: 0;
+}
+
+.term {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+
+  & b {
+    color: var(--fg);
+    font-size: 1.6rem;
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  & small {
+    color: var(--fg-3);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+  }
+
+  &[data-k="free"] b {
+    color: var(--gift);
+  }
+
+  &[data-k="leave"] b {
+    color: var(--leave);
+  }
+
+  &[data-k="each"] b {
+    color: var(--leave);
+    font-weight: 500;
+  }
+}
+
+.op,
+.paren {
+  color: var(--fg-3);
+  font-size: 1.6rem;
+  font-weight: 200;
+  line-height: 1;
+}
+
+.paren {
+  font-size: 2rem;
+  line-height: 0.85;
+}
+
+.why {
+  display: flex;
+  align-items: center;
+  gap: 1.2ch;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+
+  & svg {
+    width: 4.4rem;
+    height: auto;
+    overflow: visible;
+  }
+
+  & text {
+    fill: var(--bg);
+    font-size: 8px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+}
+
+.whyLeave {
+  fill: var(--leave);
+}
+
+.whyRest {
+  fill: color-mix(in srgb, var(--fg-3) 70%, transparent);
+}
+
+.whyBrace {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 0.8;
+}
+
+/* an insight at a glance: the plan's stretch as a thin line, only what it's about marked on it */
+.glance {
+  position: relative;
+  height: 1.7rem;
+  max-width: 44rem;
+  margin: 0.15rem 0 0.1rem;
+
+  /* the line itself */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.45rem 0 auto;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.glanceTick {
+  position: absolute;
+  top: 0.25rem;
+  width: 1px;
+  height: 0.45rem;
+  background: var(--hair);
+}
+
+.glanceMonth {
+  position: absolute;
+  top: 0.6rem;
+  left: 3px;
+  color: var(--fg-3);
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
+.glanceSpan {
+  position: absolute;
+  top: 0.15rem;
+  height: 0.6rem;
+  border-radius: 2px;
+}
+
+.glanceDot {
+  position: absolute;
+  top: 0.18rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-left: -0.275rem;
+  border-radius: 50%;
+}
+
+.glanceSpan,
+.glanceDot {
+  &[data-tone="leave"] {
+    background: var(--leave);
+  }
+  &[data-tone="gap"] {
+    background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--terra) 70%, transparent) 0 2px, transparent 2px 4px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--terra) 60%, transparent);
+  }
+  &[data-tone="faded"] {
+    box-shadow: inset 0 0 0 1px var(--leave);
+    opacity: 0.6;
+  }
+  &[data-tone="free"],
+  &[data-tone="gift"] {
+    background: var(--gift);
+  }
+  &[data-tone="fg"] {
+    background: var(--fg-3);
+  }
+  &[data-tone="alarm"] {
+    background: var(--terra);
+  }
+}
+
+.glanceDeadline {
+  position: absolute;
+  top: -0.05rem;
+  width: 2px;
+  height: 1.05rem;
+  margin-left: -1px;
+  background: var(--terra);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -0.3rem;
+    width: 0.6rem;
+    height: 2px;
+    background: var(--terra);
+  }
+}
+
+/* a share: one bar split in two, and what each part is */
+.glanceShare {
+  display: grid;
+  gap: 0.3rem;
+  max-width: 44rem;
+}
+
+.glanceBar {
+  display: flex;
+  gap: 2px;
+  height: 0.55rem;
+
+  & i {
+    border-radius: 2px;
+  }
+
+  & i[data-tone="free"] {
+    background: var(--gift);
+  }
+
+  & i[data-tone="leave"] {
+    background: var(--leave);
+  }
+}
+
+.glanceKey {
+  display: flex;
+  justify-content: space-between;
+  gap: 2ch;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+
+  & [data-tone="free"] {
+    color: var(--gift);
+  }
+
+  & [data-tone="leave"] {
+    color: var(--leave);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the marks land on the line once */
+  .glanceSpan,
+  .glanceBar i {
+    transform-origin: left center;
+    animation: grow 0.6s 0.1s var(--ease) both;
+  }
+
+  .glanceDot {
+    animation: fade 0.5s 0.2s var(--ease) both;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* the asides under the result (short weeks, the weather): small print, one line where it fits */
 .ledger > .dim {
   margin: 0;

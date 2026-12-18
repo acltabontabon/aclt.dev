@@ -1442,39 +1442,13 @@ export default function EscapeView({ args }: SkillViewProps) {
               }
               adds={
                 <>
-                  <dl>
-                    <div>
-                      <dt>Credits</dt>
-                      <dd>
-                        {totalCredits} in all; the plan uses {plan.credits}
-                        {composition ? ` (${composition})` : ""}
-                        {pinnedCount > 0 ? `, ${pinnedCount} of them on dates you fixed` : ""}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Working days turned into leave</dt>
-                      <dd>{plan.credits}, one per credit. Nothing else here is a day you'd otherwise work.</dd>
-                    </div>
-                    <div>
-                      <dt>Days away</dt>
-                      <dd>
-                        {plural(ledgerData.total, "unique date")} in {plural(allBreaks.length, "break")}: every long weekend (three days or more) and every run of days off with leave in it
-                        {ledgerData.single.days > 0 ? `, including ${plural(ledgerData.single.days, "day")} of leave on ${ledgerData.single.days === 1 ? "its" : "their"} own` : ""}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Yours anyway</dt>
-                      <dd>{ledgerData.baseline} days in long weekends that need no leave at all. Weekends and holidays were always days off; one counts here only once it's part of a break.</dd>
-                    </div>
-                    {plan.credits > 0 && (
-                      <div>
-                        <dt>Added per credit</dt>
-                        <dd>
-                          ({ledgerData.total} − {ledgerData.baseline}) ÷ {plan.credits} = {ledgerData.perCredit!.toFixed(1)} days away per leave day, the leave day itself included
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
+                  {(composition || pinnedCount > 0) && (
+                    <p className={s.footnote}>
+                      {composition ? `Spends ${composition}` : `Spends ${plural(plan.credits, "credit")}`}
+                      {pinnedCount > 0 ? `, ${pinnedCount} on dates you fixed` : ""}
+                      {ledgerData.single.days > 0 ? `; ${plural(ledgerData.single.days, "day")} of leave stand${ledgerData.single.days === 1 ? "s" : ""} alone` : ""}.
+                    </p>
+                  )}
                   {pinnedCount === 0 ? (
                     <Ruler
                       points={points}
@@ -1759,6 +1733,8 @@ export default function EscapeView({ args }: SkillViewProps) {
 
           {intel && (
             <Insights
+                from={range.from}
+                to={range.to}
                 lead={intel.lead.slice(0, 1)}
                 more={depth >= 1 ? [...intel.lead.slice(1), ...intel.more] : intel.lead.slice(1)}
                 restWord={restWord}

@@ -8,6 +8,7 @@ import { heading, INSIGHT_LINES, voice } from "./flavor";
 import type { Plan } from "./optimize";
 import type { Window } from "./plan";
 import { plural } from "./words";
+import { Glance } from "./Glance";
 import s from "./escape.module.css";
 
 /**
@@ -64,7 +65,7 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
       return {
         text: (
           <>
-            {andList(parts).replace(/^./, (c) => c.toUpperCase())} {i.count + i.kept === 1 ? "expires" : "expire"} after {shortDate(i.last, true)}, unless your employer converts them or lets them carry over.
+            {andList(parts).replace(/^./, (c) => c.toUpperCase())} {i.count + i.kept === 1 ? "expires" : "expire"} after {shortDate(i.last, true)}, unless converted or carried over.
             {i.suggestion && ` Filing ${plural(i.suggestion.w.leave.length, "day")} for ${span(i.suggestion.w)} turns ${i.suggestion.w.leave.length === 1 ? "it" : "them"} into ${i.suggestion.w.length} days away.`}
           </>
         ),
@@ -81,8 +82,8 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
       return {
         text: (
           <>
-            Your longest stretch without a break of three days or more is {i.days} days, {rangeLabel(i.from, i.to)}. {restWord === "weekend" ? "Ordinary weekends" : "Ordinary rest days"} still happen in it, just none that make three days in a row.
-            {b && ` Moving ${plural(b.moved.leave.length, "credit")} from ${span(b.moved)} to ${span(b.into)} cuts it to ${b.days} days (${trade!.join(", ")}).`}
+            {i.days} days without three days off in a row, {rangeLabel(i.from, i.to)}.
+            {b && ` Move ${plural(b.moved.leave.length, "credit")} from ${span(b.moved)} to ${span(b.into)} and it's ${b.days} (${trade!.join(", ")}).`}
           </>
         ),
         action: b ? (
@@ -101,7 +102,8 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
       const together = i.days.filter((d) => d.why === "together");
       return {
         text: [
-          onRest.length > 0 ? `${plural(onRest.length, "holiday")} ${onRest.length === 1 ? "falls" : "fall"} on a ${restWord}: ${andList(onRest.map((d) => `${d.names[0]} (${shortDate(d.day)})`))}.` : "",
+          // the strip shows where they fall: name the first two, count the rest
+          onRest.length > 0 ? `${plural(onRest.length, "holiday")} ${onRest.length === 1 ? "falls" : "fall"} on a ${restWord}: ${andList(onRest.length <= 2 ? onRest.map((d) => d.names[0]) : [...onRest.slice(0, 2).map((d) => d.names[0]), `${onRest.length - 2} more`])}.` : "",
           together.length > 0 ? `${andList(together.map((d) => `${andList(d.names)} share ${shortDate(d.day)}`))}.` : "",
           "No proclamation moves them, so neither do I.",
         ]
@@ -121,16 +123,16 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
       return { text: `${plural(i.breaks.length, "break")} ${i.breaks.length === 1 ? "overlaps" : "overlap"} a long weekend most Monday–Friday workers get too: ${some(i.breaks.map(span))}. No data on crowds; just the calendar.` };
     case "government":
       return {
-        text: `Without spending a credit, the calendar already gives you ${plural(i.days, "day")} in ${plural(i.breaks, "long weekend")}. Of this plan's ${i.total} days away, ${i.given} aren't leave at all: weekends and holidays doing the heavy lifting.`,
+        text: `${plural(i.days, "day")} in ${plural(i.breaks, "long weekend")} cost no credit at all, and ${i.given} of your ${i.total} days away aren't leave.`,
       };
     case "parttimer":
       return {
-        text: `${plural(i.total, "whole week")} with a working day fewer than usual: ${i.base} already shortened by holidays, ${i.total - i.base} shortened by this plan's leave.`,
+        text: `${plural(i.total, "whole week")} with a working day fewer than usual.`,
       };
     case "month":
       return { text: `${MONTH_NAMES[i.month - 1]} ${i.year} has the most leave in it: ${plural(i.leave, "day")} filed.` };
     case "incident":
-      return { text: `${MONTH_NAMES[i.month - 1]} ${i.year} is the month with the fewest working days left: ${i.workdays} of its ${i.usual} scheduled working days, once this plan's leave is taken.` };
+      return { text: `${MONTH_NAMES[i.month - 1]} ${i.year} keeps you at work least: ${i.workdays} of its ${i.usual} working days, after leave.` };
     case "sabbatical":
       return {
         text: `Spent all in one place, the same credits buy ${i.w.length} days in a row, ${span(i.w)}. This plan's longest break is ${plural(i.longest, "day")}.`,
@@ -162,7 +164,7 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
   }
 }
 
-export function Insights({ lead, more, restWord, model, seed, actions }: { lead: Said[]; more: Said[]; restWord: string; model: ModelId; seed: number; actions: InsightActions }) {
+export function Insights({ lead, more, restWord, model, seed, actions, from, to }: { lead: Said[]; more: Said[]; restWord: string; model: ModelId; seed: number; actions: InsightActions; from: number; to: number }) {
   const [shown, setShown] = useState(0);
   if (lead.length === 0 && more.length === 0) return null;
   const item = (i: Said, fresh = false) => {
@@ -174,6 +176,7 @@ export function Insights({ lead, more, restWord, model, seed, actions }: { lead:
     return (
       <li key={`${i.id}-${"key" in i ? i.key : i.id === "rescue" ? `${i.category}-${i.last}` : ""}`} className={s.insight} data-id={i.id} data-fresh={fresh || undefined}>
         <p className={s.insightHead}>{flat ? "Local calendar applied" : heading(i.id, seed)}</p>
+        <Glance said={i} from={from} to={to} />
         <p className={s.insightText}>
           {text} {action}
         </p>
