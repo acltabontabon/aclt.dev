@@ -98,59 +98,82 @@ test.describe("a shared link is a whole entry point", () => {
 });
 
 test.describe("/escape", () => {
-  test("the plan is there at once, leave is set on its cards, then a workplace's local days change it", async ({ page }) => {
+  const answerOf = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "The answer" });
+  /** The first working day on the calendar that can still be chosen. */
+  const workingDay = (page: import("@playwright/test").Page) => page.locator('[role="gridcell"][aria-label*=", working day"]:not([aria-disabled])').first();
+
+  test("a first visit gets an answer on the calendar; saving, undoing and reloading keep dates and plan together", async ({ page }) => {
     await open(page, "/escape");
-    const settings = page.getByRole("button", { name: /^Work week and holidays/ });
-    await expect(page.getByText(/days away/).first()).toBeVisible();
+    const answer = answerOf(page);
+    await expect(page.getByRole("grid")).toBeVisible();
+    await expect(page.getByText("Already have dates? Tap them on the calendar.")).toBeVisible();
+    // one recommendation and one action; when this month has nothing left, the next useful one is offered, never switched to
+    const add = answer.getByRole("button", { name: /^Add .+ to plan$/ });
+    const look = answer.getByRole("button", { name: /^Look at / });
+    await expect(add.or(look)).toBeVisible();
+    if (await look.isVisible()) await look.click();
+    await expect(page.getByRole("gridcell", { name: /leave, not saved yet/ }).first()).toBeVisible();
+    await add.click();
+    await expect(answer).toContainText("Saved to your plan");
+    const saved = page.getByRole("gridcell", { name: /saved in your plan/ });
+    await expect(saved).toHaveCount(1);
+    const plan = page.getByRole("region", { name: "My plan" });
+    await expect(plan).toContainText("1 leave day to file");
+    await expect(plan).toContainText("Vacation leave 4 of 5");
+    await plan.getByRole("button", { name: "Undo" }).click();
+    await expect(saved).toHaveCount(0);
+    await expect(plan).toContainText("Vacation leave 5 of 5");
+    await plan.getByRole("button", { name: "Redo" }).click();
+    await expect(saved).toHaveCount(1);
+    await page.reload();
+    await expect(page.getByRole("gridcell", { name: /saved in your plan/ })).toHaveCount(1);
+    await expect(answerOf(page)).toContainText("In your plan");
+    await expect(page.getByRole("region", { name: "My plan" }).getByRole("button", { name: "Copy dates" })).toBeVisible();
+  });
+
+  test("any date can be tapped: a preview that saves nothing, a date to avoid, and the whole stretch as a preview", async ({ page }) => {
+    await open(page, "/escape");
+    const day = workingDay(page);
+    test.skip((await day.count()) === 0, "no working day left on this month's calendar today");
+    const label = (await day.getAttribute("aria-label"))!.split(",")[0];
+    await day.click();
+    const answer = answerOf(page);
+    await expect(answer.getByRole("button", { name: /^Add \w+ to plan$/ })).toBeVisible();
+    await expect(page.getByRole("gridcell", { name: new RegExp(`^${label}.*leave, not saved yet`) })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("act.escape"))).toBeNull();
+    await answer.getByRole("button", { name: /^Never suggest leave on/ }).click();
+    await expect(page.getByRole("gridcell", { name: new RegExp(`^${label}.*avoiding leave`) })).toBeVisible();
+    await expect(page.getByRole("region", { name: "My plan" })).toContainText("Avoiding:");
+    // the other month is one jump away, and the avoided date is still there on the way back
+    await page.getByRole("button", { name: /^When: / }).click();
+    await page.getByRole("group", { name: "When" }).getByRole("button", { name: "Next 12 months" }).click();
+    await expect(answer).toContainText("a preview");
+    await expect(page.getByRole("group", { name: "The months, at a glance" })).toBeVisible();
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem("act.escape")))!).fixed.pins).toEqual([]);
+  });
+
+  test("leave is a number behind one control, and a workplace's local days join the calendar", async ({ page }) => {
+    await open(page, "/escape");
+    await page.getByRole("button", { name: "Leave & preferences" }).click();
+    const prefs = page.getByRole("region", { name: "Leave and preferences" });
+    await prefs.getByRole("button", { name: /^Leave/ }).click();
     const vacation = page.getByRole("textbox", { name: "Vacation days you have left" });
     await vacation.fill("4");
     await vacation.press("Tab");
-    // a kind of leave is one tap, and its dots say how much of it the plan may use
-    await page.getByRole("button", { name: /Sick leave/ }).click();
-    const dots = page.getByRole("slider", { name: "Sick leave: how many the plan may use" });
-    await expect(dots).toHaveAttribute("aria-valuenow", "1");
-    await dots.press("ArrowRight");
-    await expect(dots).toHaveAttribute("aria-valuenow", "2");
-    await expect(page.getByText(/days away/).first()).toBeVisible();
-    await page.getByRole("button", { name: "Details & export" }).click();
-    await expect(page.getByRole("heading", { name: /^(File |Nothing to file)/ })).toBeVisible();
-    await expect(settings).toContainText("Philippine holidays");
-    await settings.click();
+    await expect(prefs.getByRole("button", { name: /^Leave/ })).toContainText("4 vacation");
+    const week = prefs.getByRole("button", { name: /^Work week/ });
+    await expect(week).toContainText("Philippine holidays");
+    await week.click();
     const search = page.getByRole("combobox", { name: /workplace/i });
     await search.fill("pasi");
     await search.press("Enter");
-    await expect(settings).toContainText("Pasig's holidays too");
+    await expect(week).toContainText("Pasig's holidays too");
     await expect(page.getByText(/Araw ng Pasig/).first()).toBeVisible();
-    // what it's worth is measured, not counted (the insights sit open under the calendar)
-    await expect(page.locator("section[aria-label='What else the plan turned up']")).toContainText(/Pasig adds/);
-    // leaving the day out goes back to national holidays only for it
-    await page.getByRole("checkbox").first().uncheck();
-    await expect(page.locator("section[aria-label='What else the plan turned up']")).not.toContainText(/Pasig adds/);
+    await expect(page.getByText("Assuming a Mon–Fri week and Pasig's holidays too.")).toBeVisible();
   });
 
-  test("the year is editable: take a date, see what it did, undo it, and fixed dates survive a change of strategy", async ({ page }) => {
-    await open(page, "/escape");
-    const year = page.getByRole("grid", { name: /The year, a row per month/ });
-    await expect(year).toBeVisible();
-    // a working day well ahead, not already in the plan
-    const day = year.getByRole("gridcell", { name: /^Wednesday \d+ \w+ \d{4}, working day$/ }).nth(20);
-    const label = (await day.getAttribute("aria-label"))!.replace(/, working day$/, "");
-    await day.click();
-    const inspector = page.getByRole("region", { name: "Selected dates" });
-    await expect(inspector).toContainText(/working day/);
-    await inspector.getByRole("button", { name: /Vacation leave/ }).click();
-    await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();
-    await expect(page.getByText(/ taken\./)).toBeVisible();
-    // a new strategy plans around it
-    await page.getByRole("button", { name: /^Compare plans/ }).click();
-    await page.getByRole("radio", { name: /one long break/ }).click();
-    await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();
-    await page.getByRole("button", { name: "Undo" }).click();
-    await expect(year.getByRole("gridcell", { name: `${label}, working day` })).toBeVisible();
-  });
-
-  /** Sixteen days of a cool, grey, gently rainy forecast from Manila's today: Bed Rot weather, every day. */
-  const drizzle = () => {
+  /** Sixteen days of one forecast from Manila's today. */
+  const forecastOf = (code: number, rain: number) => {
     const start = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" }));
     const time = Array.from({ length: 16 }, (_, i) => {
       const d = new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate() + i));
@@ -160,11 +183,11 @@ test.describe("/escape", () => {
     return {
       daily: {
         time,
-        weather_code: col(61),
+        weather_code: col(code),
         temperature_2m_max: col(20),
         temperature_2m_min: col(15),
         apparent_temperature_max: col(20),
-        precipitation_sum: col(6),
+        precipitation_sum: col(rain),
         precipitation_hours: col(8),
         precipitation_probability_max: col(80),
         sunshine_duration: col(3600),
@@ -178,39 +201,30 @@ test.describe("/escape", () => {
       if (!localStorage.getItem("act.escape")) localStorage.setItem("act.escape", JSON.stringify({ weather: { where: "baguio", activity: "bedrot" } }));
     });
 
-  test("the forecast suggests a date, accepting it is one undoable edit, and it survives a reload", async ({ page }) => {
+  test("severe weather in the forecast is said plainly beside the dates, and never moves anything", async ({ page }) => {
     await bedRot(page);
-    await page.route(/api\.open-meteo\.com\/v1\/forecast/, (route) => route.fulfill({ json: drizzle() }));
+    await page.route(/api\.open-meteo\.com\/v1\/forecast/, (route) => route.fulfill({ json: forecastOf(95, 6) }));
     await open(page, "/escape");
-    const discover = page.getByRole("button", { name: /suspiciously convenient opportunit/ });
-    await expect(discover).toBeVisible();
-    await discover.click();
-    const suggestion = page.getByRole("group", { name: /^Suggestion: / });
-    await expect(suggestion).toBeVisible();
-    // the four numbers, kept apart
-    for (const term of ["days off in a row", "working days made days off", "days away, whole plan", "credits"]) await expect(suggestion.getByText(term, { exact: true })).toBeVisible();
-    await expect(suggestion).toContainText(/3-day forecast|7-day forecast|extended outlook/);
-    const year = page.getByRole("grid", { name: /The year, a row per month/ });
-    const suggested = year.getByRole("gridcell", { name: /, suggested: / }).first();
-    const label = (await suggested.getAttribute("aria-label"))!.replace(/, (working day|file \w+ leave).*$/, "");
-    await suggestion.getByRole("button", { name: /^(Take|Move my leave)/ }).click();
-    const fixed = year.getByRole("gridcell", { name: new RegExp(`^${label}, file \\w+ leave, fixed by you`) });
-    await expect(fixed).toBeVisible();
-    await page.getByRole("button", { name: "Undo" }).click();
-    await expect(fixed).toHaveCount(0);
-    await page.getByRole("button", { name: "Redo" }).click();
-    await expect(fixed).toBeVisible();
-    await page.reload();
-    await expect(year.getByRole("gridcell", { name: new RegExp(`^${label}, file \\w+ leave, fixed by you`) })).toBeVisible();
+    const day = workingDay(page);
+    test.skip((await day.count()) === 0, "no working day left on this month's calendar today");
+    await expect(page.getByRole("gridcell", { name: /forecast: thunderstorms/ }).first()).toBeVisible();
+    await day.click();
+    const answer = answerOf(page);
+    await expect(answer.getByRole("note")).toContainText("thunderstorms");
+    await expect(answer.getByRole("link", { name: "PAGASA" })).toBeVisible();
+    await answer.getByRole("button", { name: /^Add \w+ to plan$/ }).click();
+    await expect(page.getByRole("gridcell", { name: /saved in your plan/ })).toHaveCount(1);
+    await expect(answer.getByRole("note")).toContainText("Nothing has been moved");
   });
 
-  test("a forecast that can't be had leaves a whole plan and suggests nothing", async ({ page }) => {
+  test("a forecast that can't be had leaves the calendar and its answer whole", async ({ page }) => {
     await bedRot(page);
     await page.route(/api\.open-meteo\.com/, (route) => route.abort("internetdisconnected"));
     await open(page, "/escape");
-    await expect(page.getByRole("grid", { name: /The year, a row per month/ })).toBeVisible();
-    await expect(page.getByText(/days away/).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /suspiciously convenient/ })).toHaveCount(0);
+    await expect(page.getByRole("grid")).toBeVisible();
+    await expect(answerOf(page)).not.toBeEmpty();
+    await expect(page.getByRole("gridcell", { name: /forecast:/ })).toHaveCount(0);
+    await expect(page.getByRole("alert")).toHaveCount(0);
   });
 });
 

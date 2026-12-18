@@ -151,6 +151,14 @@ export function planCap(category: Category, config: CategoryConfig, preset: Pres
 }
 
 /**
+ * Whether a suggestion may ever use a kind. Sick leave is for being unwell:
+ * it is only suggested once the visitor says their employer allows planned
+ * recovery days on it. Emergency leave is never suggested. Either can still
+ * be filed by hand on a date, which is the visitor's own call.
+ */
+export const suggestible = (category: Category, config: Pick<CategoryConfig, "recovery">) => category !== "emergency" && (category !== "sick" || config.recovery === true);
+
+/**
  * The arsenal as a preset sees it: every protective kind's `reserved` set to
  * what the preset keeps back. What switching to `custom` starts from, so
  * nothing moves when someone begins adjusting by hand.

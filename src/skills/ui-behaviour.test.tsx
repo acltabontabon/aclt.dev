@@ -312,42 +312,40 @@ describe("escape planner", () => {
   });
 
   const button = (name: string) => host.querySelector<HTMLButtonElement>(`button[aria-label^="${name}"]`)!;
-  const grid = () => host.querySelector<HTMLElement>('[role="grid"]')!;
-  const current = () => host.querySelector('[aria-label="Every break in the plan"] [aria-current]')!;
-  const activeDay = () => document.getElementById(grid().getAttribute("aria-activedescendant")!)!;
+  const labelled = (text: string) => [...host.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent.includes(text))!;
+  const heading = () => host.querySelector("h3")!.textContent;
+  const cell = (date: string) => host.querySelector<HTMLElement>(`[role="gridcell"][aria-label^="${date}"]`)!;
+  const answer = () => host.querySelector('section[aria-label="The answer"]')!;
 
-  it("browses breaks in place and reveals the chosen date on demand", () => {
-    const first = current();
-    act(() => button("Next break").click());
-    expect(current()).not.toBe(first);
-    expect(host.querySelector('[aria-label="Selected dates"]')).toBeNull();
-    act(() => button("Previous break").click());
-    expect(current()).toBe(first);
-    const show = [...host.querySelectorAll("button")].find((b) => b.textContent.includes("Show dates"))!;
-    act(() => show.click());
-    expect(document.activeElement).toBe(grid());
-    expect(activeDay().getAttribute("aria-selected")).toBe("true");
-    expect(activeDay().getAttribute("data-mark")).toBe("leave");
-    expect(host.querySelector('[aria-label="Selected dates"]')).not.toBeNull();
-    press(grid(), { key: "Escape" });
-    expect(host.querySelector('[aria-label="Selected dates"]')).toBeNull();
+  it("walks the calendar by keyboard, across the month's edge, without applying leave", () => {
+    expect(heading()).toBe("December 2026");
+    const start = cell("Monday 28 December 2026");
+    act(() => start.focus());
+    press(start, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(cell("Tuesday 29 December 2026"));
+    press(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(cell("Tuesday 5 January 2027"));
+    expect(heading()).toBe("January 2027");
+    // one tab stop, and nothing was chosen or saved on the way
+    expect(host.querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(1);
+    expect(host.querySelector('[role="gridcell"][aria-selected="true"]')).toBeNull();
+    expect(localStorage.getItem("act.escape")).toBeNull();
   });
 
-  it("jumps across years without applying leave and keeps the grid keyboard accessible", () => {
-    const jump = host.querySelector<HTMLSelectElement>('[aria-label="Jump to month"]')!;
-    const saved = localStorage.getItem("act.escape");
-    act(() => {
-      jump.value = [...jump.options].find((o) => o.text === "Dec 2027")!.value;
-      jump.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    expect(activeDay().getAttribute("aria-label")).toContain("1 December 2027");
-    expect(host.querySelector('[aria-label="Selected dates"]')).toBeNull();
-    press(grid(), { key: "ArrowRight" });
-    expect(activeDay().getAttribute("aria-label")).toContain("2 December 2027");
-    expect(localStorage.getItem("act.escape")).toBe(saved);
+  it("jumps straight to any month, and puts the focus back on the phrase that opened the picker", () => {
+    const when = button("When: December 2026");
+    act(() => when.click());
+    expect(when.getAttribute("aria-expanded")).toBe("true");
+    act(() => button("Dec 2027").click());
+    expect(heading()).toBe("December 2027");
+    expect(document.activeElement).toBe(button("When: December 2027"));
+    expect(button("When: December 2027").getAttribute("aria-expanded")).toBe("false");
+    expect(localStorage.getItem("act.escape")).toBeNull();
   });
 
   it("handles a pasted fractional balance as whole credits and explains the remainder", () => {
+    act(() => labelled("Leave & preferences").click());
+    act(() => [...host.querySelectorAll<HTMLButtonElement>('[aria-label="Leave and preferences"] button')].find((b) => b.textContent.startsWith("Leave"))!.click());
     const field = host.querySelector<HTMLInputElement>('[aria-label="Vacation days you have left"]')!;
     act(() => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "1.5");
@@ -355,31 +353,36 @@ describe("escape planner", () => {
     });
     press(field, { key: "Enter" });
     expect(field.value).toBe("1");
-    expect(host.querySelector('[role="status"]')?.textContent).toContain("1 whole day");
+    expect(host.querySelector('[aria-label="Leave and preferences"] [role="status"]')?.textContent).toContain("1 whole day");
   });
 
-  it("offers undo and redo as soon as a date is edited", () => {
-    const day = host.querySelector<HTMLElement>('[role="gridcell"][data-mark="work"]:not([data-out])')!;
+  it("previews a tapped date, saves it on its button, and offers undo and redo from then on", () => {
+    const day = cell("Monday 21 December 2026");
     expect(button("Undo")).toBeNull();
     act(() => day.click());
-    const vacation = host.querySelector<HTMLButtonElement>('[aria-label="Selected dates"] button[data-kind="vacation"]')!;
-    act(() => vacation.click());
-    expect(day.hasAttribute("data-pin")).toBe(true);
+    expect(day.getAttribute("data-leave")).toBe("maybe");
+    expect(button("Undo")).toBeNull();
+    act(() => labelled("Add Monday to plan").click());
+    expect(day.getAttribute("data-leave")).toBe("saved");
+    // the answer that replaced the button has the focus, so a keyboard isn't dropped at the top of the page
+    expect(document.activeElement).toBe(answer().querySelector("h4"));
     act(() => button("Undo").click());
-    expect(day.hasAttribute("data-pin")).toBe(false);
+    expect(day.hasAttribute("data-leave")).toBe(false);
     act(() => button("Redo").click());
-    expect(day.hasAttribute("data-pin")).toBe(true);
+    expect(day.getAttribute("data-leave")).toBe("saved");
   });
 
-  it("keeps the balance separate from the cost of a no-leave plan and restores focus on Escape", () => {
-    const goal = button("Compare plans");
-    act(() => goal.click());
+  it("keeps the balance apart from a search that spends nothing, and Escape folds a preference back with its focus", () => {
+    act(() => labelled("Leave & preferences").click());
+    const head = (name: string) => [...host.querySelectorAll<HTMLButtonElement>('[aria-label="Leave and preferences"] > div > button')].find((b) => b.textContent.startsWith(name))!;
+    act(() => head("Goal").click());
     const free = [...host.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((b) => b.textContent.includes("no leave at all"))!;
     act(() => free.click());
-    expect(host.querySelector<HTMLInputElement>('[aria-label="Vacation days you have left"]')!.value).toBe("5");
-    expect(host.textContent).toContain("using 0 leave days");
+    expect(free.getAttribute("aria-checked")).toBe("true");
+    expect(head("Leave").textContent).toContain("5 vacation");
+    expect(answer().textContent).toContain("no leave needed");
     press(free, { key: "Escape" });
-    expect(document.activeElement).toBe(goal);
-    expect(goal.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(head("Goal"));
+    expect(head("Goal").getAttribute("aria-expanded")).toBe("false");
   });
 });

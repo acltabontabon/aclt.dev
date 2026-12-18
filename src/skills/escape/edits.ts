@@ -44,6 +44,10 @@ export type Edit =
   | { type: "accept"; take: readonly LeaveDay[]; release: readonly number[]; auto: readonly number[] }
   /** Take leave off these dates and keep it off. */
   | { type: "remove"; days: readonly number[]; auto: readonly number[] }
+  /** Move saved leave: `release` leaves the plan, `take` joins it with these kinds, as one step. Nothing is kept free. */
+  | { type: "move"; take: readonly LeaveDay[]; release: readonly number[] }
+  /** Take these dates out of the plan and nothing else: they are ordinary working days again, free to be suggested. */
+  | { type: "drop"; days: readonly number[] }
   /** Let the optimizer decide these dates again; they stay where they are until it does. */
   | { type: "unlock"; days: readonly number[]; auto: readonly number[] }
   /** Lift a "keep working" on these dates. */
@@ -101,6 +105,30 @@ export function apply(e: Edits, edit: Edit): Edits {
         guards.add(d);
       }
       return { pins, capped, guards, held: without(edit.auto, edit.days) };
+    }
+    case "move": {
+      const pins = new Map(e.pins);
+      const capped = new Set(e.capped);
+      const guards = new Set(e.guards);
+      for (const d of edit.release) {
+        pins.delete(d);
+        capped.delete(d);
+      }
+      for (const l of edit.take) {
+        pins.set(l.day, l.category);
+        capped.add(l.day);
+        guards.delete(l.day);
+      }
+      return { ...e, pins, capped, guards };
+    }
+    case "drop": {
+      const pins = new Map(e.pins);
+      const capped = new Set(e.capped);
+      for (const d of edit.days) {
+        pins.delete(d);
+        capped.delete(d);
+      }
+      return { ...e, pins, capped };
     }
     case "unlock": {
       const pins = new Map(e.pins);

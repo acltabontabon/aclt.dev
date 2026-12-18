@@ -632,3 +632,29 @@ export const DISMISS: Record<ChanceFlavor, readonly string[]> = {
 };
 
 export const dismissWord = (flavor: ChanceFlavor, id: string) => choose(DISMISS[flavor], id);
+
+/* ------------------------------------------------------------ after saving */
+
+/**
+ * What is said once, beside the OUT OF OFFICE stamp, when dates are saved:
+ * about the day that was taken, never about a person. One line, picked by
+ * the dates themselves, and never the one said last.
+ */
+const SAVED_BY_WEEKDAY: Record<number, readonly string[]> = {
+  1: ["Monday has been removed from the group chat.", "Monday will have to start without you. It always could.", "Monday na lang ang papasok. Hindi ikaw."],
+  2: ["Tuesday's stand-up will stand without you.", "Tuesday has been informed. It took it badly."],
+  3: ["Wednesday loses its only witness.", "The middle of the week is now someone else's problem."],
+  4: ["Thursday is now a Friday. Tell no one.", "Thursday's \"quick sync\" will be neither, and without you."],
+  5: ["Friday has been declared a private matter.", "Friday's 4:55 p.m. request will find an auto-reply.", "Biyernes na, at hindi mo na problema."],
+  6: ["Saturday duty has been respectfully declined."],
+  0: ["Sunday duty has been respectfully declined."],
+};
+const SAVED_MANY: readonly string[] = ["{n} leave days, filed in spirit. HR still wants the form.", "{n} days of leave. The backlog will wait; it has nowhere to go.", "Per my last email: {n} days, unreachable."];
+const SAVED_HOLIDAY: readonly string[] = ["The government did most of the work. As intended.", "A holiday carried this. You only signed for it."];
+
+export function savedLine(f: { days: readonly number[]; weekday: number; holidays: number; seq: number }, last?: string): string {
+  const pool = f.days.length > 1 ? SAVED_MANY : f.holidays > 0 && f.seq % 2 === 1 ? SAVED_HOLIDAY : (SAVED_BY_WEEKDAY[f.weekday] ?? SAVED_MANY);
+  const at = (f.days[0] + f.seq) % pool.length;
+  const line = pool[at] === last && pool.length > 1 ? pool[(at + 1) % pool.length] : pool[at];
+  return line.replace("{n}", String(f.days.length));
+}

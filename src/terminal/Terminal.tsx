@@ -66,9 +66,9 @@ const GiftPage = reloadable(() => import("@/skills/greet/Stage"), "GiftPage");
 const giftReload = () => ({ safe: true, lands: true });
 
 /** Skills that are a workspace of their own: the prompt collapses while they're the latest block. */
-const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick", "json", "capitalism", "underpaid"]);
+const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick", "json", "capitalism", "underpaid", "escape", "holidays", "longweekends", "leaves"]);
 // workshops long enough to scroll: their tucked prompt waits at the end of the page instead of floating over it
-const SETTLED = new Set(["capitalism", "underpaid"]);
+const SETTLED = new Set(["capitalism", "underpaid", "escape", "holidays", "longweekends", "leaves"]);
 
 const MOODS: Record<string, Expression> = {
   sudo: "brow",

@@ -52,7 +52,7 @@ function facts(i: Said, restWord: string, act: InsightActions): { text: ReactNod
     }
     case "one-credit":
       return {
-        text: `File ${shortDate(i.w.leave[0], true)} and one credit buys ${i.w.length} days away, ${span(i.w)}. ${i.inPlan ? "It's already in your plan." : "This strategy spends its credits elsewhere."}`,
+        text: `File ${shortDate(i.w.leave[0], true)} and one credit buys ${i.w.length} days away, ${span(i.w)}. ${i.inPlan ? "It's already in your plan." : "It isn't in your plan."}`,
         action: (
           <button type="button" className={s.action} onClick={() => (i.inPlan ? act.onBreak(i.w.start) : act.onWindow(i.w))}>
             show me
