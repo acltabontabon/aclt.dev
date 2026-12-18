@@ -164,6 +164,8 @@ export interface Setup {
   weather?: WeatherTable;
   /** Days on which a sick day is most believable (a tracked cycle's first days): only which kind a date is labelled leans on it. */
   likely?: ReadonlySet<number>;
+  /** Days worth being away for (occasions.ts): the spread's first tie-breaker. */
+  wanted?: ReadonlySet<number>;
   cache: Map<string, unknown>;
 }
 
@@ -228,7 +230,7 @@ function classesOf(pools: readonly Pool[], top: number): { classes: Klass[]; pri
  * The calendar, its windows and the credit classes, once for a plan. `top`
  * is the most primary credits any later question may ask about.
  */
-export function setup(rules: CalendarRules, from: number, to: number, pools: readonly Pool[], top: number, weather?: WeatherInput, likely?: ReadonlySet<number>): Setup {
+export function setup(rules: CalendarRules, from: number, to: number, pools: readonly Pool[], top: number, weather?: WeatherInput, likely?: ReadonlySet<number>, wanted?: ReadonlySet<number>): Setup {
   const days = classify(rules, from - MARGIN, to + MARGIN);
   let kept = pools.filter((p) => p.count > 0 || p.primary);
   const dropped: Pool[] = [];
@@ -256,7 +258,7 @@ export function setup(rules: CalendarRules, from: number, to: number, pools: rea
   for (let s = 0; s < size; s++) for (let c = 0; c < m; c++) digits[s * m + c] = Math.floor(s / strides[c]) % dims[c];
   const maxCost = classes.reduce((sum, k) => sum + k.max, 0);
   const all = windows(days, from, to, { maxCost });
-  const result: Setup = { rules, from, to, days, windows: all, classes, dims, strides, size, digits, primary, primaryOthers, top, splits: [], dropped, likely, cache: new Map() };
+  const result: Setup = { rules, from, to, days, windows: all, classes, dims, strides, size, digits, primary, primaryOthers, top, splits: [], dropped, likely, wanted: wanted && wanted.size > 0 ? wanted : undefined, cache: new Map() };
   result.splits = all.map((w) => splitsOf(result, w.leave));
   if (weather) {
     const score = new Int32Array(days.length + 1);
@@ -632,9 +634,19 @@ function spread(st: Setup, k: number, picks: { i: number; split: Split }[]): { d
     if (!byShape.has(key)) byShape.set(key, []);
     byShape.get(key)!.push(i);
   });
+  // occasions come first: a break that holds one beats a more even spread
+  const got = (ws: readonly Window[]) => {
+    if (!st.wanted) return 0;
+    let n = 0;
+    for (const d of st.wanted) if (ws.some((w) => d >= w.start && d <= w.end)) n++;
+    return n;
+  };
+  let have = got(windowsOf(chosen));
+  const worse = (g: number, sc: [number, number], than: { g: number; score: [number, number] }) =>
+    g < than.g || (g === than.g && (sc[0] > than.score[0] || (sc[0] === than.score[0] && sc[1] >= than.score[1])));
   let moved = false;
   for (let round = 0; round < SPREAD_ROUNDS; round++) {
-    let best: { ids: number[]; score: [number, number] } | undefined;
+    let best: { ids: number[]; score: [number, number]; g: number } | undefined;
     for (let p = 0; p < chosen.length; p++) {
       const old = st.windows[chosen[p]];
       if (old.leave.length === 0) continue;
@@ -646,18 +658,20 @@ function spread(st: Setup, k: number, picks: { i: number; split: Split }[]): { d
         if (others.some((o) => !(w.end + 2 <= o.start || o.end + 2 <= w.start))) continue;
         const next = [...others, w];
         const sc = gapScore(st, next);
-        if (sc[0] > score[0] || (sc[0] === score[0] && sc[1] >= score[1])) continue;
-        if (best && (sc[0] > best.score[0] || (sc[0] === best.score[0] && sc[1] >= best.score[1]))) continue;
+        const g = got(next);
+        if (worse(g, sc, { g: have, score })) continue;
+        if (best && worse(g, sc, best)) continue;
         if (months(next) < monthsNeeded) continue;
         const ids = chosen.slice();
         ids[p] = c;
         if (!cover(st, k, ids.flatMap((i) => st.windows[i].leave))) continue;
-        best = { ids, score: sc };
+        best = { ids, score: sc, g };
       }
     }
     if (!best) break;
     chosen = best.ids;
     score = best.score;
+    have = best.g;
     moved = true;
   }
   if (!moved) return original;

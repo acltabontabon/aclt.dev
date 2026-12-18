@@ -1,3 +1,5 @@
+import { OccasionGlyph } from "./Occasion";
+import type { Occasion } from "./occasions";
 import { SkyMark } from "./Sky";
 import type { Sky } from "./skies";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
@@ -90,6 +92,7 @@ export function Year({
   legend,
   label,
   signals,
+  occasions,
   pending,
   fresh,
 }: {
@@ -132,6 +135,8 @@ export function Year({
   label?: string;
   /** Weather hazards and suggested dates. */
   signals?: ReadonlyMap<number, Signal>;
+  /** Days people celebrate that nobody proclaims (occasions.ts), drawn in a corner. */
+  occasions?: ReadonlyMap<number, Occasion>;
   /** The change being looked at in the inspector (a suggestion), drawn until it is accepted or let go. */
   pending?: Pick<Peek, "band" | "add" | "release">;
   /** Dates just taken: a brief acknowledgement, once. */
@@ -363,6 +368,7 @@ export function Year({
             const next = band && day + 1 <= band.end && n < count - 1;
             const inSel = !!live && day >= live.start && day <= live.end;
             const signal = holidaysOnly ? undefined : signals?.get(day);
+            const occasion = holidaysOnly ? undefined : occasions?.get(day);
             // a suggestion outranks the best-deal dot on the same date: one mark per cell
             const opportunity = !holidaysOnly && !signal?.chance && (mark === "work" || mark === "leave") && day >= today && !!opportunities?.has(day);
             cells.push(
@@ -398,7 +404,8 @@ export function Year({
                   describeDay(info, mark, restWord, kind) +
                   (pins?.has(day) ? ", fixed by you" : guards?.has(day) ? ", kept free of leave" : "") +
                   (signal?.hazard ? `, forecast: ${signal.hazard}` : signal?.sky === "rain" ? ", rain in the forecast" : "") +
-                  (signal?.label ? `, suggested: ${signal.label}` : "")
+                  (signal?.label ? `, suggested: ${signal.label}` : "") +
+                  (occasion ? `, ${occasion.name}` : "")
                 }
                 aria-selected={editable ? inSel : band?.kind === "focus" || undefined}
                 onPointerEnter={(event) => {
@@ -434,6 +441,7 @@ export function Year({
               >
                 {dateOf(day)}
                 {signal?.sky ? <SkyMark sky={signal.sky} /> : signal?.chance === "great" ? <SkyMark sky="sun" /> : null}
+                {occasion && <OccasionGlyph glyph={occasion.glyph} />}
               </span>,
             );
           }
@@ -501,6 +509,7 @@ export function Legend({
   chance = false,
   hazard = false,
   rain = false,
+  occasions = false,
 }: {
   marks: ReadonlySet<Mark>;
   heavy: boolean;
@@ -516,6 +525,8 @@ export function Legend({
   hazard?: boolean;
   /** Rain is drawn on a date. */
   rain?: boolean;
+  /** Occasions are drawn. */
+  occasions?: boolean;
 }) {
   const leaveItems: [Mark, string, Category?][] =
     kinds.length > 1 || (kinds.length === 1 && kinds[0] !== "vacation") ? kinds.map((k) => ["leave", CATEGORY[k].name.toLowerCase(), k] as [Mark, string, Category]) : [["leave", "file leave"]];
@@ -580,6 +591,14 @@ export function Legend({
             8
           </span>{" "}
           suggested by the forecast
+        </span>
+      )}
+      {occasions && (
+        <span>
+          <span className={s.swatch} data-mark="work" aria-hidden="true">
+            8<OccasionGlyph glyph="heart" />
+          </span>{" "}
+          an occasion: tap it
         </span>
       )}
       {rain && (

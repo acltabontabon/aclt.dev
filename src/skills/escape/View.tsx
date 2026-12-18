@@ -22,6 +22,8 @@ import { monthsBetween, nextHoliday } from "./calendar";
 import { Advisory, Respawn, Review, type DeskDay, type RealWeather } from "./Editorial";
 import { cleanCycle, diagnose, predict, type Cycle } from "./ailments";
 import { MedicalHistory } from "./Medical";
+import { OccasionNote } from "./Occasion";
+import { cleanEvents, occasionsIn, type Event } from "./occasions";
 import { Months } from "./Months";
 import { skyOf as skyMarkOf, type Sky } from "./skies";
 import { Destination } from "./Destination";
@@ -93,6 +95,10 @@ interface Stored extends CalendarSettings {
   pay: PayChoice;
   /** A tracked cycle, only if the visitor added one: a date and a length, nothing else. */
   cycle: Cycle | null;
+  /** Occasions of the visitor's own: an ISO date and a short name. */
+  events: Event[];
+  /** Built-in occasions not celebrated here ("valentines", "birthday"…). */
+  occasionsOff: string[];
 }
 
 const DEFAULTS: Stored = {
@@ -104,6 +110,8 @@ const DEFAULTS: Stored = {
   localOff: [],
   pay: "auto",
   cycle: null,
+  events: [],
+  occasionsOff: [],
   workdays: [1, 2, 3, 4, 5],
   blocked: "",
   companyOff: "",
@@ -144,6 +152,8 @@ function clean(raw: unknown): Stored | undefined {
     localOff: Array.isArray(raw.localOff) ? raw.localOff.filter((x): x is string => typeof x === "string" && x.length < 80).slice(0, 50) : [],
     pay: PAY_CHOICES.some((c) => c.id === raw.pay) ? (raw.pay as PayChoice) : "auto",
     cycle: cleanCycle(raw.cycle),
+    events: cleanEvents(raw.events),
+    occasionsOff: Array.isArray(raw.occasionsOff) ? raw.occasionsOff.filter((x): x is string => typeof x === "string" && /^[a-z]{3,16}$/.test(x)).slice(0, 12) : [],
   };
 }
 
@@ -294,6 +304,15 @@ export default function EscapeView({ args }: SkillViewProps) {
   const cycleKey = settings.cycle ? `${settings.cycle.start}:${settings.cycle.length}` : "";
   const cycleDays = useMemo(() => (settings.cycle && range ? predict(settings.cycle, range.from - 3, range.to + 3) : null), [cycleKey, range]); // eslint-disable-line react-hooks/exhaustive-deps
   const likely = cycleDays?.likely;
+  // the days people celebrate that nobody proclaims: drawn on the calendar, and the plan leans towards them
+  const occasionsKey = JSON.stringify([settings.events, settings.occasionsOff, arsenal.birthday]);
+  const occasions = useMemo(
+    () => (range ? occasionsIn(range.from - 31, range.to + 31, { off: settings.occasionsOff, birthday: arsenal.birthday, events: settings.events }) : []),
+    [range, occasionsKey], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const occasionAt = useMemo(() => new Map(occasions.map((o) => [o.day, o])), [occasions]);
+  const wantedKey = occasions.map((o) => o.day).join();
+  const wanted = useMemo(() => new Set(occasions.filter((o) => range && o.day >= range.from && o.day <= range.to).map((o) => o.day)), [wantedKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const rules: CalendarRules = useMemo(() => (local && local.holidays.length > 0 ? { ...nationalRules, holidays: [...HOLIDAYS, ...local.holidays] } : nationalRules), [nationalRules, local]);
 
   // the arsenal as pools of credits with the days they may be used on, under the preset
@@ -393,7 +412,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     () => (activity && destination ? { id: `${destination.id}:${activity}:${planBasis?.at ?? "seasonal"}`, levelOf: today !== null ? planLevels(destination.id, activity, today, planBasis) : seasonalLevels(destination.id, activity) } : undefined),
     [activity, destination, planBasis, today],
   );
-  const st = useMemo(() => (range && pools && !localWaiting ? setup(rules, range.from, range.to, shape, top, weatherInput, likely) : null), [range, rules, shapeKey, top, weatherInput, localWaiting, likely]); // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useMemo(() => (range && pools && !localWaiting ? setup(rules, range.from, range.to, shape, top, weatherInput, likely, wanted) : null), [range, rules, shapeKey, top, weatherInput, localWaiting, likely, wanted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the next twelve months as days off and holidays, for the month tiles (only while the range panel is open)
   const monthDays = useMemo(() => {
@@ -884,9 +903,24 @@ export default function EscapeView({ args }: SkillViewProps) {
       const ci = chanceAt(day);
       const hz = hazards.get(day);
       const already = forecastPicks.already && ci < 0 && day >= forecastPicks.already.run.start && day <= forecastPicks.already.run.end ? forecastPicks.already : undefined;
+      const occasionNote = (
+        <OccasionNote
+          occasion={occasionAt.get(day)}
+          onSkip={(o) => (o.own ? update({ events: settings.events.filter((e) => `own:${e[0]}` !== o.id) }) : update({ occasionsOff: [...new Set([...settings.occasionsOff, o.id])] }))}
+          onAdd={(name) => update({ events: cleanEvents([...settings.events.filter((e) => e[0] !== fromDay(day)), [fromDay(day), name]]) })}
+          onTake={(() => {
+            const o = occasionAt.get(day);
+            if (!o || l.state !== "work") return undefined;
+            // the birthday's own credit on a birthday, else the first kind nobody needs to explain
+            const pick = (o.glyph === "cake" ? kinds.find((x) => x.category === "birthday" && x.free > 0) : undefined) ?? kinds.find((x) => x.free > 0 && x.category !== "sick" && x.category !== "emergency");
+            return pick ? () => actions.assign([{ day, category: pick.category }], `${o.name}: taken`) : undefined;
+          })()}
+        />
+      );
       const lead =
         hz || ci >= 0 || already ? (
           <>
+            {occasionNote}
             {hz && <HazardNote what={hz} day={day} today={today} planned={leaveSet.has(day) || !!inBreak} />}
             {ci >= 0 && activity && (
               <ChanceBlock
@@ -909,7 +943,9 @@ export default function EscapeView({ args }: SkillViewProps) {
               </p>
             )}
           </>
-        ) : undefined;
+        ) : (
+          occasionNote
+        );
       return (
         <DayInspector
           lead={lead}
@@ -1372,11 +1408,10 @@ export default function EscapeView({ args }: SkillViewProps) {
         ) : pinnedCount > 0 ? (
           `${plural(pinnedCount, "date")} fixed by you. The plan works around ${pinnedCount === 1 ? "it" : "them"}.`
         ) : (
-          <>
-            <b>Pick a date</b>
-            <span className={p.mouseHint}>, or drag a range.</span>
-            <span className={p.touchHint}>. For a range, start on a working day.</span>
-          </>
+          <span className={p.dim}>
+            <span className={p.mouseHint}>Tap a date, drag a range.</span>
+            <span className={p.touchHint}>Tap a date.</span>
+          </span>
         )}
         {hazardBreak && (
           <span className={p.discovery} data-alarm>
@@ -1800,7 +1835,7 @@ export default function EscapeView({ args }: SkillViewProps) {
             )}
             <Year
               key={`${range.from}-${range.to}`}
-              stretch={`${rangeLabel(range.from, range.to)}${workplace && localInRange > 0 ? ` · ${plural(localInRange, `${workplace.name} local day`)} off` : ""}`}
+              stretch={workplace && localInRange > 0 ? `${plural(localInRange, `${workplace.name} local day`)} off` : undefined}
               byDay={byDay}
               rows={rows}
               chosen={allBreaks}
@@ -1822,6 +1857,7 @@ export default function EscapeView({ args }: SkillViewProps) {
               names
               inspector={inspector}
               signals={signals}
+              occasions={occasionAt}
               pending={pendingChance}
               fresh={freshDays}
               legend={
@@ -1836,6 +1872,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                   chance={picks.length > 0}
                   hazard={hazards.size > 0}
                   rain={[...skies.values()].some((x) => x === "rain")}
+                  occasions={occasions.length > 0}
                 />
               }
             />

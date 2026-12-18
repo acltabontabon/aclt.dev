@@ -4311,3 +4311,139 @@
     animation: none;
   }
 }
+
+/* occasions: a small drawing in a date's lower corner, in its own colour */
+.occasion {
+  position: absolute;
+  z-index: 2;
+  top: -0.32em;
+  left: -0.22em;
+  width: 0.78em;
+  height: 0.78em;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px var(--bg));
+  animation: occasionIn 0.5s var(--ease) both;
+
+  .swatch & {
+    top: -0.45em;
+    left: -0.5em;
+  }
+}
+
+.occasion,
+.occasionBig {
+  fill: var(--glyph);
+  stroke: none;
+  --glyph: var(--accent);
+
+  &[data-glyph="heart"] {
+    --glyph: var(--alarm);
+  }
+
+  &[data-glyph="flower"] {
+    --glyph: var(--plum);
+  }
+
+  &[data-glyph="tie"] {
+    --glyph: var(--sand);
+  }
+
+  &[data-glyph="pumpkin"] {
+    --glyph: var(--terra);
+  }
+
+  &[data-glyph="cake"] {
+    --glyph: var(--sage);
+  }
+
+  &[data-glyph="star"] {
+    --glyph: var(--tint);
+  }
+}
+
+.occasionCore {
+  fill: var(--sand);
+}
+
+.occasionStem {
+  fill: none;
+  stroke: var(--sage);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.occasionFlame {
+  fill: var(--accent);
+}
+
+@keyframes occasionIn {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+.occasionNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1ch;
+  margin: 0 0 0.6rem;
+  font-size: var(--fs-s);
+}
+
+.occasionBig {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+
+.occasionLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--fg);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.occasionInput {
+  min-width: 22ch;
+  padding: 0.1rem 0.3ch;
+  border: 0;
+  border-bottom: 1px solid var(--fg-3);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .occasion {
+    animation: none;
+  }
+}
+
+.occasionTake {
+  padding: 0.15rem 0.7ch;
+  border: 1px solid var(--leave);
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--leave) 18%, transparent);
+  }
+}
