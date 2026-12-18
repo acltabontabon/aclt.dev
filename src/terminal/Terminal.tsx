@@ -204,10 +204,11 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
   const configure = useCallback(
     (kind: PrefKind, value: string) => {
       const { prefs: now } = live.current;
-      // the control already shows the new name, so the line by it says only the rest; a screen reader hears both
+      // preferences have no controls on the page, so the line under the prompt says the name too
       const say = (text: string, name = "") => {
-        setNotice({ id: Date.now(), kind, text });
-        setAnnouncement(name ? `${name}. ${text}` : text);
+        const line = name ? `${name}. ${text}` : text;
+        setNotice({ id: Date.now(), kind, text: line });
+        setAnnouncement(line);
       };
       if (kind === "model") {
         const id = parseModel(value);

@@ -33,7 +33,6 @@ afterEach(async () => {
 const blocks = () => host.querySelectorAll("article");
 const prompt = () => host.querySelector<HTMLInputElement>("#prompt")!;
 const stage = () => host.querySelector<HTMLElement>("[data-stage]")!.dataset.stage;
-const pill = (label: string) => [...host.querySelectorAll<HTMLButtonElement>("button[aria-haspopup]")].find((b) => b.textContent?.includes(label))!;
 
 async function type(text: string) {
   await act(async () => {
@@ -68,24 +67,28 @@ it("rejects an oversized paste without running a truncated command or losing the
 });
 
 describe("preferences are configuration, not conversation", () => {
-  it("changes the personality from its picker without a block, a page or a lost draft", async () => {
+  it("has no personality or effort control on the page", async () => {
+    await act(async () => root.render(<Terminal initialPath="/" />));
+    expect(host.querySelector("button[aria-haspopup]")).toBeNull();
+    expect(host.querySelector('[aria-label="Terminal settings"]')!.textContent).not.toMatch(/CrisGPT|Al dente/);
+  });
+
+  it("changes the personality from /model's picker without a block or a page", async () => {
     await act(async () => root.render(<Terminal initialPath="/" />));
     expect(blocks()).toHaveLength(1);
     expect(stage()).toBe("welcome");
-    await type("half a thought");
 
-    await act(async () => pill("CrisGPT").click());
-    expect(host.querySelector('[role="listbox"]')).not.toBeNull();
+    await submit("/model");
+    expect(host.querySelector('[data-panel="model"] [role="listbox"]')).not.toBeNull();
     await choose("CrisGPT-Unhinged");
 
     expect(host.querySelector('[data-panel="model"]')).toBeNull();
     expect(blocks()).toHaveLength(1);
     expect(stage()).toBe("welcome");
     expect(location.pathname).toBe("/");
-    expect(prompt().value).toBe("half a thought");
-    expect(pill("Unhinged")).toBeDefined();
     expect(JSON.parse(localStorage.getItem("act.prefs")!).model).toBe("unhinged");
-    // quietly said, for screen readers too
+    // said once under the prompt, with its name (nothing else on the page shows it), and for screen readers
+    expect(host.querySelector('[aria-label="Terminal settings"]')!.textContent).toContain("CrisGPT-Unhinged.");
     expect(host.querySelector('[role="status"]')!.textContent).toContain("CrisGPT-Unhinged");
   });
 
@@ -94,7 +97,8 @@ describe("preferences are configuration, not conversation", () => {
     await submit("/effort slow");
     expect(blocks()).toHaveLength(1);
     expect(stage()).toBe("welcome");
-    expect(pill("Slow-cooked")).toBeDefined();
+    expect(JSON.parse(localStorage.getItem("act.prefs")!).effort).toBe("slow");
+    expect(host.querySelector('[aria-label="Terminal settings"]')!.textContent).toContain("Slow-cooked.");
 
     // an unknown value opens the picker instead of guessing or answering
     await submit("/model nonsense");

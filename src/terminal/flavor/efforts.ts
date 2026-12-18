@@ -20,7 +20,7 @@ export interface Effort {
   /** The small bowl on the control, and its steam. */
   bowl: string;
   steam: string[];
-  /** Said once, quietly, beside its control when it's chosen: short, so it never has to be cut off. */
+  /** Said once, quietly, under the prompt after its name when it's chosen: short, so it never has to be cut off. */
   chosen: string;
 }
 

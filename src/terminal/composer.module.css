@@ -421,99 +421,6 @@
   &[aria-expanded="true"] {
     color: var(--fg);
   }
-
-  &::after {
-    content: "▾";
-    color: var(--fg-3);
-    font-size: 0.85em;
-  }
-}
-
-.pillEffort {
-  color: var(--tint);
-
-  &:hover,
-  &[aria-expanded="true"] {
-    color: var(--tint);
-    filter: brightness(1.15);
-  }
-}
-
-/*
- * The bowl on the effort control, still steaming: a few faint wisps rise off
- * it, more of them the hotter the effort. Choosing an effort serves a new
- * bowl, which settles with a small bob and a puff.
- */
-.pillBowl {
-  position: relative;
-  display: inline-block;
-  letter-spacing: -0.05em;
-}
-
-.wisps {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 72%;
-  display: flex;
-  justify-content: center;
-  gap: 0.15ch;
-  height: 0.9em;
-  overflow: visible;
-  font-size: 0.75em;
-  line-height: 1;
-  pointer-events: none;
-
-  & > span {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .wisps > span {
-    animation: wisp 3.6s ease-out infinite;
-  }
-  .wisps > span:nth-child(2) { animation-delay: 1.2s; }
-  .wisps > span:nth-child(3) { animation-delay: 2.4s; }
-
-  /* instant: barely warm. one wisp, now and then */
-  .pillBowl[data-heat="instant"] .wisps > span:not(:first-child) { display: none; }
-  .pillBowl[data-heat="instant"] .wisps > span { animation-duration: 5.5s; }
-  .pillBowl[data-heat="aldente"] .wisps > span:nth-child(3) { display: none; }
-  /* slow-cooked: all three, slower, rising further */
-  .pillBowl[data-heat="slow"] .wisps > span { animation-duration: 4.4s; }
-  /* Unhinged's bowl can't keep its steam to itself */
-  .composer[data-voice="unhinged"] .pillBowl .wisps > span { animation-duration: 2.2s; color: var(--terra); }
-
-  .pillBowl {
-    animation: serve 0.7s var(--ease) both;
-  }
-}
-
-@keyframes wisp {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0.35em);
-  }
-  25% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(0.25ch, -0.55em);
-  }
-}
-
-@keyframes serve {
-  0% {
-    transform: translateY(-2px);
-  }
-  45% {
-    transform: translateY(1px);
-  }
-  100% {
-    transform: none;
-  }
 }
 
 .pillFocus {
@@ -527,10 +434,6 @@
 
   &[data-paused] {
     color: var(--fg-3);
-  }
-
-  &::after {
-    content: none;
   }
 }
 
@@ -557,44 +460,7 @@
   }
 }
 
-/* the personality on its control: a new one arrives with its own small reaction */
-.pillVoice {
-  display: inline-block;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .pillVoice {
-    animation: fade 0.5s var(--ease) both;
-  }
-  .pillVoice[data-voice="architect"] {
-    /* squared up: it lands level */
-    animation: level 0.45s var(--ease) both;
-  }
-  .pillVoice[data-voice="unhinged"] {
-    animation: lurch 0.6s var(--ease) both;
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes level {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
-@keyframes lurch {
-  0% { transform: rotate(-4deg) translateY(-2px); opacity: 0; }
-  40% { transform: rotate(3deg); opacity: 1; }
-  70% { transform: rotate(-1.5deg); }
-  100% { transform: none; }
-}
-
-/* a preference, said once by the controls, then let go */
+/* a preference, said once under the prompt, then let go */
 .notice {
   min-width: 0;
   overflow: hidden;
@@ -645,16 +511,17 @@
 .pillMenu {
   color: var(--fg-3);
 
-  &::after {
-    content: none;
-  }
-
   & kbd {
     padding: 0 0.6ch;
     border: 1px solid var(--line);
     border-radius: 2px;
     color: var(--fg-2);
     font: inherit;
+  }
+
+  /* with a keyboard the placeholder already says "type /"; the button is for touch, where a slash is a keyboard away */
+  @media (hover: hover) and (pointer: fine) {
+    display: none;
   }
 }
 
@@ -709,16 +576,11 @@
   animation-name: lift;
 }
 
-/* a picker: small, and hung off the control that opened it */
-.anchor {
-  position: relative;
-  display: inline-flex;
-}
-
+/* a picker (/model, /effort, /theme): small, and hung off the prompt */
 .popover {
   position: absolute;
   z-index: 20;
-  left: -1.5ch;
+  left: 0;
   bottom: calc(100% + 0.5rem);
   width: min(60ch, calc(100vw - 2 * var(--pad)));
   border: 1px solid var(--hair);
@@ -727,11 +589,6 @@
   box-shadow: 0 -1.5rem 3rem var(--menu-shadow);
   white-space: normal;
   animation: lift 0.18s var(--ease) both;
-
-  /* the theme's hangs off the prompt itself */
-  .dock > & {
-    left: 0;
-  }
 }
 
 .popTitle {
@@ -977,15 +834,7 @@
     display: none;
   }
 
-  /* a phone: pickers span the row of controls instead of hanging off one */
-  .status {
-    position: relative;
-  }
-
-  .anchor {
-    position: static;
-  }
-
+  /* a phone: pickers span the prompt */
   .popover {
     left: 0;
     right: 0;

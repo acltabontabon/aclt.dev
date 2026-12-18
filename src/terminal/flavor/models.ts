@@ -56,7 +56,7 @@ export interface Model {
   suggests: string;
   /** The help page's group names, in its own words. */
   groups: { explore: string; coping: string; session: string };
-  /** Said once, quietly, beside its control when it's chosen: short, so it never has to be cut off. */
+  /** Said once, quietly, under the prompt after its name when it's chosen: short, so it never has to be cut off. */
   chosen: string;
 }
 

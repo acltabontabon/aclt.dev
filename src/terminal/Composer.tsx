@@ -91,9 +91,9 @@ const PANEL_NOTE: Record<PrefKind, string> = {
 };
 
 /**
- * The personality, effort and theme pickers: one small listbox, anchored to
- * what opened it. Choosing is a preference, so it closes, keeps everything
- * else where it was, and hands focus back.
+ * The personality, effort and theme pickers (/model, /effort, /theme): one
+ * small listbox, hung off the prompt. Choosing is a preference, so it closes,
+ * keeps everything else where it was, and hands focus back.
  */
 function Selector({
   panel,
@@ -387,14 +387,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     if (back?.isConnected) back.focus({ preventScroll: true });
     else if (finePointer()) input.current?.focus({ preventScroll: true });
   };
-  const togglePanel = (which: PrefKind, from: HTMLElement) => {
-    if (panel === which) return closePanel();
-    opener.current = from;
-    setDismissed(true);
-    setPanel(which);
-  };
 
-  // The last preference change, said for a moment by the controls, then gone.
+  // The last preference change, said for a moment under the prompt, then gone.
   const [shown, setShown] = useState<Notice | null>(null);
   useEffect(() => {
     if (!notice) return;
@@ -584,7 +578,6 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   const space = value.indexOf(" ");
   const head = value.startsWith("/") ? (space === -1 ? value : value.slice(0, space)) : "";
   const known = head ? Boolean(findCommand(head.slice(1))) || (space === -1 && completion.items.length > 0) : false;
-  const effort = effortOf(prefs.effort);
   const model = modelOf(prefs.model);
   const words = workshopId ? "Type a command" : idle ? model.placeholder.idle : stage === "welcome" ? model.placeholder.welcome : model.placeholder.session;
   let lastGroup = "";
@@ -640,7 +633,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
       )}
       <div ref={inner} className={s.inner} id="terminal-prompt" hidden={tucked}>
         <div className={s.dock} data-anchor>
-        {/* the theme has no control of its own: its picker hangs off the prompt */}
+        {/* preferences have no controls of their own: /model, /effort and /theme hang their pickers off the prompt */}
+        {selector("model")}
+        {selector("effort")}
         {selector("theme")}
 
         {menuOpen && (
@@ -767,48 +762,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
               {shortClock(focus.left, focus.countdown) && <> {shortClock(focus.left, focus.countdown)}</>}
             </button>
           )}
-          <span className={s.anchor} data-anchor>
-            <button
-              type="button"
-              className={`${s.pill} ${s.pillModel}`}
-              aria-haspopup="listbox"
-              aria-expanded={panel === "model"}
-              // keep focus in the open picker, so this click closes it (Safari never focuses a clicked button: the picker would close on blur, then this click open it again)
-              onMouseDown={(event) => panel === "model" && event.preventDefault()}
-              onClick={(event) => togglePanel("model", event.currentTarget)}
-            >
-              <span className="visually-hidden">Personality: </span>
-              {/* keyed by personality: a new one arrives with its own small reaction */}
-              <span key={model.id} className={s.pillVoice} data-voice={model.id}>
-                {model.label}
-              </span>
-            </button>
-            {selector("model")}
-          </span>
-          <span className={s.anchor} data-anchor>
-            <button
-              type="button"
-              className={`${s.pill} ${s.pillEffort}`}
-              aria-haspopup="listbox"
-              aria-expanded={panel === "effort"}
-              onMouseDown={(event) => panel === "effort" && event.preventDefault()}
-              onClick={(event) => togglePanel("effort", event.currentTarget)}
-            >
-              <span className="visually-hidden">Noodle effort: </span>
-              {/* keyed by effort: a new one bobs once and lets off its own steam */}
-              <span key={effort.id} className={s.pillBowl} data-heat={effort.id} aria-hidden="true">
-                {effort.bowl.trim()}
-                <span className={s.wisps}>
-                  <span>~</span>
-                  <span>~</span>
-                  <span>~</span>
-                </span>
-              </span>{" "}
-              {effort.label}
-            </button>
-            {selector("effort")}
-          </span>
-          {/* the room between the controls: a preference said once and let go (the live region in
+          {/* the room beside "/ commands": a preference said once and let go (the live region in
               Terminal reads it out), else the session's noodles. It never pushes anything onto a new line. */}
           <span className={s.meters}>
             {shown ? (
