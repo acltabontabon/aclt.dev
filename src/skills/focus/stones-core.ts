@@ -1,10 +1,10 @@
 import type { FocusPrefs, Phase } from "./engine";
 
 /**
- * One round of the timer laid out as stepping stones across a stream, pure:
- * a stone per focus session as long as its minutes, a gap of water per short
- * rest, and a pool at the end for the long one. Positions are shares of the
- * round's whole length. Tested in engine.test.ts.
+ * One round of the timer laid out along a line, pure: a piece per focus
+ * session as long as its minutes, one per short rest, and the long rest at
+ * the end. Positions are shares of the round's whole length. Round.tsx draws
+ * them as suns' arcs, dots of dusk and a moon. Tested in engine.test.ts.
  */
 
 export interface Piece {

@@ -4,7 +4,8 @@ import { ambient, chime } from "./sound";
 import f from "./focus.module.css";
 
 /**
- * The settings, as one sentence under the picture: every underlined word is
+ * The settings, as few words as will do: the rhythm as one line under the
+ * drawing of a round, the rest as three short rows. Every underlined word is
  * the control that changes it. Nothing here is a form; nothing needs saving.
  */
 
@@ -14,7 +15,7 @@ interface Option<T> {
 }
 
 /** One underlined word and the short list it opens. Arrows move, Enter chooses, Escape puts it back. */
-function Word<T extends string | number>({ value, options, label, onChoose, shown }: { value: T; options: Option<T>[]; label: string; onChoose: (v: T) => void; shown?: ReactNode }) {
+export function Word<T extends string | number>({ value, options, label, onChoose, shown }: { value: T; options: Option<T>[]; label: string; onChoose: (v: T) => void; shown?: ReactNode }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -96,23 +97,37 @@ function Word<T extends string | number>({ value, options, label, onChoose, show
 }
 
 const minutes = (values: number[]) => values.map((v) => ({ value: v, label: String(v) }));
-const ordinal = (n: number) => `${n}${n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
 
-const CHIME_WORDS: Record<Chime, string> = { off: "in silence", bell: "with a small bell", bowl: "with a singing bowl", wood: "with two knocks on wood" };
-const COUNT_WORDS: Record<Countdown, string> = { seconds: "to the second", minutes: "by the minute", hidden: "not at all, only the picture" };
-const AMBIENT_WORDS: Record<Ambient, string> = { music: "quiet music plays", rain: "rain falls", stream: "a stream runs", brown: "brown noise hums", none: "nothing plays" };
+const CHIME_WORDS: Record<Chime, string> = { bowl: "a singing bowl", bell: "a small bell", wood: "two knocks on wood", off: "silence" };
+const COUNT_WORDS: Record<Countdown, string> = { minutes: "in minutes", seconds: "to the second", hidden: "not at all" };
+const AMBIENT_WORDS: Record<Ambient, string> = { music: "quiet music", rain: "rain", stream: "a stream", brown: "brown noise", none: "silence" };
 const VOLUME_WORDS = ["softly", "quietly", "clearly"] as const;
 
-export function Sentence({ prefs, setPrefs, running }: { prefs: FocusPrefs; setPrefs: (patch: Partial<FocusPrefs>) => void; running: boolean }) {
+/** The round's lengths, in one line: "4 × 25 min · 5 min rests · then 15". */
+export function Rhythm({ prefs, setPrefs }: { prefs: FocusPrefs; setPrefs: (patch: Partial<FocusPrefs>) => void }) {
+  const focusOptions = [...new Set([15, 20, 25, 30, 45, 50, 60, 90, prefs.focus])].sort((a, b) => a - b);
+  const shortOptions = [...new Set([3, 5, 7, 10, prefs.short])].sort((a, b) => a - b);
+  const longOptions = [...new Set([10, 15, 20, 30, 45, prefs.long])].sort((a, b) => a - b);
+  return (
+    <p className={f.rhythm}>
+      <Word label="Sessions before a long rest" value={prefs.longEvery} options={[2, 3, 4, 5, 6].map((v) => ({ value: v, label: String(v) }))} onChoose={(v) => setPrefs({ longEvery: v })} />
+      {" × "}
+      <Word label="Focus length" value={prefs.focus} options={minutes(focusOptions)} onChoose={(v) => setPrefs({ focus: v })} /> min
+      <span className={f.sep}>·</span>
+      <Word label="Short rest" value={prefs.short} options={minutes(shortOptions)} onChoose={(v) => setPrefs({ short: v })} /> min rests
+      <span className={f.sep}>·</span>
+      then <Word label="Long rest" value={prefs.long} options={minutes(longOptions)} onChoose={(v) => setPrefs({ long: v })} />
+    </p>
+  );
+}
+
+/** Everything else, as three rows: what you hear, how it ends, how the time shows. */
+export function Settings({ prefs, setPrefs, running }: { prefs: FocusPrefs; setPrefs: (patch: Partial<FocusPrefs>) => void; running: boolean }) {
   const [permission, setPermission] = useState<string>("default");
   useEffect(() => {
     if (typeof Notification === "undefined") setPermission("unsupported");
     else setPermission(Notification.permission);
   }, []);
-
-  const focusOptions = [...new Set([15, 20, 25, 30, 45, 50, 60, 90, prefs.focus])].sort((a, b) => a - b);
-  const shortOptions = [...new Set([3, 5, 7, 10, prefs.short])].sort((a, b) => a - b);
-  const longOptions = [...new Set([10, 15, 20, 30, 45, prefs.long])].sort((a, b) => a - b);
 
   const notify = async (on: boolean) => {
     if (!on) return setPrefs({ notify: false });
@@ -123,89 +138,87 @@ export function Sentence({ prefs, setPrefs, running }: { prefs: FocusPrefs; setP
   };
 
   return (
-    <p className={f.sentence}>
-      Sessions last <Word label="Focus length" value={prefs.focus} options={minutes(focusOptions)} onChoose={(v) => setPrefs({ focus: v })} /> minutes, rests{" "}
-      <Word label="Short rest" value={prefs.short} options={minutes(shortOptions)} onChoose={(v) => setPrefs({ short: v })} />, and every{" "}
-      <Word
-        label="Long rest after"
-        value={prefs.longEvery}
-        options={[2, 3, 4, 5, 6].map((v) => ({ value: v, label: ordinal(v) }))}
-        onChoose={(v) => setPrefs({ longEvery: v })}
-      />{" "}
-      rest is <Word label="Long rest" value={prefs.long} options={minutes(longOptions)} onChoose={(v) => setPrefs({ long: v })} />.{" "}
-      <Word
-        label="What happens next"
-        value={prefs.auto ? "auto" : "manual"}
-        options={[
-          { value: "manual", label: "I begin each one myself" },
-          { value: "auto", label: "Each one begins the next" },
-        ]}
-        onChoose={(v) => setPrefs({ auto: v === "auto" })}
-      />
-      . It ends{" "}
-      <Word
-        label="Chime"
-        value={prefs.sound}
-        options={(Object.keys(CHIME_WORDS) as Chime[]).map((v) => ({ value: v, label: CHIME_WORDS[v] }))}
-        onChoose={(v) => {
-          setPrefs({ sound: v });
-          // choosing one is a click: hear it once
-          chime(v, true);
-        }}
-      />
-      {permission === "unsupported" ? (
-        "."
-      ) : permission === "denied" ? (
-        <>, and this browser blocks notifications.</>
-      ) : (
-        <>
-          ,{" "}
+    <dl className={f.settings}>
+      <div>
+        <dt>hear</dt>
+        <dd>
           <Word
-            label="Notification"
-            value={prefs.notify && permission === "granted" ? "on" : "off"}
-            options={[
-              { value: "off", label: "without a notification" },
-              { value: "on", label: "with a notification" },
-            ]}
-            onChoose={(v) => void notify(v === "on")}
-          />
-          .
-        </>
-      )}{" "}
-      The time left shows{" "}
-      <Word
-        label="Countdown"
-        value={prefs.countdown}
-        options={(Object.keys(COUNT_WORDS) as Countdown[]).map((v) => ({ value: v, label: COUNT_WORDS[v] }))}
-        onChoose={(v) => setPrefs({ countdown: v })}
-      />
-      . While you focus,{" "}
-      <Word
-        label="Sound while focusing"
-        value={prefs.ambient}
-        options={AMBIENTS.map((v) => ({ value: v, label: AMBIENT_WORDS[v] }))}
-        onChoose={(v) => {
-          setPrefs({ ambient: v });
-          // choosing is a click: hear a few seconds of it (a running session just switches)
-          if (!running) ambient.preview(v, prefs.volume);
-        }}
-      />
-      {prefs.ambient !== "none" && (
-        <>
-          ,{" "}
-          <Word
-            label="Volume"
-            value={prefs.volume}
-            options={VOLUMES.map((v, i) => ({ value: v, label: VOLUME_WORDS[i] }))}
+            label="Sound while focusing"
+            value={prefs.ambient}
+            options={AMBIENTS.map((v) => ({ value: v, label: AMBIENT_WORDS[v] }))}
             onChoose={(v) => {
-              setPrefs({ volume: v });
-              if (!running) ambient.preview(prefs.ambient, v);
+              setPrefs({ ambient: v });
+              // choosing is a click: hear a few seconds of it (a running session just switches)
+              if (!running) ambient.preview(v, prefs.volume);
             }}
           />
-          , and rests get birdsong
-        </>
-      )}
-      .
-    </p>
+          {prefs.ambient !== "none" && (
+            <>
+              ,{" "}
+              <Word
+                label="Volume"
+                value={prefs.volume}
+                options={VOLUMES.map((v, i) => ({ value: v, label: VOLUME_WORDS[i] }))}
+                onChoose={(v) => {
+                  setPrefs({ volume: v });
+                  if (!running) ambient.preview(prefs.ambient, v);
+                }}
+              />
+              <span className={f.aside}> · birdsong in rests</span>
+            </>
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt>end</dt>
+        <dd>
+          <Word
+            label="Chime"
+            value={prefs.sound}
+            options={(Object.keys(CHIME_WORDS) as Chime[]).map((v) => ({ value: v, label: CHIME_WORDS[v] }))}
+            onChoose={(v) => {
+              setPrefs({ sound: v });
+              // choosing one is a click: hear it once
+              chime(v, true);
+            }}
+          />
+          {permission !== "unsupported" && permission !== "denied" && (
+            <>
+              {" · "}
+              <Word
+                label="Notification"
+                value={prefs.notify && permission === "granted" ? "on" : "off"}
+                options={[
+                  { value: "off", label: "no notification" },
+                  { value: "on", label: "a notification" },
+                ]}
+                onChoose={(v) => void notify(v === "on")}
+              />
+            </>
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt>time</dt>
+        <dd>
+          <Word
+            label="Countdown"
+            value={prefs.countdown}
+            options={(Object.keys(COUNT_WORDS) as Countdown[]).map((v) => ({ value: v, label: COUNT_WORDS[v] }))}
+            onChoose={(v) => setPrefs({ countdown: v })}
+          />
+          {" · "}
+          <Word
+            label="What happens next"
+            value={prefs.auto ? "auto" : "manual"}
+            options={[
+              { value: "manual", label: "I start each one" },
+              { value: "auto", label: "each starts the next" },
+            ]}
+            onChoose={(v) => setPrefs({ auto: v === "auto" })}
+          />
+        </dd>
+      </div>
+    </dl>
   );
 }

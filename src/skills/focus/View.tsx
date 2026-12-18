@@ -29,11 +29,12 @@ import type { LandInput } from "./horizon";
 import { Record } from "./Record";
 import { Picture } from "./Picture";
 import type { Mood } from "./scene";
-import { Sentence } from "./Sentence";
+import { Rhythm, Settings } from "./Sentence";
+import { Science } from "./Science";
 import { addHistory, clearHistory, INTENT_MAX, loadHistory, loadIntent, loadParked, loadPrefs, loadState, PARKED_LENGTH, PARKED_MAX, saveIntent, saveParked, savePrefs, saveState, subscribe } from "./store";
 import { BREATH, lineFor, PHASE_NAME, PLACEHOLDER } from "./words";
 import { ambient } from "./sound";
-import { Stones } from "./Stones";
+import { Round } from "./Round";
 import f from "./focus.module.css";
 
 /**
@@ -549,11 +550,14 @@ export default function FocusView({ args }: SkillViewProps) {
               }}
             />
           )}
-          <Stones prefs={prefs} phase={state?.phase ?? null} streak={state?.streak ?? 0} />
-          <Sentence prefs={prefs} setPrefs={setPrefs} running={running} />
+          <div className={f.roundBox}>
+            <Round prefs={prefs} phase={state?.phase ?? null} streak={state?.streak ?? 0} progress={state && left !== null ? 1 - left / Math.max(1, state.durationMs) : 0} />
+            <Rhythm prefs={prefs} setPrefs={setPrefs} />
+          </div>
+          <Settings prefs={prefs} setPrefs={setPrefs} running={running} />
           <Science />
           <p className={f.note}>
-            It keeps time while you use the rest of the terminal, and through a refresh or a sleeping laptop. Everything stays in this browser.{" "}
+            Keeps time through refreshes and sleep. Stays in this browser.{" "}
             <Cmd to="/privacy" className={f.link}>
               What's kept
             </Cmd>
@@ -677,77 +681,6 @@ function Parked({ parked }: { parked: string[] }) {
         </button>
       </p>
     </div>
-  );
-}
-
-/** Why it's built this way, with the studies. Small ones, mostly; said as such. */
-function Science() {
-  return (
-    <details className={f.science}>
-      <summary>Why it works this way, allegedly</summary>
-      <ul>
-        <li>
-          <b>Breaks on a schedule.</b> Students given fixed breaks finished the same work in less time, and in a better mood, than students who rested when they felt like it.{" "}
-          <cite>Biwer et al., 2023, “Understanding effort regulation: Comparing ‘Pomodoro’ breaks and self-regulated breaks”, British Journal of Educational Psychology.</cite>
-        </li>
-        <li>
-          <b>Short breaks keep you on task.</b> Attention on one thing fades with time; stepping away briefly and coming back prevents the drop.{" "}
-          <cite>Ariga &amp; Lleras, 2011, “Brief and rare mental ‘breaks’ keep you focused”, Cognition.</cite>
-        </li>
-        <li>
-          <b>Say what it's for.</b> A concrete intention makes starting likelier than good intentions do.{" "}
-          <cite>Gollwitzer, 1999, “Implementation intentions: Strong effects of simple plans”, American Psychologist.</cite>
-        </li>
-        <li>
-          <b>Park stray thoughts.</b> An unfinished task keeps intruding on the one in front of you; writing down a plan for it makes it stop.{" "}
-          <cite>Masicampo &amp; Baumeister, 2011, “Consider it done!”, Journal of Personality and Social Psychology.</cite>
-        </li>
-        <li>
-          <b>One thing per session.</b> Switching tasks leaves part of your attention on the last one.{" "}
-          <cite>Leroy, 2009, “Why is it so hard to do my work? The challenge of attention residue”, Organizational Behavior and Human Decision Processes.</cite>
-        </li>
-        <li>
-          <b>Breathe first, if you like.</b> Five minutes a day of cyclic sighing (two breaths in, one long breath out) lifted mood and slowed breathing more than mindfulness meditation did. Here it's three, about half a minute.{" "}
-          <cite>Balban et al., 2023, “Brief structured respiration practices enhance mood and reduce physiological arousal”, Cell Reports Medicine.</cite>
-        </li>
-        <li>
-          <b>Rest on something green.</b> Forty seconds of looking at a meadow sustained attention better than looking at concrete, and nature sounds restored attention better than city sounds. Hence the landscape, and birdsong in the rests.{" "}
-          <cite>Lee et al., 2015, Journal of Environmental Psychology; Van Hedger et al., 2019, Psychonomic Bulletin &amp; Review.</cite>
-        </li>
-        <li>
-          <b>A far view over water.</b> Of every kind of scene, people rate the ones with water in them the most restorative. Hence the lake, and the ranges going back into the distance.{" "}
-          <cite>White et al., 2010, “Blue space”, Journal of Environmental Psychology.</cite>
-        </li>
-        <li>
-          <b>Nothing that demands to be looked at.</b> Slow, gentle movement, like drifting mist or moving water, holds the eye without effort. Psychologists call it soft fascination, and it's what lets the attention you spend on work recover.{" "}
-          <cite>Kaplan, 1995, “The restorative benefits of nature: Toward an integrative framework”, Journal of Environmental Psychology.</cite>
-        </li>
-        <li>
-          <b>Ridges with the right roughness.</b> Natural fractals of middling complexity (a dimension around 1.3 to 1.5) are the ones people prefer, and looking at them lowers physiological stress. The nearer ridgelines here are tuned to that range; the far ones are smoother, the way distance makes them.{" "}
-          <cite>Taylor, 2006, “Reduction of physiological stress using fractal art and architecture”, Leonardo.</cite>
-        </li>
-        <li>
-          <b>A light that breathes.</b> The glints on the lake swell and settle every ten seconds: six times a minute, the pace of slow, resonant breathing, which raises heart rate variability. Breathe with it, or don't.{" "}
-          <cite>Lehrer &amp; Gevirtz, 2014, “Heart rate variability biofeedback: how and why does it work?”, Frontiers in Psychology.</cite>
-        </li>
-        <li>
-          <b>Still figures.</b> Movement appearing at the edge of your vision takes your attention, and a clock changing every second is exactly that. So the time shows minutes, unless you ask for seconds.{" "}
-          <cite>Abrams &amp; Christ, 2003, “Motion onset captures attention”, Psychological Science.</cite>
-        </li>
-        <li>
-          <b>Music that asks nothing.</b> The default sound is music written by rules as it plays, so it never loops: no words, slow and soft, no beat, a scale in which no two notes clash, and harmony that changes about every fourteen seconds. Fast, loud music hurts reading comprehension where slow, soft music doesn't, and across studies background music gets in the way most when it's arousing or has lyrics. Brian Eno's rule for ambient music was that it be “as ignorable as it is interesting”.{" "}
-          <cite>Thompson, Schellenberg &amp; Letnic, 2012, “Fast and loud background music disrupts reading comprehension”, Psychology of Music; Kämpfe, Sedlmeier &amp; Renkewitz, 2011, “The impact of background music on adult listeners: a meta-analysis”, Psychology of Music; Eno, 1978, Music for Airports.</cite>
-        </li>
-        <li>
-          <b>Steady sound, no words.</b> Steady noise helps some people concentrate (studied mostly in people with ADHD), while speech and lyrics get in the way of reading. So the other sounds are rain, water or brown noise, soft by default, and one click silences any of them.{" "}
-          <cite>Söderlund et al., 2007, Journal of Child Psychology and Psychiatry.</cite>
-        </li>
-        <li>
-          <b>Rest your eyes.</b> Look at something about six metres away for twenty seconds. <cite>The 20-20-20 rule, American Academy of Ophthalmology.</cite>
-        </li>
-      </ul>
-      <p className={f.scienceNote}>Small studies, mostly students and lab tasks. It's a timer, not a treatment.</p>
-    </details>
   );
 }
 
