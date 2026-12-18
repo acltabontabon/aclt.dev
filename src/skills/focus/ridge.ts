@@ -10,10 +10,18 @@ import { air, blend, lampAt, layerPaint, leftToRight, paintOrder, ranges, ridgeT
  * Every frame is a function of the timer and the clock: the picture reads
  * how far through the phase it is from the stored end time, never the other
  * way round. It draws only as often as something visible changes: about
- * eight frames a second while the mist drifts, a short burst while a digit
- * turns or the air shifts between moods, nothing at all while paused, and
- * only when it's on screen in a visible tab. Under reduced motion it draws a
- * still once a second.
+ * eight frames a second while the mist drifts and the lake moves, a short
+ * burst while a digit turns or the air shifts between moods, nothing at all
+ * while paused, and only when it's on screen in a visible tab. Under reduced
+ * motion it draws a still once a second.
+ *
+ * What makes it calm is chosen, not decorated (see Science in View.tsx):
+ * a far view over still water (scenes with water are rated the most
+ * restorative), ridgelines whose roughness sits where natural fractals are
+ * found most relaxing, things that drift slowly enough to hold the eye
+ * without asking for it, and a light on the water that swells and settles
+ * once every ten seconds, the pace of slow, resonant breathing, for anyone
+ * who wants something to breathe with.
  */
 
 export interface LandInput {
@@ -30,6 +38,8 @@ export interface LandInput {
 export type Tone = "fg" | "soft" | "warm" | "dim";
 
 const VARS = ["--fg", "--fg-2", "--fg-3", "--hair", "--sage", "--sand", "--accent", "--terra"] as const;
+/** The lake's own colour, made from the theme's sage, cooled towards a grey-blue: the one colour no theme has. */
+const WATER = VARS.length;
 const FG = 0;
 const FG2 = 1;
 const FG3 = 2;
@@ -48,6 +58,31 @@ const dither = (x: number, y: number) => {
   const v = 52.9829189 * ((0.06711056 * x + 0.00583715 * y) % 1);
   return v - Math.floor(v);
 };
+
+/** Where the lake's surface lies, as a fraction of the land's height. */
+const SHORE = 0.8;
+/** One breath of the light on the water, in ms: six a minute, the pace of slow, resonant breathing. */
+const BREATH_MS = 10_000;
+
+/** A theme colour, cooled: mixed `t` of the way towards a calm grey-blue (lighter on dark themes, deeper on light ones). */
+function cooled(color: string, t: number): string {
+  const rgb = parseColor(color);
+  if (!rgb) return color;
+  const light = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 > 128;
+  const blue = light ? [122, 160, 180] : [52, 92, 112];
+  const mix = rgb.map((c, i) => Math.round(c + (blue[i] - c) * t));
+  return `rgb(${mix[0]}, ${mix[1]}, ${mix[2]})`;
+}
+
+function parseColor(color: string): [number, number, number] | null {
+  const hex = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    const h = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join("") : hex[1];
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+  }
+  const rgb = color.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i);
+  return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null;
+}
 
 /** Each ridge, far to near: its ink, how strong, how deep its wash runs (in scene heights). */
 const INK = [FG3, FG3, FG2, FG2, FG2];
@@ -119,6 +154,11 @@ export class Landscape {
   private mistCell = new Float32Array(0);
   private thresh = new Float32Array(0);
   private numBox: { x: number; y: number; h: number } | null = null;
+  /** The lake's surface, in dot rows (the nearest range is water), or -1 when the scene is too small for one. */
+  private shore = -1;
+  /** Where the moon and the lit window stand, so the water can hold their light. */
+  private moonX = -1;
+  private lampX = -1;
   private geoKey = "";
   // per-cell buffers
   private bits = new Uint8Array(0);
@@ -227,8 +267,8 @@ export class Landscape {
   private interval(): number {
     if (!this.input || !this.air) return Infinity;
     if (!settled(this.air, this.target())) return 1000 / 20;
-    // the mist moves a dot a second or so: more frames than this would draw the same picture
-    if (this.air.drift > 0.01) return 1000 / (1 + 2.5 * this.air.drift);
+    // the mist moves a dot a second or so, the lake a little more: more frames than this would draw the same picture
+    if (this.air.drift > 0.01) return 1000 / (this.shore > 0 ? 2 + 6 * this.air.drift : 1 + 2.5 * this.air.drift);
     return Infinity;
   }
 
@@ -310,6 +350,7 @@ export class Landscape {
     this.type.style.height = this.canvas.style.height;
     const style = getComputedStyle(this.root);
     const colors = VARS.map((v) => style.getPropertyValue(v).trim() || "#999");
+    colors.push(cooled(colors[SAGE], 0.45));
     this.atlas = buildAtlas([], colors, W, H);
     // the numerals' dots: a little fuller than the landscape's, so they read from across a room
     const r = Math.max(0.8, Math.min(W * 0.19, H * 0.1));
@@ -387,6 +428,10 @@ export class Landscape {
       for (let x = 0; x < X; x++) top[x] = land + (Y - land) * r.base - (r.base - ridgeTop(r, x / (X - 1))) * (Y - land * 0.55);
       return top;
     });
+    // the nearest range is a still lake at the foot of the others, when there's room for one
+    const shore = Math.round(land + (Y - land) * SHORE);
+    this.shore = Y - shore >= 14 && this.tops.length > 2 ? shore : -1;
+    if (this.shore > 0) this.tops[this.tops.length - 1] = new Float32Array(X).fill(this.shore);
     // what hides each ridge: the highest of the ridges in front of it
     this.hide = this.tops.map((_, k) => {
       const h = new Float32Array(X).fill(Y + 1);
@@ -403,7 +448,19 @@ export class Landscape {
       }
       return paintOrder(seen, leftToRight(k));
     });
+    this.lampX = this.lampSpot(input.seed);
     this.texture();
+  }
+
+  /** Where the lit window goes: on the nearest hillside, not lost behind what's in front of it. */
+  private lampSpot(seed: number): number {
+    const L = this.L!;
+    if (this.tops.length < 2) return -1;
+    const k = this.tops.length - 2;
+    const top = this.tops[k];
+    let x = Math.round(lampAt(seed) * (L.X - 1));
+    for (let tries = 0; tries < 40 && top[x] + 6 >= this.hide[k][x]; tries++) x = (x + 7) % L.X;
+    return x;
   }
 
   /**
@@ -426,6 +483,14 @@ export class Landscape {
       const top = this.tops[k];
       const hide = this.hide[k];
       const wash = (WASH[k] ?? 0.08) * Y;
+      if (k === n - 1 && this.shore > 0) {
+        // the lake: it has no ink of its own, only what it reflects (see water())
+        for (let y = this.shore; y < Y; y++) for (let x = 0; x < X; x++) {
+          this.layerOf[y * X + x] = k;
+          this.depth[y * X + x] = y - this.shore;
+        }
+        continue;
+      }
       for (let x = 0; x < X; x++) {
         const y0 = top[x];
         const stop = Math.min(hide[x], Y);
@@ -490,9 +555,11 @@ export class Landscape {
     this.bits.fill(0);
     this.prio.fill(0);
     this.alpha.fill(0);
+    // the light on the water swells and settles once every ten seconds; it holds still when the scene does
+    const breath = this.reduced || a.drift < 0.01 ? 0.5 : 0.5 - 0.5 * Math.cos((2 * Math.PI * Date.now()) / BREATH_MS);
     this.sky(a);
-    this.land(a, input.seed);
-    this.lamp(a, input.seed);
+    this.land(a, input.seed, breath);
+    this.lamp(a);
     this.render(A);
   }
 
@@ -528,6 +595,7 @@ export class Landscape {
         }
       }
     }
+    this.moonX = -1;
     if (a.moon > 0.01 && a.night > 0.2) this.moon(a);
     if (a.warm > 0.02) {
       // hatched light behind the far range: strokes on rows that crowd towards the ridge
@@ -557,6 +625,7 @@ export class Landscape {
     let cx = Math.round(L.X * 0.85);
     for (let x = Math.round(L.X * 0.72); x < L.X * 0.94; x++) if (far[x] > far[cx]) cx = x;
     cx -= Math.round(L.X * 0.06 * a.moon);
+    this.moonX = cx;
     const horizon = far[Math.round(cx)] ?? L.Y * 0.5;
     const cy = horizon + 8 - smooth(0, 1, a.moon) * (horizon + 8 - L.Y * 0.1);
     const rx = L.cw < 7 ? 6 : 8;
@@ -582,10 +651,12 @@ export class Landscape {
    * mist below it; the part the session hasn't reached yet is only a dotted
    * pencil line. Ridges in front hide the ones behind.
    */
-  private land(a: Air, seed: number) {
+  private land(a: Air, seed: number, breath: number) {
     const L = this.L!;
     const { X, Y, cols, rows } = L;
-    const n = this.tops.length;
+    // the session paints the ranges; the lake only ever holds what they show
+    const lake = this.shore > 0;
+    const n = lake ? this.tops.length - 1 : this.tops.length;
     const mistT = this.t * 0.025;
     // the ridge being painted, and where on it the brush is
     const current = a.paint > 0 && a.paint < 1 ? Math.min(n - 1, Math.floor(a.paint * n)) : -1;
@@ -625,9 +696,13 @@ export class Landscape {
         const open = this.soft[c];
         if (open < 0.02) continue;
         const th = this.thresh[i];
+        if (k === n && lake) {
+          this.water(a, x, y, th, open, amounts, breath);
+          continue;
+        }
         const d = this.depth[i];
         const wash = (WASH[k] ?? 0.08) * Y;
-        if (mist && (y & 1) === 0 && th < a.mist * this.pool[i] * this.mistCell[c * 2] * 0.3 * open) this.dot(x, y, FG3, 0.28 * dim * open, 1);
+        if (mist && (y & 1) === 0 && th < a.mist * (0.88 + 0.24 * breath) * this.pool[i] * this.mistCell[c * 2] * 0.3 * open) this.dot(x, y, FG3, 0.28 * dim * open, 1);
         if (d > wash * 3.5) continue;
         const amount = amounts[k];
         const done = amount >= 1 || (amount > 0 && this.order[k][x] <= amount - this.lag[i]);
@@ -671,16 +746,72 @@ export class Landscape {
     }
   }
 
-  /** The light at the end: one lit window, somewhere on a near hillside. */
-  private lamp(a: Air, seed: number) {
-    if (a.lamp < 0.02 || this.tops.length < 2) return;
+  /**
+   * One dot of the lake. It has no ink of its own: it holds the ranges
+   * upside down, broken into horizontal strokes that wander slowly sideways
+   * (more so nearer the viewer), a few glints that swell and settle with the
+   * ten-second breath, and whatever light the sky has: the dusk's glow, a
+   * path under the moon, the lit window's long reflection.
+   */
+  private water(a: Air, x: number, y: number, th: number, open: number, amounts: number[], breath: number) {
     const L = this.L!;
+    const { X, Y } = L;
+    const d = y - this.shore;
+    const far = d / Math.max(1, Y - this.shore);
+    const dim = a.dim * open;
+    // the shoreline: a fine broken line where land meets water
+    if (d === 0) {
+      if (hash2(x, y, 81) < 0.55) this.dot(x, y, FG3, 0.5 * dim, 6);
+      return;
+    }
+    // ripples move each row sideways, slowly: barely by the shore, wider towards the viewer
+    const wob = (noise(y * 0.42, this.t * 0.3, 61) - 0.5) * (1 + 8 * far);
+    const sx = Math.round(x + wob);
+    const sy = this.shore - 1 - d;
+    // reflections break into strokes along the water, and the strokes drift
+    const streak = noise(x * 0.06 + this.t * 0.08, y * 0.85, 67);
+    if (sx >= 0 && sx < X && sy >= 0) {
+      const j = sy * X + sx;
+      const ks = this.layerOf[j];
+      if (ks >= 0 && ks < amounts.length) {
+        const am = amounts[ks];
+        const painted = am >= 1 || (am > 0 && this.order[ks][sx] <= am - this.lag[j]);
+        // the ridgelines hold their shape upside down; the washes under them only shimmer
+        const rim = this.depth[j] < 1.2;
+        const tone = painted ? (rim ? 1 : this.ink[j] * 0.55) : rim && (sx + ks) % 2 === 0 ? 0.6 * a.sketch : 0;
+        if (streak > (rim ? 0.2 : 0.38) && th < tone * (1 - 0.5 * far)) {
+          this.dot(x, y, painted ? WATER : FG3, (painted ? (rim ? 0.66 : 0.42) : 0.3) * (1 - 0.4 * far) * dim, 2);
+          return;
+        }
+      }
+    }
+    if ((y & 1) === 1) return;
+    // light from the sky, laid on the water as glints
+    const glint = noise(x * 0.045 - this.t * 0.22, y * 0.5, 71);
+    const pathOf = (cx: number, width: number) => (cx < 0 ? 0 : Math.max(0, 1 - Math.abs(x - cx) / (width + d * 0.35)));
+    const moon = a.moon > 0.01 ? pathOf(this.moonX, 3) * smooth(0.2, 0.5, a.night) : 0;
+    const lamp = a.lamp > 0.02 ? pathOf(this.lampX + 1, 1.5) * a.lamp : 0;
+    if (moon > 0 && glint > 0.55 - 0.25 * moon) {
+      this.dot(x, y, FG, (0.35 + 0.45 * moon) * dim, 7);
+      return;
+    }
+    if (lamp > 0 && glint > 0.6 - 0.3 * lamp && d < (Y - this.shore) * 0.8) {
+      this.dot(x, y, ACCENT, (0.3 + 0.4 * lamp) * dim, 7);
+      return;
+    }
+    // the breath: a few more glints, a little brighter, then fewer
+    if (glint > 0.84 - 0.07 * breath && th < 0.5) {
+      const warm = a.warm > 0.2 && far < 0.55;
+      this.dot(x, y, warm ? SAND : WATER, (0.16 + 0.2 * breath) * (warm ? 0.6 + 0.6 * a.warm : 1) * dim, 3);
+    }
+  }
+
+  /** The light at the end: one lit window, somewhere on a near hillside. */
+  private lamp(a: Air) {
+    if (a.lamp < 0.02 || this.lampX < 0) return;
     const k = this.tops.length - 2;
-    const top = this.tops[k];
-    let x = Math.round(lampAt(seed) * (L.X - 1));
-    // on the hillside, not lost behind the ridge in front of it
-    for (let tries = 0; tries < 40 && top[x] + 6 >= this.hide[k][x]; tries++) x = (x + 7) % L.X;
-    const y = Math.round(top[x]) + 5;
+    const x = this.lampX;
+    const y = Math.round(this.tops[k][x]) + 5;
     const breathe = this.reduced ? 1 : 0.88 + 0.12 * Math.sin(this.t * 0.8);
     const v = a.lamp * breathe * a.dim;
     // the window itself: two cells wide, a little taller than it is wide

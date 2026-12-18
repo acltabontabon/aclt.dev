@@ -110,3 +110,31 @@ describe("the day's line", () => {
     expect(height[at(12)]).toBe(0);
   });
 });
+
+/** A ridgeline's fractal dimension, from its variogram: mean squared height change grows as lag^(2H), and D = 2 − H. */
+function dimension(profile: number[]): number {
+  const pts = [1, 2, 4, 8, 16].map((lag) => {
+    let sum = 0;
+    for (let i = 0; i + lag < profile.length; i++) sum += (profile[i + lag] - profile[i]) ** 2;
+    return [Math.log(lag), Math.log(sum / (profile.length - lag))];
+  });
+  const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+  const my = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  const slope = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+  return 2 - slope / 2;
+}
+
+it("draws ridgelines as rough as the natural fractals people find most restful: 1.3 to 1.5 near, smoother far", () => {
+  // about as many dots as a laptop screen gives the scene
+  const N = 320;
+  const byRidge: number[][] = Array.from({ length: RIDGES }, () => []);
+  for (let s = 1; s <= 40; s++) ranges(s * 7919).forEach((r, k) => byRidge[k].push(dimension(Array.from({ length: N }, (_, i) => ridgeTop(r, i / (N - 1))))));
+  const mean = byRidge.map((d) => d.reduce((a, b) => a + b, 0) / d.length);
+  for (let k = 1; k < RIDGES; k++) {
+    expect(mean[k]).toBeGreaterThan(1.28);
+    expect(mean[k]).toBeLessThan(1.52);
+    expect(mean[k]).toBeGreaterThan(mean[k - 1]);
+  }
+  expect(mean[0]).toBeGreaterThan(1.1);
+  expect(mean[0]).toBeLessThan(mean[1]);
+});

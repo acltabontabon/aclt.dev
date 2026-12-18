@@ -66,7 +66,7 @@ function crest(x: number, seed: number, rough: number): number {
     const ridged = 1 - Math.abs(2 * n - 1);
     sum += amp * (rough * ridged * ridged + (1 - rough) * n);
     norm += amp;
-    amp *= 0.5 + 0.12 * rough;
+    amp *= 0.56 + 0.1 * rough;
     freq *= 2.03;
   }
   return sum / norm;

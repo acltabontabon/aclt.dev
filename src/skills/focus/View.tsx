@@ -689,6 +689,26 @@ function Science() {
           <cite>Lee et al., 2015, Journal of Environmental Psychology; Van Hedger et al., 2019, Psychonomic Bulletin &amp; Review.</cite>
         </li>
         <li>
+          <b>A far view over water.</b> Of every kind of scene, people rate the ones with water in them the most restorative. Hence the lake, and the ranges going back into the distance.{" "}
+          <cite>White et al., 2010, “Blue space”, Journal of Environmental Psychology.</cite>
+        </li>
+        <li>
+          <b>Nothing that demands to be looked at.</b> Slow, gentle movement, like drifting mist or moving water, holds the eye without effort. Psychologists call it soft fascination, and it's what lets the attention you spend on work recover.{" "}
+          <cite>Kaplan, 1995, “The restorative benefits of nature: Toward an integrative framework”, Journal of Environmental Psychology.</cite>
+        </li>
+        <li>
+          <b>Ridges with the right roughness.</b> Natural fractals of middling complexity (a dimension around 1.3 to 1.5) are the ones people prefer, and looking at them lowers physiological stress. The nearer ridgelines here are tuned to that range; the far ones are smoother, the way distance makes them.{" "}
+          <cite>Taylor, 2006, “Reduction of physiological stress using fractal art and architecture”, Leonardo.</cite>
+        </li>
+        <li>
+          <b>A light that breathes.</b> The glints on the lake swell and settle every ten seconds: six times a minute, the pace of slow, resonant breathing, which raises heart rate variability. Breathe with it, or don't.{" "}
+          <cite>Lehrer &amp; Gevirtz, 2014, “Heart rate variability biofeedback: how and why does it work?”, Frontiers in Psychology.</cite>
+        </li>
+        <li>
+          <b>Still figures.</b> Movement appearing at the edge of your vision takes your attention, and a clock changing every second is exactly that. So the time shows minutes, unless you ask for seconds.{" "}
+          <cite>Abrams &amp; Christ, 2003, “Motion onset captures attention”, Psychological Science.</cite>
+        </li>
+        <li>
           <b>Steady sound, no words.</b> Steady noise helps some people concentrate (studied mostly in people with ADHD), while speech and lyrics get in the way of reading. So: rain, water or brown noise, soft by default, and one click to silence.{" "}
           <cite>Söderlund et al., 2007, Journal of Child Psychology and Psychiatry.</cite>
         </li>

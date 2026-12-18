@@ -387,7 +387,28 @@
   }
 
   & .overlay {
+    z-index: 1;
     padding-top: clamp(1rem, 6vh, 4rem);
+  }
+
+  /* the edges of the window fall away into the page, so the eye rests in the middle of the view */
+  & .scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 95% 85% at 35% 40%, transparent 60%, color-mix(in srgb, var(--bg) 75%, transparent));
+  }
+
+  /* left alone, only the view and the time stay: the words, the controls and the cursor step back */
+  &[data-idle] {
+    cursor: none;
+
+    & .intent,
+    & .kicker {
+      opacity: 0.35;
+      transition: opacity 1.6s var(--ease);
+    }
   }
 }
 
@@ -395,6 +416,11 @@
   .focus[data-sanctuary] {
     animation: arrive 0.9s var(--ease) both;
   }
+}
+
+.intent,
+.kicker {
+  transition: opacity 0.3s var(--ease);
 }
 
 /* ── below the picture: the record, the sentence, a note ───────────────── */

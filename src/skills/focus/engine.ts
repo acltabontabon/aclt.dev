@@ -56,7 +56,8 @@ export const DEFAULT_PREFS: FocusPrefs = {
   // a rest nobody notices isn't taken: the end is heard by default
   sound: "bowl",
   notify: false,
-  countdown: "seconds",
+  // figures that change every second are motion at the edge of your eye, and motion takes attention: minutes, unless asked
+  countdown: "minutes",
   ambient: "rain",
   volume: VOLUMES[0],
 };
