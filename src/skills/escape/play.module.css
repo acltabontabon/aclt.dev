@@ -1182,3 +1182,19 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15ch), 1fr));
   gap: 0.5rem 2ch;
 }
+
+/* a sick day's alibi: a small red cross before it */
+.excuse {
+  color: var(--fg);
+
+  &::before {
+    content: "+";
+    margin-right: 0.6ch;
+    color: var(--alarm);
+    font-weight: 700;
+  }
+
+  &[data-cycle]::before {
+    color: var(--plum);
+  }
+}

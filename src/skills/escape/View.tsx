@@ -20,6 +20,10 @@ import { APPETITE, chances as findChances, verify, type Chance } from "./chances
 import { ChanceBlock, HazardNote, type ChanceActions } from "./Chance";
 import { monthsBetween, nextHoliday } from "./calendar";
 import { Advisory, Respawn, Review, type DeskDay, type RealWeather } from "./Editorial";
+import { cleanCycle, diagnose, predict, type Cycle } from "./ailments";
+import { MedicalHistory } from "./Medical";
+import { Months } from "./Months";
+import { skyOf as skyMarkOf, type Sky } from "./skies";
 import { Destination } from "./Destination";
 import { apply, fromStored, historyOf, NO_EDITS, record, redo, release, toStored, undo, type Edit, type History, type StoredEdits } from "./edits";
 import { cleanWeather, NO_WEATHER, type WeatherChoice } from "./weather/choice";
@@ -46,7 +50,7 @@ import { classify, returnDay, type CalendarRules, type Window } from "./plan";
 import { autoSplit, fits, freeByKind, look, lookRange, opportunities } from "./playground";
 import { DayInspector, RangeInspector, type InspectorActions, type KindChoice } from "./Inspector";
 import { Presets } from "./Presets";
-import { rangeChoices, rangeFor } from "./range";
+import { monthChoices, monthShare, monthSpend, rangeChoices, rangeFor } from "./range";
 import { review } from "./review";
 import { Ruler } from "./Ruler";
 import { Settings as CalendarPanel, type CalendarSettings } from "./Settings";
@@ -87,6 +91,8 @@ interface Stored extends CalendarSettings {
   localOff: string[];
   /** Whose paydays: /payday's own rule ("auto"), a common schedule, or none. */
   pay: PayChoice;
+  /** A tracked cycle, only if the visitor added one: a date and a length, nothing else. */
+  cycle: Cycle | null;
 }
 
 const DEFAULTS: Stored = {
@@ -97,6 +103,7 @@ const DEFAULTS: Stored = {
   workplace: null,
   localOff: [],
   pay: "auto",
+  cycle: null,
   workdays: [1, 2, 3, 4, 5],
   blocked: "",
   companyOff: "",
@@ -136,6 +143,7 @@ function clean(raw: unknown): Stored | undefined {
     workplace: typeof raw.workplace === "string" && /^[a-z0-9-]{2,40}$/.test(raw.workplace) ? raw.workplace : null,
     localOff: Array.isArray(raw.localOff) ? raw.localOff.filter((x): x is string => typeof x === "string" && x.length < 80).slice(0, 50) : [],
     pay: PAY_CHOICES.some((c) => c.id === raw.pay) ? (raw.pay as PayChoice) : "auto",
+    cycle: cleanCycle(raw.cycle),
   };
 }
 
@@ -282,6 +290,10 @@ export default function EscapeView({ args }: SkillViewProps) {
     return { workdays: settings.workdays, holidays: HOLIDAYS, overrides, includeTentative: settings.tentative, blocked: blocked.days };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseKey0]);
+  // a tracked cycle's first days: where a sick day is most believable
+  const cycleKey = settings.cycle ? `${settings.cycle.start}:${settings.cycle.length}` : "";
+  const cycleDays = useMemo(() => (settings.cycle && range ? predict(settings.cycle, range.from - 3, range.to + 3) : null), [cycleKey, range]); // eslint-disable-line react-hooks/exhaustive-deps
+  const likely = cycleDays?.likely;
   const rules: CalendarRules = useMemo(() => (local && local.holidays.length > 0 ? { ...nationalRules, holidays: [...HOLIDAYS, ...local.holidays] } : nationalRules), [nationalRules, local]);
 
   // the arsenal as pools of credits with the days they may be used on, under the preset
@@ -299,13 +311,22 @@ export default function EscapeView({ args }: SkillViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [range, arsenalKey, preset],
   );
-  const pools = useMemo(() => poolsWith(rules), [poolsWith, rules]);
-  const planned = useMemo(() => pools?.pools ?? [], [pools]);
-  const k = planned.find((x) => x.primary)?.count ?? 0;
-  const otherPlanned = planned.filter((x) => !x.primary).reduce((sum, x) => sum + x.count, 0);
-  const top = rulerTop(k);
+  // one month is planned with a month's share of every other kind (a birthday keeps its own)
+  const oneMonth = !!range?.month;
+  const pools = useMemo(() => {
+    const p = poolsWith(rules);
+    if (!p || !oneMonth) return p;
+    return { ...p, pools: p.pools.map((x) => (x.primary || x.category === "birthday" ? x : { ...x, count: Math.min(x.count, monthShare(x.count)) })) };
+  }, [poolsWith, rules, oneMonth]);
+  const shape = useMemo(() => pools?.pools ?? [], [pools]);
+  const kFull = shape.find((x) => x.primary)?.count ?? 0;
+  /** One month's spending, when one month is planned: null until the visitor says. */
+  const [spendFor, setSpendFor] = useState<{ range: string; n: number } | null>(null);
+  const spendChosen = spendFor && spendFor.range === range?.label ? spendFor.n : null;
+  const otherPlanned = shape.filter((x) => !x.primary).reduce((sum, x) => sum + x.count, 0);
+  const top = rulerTop(kFull);
   // the primary pool's count is the ruler's business, so it isn't part of what the setup depends on
-  const shapeKey = JSON.stringify(planned.map((x) => (x.primary ? { ...x, count: 0, total: 0 } : x)));
+  const shapeKey = JSON.stringify(shape.map((x) => (x.primary ? { ...x, count: 0, total: 0 } : x)));
   // where to, and what for
   const choice = settings.weather;
   const located = (choice.where === "here" || choice.where === "home") && here.status === "found" ? here : null;
@@ -364,7 +385,7 @@ export default function EscapeView({ args }: SkillViewProps) {
    * never rearranges a plan already on the page. It only suggests.
    */
   const weatherKey = activity && destination ? `${destination.id}:${activity}` : "";
-  const planKey = `${k}|${strategy}|${preset}|${range?.from}|${range?.to}|${rulesKey}|${shapeKey}|${weatherKey}`;
+  const planKey = `${kFull}|${spendChosen}|${strategy}|${preset}|${range?.from}|${range?.to}|${rulesKey}|${shapeKey}|${weatherKey}`;
   const [basisFor, setBasisFor] = useState<{ q: string; f: Forecast | null } | null>(null);
   if (today !== null && (basisFor === null || basisFor.q !== planKey)) setBasisFor({ q: planKey, f: freshForecast });
   const planBasis = basisFor && basisFor.q === planKey ? basisFor.f : freshForecast;
@@ -372,7 +393,21 @@ export default function EscapeView({ args }: SkillViewProps) {
     () => (activity && destination ? { id: `${destination.id}:${activity}:${planBasis?.at ?? "seasonal"}`, levelOf: today !== null ? planLevels(destination.id, activity, today, planBasis) : seasonalLevels(destination.id, activity) } : undefined),
     [activity, destination, planBasis, today],
   );
-  const st = useMemo(() => (range && pools && !localWaiting ? setup(rules, range.from, range.to, planned, top, weatherInput) : null), [range, rules, shapeKey, top, weatherInput, localWaiting]); // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useMemo(() => (range && pools && !localWaiting ? setup(rules, range.from, range.to, shape, top, weatherInput, likely) : null), [range, rules, shapeKey, top, weatherInput, localWaiting, likely]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the next twelve months as days off and holidays, for the month tiles (only while the range panel is open)
+  const monthDays = useMemo(() => {
+    if (panel !== "range" || today === null) return null;
+    const days = classify(rules, today - 31, today + 400);
+    return new Map(days.map((x) => [x.day, x]));
+  }, [panel, today, rules]);
+  const monthInfo = useCallback((day: number) => monthDays?.get(day), [monthDays]);
+
+  // one month: spend while a credit still brings a free day with it, unless the visitor says otherwise
+  const kneeStrategy: StrategyId = strategy === "government" ? lastPaid : strategy === "fugitive" && !weatherInput ? "annual" : strategy;
+  const knee = useMemo(() => (st && oneMonth ? monthSpend(curve(st, kneeStrategy), kFull) : kFull), [st, oneMonth, kneeStrategy, kFull]);
+  const k = oneMonth ? Math.min(kFull, spendChosen ?? knee) : kFull;
+  const planned = useMemo(() => shape.map((x) => (x.primary ? { ...x, count: k } : x)), [shape, k]);
 
   // the calendar the rest of the plan is made on: the visitor's own dates first
   const pinsKey = [...pins].map(([d, c]) => `${d}${c[0]}`).join();
@@ -418,6 +453,17 @@ export default function EscapeView({ args }: SkillViewProps) {
   const byDay = useMemo(() => new Map((st?.days ?? []).map((d) => [d.day, d])), [st]);
   const categoryOf = useCallback((day: number) => leaveKinds.get(day), [leaveKinds]);
   const balances = useMemo(() => (pools && arranged ? balancesOf(planned, pools.shared, k, arranged.fixed, arranged.auto, ground?.capped) : {}), [planned, pools, k, arranged, ground]);
+  // the fabricated medical history: a believable complaint for every absence on sick leave
+  const episodes = useMemo(() => {
+    if (!plan || !st) return [];
+    const base = st.days[0].day;
+    const together = (a: number, b: number) => {
+      for (let d = a + 1; d < b; d++) if (!st.days[d - base]?.off) return false;
+      return true;
+    };
+    return diagnose(plan.leave.filter((l) => l.category === "sick").map((l) => l.day), together, likely);
+  }, [plan, st, likely]);
+  const excuses = useMemo(() => new Map(episodes.flatMap((e) => e.days.map((d) => [d, e] as const))), [episodes]);
   const totalCredits = Object.values(balances).reduce((n, b) => n + (b?.total ?? 0), 0);
 
   // the rest of the plan as the optimizer sees it (pins as days off): what its suggestions are checked against
@@ -649,14 +695,26 @@ export default function EscapeView({ args }: SkillViewProps) {
   }, [activity, forecast, today]);
   const hazardBreak = useMemo(() => allBreaks.find((b) => [...hazards.keys()].some((d) => d >= b.start && d <= b.end)), [allBreaks, hazards]);
   const hazardDay = hazardBreak ? [...hazards.keys()].find((d) => d >= hazardBreak.start && d <= hazardBreak.end) : undefined;
+  // the forecast, drawn on its dates: clouds, rain, storms (only days the forecast covers)
+  const skies = useMemo(() => {
+    const out = new Map<number, Sky>();
+    if (!activity || !forecast || today === null) return out;
+    for (const w of forecast.days) {
+      if (w.day < today) continue;
+      const sky = skyMarkOf(w, hazardOf(w));
+      if (sky) out.set(w.day, sky);
+    }
+    return out;
+  }, [activity, forecast, today]);
   const signals = useMemo(() => {
     const m = new Map<number, Signal>();
-    for (const [d, h] of hazards) m.set(d, { hazard: h });
+    for (const [d, sky] of skies) m.set(d, { sky });
+    for (const [d, h] of hazards) m.set(d, { ...m.get(d), hazard: h });
     picks.forEach((c, i) => {
       for (const t of c.take) m.set(t.day, { ...m.get(t.day), chance: c.level === "excellent" && c.tier === "now" ? "great" : "good", label: pickNames[i] });
     });
     return m;
-  }, [hazards, picks, pickNames]);
+  }, [skies, hazards, picks, pickNames]);
   const [freshDays, setFreshDays] = useState<ReadonlySet<number>>(() => new Set());
   useEffect(() => {
     if (freshDays.size === 0) return;
@@ -869,6 +927,7 @@ export default function EscapeView({ args }: SkillViewProps) {
           restWord={restWord}
           protective={protectiveOn}
           actions={actions}
+          excuse={excuses.get(day) ? { name: excuses.get(day)!.ailment.name, note: excuses.get(day)!.ailment.note, cycle: excuses.get(day)!.ailment.cycle } : undefined}
         />
       );
     }
@@ -1176,6 +1235,7 @@ export default function EscapeView({ args }: SkillViewProps) {
         label: r.label,
         name: `Planning range: ${r.label}`,
         panel: (
+          <>
           <p className={s.choices} role="group" aria-label="Which stretch of the calendar">
             {rangeChoices(today!).map((c) => {
               const on = rangeWord === null ? (c.value === "" ? r.label.startsWith("now") || r.label === "the next 12 months" : r.year === Number(c.value)) : rangeWord === c.value;
@@ -1190,6 +1250,18 @@ export default function EscapeView({ args }: SkillViewProps) {
               );
             })}
           </p>
+          <p className={s.monthsLabel}>or just one month</p>
+          <Months
+            choices={monthChoices(today!)}
+            value={r.month ? `${r.month.year}-${String(r.month.month).padStart(2, "0")}` : null}
+            infoOf={monthInfo}
+            onPick={(value) => {
+              setRangeWord(value);
+              setRangeFrom(null);
+              setSelection(null);
+            }}
+          />
+          </>
         ),
       },
       {
@@ -1444,7 +1516,33 @@ export default function EscapeView({ args }: SkillViewProps) {
               balance={<Days value={arsenal.leave.vacation.credits} onChange={changeBudget} max={60} />}
               restWord={restWord}
               tentative={tentativeAny}
-              protectedCredits={CATEGORIES.reduce((n, c) => n + (balances[c]?.kept ?? 0), 0)}
+              protectedCredits={range.month ? totalCredits - plan.credits : CATEGORIES.reduce((n, c) => n + (balances[c]?.kept ?? 0), 0)}
+              protectedWord={range.month ? "kept for other months" : undefined}
+              spend={
+                range.month && kFull > 0 ? (
+                  <p className={s.spend}>
+                    <span className={s.spendLabel}>spend</span>
+                    <button type="button" className={s.spendStep} aria-label="One credit fewer" disabled={k <= 0} onClick={() => setSpendFor({ range: range.label, n: k - 1 })}>
+                      −
+                    </button>
+                    <b className={s.spendNum} aria-live="polite">
+                      {k}
+                    </b>
+                    <button type="button" className={s.spendStep} aria-label="One credit more" disabled={k >= kFull} onClick={() => setSpendFor({ range: range.label, n: k + 1 })}>
+                      +
+                    </button>
+                    <span className={s.dim}>
+                      of {kFull} in {range.label.split(" ")[0]}.{" "}
+                      {k === knee ? "Past this, a credit buys only itself." : k > knee ? `Past ${knee}, each credit buys only itself.` : `${knee} is where credits stop bringing free days.`}
+                    </span>
+                    {spendChosen !== null && spendChosen !== knee && (
+                      <button type="button" className={s.spendReset} onClick={() => setSpendFor(null)}>
+                        back to {knee}
+                      </button>
+                    )}
+                  </p>
+                ) : undefined
+              }
               remark={depth >= 1 ? ledgerLine({ days: ledgerData.total, credits: plan.credits, breaks: allBreaks.length, ratio: ledgerData.perCredit, longest: longestBreak?.length ?? 0 }, model.id) : undefined}
               ribbon={
                 allBreaks.length > 0 && (
@@ -1737,6 +1835,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                   guarded={guards.size > 0}
                   chance={picks.length > 0}
                   hazard={hazards.size > 0}
+                  rain={[...skies.values()].some((x) => x === "rain")}
                 />
               }
             />
@@ -1761,6 +1860,21 @@ export default function EscapeView({ args }: SkillViewProps) {
                   onUse: (next) => edit({ type: "adopt", days: next.leave.map((l) => l.day) }, "Suggestion adopted"),
                 }}
               />
+          )}
+
+          {episodes.length > 0 && today !== null && (
+            <details className={s.fold}>
+              <summary>Your medical history <span className={s.dim}>(fabricated)</span></summary>
+              <MedicalHistory
+                episodes={episodes}
+                from={range.from}
+                to={range.to}
+                today={today}
+                cycle={settings.cycle}
+                starts={cycleDays?.starts ?? []}
+                onCycle={(cycle) => update({ cycle })}
+              />
+            </details>
           )}
 
           {depth >= 1 && reviewData && allBreaks.length > 0 && (

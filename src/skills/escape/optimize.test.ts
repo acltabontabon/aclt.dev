@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOLIDAYS, type Holiday } from "../holidays/data";
+import { HOLIDAYS, holidaysIn, type Holiday } from "../holidays/data";
 import { dayOf, fromDay, toDay, weekday } from "../lib/days";
 import { rng } from "@/terminal/lib/seed";
 import { birthdayIn, birthdayWindow, cleanArsenal, defaultArsenal, poolsFor, wholeCredits, withPreset, type BirthdayConfig, type Pool, type Preset } from "./leave";
@@ -720,5 +720,33 @@ describe("spreading equally good plans", () => {
       expect(a.leave).toEqual(solve(st, "annual", k).leave);
       expect(new Set(a.leave.map((l) => fromDay(l.day).slice(0, 7))).size).toBeGreaterThanOrEqual(k - 1);
     }
+  });
+});
+
+describe("sick leave across the year", () => {
+  const sick = (count: number, from: number, to: number): Pool => ({ category: "sick", count, first: from, last: to, conditional: false });
+  const year = holidaysIn(2027);
+
+  it("spreads sick days across the plan instead of leaving them for its end", () => {
+    const from = d("2027-01-01");
+    const to = d("2027-12-31");
+    const { plan } = planOn(year, "2027-01-01", "2027-12-31", [vac(10, from, to), sick(4, from, to)], "annual");
+    const days = plan.leave.filter((l) => l.category === "sick").map((l) => l.day);
+    expect(days).toHaveLength(4);
+    const quarters = new Set(days.map((day) => Math.floor((Number(iso(day).slice(5, 7)) - 1) / 3)));
+    expect(quarters.size).toBeGreaterThanOrEqual(3);
+    // the same dates as before: only the labels moved
+    const plain = planOn(year, "2027-01-01", "2027-12-31", [vac(14, from, to)], "annual").plan;
+    expect(plan.leave.map((l) => l.day)).toEqual(plain.leave.map((l) => l.day));
+  });
+
+  it("takes whole short absences first, and leans on the likely days", async () => {
+    const { scatter } = await import("./optimize");
+    const together = (a: number, b: number) => b - a === 1;
+    // a run of three, three single days
+    const days = [10, 11, 12, 40, 70, 100];
+    expect(scatter(days, 2, 0, 120, together)).toEqual([40, 70]);
+    expect(scatter(days, 2, 0, 120, together, new Set([100]))).toContain(100);
+    expect(scatter(days, 5, 0, 120, together)).toHaveLength(5);
   });
 });

@@ -108,6 +108,8 @@ export function Ledger({
   remark,
   ribbon,
   adds,
+  spend,
+  protectedWord = "protected",
   children,
 }: {
   data: LedgerData;
@@ -125,6 +127,10 @@ export function Ledger({
   ribbon?: ReactNode;
   /** More arithmetic, inside "how this adds up". */
   adds?: ReactNode;
+  /** One month planned: how much of the balance it spends. */
+  spend?: ReactNode;
+  /** What credits left alone are called: "protected", or "kept for other months". */
+  protectedWord?: string;
   children?: ReactNode;
 }) {
   const { paid, free, total } = data;
@@ -167,9 +173,10 @@ export function Ledger({
         <span>{plural(breaks, "break")}</span>
         <span><b>{plural(spent, "leave day")}</b> used</span>
         {data.baseline > 0 && <span>{plural(data.baseline, "day")} already off without leave</span>}
-        {protectedCredits > 0 && <span>{plural(protectedCredits, "credit")} protected</span>}
+        {protectedCredits > 0 && <span>{plural(protectedCredits, "credit")} {protectedWord}</span>}
         {available > spent + protectedCredits && <span>{available - spent - protectedCredits} unused</span>}
       </p>
+      {spend}
       {ribbon}
       {children}
       {total > 0 && (

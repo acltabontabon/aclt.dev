@@ -102,6 +102,7 @@ export function DayInspector({
   protective,
   actions,
   lead,
+  excuse,
 }: {
   look: DayLook;
   info?: DayInfo;
@@ -123,6 +124,8 @@ export function DayInspector({
   actions: InspectorActions;
   /** What the forecast says about this date, above everything else: a suggestion or a warning. */
   lead?: ReactNode;
+  /** Sick leave: what it was, if anyone asks (the fabricated medical history). */
+  excuse?: { name: string; note: string; cycle?: boolean };
 }) {
   const day = look.day;
   const close = () => actions.select(null);
@@ -183,6 +186,14 @@ export function DayInspector({
           {inBreak && <span>{daySpan(inBreak.start, inBreak.end, today)}</span>}
           <span>{lost > 0 ? `Giving it back costs ${plural(lost, "day")} away.` : "Giving it back costs nothing but the credit."}</span>
         </p>
+        {excuse && (
+          <p className={p.inspNote}>
+            <span className={p.excuse} data-cycle={excuse.cycle || undefined}>
+              If anyone asks: <b>{excuse.name}</b>.
+            </span>{" "}
+            <span className={p.hint}>{excuse.note}</span>
+          </p>
+        )}
         <p className={p.inspLabel}>Change the kind of leave</p>
         <Choose kinds={kinds} current={category} onPick={(c) => c !== category && actions.assign([{ day, category: c }], `${dayTitle(day, today)}: now ${CATEGORY[c].short}`)} />
         <p className={p.inspFoot}>

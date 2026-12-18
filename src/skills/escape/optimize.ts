@@ -162,6 +162,8 @@ export interface Setup {
   dropped: Pool[];
   /** Seasonal weather for the chosen destination and activity, if any. */
   weather?: WeatherTable;
+  /** Days on which a sick day is most believable (a tracked cycle's first days): only which kind a date is labelled leans on it. */
+  likely?: ReadonlySet<number>;
   cache: Map<string, unknown>;
 }
 
@@ -226,7 +228,7 @@ function classesOf(pools: readonly Pool[], top: number): { classes: Klass[]; pri
  * The calendar, its windows and the credit classes, once for a plan. `top`
  * is the most primary credits any later question may ask about.
  */
-export function setup(rules: CalendarRules, from: number, to: number, pools: readonly Pool[], top: number, weather?: WeatherInput): Setup {
+export function setup(rules: CalendarRules, from: number, to: number, pools: readonly Pool[], top: number, weather?: WeatherInput, likely?: ReadonlySet<number>): Setup {
   const days = classify(rules, from - MARGIN, to + MARGIN);
   let kept = pools.filter((p) => p.count > 0 || p.primary);
   const dropped: Pool[] = [];
@@ -254,7 +256,7 @@ export function setup(rules: CalendarRules, from: number, to: number, pools: rea
   for (let s = 0; s < size; s++) for (let c = 0; c < m; c++) digits[s * m + c] = Math.floor(s / strides[c]) % dims[c];
   const maxCost = classes.reduce((sum, k) => sum + k.max, 0);
   const all = windows(days, from, to, { maxCost });
-  const result: Setup = { rules, from, to, days, windows: all, classes, dims, strides, size, digits, primary, primaryOthers, top, splits: [], dropped, cache: new Map() };
+  const result: Setup = { rules, from, to, days, windows: all, classes, dims, strides, size, digits, primary, primaryOthers, top, splits: [], dropped, likely, cache: new Map() };
   result.splits = all.map((w) => splitsOf(result, w.leave));
   if (weather) {
     const score = new Int32Array(days.length + 1);
@@ -910,7 +912,65 @@ export interface Plan {
   exact: boolean;
 }
 
-/** Leave days by kind: units of each class handed out in priority order, earliest days first. */
+/** Kinds nobody plans for: they are handed out across the plan, never what is left at its end. */
+const SCATTERED: readonly Category[] = ["sick", "emergency"];
+
+/**
+ * Which of `days` (ascending) a kind that nobody plans for should be: `n`
+ * of them, spread across [first, last]. Sick days come one at a time and
+ * not all in the same quarter, so whole short absences are taken before a
+ * day out of a long one, each as far as it can be from the ones already
+ * chosen (and from the edges, which act as chosen), and a day `likely`
+ * marks is worth three weeks of distance. Deterministic.
+ */
+export function scatter(days: readonly number[], n: number, first: number, last: number, sameRun: (a: number, b: number) => boolean, likely?: ReadonlySet<number>): number[] {
+  if (n <= 0) return [];
+  if (n >= days.length) return [...days];
+  const runs: number[][] = [];
+  for (const d of days) {
+    const run = runs[runs.length - 1];
+    if (run && sameRun(run[run.length - 1], d)) run.push(d);
+    else runs.push([d]);
+  }
+  const chosen: number[] = [];
+  const anchors = [first - 1, last + 1];
+  const distance = (d: number) => Math.min(...anchors.map((a) => Math.abs(a - d)), ...chosen.map((c) => Math.abs(c - d)));
+  const used = new Set<number[]>();
+  let left = n;
+  while (left > 0) {
+    let best: number[] | null = null;
+    let bestScore = -Infinity;
+    for (const run of runs) {
+      if (used.has(run) || run.length > left) continue;
+      const mid = run[Math.floor((run.length - 1) / 2)];
+      const score = distance(mid) - 14 * (run.length - 1) + (likely && run.some((d) => likely.has(d)) ? 21 : 0);
+      if (score > bestScore) {
+        best = run;
+        bestScore = score;
+      }
+    }
+    if (best) {
+      used.add(best);
+      chosen.push(...best);
+      left -= best.length;
+      continue;
+    }
+    // every short absence is taken: the rest come out of the end of a longer one, the one farthest from the others
+    const rest = runs.filter((r) => !used.has(r));
+    const run = rest.reduce((a, b) => (distance(b[b.length - 1]) > distance(a[a.length - 1]) ? b : a));
+    const part = run.slice(run.length - left);
+    used.add(run);
+    chosen.push(...part);
+    left = 0;
+  }
+  return chosen.sort((a, b) => a - b);
+}
+
+/**
+ * Leave days by kind: units of each class handed out in priority order,
+ * earliest days first; sick and emergency leave are spread across the plan
+ * (`scatter`) instead of taking whatever vacation leave left at its end.
+ */
 function label(st: Setup, k: number, picks: { days: readonly number[]; split: Split }[]): { leave: LeaveDay[]; used: Map<Pool, number> } {
   const m = st.classes.length;
   const perClass: number[][] = Array.from({ length: m }, () => []);
@@ -927,17 +987,42 @@ function label(st: Setup, k: number, picks: { days: readonly number[]; split: Sp
       perClass[best].push(day);
     }
   }
+  const base = st.days[0].day;
+  const sameRun = (a: number, b: number) => {
+    for (let d = a + 1; d < b; d++) if (!st.days[d - base]?.off) return false;
+    return true;
+  };
   const leave: LeaveDay[] = [];
   const used = new Map<Pool, number>();
   perClass.forEach((days, c) => {
     days.sort((a, b) => a - b);
-    let at = 0;
-    for (const pool of st.classes[c].pools) {
+    const klass = st.classes[c];
+    // how many each pool takes is unchanged: priority order, until the days run out
+    const takes = new Map<Pool, number>();
+    let room = days.length;
+    for (const pool of klass.pools) {
       const units = pool.primary ? Math.min(k, st.top) : pool.count;
-      const take = Math.min(units, days.length - at);
+      const take = Math.min(units, room);
       if (take <= 0) continue;
+      takes.set(pool, take);
+      room -= take;
+    }
+    let free = days;
+    for (const pool of klass.pools) {
+      const take = takes.get(pool);
+      if (!take || !SCATTERED.includes(pool.category)) continue;
+      const mine = scatter(free, take, klass.first, klass.last, sameRun, pool.category === "sick" ? st.likely : undefined);
+      const taken = new Set(mine);
+      free = free.filter((d) => !taken.has(d));
+      used.set(pool, mine.length);
+      for (const day of mine) leave.push({ day, category: pool.category });
+    }
+    let at = 0;
+    for (const pool of klass.pools) {
+      const take = takes.get(pool);
+      if (!take || SCATTERED.includes(pool.category)) continue;
       used.set(pool, take);
-      for (let j = 0; j < take; j++) leave.push({ day: days[at + j], category: pool.category });
+      for (let j = 0; j < take; j++) leave.push({ day: free[at + j], category: pool.category });
       at += take;
     }
   });

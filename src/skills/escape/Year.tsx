@@ -1,3 +1,5 @@
+import { SkyMark } from "./Sky";
+import type { Sky } from "./skies";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { dateOf, dayOf, daysInMonth, MONTHS, monthOf, yearOf } from "../lib/days";
 import type { MonthRow } from "./calendar";
@@ -55,6 +57,8 @@ export interface Peek {
  */
 export interface Signal {
   hazard?: string;
+  /** The forecast, drawn in the corner: rain, a storm, heat, wind. */
+  sky?: Sky;
   chance?: "good" | "great";
   /** For the date's accessible name: what the suggestion is. */
   label?: string;
@@ -393,7 +397,7 @@ export function Year({
                 aria-label={
                   describeDay(info, mark, restWord, kind) +
                   (pins?.has(day) ? ", fixed by you" : guards?.has(day) ? ", kept free of leave" : "") +
-                  (signal?.hazard ? `, forecast: ${signal.hazard}` : "") +
+                  (signal?.hazard ? `, forecast: ${signal.hazard}` : signal?.sky === "rain" ? ", rain in the forecast" : "") +
                   (signal?.label ? `, suggested: ${signal.label}` : "")
                 }
                 aria-selected={editable ? inSel : band?.kind === "focus" || undefined}
@@ -429,11 +433,7 @@ export function Year({
                 }}
               >
                 {dateOf(day)}
-                {(signal?.hazard || signal?.chance === "great") && (
-                  <span className={s.cellSign} data-sign={signal.hazard ? "hazard" : "great"} aria-hidden="true">
-                    {signal.hazard ? "!" : "*"}
-                  </span>
-                )}
+                {signal?.sky ? <SkyMark sky={signal.sky} /> : signal?.chance === "great" ? <SkyMark sky="sun" /> : null}
               </span>,
             );
           }
@@ -500,6 +500,7 @@ export function Legend({
   guarded = false,
   chance = false,
   hazard = false,
+  rain = false,
 }: {
   marks: ReadonlySet<Mark>;
   heavy: boolean;
@@ -513,6 +514,8 @@ export function Legend({
   chance?: boolean;
   /** A forecast hazard is on screen. */
   hazard?: boolean;
+  /** Rain is drawn on a date. */
+  rain?: boolean;
 }) {
   const leaveItems: [Mark, string, Category?][] =
     kinds.length > 1 || (kinds.length === 1 && kinds[0] !== "vacation") ? kinds.map((k) => ["leave", CATEGORY[k].name.toLowerCase(), k] as [Mark, string, Category]) : [["leave", "file leave"]];
@@ -579,10 +582,18 @@ export function Legend({
           suggested by the forecast
         </span>
       )}
+      {rain && (
+        <span>
+          <span className={s.swatch} data-mark="work" aria-hidden="true">
+            8<SkyMark sky="rain" />
+          </span>{" "}
+          rain in the forecast
+        </span>
+      )}
       {hazard && (
         <span>
           <span className={s.swatch} data-mark="work" data-hazard="" aria-hidden="true">
-            8<span className={s.cellSign} data-sign="hazard">!</span>
+            8<SkyMark sky="storm" />
           </span>{" "}
           severe weather forecast
         </span>

@@ -21,6 +21,8 @@ export interface Range {
   notes: string[];
   /** A year to draw whole, when the range is one calendar year. */
   year?: number;
+  /** The one month planned, when it is one: its year and month (1–12). */
+  month?: { year: number; month: number };
   /** The range has no holiday data at all: weekends only. */
   unproclaimed: boolean;
 }
@@ -29,15 +31,18 @@ export function rangeFor(words: readonly string[], flags: Readonly<Record<string
   const thisYear = yearOf(today);
   const caveats: string[] = [];
   const notes: string[] = [];
-  const word = words.find((w) => /^(20\d\d|next|this)$/i.test(w))?.toLowerCase();
+  // "2027-03" is one month, chosen on the page
+  const ym = words.map((w) => /^(20\d\d)-(0[1-9]|1[0-2])$/.exec(w)).find(Boolean);
+  const word = ym ? ym[1] : words.find((w) => /^(20\d\d|next|this)$/i.test(w))?.toLowerCase();
   const year = word === "next" ? thisYear + 1 : word === "this" ? thisYear : word ? Number(word) : undefined;
-  const month = typeof flags.month === "string" ? parseMonth(flags.month) : undefined;
+  const month = ym ? Number(ym[2]) : typeof flags.month === "string" ? parseMonth(flags.month) : undefined;
   if (typeof flags.month === "string" && !month) caveats.push(`"${flags.month}" isn't a month I recognise, so I ignored it.`);
 
   let from: number;
   let to: number;
   let label: string;
   let wholeYear: number | undefined;
+  let oneMonth: Range["month"];
   const start = typeof flags.from === "string" && isISODate(flags.from) ? toDay(flags.from) : undefined;
   const end = typeof flags.to === "string" && isISODate(flags.to) ? toDay(flags.to) : undefined;
   const custom = start !== undefined && end !== undefined && end >= start;
@@ -53,6 +58,7 @@ export function rangeFor(words: readonly string[], flags: Readonly<Record<string
     from = dayOf(y, month, 1);
     to = dayOf(y, month, daysInMonth(y, month));
     label = `${MONTH_NAMES[month - 1]} ${y}`;
+    oneMonth = { year: y, month };
   } else if (year) {
     from = dayOf(year, 1, 1);
     to = dayOf(year, 12, 31);
@@ -90,7 +96,7 @@ export function rangeFor(words: readonly string[], flags: Readonly<Record<string
       notes.push(`${pending.map((h) => h.name).join(" and ")} ${y} still ${pending.length > 1 ? "await" : "awaits"} a separate proclamation, so ${pending.length > 1 ? "they aren't" : "it isn't"} counted yet.`);
     }
   }
-  return { from, to, label, caveats, notes, year: wholeYear, unproclaimed };
+  return { from, to, label, caveats, notes, year: wholeYear, month: oneMonth, unproclaimed };
 }
 
 /** The ranges worth offering as one tap: the next 12 months, then each proclaimed year from this one on. */
@@ -98,3 +104,28 @@ export function rangeChoices(today: number): { value: string; label: string }[] 
   const thisYear = yearOf(today);
   return [{ value: "", label: "next 12 months" }, ...coveredYears().filter((y) => y >= thisYear).map((y) => ({ value: String(y), label: String(y) }))];
 }
+
+/** The next twelve months, this one first, as "2027-03": what "just one month" offers. */
+export function monthChoices(today: number): { value: string; year: number; month: number }[] {
+  const [y, m] = fromDay(today).split("-").map(Number);
+  return Array.from({ length: 12 }, (_, i) => {
+    const month = ((m - 1 + i) % 12) + 1;
+    const year = y + Math.floor((m - 1 + i) / 12);
+    return { value: `${year}-${String(month).padStart(2, "0")}`, year, month };
+  });
+}
+
+/**
+ * How much of the balance one month's plan spends unless told otherwise:
+ * while a credit still brings a free day with it. The largest number of
+ * credits whose last one added two days away or more (itself and a free
+ * one), at most `max`; one when no credit does.
+ */
+export function monthSpend(points: readonly { days: number }[], max: number): number {
+  let best = 0;
+  for (let n = 1; n < points.length && n <= max; n++) if (points[n].days - points[n - 1].days >= 2) best = n;
+  return Math.min(max, Math.max(best, 1));
+}
+
+/** One month's share of a kind nobody spends in one go: a twelfth, rounded up. */
+export const monthShare = (count: number) => (count > 0 ? Math.ceil(count / 12) : 0);

@@ -4015,3 +4015,299 @@
   border-top: 1px solid var(--line);
   & button { color: var(--leave); }
 }
+
+/* "just one month": twelve small calendars of dots */
+.monthsLabel {
+  margin: 1rem 0 0.5rem;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+.months {
+  display: grid;
+  /* six to a row at most, fewer when narrow */
+  grid-template-columns: repeat(auto-fill, minmax(5.4rem, 7rem));
+  gap: 0.5rem;
+  max-width: calc(6 * 7rem + 5 * 0.5rem);
+}
+
+.monthTile {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  padding: 0.5rem 0.55rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  cursor: pointer;
+  animation: tileIn 0.4s var(--ease) both;
+  animation-delay: calc(var(--n) * 25ms);
+  transition: border-color 0.15s, background-color 0.15s, translate 0.15s;
+
+  &:hover {
+    border-color: var(--fg-3);
+    translate: 0 -1px;
+  }
+
+  &[aria-pressed="true"] {
+    border-color: var(--leave);
+    background: color-mix(in srgb, var(--leave) 10%, transparent);
+    color: var(--fg);
+  }
+}
+
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    translate: 0 0.3rem;
+  }
+}
+
+.monthName {
+  font-size: var(--fs-s);
+}
+
+.monthDots {
+  display: grid;
+  grid-template-columns: repeat(7, 5px);
+  gap: 3px;
+
+  & i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--fg-3);
+    opacity: 0.55;
+  }
+
+  & i[data-tone="none"] {
+    width: auto;
+    background: none;
+  }
+
+  & i[data-tone="off"] {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--fg-3);
+    opacity: 0.4;
+  }
+
+  & i[data-tone="holiday"] {
+    background: var(--gift);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monthTile {
+    animation: none;
+  }
+}
+
+/* one month planned: how much of the balance it spends */
+.spend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1ch;
+  margin: 0;
+  font-size: var(--fs-s);
+}
+
+.spendLabel {
+  color: var(--fg-3);
+}
+
+.spendStep {
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--fg-3);
+    color: var(--fg);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.spendNum {
+  min-width: 2ch;
+  color: var(--leave);
+  font-size: 1.3rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.spendReset {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-3);
+  font: inherit;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+/* the forecast, drawn in a date's corner */
+.sky {
+  position: absolute;
+  z-index: 3;
+  top: -0.95em;
+  right: -0.5em;
+  width: 1.45em;
+  height: 1.7em;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  .swatch & {
+    top: -0.35em;
+    right: -0.55em;
+  }
+}
+
+.skyCloud {
+  fill: var(--bg);
+  stroke: var(--fg-2);
+  stroke-width: 1.1;
+
+  [data-sky="storm"] &,
+  [data-sky="pour"] & {
+    fill: color-mix(in srgb, var(--fg-3) 45%, var(--bg));
+    stroke: var(--fg);
+  }
+}
+
+.skyRain path {
+  stroke: color-mix(in srgb, #5b9bd5 78%, var(--fg));
+  stroke-width: 1.2;
+  animation: drizzle 1.4s linear infinite;
+
+  &:nth-child(2) {
+    animation-delay: -0.45s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: -0.9s;
+  }
+
+  &:nth-child(4) {
+    animation-delay: -0.2s;
+  }
+}
+
+.skyRain[data-heavy] path {
+  animation-duration: 0.8s;
+}
+
+@keyframes drizzle {
+  0% {
+    opacity: 0;
+    translate: 0.4px -1.5px;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: -0.6px 2.5px;
+  }
+}
+
+.skyBolt {
+  fill: var(--alarm);
+  stroke: var(--alarm);
+  stroke-width: 0.5;
+  animation: flash 4.5s steps(1) infinite;
+}
+
+@keyframes flash {
+  0%,
+  88%,
+  94% {
+    opacity: 1;
+  }
+
+  90%,
+  96% {
+    opacity: 0.25;
+  }
+}
+
+.skySun {
+  stroke: var(--gift);
+  stroke-width: 1.2;
+
+  & circle {
+    fill: var(--gift);
+  }
+
+  & path {
+    transform-origin: 8.5px 9px;
+    animation: rays 9s linear infinite;
+  }
+}
+
+@keyframes rays {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.skyHeat {
+  stroke: var(--terra);
+  stroke-width: 1.2;
+
+  & circle {
+    fill: var(--terra);
+  }
+
+  & path {
+    animation: haze 2.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes haze {
+  to {
+    translate: 1.2px 0;
+  }
+}
+
+.skyWind path {
+  stroke: var(--fg-2);
+  stroke-width: 1.2;
+  stroke-dasharray: 14 4;
+  animation: gust 2.2s linear infinite;
+}
+
+@keyframes gust {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skyRain path,
+  .skyBolt,
+  .skySun path,
+  .skyHeat path,
+  .skyWind path {
+    animation: none;
+  }
+}

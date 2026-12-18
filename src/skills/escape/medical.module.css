@@ -1,0 +1,335 @@
+/* The fabricated medical history: a patient chart, tidy, on the same paper as the review. */
+
+.chart {
+  container-type: inline-size;
+  display: grid;
+  gap: 1.2rem;
+  max-width: 112ch;
+  padding: clamp(1.1rem, 3cqi, 2rem);
+  border: 1px solid var(--hair);
+  background: var(--bg-raise);
+}
+
+.head {
+  display: grid;
+  gap: 0.3rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 2px solid var(--fg-3);
+}
+
+.letterhead {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  color: var(--fg);
+  font-size: clamp(0.95rem, 2cqi, 1.15rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 3ch;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+.dim {
+  color: var(--fg-3);
+}
+
+.body2 {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1.6rem;
+  align-items: start;
+
+  @container (width < 34rem) {
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* the patient, in outline */
+.figure {
+  width: 100%;
+  overflow: visible;
+}
+
+.body {
+  fill: none;
+  stroke: var(--fg-3);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark {
+  cursor: default;
+  animation: pin 0.5s var(--ease) both;
+  animation-delay: calc(var(--i) * 70ms);
+  transform-box: fill-box;
+  transform-origin: center;
+
+  & circle:not(.halo) {
+    fill: var(--alarm);
+    stroke: var(--bg-raise);
+    stroke-width: 1.2;
+  }
+
+  & text {
+    fill: var(--on-alarm, var(--bg));
+    font-size: 5.6px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  &[data-cycle] circle:not(.halo) {
+    fill: var(--plum);
+  }
+
+  &[data-lit] circle:not(.halo) {
+    stroke: var(--fg);
+  }
+}
+
+.halo {
+  fill: none;
+  stroke: var(--alarm);
+  stroke-width: 0.8;
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+@keyframes pin {
+  from {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+.rows {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1.6rem 16ch minmax(0, 1fr);
+  gap: 0.1rem 1.4ch;
+  align-items: baseline;
+  padding: 0.45rem 0.4rem;
+  border-bottom: 1px dotted var(--line);
+  transition: background-color 0.15s;
+
+  &[data-lit] {
+    background: var(--bg-hover);
+  }
+
+  @container (width < 34rem) {
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+
+    & .what,
+    & .note {
+      grid-column: 2;
+    }
+  }
+}
+
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--alarm);
+  color: var(--on-alarm, var(--bg));
+  font-size: 0.7rem;
+  font-weight: 600;
+
+  &[data-cycle] {
+    background: var(--plum);
+  }
+}
+
+.when {
+  color: var(--fg-2);
+  font-size: var(--fs-s);
+  white-space: nowrap;
+}
+
+.what b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.note {
+  grid-column: 3;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  font-style: italic;
+}
+
+/* the year: a cross per absence, a small moon per predicted cycle */
+.strip {
+  position: relative;
+  height: 2.2rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.7rem 0 auto;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.tick {
+  position: absolute;
+  top: 0.45rem;
+  height: 0.5rem;
+  border-left: 1px solid var(--line);
+
+  & span {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.25ch;
+    color: var(--fg-3);
+    font-size: 0.62rem;
+  }
+}
+
+.cross {
+  position: absolute;
+  top: 0.08rem;
+  translate: -50% 0;
+  color: var(--alarm);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  animation: pin 0.5s var(--ease) both;
+  animation-delay: calc(var(--i) * 70ms);
+
+  &[data-cycle] {
+    color: var(--plum);
+  }
+
+  &[data-lit] {
+    scale: 1.35;
+  }
+}
+
+.moon,
+.moonKey {
+  display: inline-block;
+  width: 0.38rem;
+  height: 0.38rem;
+  border: 1px solid var(--plum);
+  border-radius: 50%;
+}
+
+.moon {
+  position: absolute;
+  top: 0.52rem;
+  translate: -50% 0;
+  background: var(--bg-raise);
+}
+
+.hr {
+  margin: 0;
+  font-size: var(--fs-s);
+  line-height: 1.6;
+}
+
+.formula {
+  color: var(--fg-2);
+  white-space: nowrap;
+
+  & b {
+    color: var(--fg);
+    font-weight: 600;
+  }
+}
+
+.score {
+  padding: 0 0.4ch;
+  border-radius: 0.2rem;
+
+  &[data-high] {
+    background: var(--alarm);
+    color: var(--on-alarm, var(--bg));
+  }
+}
+
+.cycleLine,
+.cycleForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.5ch;
+  margin: 0;
+  font-size: var(--fs-s);
+}
+
+.cycleForm {
+  & label {
+    color: var(--fg-2);
+  }
+
+  & input {
+    padding: 0.1rem 0.4ch;
+    border: 0;
+    border-bottom: 1px solid var(--fg-3);
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+  }
+
+  & input[type="number"] {
+    width: 4.5ch;
+  }
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-2);
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--fg);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.small {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark,
+  .cross {
+    animation: none;
+  }
+}
