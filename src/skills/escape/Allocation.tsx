@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { MONTH_NAMES, daysInMonth } from "../lib/days";
 import type { Balance } from "./around";
-import { BIRTHDAY_FALLBACKS, BIRTHDAY_POLICIES, CATEGORIES, CATEGORY, MAX_CREDITS, planCap, wholeCredits, withPreset, type Arsenal, type BirthdayConfig, type Category, type CategoryConfig, type PoolNote, type Preset } from "./leave";
+import { BIRTHDAY_POLICIES, CATEGORIES, CATEGORY, MAX_CREDITS, planCap, wholeCredits, withPreset, type Arsenal, type BirthdayConfig, type Category, type CategoryConfig, type PoolNote, type Preset } from "./leave";
 import p from "./play.module.css";
 
 /**
@@ -86,7 +86,7 @@ function Bar({ b, category }: { b: Balance; category: Category }) {
 
 function Birthday({ value, onChange }: { value: BirthdayConfig | null; onChange: (b: BirthdayConfig | null) => void }) {
   const id = useId();
-  const b: BirthdayConfig = value ?? { month: 0, day: 0, policy: "day", fallback: "none", leap: "feb28" };
+  const b: BirthdayConfig = value ?? { month: 0, day: 0, policy: "day" };
   const set = (patch: Partial<BirthdayConfig>) => {
     const next = { ...b, ...patch };
     if (next.month && next.day > daysInMonth(2028, next.month)) next.day = daysInMonth(2028, next.month);
@@ -95,7 +95,7 @@ function Birthday({ value, onChange }: { value: BirthdayConfig | null; onChange:
   return (
     <div className={p.rules}>
       <span className={p.rule}>
-        <label htmlFor={`${id}-m`}>Your birthday</label>
+        <label htmlFor={`${id}-m`}>Birthday</label>
         <select id={`${id}-m`} className={p.select} value={b.month || ""} onChange={(e) => set({ month: Number(e.target.value) })}>
           <option value="">month</option>
           {MONTH_NAMES.map((m, i) => (
@@ -112,10 +112,7 @@ function Birthday({ value, onChange }: { value: BirthdayConfig | null; onChange:
             </option>
           ))}
         </select>
-        <span className={p.hint}>No year. It's none of the algorithm's business.</span>
-      </span>
-      <span className={p.rule}>
-        <label htmlFor={`${id}-p`}>Your employer lets you take it</label>
+        <label htmlFor={`${id}-p`}>· use it</label>
         <select id={`${id}-p`} className={p.select} value={b.policy} onChange={(e) => set({ policy: e.target.value as BirthdayConfig["policy"] })}>
           {BIRTHDAY_POLICIES.map((x) => (
             <option key={x.id} value={x.id}>
@@ -123,29 +120,8 @@ function Birthday({ value, onChange }: { value: BirthdayConfig | null; onChange:
             </option>
           ))}
         </select>
+        <span className={p.hint}>{b.policy === "day" ? "On a weekend? The plan takes Friday or Monday, whichever joins more." : "No year: none of the algorithm's business."}</span>
       </span>
-      {b.policy === "day" && (
-        <span className={p.rule}>
-          <label htmlFor={`${id}-f`}>When it falls on a day off</label>
-          <select id={`${id}-f`} className={p.select} value={b.fallback} onChange={(e) => set({ fallback: e.target.value as BirthdayConfig["fallback"] })}>
-            {BIRTHDAY_FALLBACKS.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.label}
-              </option>
-            ))}
-          </select>
-          <span className={p.hint}>Only if your policy says so.</span>
-        </span>
-      )}
-      {b.month === 2 && b.day === 29 && (
-        <span className={p.rule}>
-          <label htmlFor={`${id}-l`}>In years without a 29 February</label>
-          <select id={`${id}-l`} className={p.select} value={b.leap} onChange={(e) => set({ leap: e.target.value === "mar1" ? "mar1" : "feb28" })}>
-            <option value="feb28">28 February</option>
-            <option value="mar1">1 March</option>
-          </select>
-        </span>
-      )}
     </div>
   );
 }

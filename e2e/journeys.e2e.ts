@@ -116,8 +116,7 @@ test.describe("/escape", () => {
     await search.press("Enter");
     await expect(settings).toContainText("Pasig's holidays too");
     await expect(page.getByText(/Araw ng Pasig/).first()).toBeVisible();
-    await page.getByText("More ways to use your leave").click();
-    // what it's worth is measured, not counted
+    // what it's worth is measured, not counted (the insights sit open under the calendar)
     await expect(page.locator("section[aria-label='What else the plan turned up']")).toContainText(/Pasig adds/);
     // leaving the day out goes back to national holidays only for it
     await page.getByRole("checkbox").first().uncheck();

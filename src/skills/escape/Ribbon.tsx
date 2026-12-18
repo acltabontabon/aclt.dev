@@ -75,7 +75,8 @@ export function Ribbon({
           {shown.map((d) => {
             const k = leave.has(d.day) ? "leave" : d.kind === "holiday" || d.kind === "company-off" ? "holiday" : d.kind === "rest" ? "rest" : "work";
             const h = k === "leave" ? 10 : k === "holiday" ? 8 : k === "rest" ? 5 : 2;
-            return <rect key={d.day} x={d.day - from + 0.12} y={10 - h} width={0.76} height={h} data-k={k} />;
+            // --d: how far into the year, so the year fills in from the left the first time it's drawn
+            return <rect key={d.day} x={d.day - from + 0.12} y={10 - h} width={0.76} height={h} data-k={k} style={{ "--d": d.day - from } as CSSProperties} />;
           })}
         </svg>
         <ol className={s.ribbonBreaks} aria-label="Every break in the plan">

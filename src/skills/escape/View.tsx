@@ -1289,9 +1289,9 @@ export default function EscapeView({ args }: SkillViewProps) {
           `${plural(pinnedCount, "date")} fixed by you. The plan works around ${pinnedCount === 1 ? "it" : "them"}.`
         ) : (
           <>
-            <b>Pick a date to edit.</b>{" "}
-            <span className={p.mouseHint}>Drag or Shift-click for a range.</span>
-            <span className={p.touchHint}>To plan a range, start on a working day.</span>
+            <b>Pick a date</b>
+            <span className={p.mouseHint}>, or drag a range.</span>
+            <span className={p.touchHint}>. For a range, start on a working day.</span>
           </>
         )}
         {hazardBreak && (
@@ -1310,7 +1310,7 @@ export default function EscapeView({ args }: SkillViewProps) {
             <button type="button" className={p.discoverButton} onClick={() => openChance(0)}>
               <span aria-hidden="true">* </span>
               {picks.length === 1 ? "1 suspiciously convenient opportunity" : `${picks.length} suspiciously convenient opportunities`}{" "}
-              {picks.every((c) => c.take[0].day <= today! + 6) ? "this week" : "in the next two weeks"}
+              {picks.every((c) => c.take[0].day <= today! + 6) ? "this week" : "within two weeks"}
             </button>
           </span>
         )}
@@ -1501,7 +1501,7 @@ export default function EscapeView({ args }: SkillViewProps) {
               )}
               {weatherInput && plan.fair !== null && activity && allBreaks.length > 0 && (
                 <p className={s.dim}>
-                  {plan.fair} of these days look favorable for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} ({planBasis ? "the forecast for the next two weeks, then monthly averages, 1991–2020" : "monthly averages, 1991–2020"}: a guide, not a promise).
+                  {plan.fair} of these days look favorable for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} ({planBasis ? "two weeks of forecast, then 1991–2020 averages" : "1991–2020 averages"}: a guide, not a promise).
                 </p>
               )}
               {tentativeAny && <p className={s.dim}>† Leans on a holiday that isn't proclaimed yet.</p>}
@@ -1758,9 +1758,7 @@ export default function EscapeView({ args }: SkillViewProps) {
           </section>
 
           {intel && (
-            <details className={s.fold}>
-              <summary>More ways to use your leave</summary>
-              <Insights
+            <Insights
                 lead={intel.lead.slice(0, 1)}
                 more={depth >= 1 ? [...intel.lead.slice(1), ...intel.more] : intel.lead.slice(1)}
                 restWord={restWord}
@@ -1776,7 +1774,6 @@ export default function EscapeView({ args }: SkillViewProps) {
                   onUse: (next) => edit({ type: "adopt", days: next.leave.map((l) => l.day) }, "Suggestion adopted"),
                 }}
               />
-            </details>
           )}
 
           {depth >= 1 && reviewData && allBreaks.length > 0 && (

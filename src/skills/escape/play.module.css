@@ -233,7 +233,7 @@
 
 .presetLine {
   margin: 0;
-  max-width: 92ch;
+  max-width: 130ch;
   color: var(--fg-2);
   font-size: var(--fs-s);
   line-height: 1.55;
@@ -248,8 +248,7 @@
 
 .allocTable {
   display: grid;
-  grid-template-columns: minmax(24ch, 34ch) repeat(4, max-content) 2.6rem;
-  justify-content: start;
+  grid-template-columns: minmax(24ch, 1fr) repeat(4, max-content) 2.6rem;
   column-gap: 4ch;
   align-items: center;
   font-size: var(--fs-s);
@@ -402,6 +401,12 @@
 .rules {
   display: grid;
   gap: 0.6rem;
+}
+
+/* a kind's settings, opened inside the ledger: they wrap to the table's width instead of widening its columns */
+.allocRow .rules {
+  width: 0;
+  min-width: 100%;
 }
 
 .rule {
@@ -729,8 +734,16 @@
   gap: 2ch;
 }
 
+.inspHeadline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 2ch;
+  min-width: 0;
+}
+
 .inspKicker {
-  margin: 0 0 0.2rem;
+  margin: 0;
   color: var(--fg-3);
   font-size: var(--fs-s);
 }

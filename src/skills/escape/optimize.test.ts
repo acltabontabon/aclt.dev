@@ -163,21 +163,40 @@ describe("calendar edges", () => {
     expect(weeksOf(st).map((w) => iso(w.start))).toEqual(["2027-03-08", "2027-03-15"]);
   });
 
-  it("handles 29 February birthdays in every year", () => {
-    const b: BirthdayConfig = { month: 2, day: 29, policy: "day", fallback: "none", leap: "feb28" };
+  it("handles 29 February birthdays in every year: in other years, the 28th or 1 March, whichever the plan likes", () => {
+    const working = (day: number) => weekday(day) !== 0 && weekday(day) !== 6;
+    const b: BirthdayConfig = { month: 2, day: 29, policy: "day" };
     expect(iso(birthdayIn(b, 2028))).toBe("2028-02-29");
     expect(iso(birthdayIn(b, 2027))).toBe("2027-02-28");
-    expect(iso(birthdayIn({ ...b, leap: "mar1" }, 2027))).toBe("2027-03-01");
+    // 2028: a Tuesday, the day itself
+    expect(birthdayWindow(b, 2028, working)).toEqual({ first: d("2028-02-29"), last: d("2028-02-29") });
+    // 2030: Thursday 28 February and Friday 1 March, both on offer
+    const w = birthdayWindow(b, 2030, working);
+    expect([iso(w.first!), iso((w as { last: number }).last)]).toEqual(["2030-02-28", "2030-03-01"]);
   });
 
-  it("moves birthday leave off a day off only when the policy says so", () => {
+  it("never loses birthday leave to a weekend: the working day on either side, for the plan to choose", () => {
     const working = (day: number) => weekday(day) !== 0 && weekday(day) !== 6;
-    const b: BirthdayConfig = { month: 3, day: 6, policy: "day", fallback: "none", leap: "feb28" }; // Saturday 6 March 2027
-    expect(birthdayWindow(b, 2027, working).first).toBeUndefined();
-    expect(iso(birthdayWindow({ ...b, fallback: "next" }, 2027, working).first!)).toBe("2027-03-08");
-    expect(iso(birthdayWindow({ ...b, fallback: "previous" }, 2027, working).first!)).toBe("2027-03-05");
+    const b: BirthdayConfig = { month: 3, day: 6, policy: "day" }; // Saturday 6 March 2027
+    const w = birthdayWindow(b, 2027, working);
+    expect([iso(w.first!), iso((w as { last: number }).last)]).toEqual(["2027-03-05", "2027-03-08"]);
+    // a working day is just itself
+    expect(birthdayWindow({ ...b, day: 4 }, 2027, working)).toEqual({ first: d("2027-03-04"), last: d("2027-03-04") });
     const week = birthdayWindow({ ...b, policy: "week" }, 2027, working);
     expect([iso(week.first!), iso((week as { last: number }).last)]).toEqual(["2027-03-01", "2027-03-07"]);
+  });
+
+  it("reads birthdays saved with the old fallback and leap answers, and drops them", () => {
+    const arsenal = cleanArsenal({ leave: { birthday: { on: true, credits: 1 } }, birthday: { month: 3, day: 6, policy: "day", fallback: "none", leap: "mar1" } });
+    expect(arsenal.birthday).toEqual({ month: 3, day: 6, policy: "day" });
+  });
+
+  it("puts a weekend birthday where it joins a weekend: Friday before a Saturday birthday", () => {
+    const arsenal = cleanArsenal({ leave: { vacation: { on: true, credits: 0 }, birthday: { on: true, credits: 1 } }, birthday: { month: 3, day: 6, policy: "day" } });
+    const working = (day: number) => weekday(day) !== 0 && weekday(day) !== 6;
+    const { pools } = poolsFor(arsenal, d("2027-03-01"), d("2027-03-31"), working);
+    const birthday = pools.find((p) => p.category === "birthday")!;
+    expect([iso(birthday.first), iso(birthday.last)]).toEqual(["2027-03-05", "2027-03-08"]);
   });
 
   it("gives one birthday credit per year, so a plan across two years can use two and never two in one", () => {

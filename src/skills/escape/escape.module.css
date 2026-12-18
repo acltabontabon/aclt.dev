@@ -63,7 +63,7 @@
 }
 
 .footnote {
-  max-width: var(--measure);
+  max-width: 120ch;
   margin: 0;
   color: var(--fg-3);
   font-size: var(--fs-s);
@@ -75,10 +75,17 @@
   }
 }
 
+/* the fine print: notes take a line each; the links after them share one */
 .notes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 3ch;
+
+  & > p:not(:has(> button:only-child)),
+  & > details[open] {
+    flex-basis: 100%;
+  }
 }
 
 .flavor {
@@ -182,7 +189,7 @@
 }
 
 .caveat {
-  max-width: 56ch;
+  max-width: 100ch;
   color: var(--sand);
   font-size: var(--fs-s);
 }
@@ -1037,7 +1044,7 @@
 
   & dl > div {
     display: grid;
-    grid-template-columns: minmax(14ch, 22ch) minmax(0, 1fr);
+    grid-template-columns: minmax(14ch, 31ch) minmax(0, 1fr);
     gap: 2ch;
   }
 
@@ -1131,7 +1138,7 @@
 }
 
 .editBody {
-  max-width: 82ch;
+  max-width: 112ch;
   margin: 0;
   color: var(--fg-2);
   font-size: var(--fs-s);
@@ -1269,7 +1276,7 @@
 }
 
 .remark {
-  max-width: 64ch;
+  max-width: 100ch;
   margin: 0;
   color: var(--fg-2);
   font-style: italic;
@@ -1743,6 +1750,12 @@
 .insights {
   display: grid;
   gap: 0.9rem;
+
+  /* each insight draws its own rule above it: the heading needs none of its own */
+  & > .sectionHead {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
 }
 
 .insightList {
@@ -1789,7 +1802,7 @@
 }
 
 .insightText {
-  max-width: 64ch;
+  max-width: 104ch;
   margin: 0;
   color: var(--fg-2);
   font-size: var(--fs-s);
@@ -1804,7 +1817,7 @@
 }/* ------------------------------------------------- lens additions */
 
 .lensNote {
-  max-width: 72ch;
+  max-width: 104ch;
   margin: 0;
   color: var(--fg-2);
   font-size: var(--fs-s);
@@ -2207,6 +2220,16 @@
   display: block;
   width: 100%;
   height: 2.2rem;
+
+  /* the first time it's drawn, the year fills in from the left, day by day */
+  @media (prefers-reduced-motion: no-preference) {
+    & rect {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: rise 0.5s var(--ease) both;
+      animation-delay: calc(var(--d, 0) * 2.2ms);
+    }
+  }
 
   & rect[data-k="work"] {
     fill: color-mix(in srgb, var(--fg-3) 40%, transparent);
@@ -2955,6 +2978,12 @@
   }
 }
 
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 @keyframes stamp {
   from {
     opacity: 0;
@@ -3082,6 +3111,64 @@
 
 .plane {
   stroke: var(--gift);
+}
+
+/* the end of the route: an island, drawn in the same line as the route */
+.flight > .island {
+  order: 2;
+  flex: none;
+  width: 3.4rem;
+  margin-left: 0.6ch;
+  translate: 0 -1.45rem;
+  color: var(--fg-3);
+}
+
+.flight::after {
+  order: 1;
+}
+
+.islandSun {
+  fill: color-mix(in srgb, var(--gift) 30%, transparent);
+  stroke: var(--gift);
+}
+
+.palm {
+  stroke: var(--leave);
+}
+
+.islandWater {
+  stroke: var(--hair);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the island comes up as the plane arrives, and the palm settles in the breeze */
+  .island {
+    animation: landfall 0.6s 0.45s var(--ease) both;
+  }
+
+  .palm {
+    transform-box: fill-box;
+    transform-origin: 20% 100%;
+    /* a couple of sways and then still: nothing on this page repaints forever */
+    animation: sway 6s 1.1s ease-in-out 2;
+  }
+}
+
+@keyframes landfall {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.92);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: -3deg;
+  }
 }
 
 /* a new total flies in once: the dots run along the route and the plane lands on it */
@@ -3328,6 +3415,12 @@
 
   .wantShape { display: none; }
   .wantTwin { grid-column: 1 / -1; }
+}
+
+/* the asides under the result (short weeks, the weather): small print, one line where it fits */
+.ledger > .dim {
+  margin: 0;
+  font-size: var(--fs-s);
 }
 
 .result .across b {

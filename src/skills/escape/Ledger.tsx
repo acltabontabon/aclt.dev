@@ -19,6 +19,13 @@ function Flight({ trip }: { trip: number }) {
         <path className={s.route} strokeDasharray="1 5" d="M1 30C36 30 83 7 65 6C44 5 46 55 92 35L125 20" />
         <path className={s.plane} d="M126 17L157 5L143 33L138 21L126 17ZM138 21L157 5M138 21L136 29L141 26" />
       </svg>
+      {/* where it's headed: a small island, a palm, the sun over it */}
+      <svg key={`i${trip}`} className={s.island} viewBox="0 0 44 34" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+        <circle className={s.islandSun} cx="11" cy="9" r="3.4" />
+        <path d="M5 27Q22 17 39 27" />
+        <path className={s.palm} d="M24 23Q22.5 15 26 9M26 9Q20 6 15.5 10.5M26 9Q31 5 36 8.5M26 9Q22.5 11 21.5 16M26 9Q30.5 10 32 15" />
+        <path className={s.islandWater} strokeDasharray="2 3" d="M1 31H43" />
+      </svg>
     </span>
   );
 }

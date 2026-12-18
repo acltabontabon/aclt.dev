@@ -72,9 +72,10 @@ function Shell({ title, kicker, onClose, children, lead }: { title: ReactNode; k
   return (
     <section ref={ref} className={p.inspector} aria-label="Selected dates" onKeyDown={(event) => event.key === "Escape" && (event.stopPropagation(), dismiss(true))}>
       <header className={p.inspHead}>
-        <div>
-          {kicker && <p className={p.inspKicker}>{kicker}</p>}
+        {/* the date, and what it is, on one line */}
+        <div className={p.inspHeadline}>
           <h4 className={p.inspTitle}>{title}</h4>
+          {kicker && <p className={p.inspKicker}>{kicker}</p>}
         </div>
         <button type="button" className={p.close} aria-label="Close" onClick={(event) => dismiss(event.detail === 0)}>
           ×
@@ -213,10 +214,13 @@ export function DayInspector({
     const run = look.run!;
     return (
       <Shell title={title} kicker={kind} onClose={close} lead={lead}>
-        <p className={p.inspLead}>
-          {name}
-          {info.tentative ? ", expected but not proclaimed yet" : ""}.
-        </p>
+        {/* a holiday's own name is news; "Weekend." under "a weekend day" isn't */}
+        {(info.holiday || info.kind === "company-off" || info.tentative) && (
+          <p className={p.inspLead}>
+            {name}
+            {info.tentative ? ", expected but not proclaimed yet" : ""}.
+          </p>
+        )}
         <p className={p.inspFacts}>
           <span>{run.length >= 3 ? `Part of ${plural(run.length, "day")} off in a row: ${daySpan(run.start, run.end, today)}.` : run.length === 2 ? "Two days off in a row: not a long weekend yet." : "A day off on its own."}</span>
           {info.holiday?.url && info.holiday.type !== "special-working" && (

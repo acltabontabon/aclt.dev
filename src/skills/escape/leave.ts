@@ -73,16 +73,17 @@ export interface CategoryConfig {
 }
 
 export type BirthdayPolicy = "day" | "week" | "month" | "year";
-export type BirthdayFallback = "none" | "next" | "previous";
 
+/**
+ * A birthday and the employer's window for its leave. Nothing else is asked:
+ * when the day itself is a day off (or 29 February in a year without one),
+ * the working day on either side may take it, and the plan picks whichever
+ * buys more (older visits' "fallback" and "leap" answers are ignored).
+ */
 export interface BirthdayConfig {
   month: number;
   day: number;
   policy: BirthdayPolicy;
-  /** For "day": what the employer allows when the birthday isn't a working day. */
-  fallback: BirthdayFallback;
-  /** For 29 February in other years. */
-  leap: "feb28" | "mar1";
 }
 
 export interface Arsenal {
@@ -91,16 +92,10 @@ export interface Arsenal {
 }
 
 export const BIRTHDAY_POLICIES: { id: BirthdayPolicy; label: string }[] = [
-  { id: "day", label: "on the day itself" },
-  { id: "week", label: "in the week of it" },
-  { id: "month", label: "in the month of it" },
+  { id: "day", label: "on the day" },
+  { id: "week", label: "that week" },
+  { id: "month", label: "that month" },
   { id: "year", label: "any day that year" },
-];
-
-export const BIRTHDAY_FALLBACKS: { id: BirthdayFallback; label: string }[] = [
-  { id: "none", label: "it's simply lost" },
-  { id: "next", label: "the next working day" },
-  { id: "previous", label: "the working day before" },
 ];
 
 const off = (): CategoryConfig => ({ on: false, credits: 0, reserved: 0, expires: "", renews: 0, shared: false });
@@ -218,8 +213,7 @@ export function cleanBirthday(raw: unknown): BirthdayConfig | null {
   const day = int(r.day, 1, daysInMonth(2028, month), 0);
   if (!day) return null;
   const policy = BIRTHDAY_POLICIES.some((p) => p.id === r.policy) ? (r.policy as BirthdayPolicy) : "day";
-  const fallback = BIRTHDAY_FALLBACKS.some((p) => p.id === r.fallback) ? (r.fallback as BirthdayFallback) : "none";
-  return { month, day, policy, fallback, leap: r.leap === "mar1" ? "mar1" : "feb28" };
+  return { month, day, policy };
 }
 
 /** Whatever was stored, as a valid arsenal; `budget` is what older visits stored. */
@@ -232,9 +226,8 @@ export function cleanArsenal(raw: unknown, budget?: unknown): Arsenal {
   return { leave, birthday: cleanBirthday(r.birthday) };
 }
 
-/** A birthday's date in a given year: 29 February moves to the 28th or 1 March in other years. */
-export function birthdayIn(b: Pick<BirthdayConfig, "month" | "day" | "leap">, year: number): number {
-  if (b.month === 2 && b.day === 29 && !isLeapYear(year)) return b.leap === "mar1" ? dayOf(year, 3, 1) : dayOf(year, 2, 28);
+/** A birthday's date in a given year: 29 February is the 28th in other years (the window reaches 1 March too). */
+export function birthdayIn(b: Pick<BirthdayConfig, "month" | "day">, year: number): number {
   return dayOf(year, b.month, Math.min(b.day, daysInMonth(year, b.month)));
 }
 
@@ -242,8 +235,11 @@ export type BirthdayWindow = { first: number; last: number; moved?: number } | {
 
 /**
  * The days a year's birthday leave may be used on, under the employer's
- * policy. `working` says whether a day is a scheduled working day; the
- * fallback is only ever applied when the policy says there is one.
+ * policy. `working` says whether a day is a scheduled working day. "On the
+ * day" when the day is off means the nearest working day before it and the
+ * nearest after it, both: the optimizer takes whichever makes the longer
+ * break (a Saturday birthday becomes a Friday or a Monday off, whichever
+ * joins up with more), so nobody has to guess their employer's fine print.
  */
 export function birthdayWindow(b: BirthdayConfig, year: number, working: (day: number) => boolean): BirthdayWindow {
   const day = birthdayIn(b, year);
@@ -257,14 +253,16 @@ export function birthdayWindow(b: BirthdayConfig, year: number, working: (day: n
     case "year":
       return { first: dayOf(year, 1, 1), last: dayOf(year, 12, 31) };
     default: {
-      if (working(day)) return { first: day, last: day };
-      if (b.fallback === "none") return { reason: "falls on a day off, and your policy doesn't move it" };
-      const step = b.fallback === "next" ? 1 : -1;
-      for (let k = 1; k <= 14; k++) {
-        const moved = day + step * k;
-        if (working(moved)) return { first: moved, last: moved, moved: day };
-      }
-      return { reason: "has no working day near it" };
+      const leapless = b.month === 2 && b.day === 29 && !isLeapYear(year);
+      if (!leapless && working(day)) return { first: day, last: day };
+      // everything strictly between these two is a day off, so the window holds exactly two working days
+      let before = day - (leapless ? 0 : 1);
+      while (!working(before) && day - before <= 14) before--;
+      let after = day + 1;
+      while (!working(after) && after - day <= 14) after++;
+      const near = [before, after].filter((d) => working(d));
+      if (near.length === 0) return { reason: "has no working day near it" };
+      return { first: near[0], last: near[near.length - 1], moved: day };
     }
   }
 }
