@@ -115,7 +115,8 @@ export function useFocusClock(): FocusClock | null {
         return { state, left, countdown };
       });
       setTitle(state, now, countdown);
-      ambient.follow(state?.status === "running");
+      const prefs = loadPrefs();
+      ambient.follow(state?.status === "running", state?.phase ?? null, prefs.ambient, prefs.volume);
       window.clearInterval(timer);
       window.clearTimeout(wake);
       if (state?.status === "running") {

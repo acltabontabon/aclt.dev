@@ -215,7 +215,7 @@ export default function PrivacyView() {
         <dl className={s.facts}>
           <div>
             <dt>In this tab</dt>
-            <dd>CrisGPT matches commands locally. Prompts, JSON and duck notes stay in memory. <Cmd to="/clear">/clear</Cmd> drops the transcript. Deleting saved entries leaves open tools and browser history alone. If the site is updated while a page is open, the tab’s session storage notes which version it reloaded into, so it never reloads in a loop: a file name, nothing about you.</dd>
+            <dd>CrisGPT matches commands locally. Prompts, JSON and duck notes stay in memory; thoughts parked in /focus stay in this tab until it closes. <Cmd to="/clear">/clear</Cmd> drops the transcript. Deleting saved entries leaves open tools and browser history alone. If the site is updated while a page is open, the tab’s session storage notes which version it reloaded into, so it never reloads in a loop: a file name, nothing about you.</dd>
           </div>
           <div>
             <dt>Shared devices</dt>

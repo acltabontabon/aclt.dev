@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useBlock } from "@/terminal/context";
 import { Cmd } from "@/terminal/present";
 import type { SkillViewProps } from "../catalog";
@@ -18,6 +18,7 @@ import {
   span,
   spanWords,
   start,
+  type Ambient,
   type FocusPrefs,
   type HistoryEntry,
   type Phase,
@@ -28,8 +29,9 @@ import { Record } from "./Record";
 import { Picture } from "./Picture";
 import type { Mood } from "./scene";
 import { Sentence } from "./Sentence";
-import { addHistory, clearHistory, INTENT_MAX, loadHistory, loadIntent, loadPrefs, loadState, saveIntent, savePrefs, saveState, subscribe } from "./store";
-import { lineFor, PHASE_NAME, PLACEHOLDER } from "./words";
+import { addHistory, clearHistory, INTENT_MAX, loadHistory, loadIntent, loadParked, loadPrefs, loadState, PARKED_LENGTH, PARKED_MAX, saveIntent, saveParked, savePrefs, saveState, subscribe } from "./store";
+import { BREATH, lineFor, PHASE_NAME, PLACEHOLDER } from "./words";
+import { ambient } from "./sound";
 import { Stones } from "./Stones";
 import f from "./focus.module.css";
 
@@ -55,11 +57,12 @@ const PRESETS: Record<Phase, number[]> = { focus: [15, 25, 45, 50, 90], short: [
 const lengthKey = (phase: Phase) => (phase === "focus" ? "focus" : phase === "short" ? "short" : "long") as "focus" | "short" | "long";
 
 function useTimer() {
-  const [value, setValue] = useState<{ state: TimerState | null; prefs: FocusPrefs; history: HistoryEntry[]; intent: string; loaded: boolean }>({
+  const [value, setValue] = useState<{ state: TimerState | null; prefs: FocusPrefs; history: HistoryEntry[]; intent: string; parked: string[]; loaded: boolean }>({
     state: null,
     prefs: DEFAULT_PREFS,
     history: [],
     intent: "",
+    parked: [],
     loaded: false,
   });
   useEffect(() => {
@@ -72,8 +75,9 @@ function useTimer() {
         const prefs = same(was.prefs, loadPrefs());
         const history = same(was.history, loadHistory());
         const intent = loadIntent();
-        if (was.loaded && state === was.state && prefs === was.prefs && history === was.history && intent === was.intent) return was;
-        return { state, prefs, history, intent, loaded: true };
+        const parked = same(was.parked, loadParked());
+        if (was.loaded && state === was.state && prefs === was.prefs && history === was.history && intent === was.intent && parked === was.parked) return was;
+        return { state, prefs, history, intent, parked, loaded: true };
       });
     load();
     return subscribe(load);
@@ -94,11 +98,15 @@ const dayKey = (ms: number) => {
 
 /** The ending the visitor set aside, for the rest of the visit: running /focus again shouldn't bring it back. */
 let setAside: string | null = null;
+/** The sound to bring back when the sound button is pressed again. */
+let lastSound: Exclude<Ambient, "none"> = "rain";
 
 export default function FocusView({ args }: SkillViewProps) {
   const { block, depth } = useBlock();
   const mounted = useMounted();
-  const { state, prefs, history, intent, loaded } = useTimer();
+  const { state, prefs, history, intent, parked, loaded } = useTimer();
+  // breathing before a session: when it started, or null
+  const [settling, setSettling] = useState<number | null>(null);
   const running = state?.status === "running";
   // only what changes by the minute is rendered here: the figures and the picture keep their own time
   const now = useNow(running ? 10_000 : 30_000, mounted);
@@ -158,12 +166,23 @@ export default function FocusView({ args }: SkillViewProps) {
     else if (askedMinutes !== undefined) begin("focus", askedMinutes);
   }, [opening, askedMinutes, block.id, loaded, begin]);
 
+  // three cyclic sighs, then the session begins by itself; skipping begins it at once
+  const settle = () => {
+    ambient.prime();
+    setSettling(Date.now());
+  };
+  const settled = useCallback(() => {
+    setSettling(null);
+    if (!loadState()) begin("focus");
+  }, [begin]);
+
   const toggle = useCallback(() => {
+    if (settling !== null) return settled();
     const s = loadState();
     const at = Date.now();
     if (!s) begin(proposed);
     else saveState(s.status === "running" ? pause(s, at) : resume(s, at));
-  }, [begin, proposed]);
+  }, [begin, proposed, settling, settled]);
 
   const stop = () => {
     const s = loadState();
@@ -192,8 +211,8 @@ export default function FocusView({ args }: SkillViewProps) {
   };
 
   // ─── keys: Space begins, pauses and resumes; Escape leaves the sanctuary ───
-  const live = useRef({ toggle, sanctuary });
-  live.current = { toggle, sanctuary };
+  const live = useRef({ toggle, sanctuary, settling });
+  live.current = { toggle, sanctuary, settling };
   useEffect(() => {
     const latest = () => {
       const article = section.current?.closest("article");
@@ -203,6 +222,11 @@ export default function FocusView({ args }: SkillViewProps) {
       if (!latest() || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const typing = !!target?.closest("input, textarea, select, [contenteditable], button, [role=spinbutton], [role=listbox], a");
+      if (e.key === "Escape" && live.current.settling !== null && !typing) {
+        e.preventDefault();
+        setSettling(null);
+        return;
+      }
       if (e.key === "Escape" && live.current.sanctuary && !target?.closest("[role=listbox]")) {
         e.preventDefault();
         setSanctuary(false);
@@ -271,12 +295,13 @@ export default function FocusView({ args }: SkillViewProps) {
             seed,
             mood,
             timer: state ? { status: state.status, endsAt: state.endsAt, remainingMs: state.remainingMs, durationMs: state.durationMs } : null,
-            still: { big: String(stillMinutes), small: prefs.countdown === "seconds" ? "00" : "" },
+            // while breathing, the figures step aside for the breath
+            still: settling !== null ? { big: "", small: "" } : { big: String(stillMinutes), small: prefs.countdown === "seconds" ? "00" : "" },
             countdown: prefs.countdown,
             tone: editing && proposed !== "focus" ? "warm" : tone,
           }
         : null,
-    [loaded, mounted, seed, mood, state, stillMinutes, prefs.countdown, tone, editing, proposed],
+    [loaded, mounted, seed, mood, state, stillMinutes, prefs.countdown, tone, editing, proposed, settling],
   );
 
   // ─── words ───
@@ -374,6 +399,9 @@ export default function FocusView({ args }: SkillViewProps) {
             {kicker}
           </p>
 
+          {settling !== null ? (
+            <Breath onDone={settled} />
+          ) : (
           <Dial
             editable={!state}
             minutes={stillMinutes}
@@ -383,13 +411,29 @@ export default function FocusView({ args }: SkillViewProps) {
             limits={LIMITS[proposed]}
             onChange={(m) => setLength(proposed, m)}
           />
+          )}
 
           <div className={f.controls} data-quiet>
-            {!state && (
+            {settling !== null && (
+              <>
+                <button type="button" className={f.primary} onClick={settled}>
+                  begin now <kbd className={f.key}>space</kbd>
+                </button>
+                <button type="button" className={f.control} onClick={() => setSettling(null)}>
+                  not now
+                </button>
+              </>
+            )}
+            {!state && settling === null && (
               <>
                 <button type="button" className={f.primary} onClick={() => begin(proposed)}>
                   {mood === "done" ? (proposed === "focus" ? "another" : "rest") : "begin"} <kbd className={f.key}>space</kbd>
                 </button>
+                {proposed === "focus" && (
+                  <button type="button" className={f.control} onClick={settle} title="Three slow breaths, about half a minute, then the session begins">
+                    breathe first
+                  </button>
+                )}
                 {mood === "done" && (
                   <button type="button" className={f.control} onClick={() => begin("focus")}>
                     another {prefs.focus} min
@@ -422,6 +466,23 @@ export default function FocusView({ args }: SkillViewProps) {
                 </button>
               </>
             )}
+            <button
+              type="button"
+              className={f.control}
+              aria-pressed={prefs.ambient !== "none"}
+              title={prefs.ambient === "none" ? "Play sound while you focus" : "Silence"}
+              onClick={() => {
+                if (prefs.ambient === "none") {
+                  setPrefs({ ambient: lastSound });
+                  if (!running) ambient.preview(lastSound, prefs.volume);
+                } else {
+                  lastSound = prefs.ambient;
+                  setPrefs({ ambient: "none" });
+                }
+              }}
+            >
+              {prefs.ambient === "none" ? "sound off" : `♪ ${state && state.phase !== "focus" ? "birdsong" : SOUND_NAME[prefs.ambient]}`}
+            </button>
             <button type="button" className={f.control} data-on={sanctuary || undefined} onClick={() => setSanctuary(!sanctuary)}>
               {sanctuary ? "leave the sanctuary" : "sanctuary"}
             </button>
@@ -439,7 +500,10 @@ export default function FocusView({ args }: SkillViewProps) {
             )}
           </div>
 
-          {lineShown && (
+          {state?.phase === "focus" && <Park parked={parked} />}
+          {!(state?.phase === "focus") && parked.length > 0 && <Parked parked={parked} />}
+
+          {lineShown && settling === null && (
             <p className={f.remark} data-quiet aria-live="polite">
               {line}
             </p>
@@ -461,6 +525,7 @@ export default function FocusView({ args }: SkillViewProps) {
           )}
           <Stones prefs={prefs} phase={state?.phase ?? null} streak={state?.streak ?? 0} />
           <Sentence prefs={prefs} setPrefs={setPrefs} running={running} />
+          <Science />
           <p className={f.note}>
             It keeps time while you use the rest of the terminal, and through a refresh or a sleeping laptop. Everything stays in this browser.{" "}
             <Cmd to="/privacy" className={f.link}>
@@ -470,6 +535,169 @@ export default function FocusView({ args }: SkillViewProps) {
         </div>
       )}
     </section>
+  );
+}
+
+const SOUND_NAME: Record<Exclude<Ambient, "none">, string> = { rain: "rain", stream: "stream", brown: "brown noise" };
+
+/** One cyclic sigh: in through the nose, a second short sip, then a long, slow breath out. Three of them. */
+const CYCLE = 9000;
+const ROUNDS = 3;
+
+/**
+ * Settling in before a session: three cyclic sighs, about half a minute,
+ * drawn as a ring of dots that fills and empties with the breath. Then the
+ * session begins by itself. Under reduced motion the words do the guiding.
+ */
+function Breath({ onDone }: { onDone: () => void }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now();
+    const id = window.setInterval(() => {
+      const e = performance.now() - t0;
+      if (e >= CYCLE * ROUNDS) {
+        window.clearInterval(id);
+        onDone();
+      } else setElapsed(e);
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [onDone]);
+  const at = elapsed % CYCLE;
+  const round = Math.min(ROUNDS, Math.floor(elapsed / CYCLE) + 1);
+  const step = at < 2000 ? BREATH.in : at < 3000 ? BREATH.again : BREATH.out;
+  return (
+    <div className={f.breath} data-quiet role="timer" aria-label={`Breathing, ${round} of ${ROUNDS}`}>
+      <span className={f.lung} aria-hidden="true" style={{ "--cycle": `${CYCLE}ms`, "--rounds": ROUNDS } as CSSProperties} />
+      <span className={f.breathWord} aria-live="polite">
+        {step}
+      </span>
+      <span className={f.breathCount}>
+        {round} of {ROUNDS}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * A thought that arrives mid-session, written down so it stops pulling at
+ * you. It comes back when the session ends. Enter keeps it.
+ */
+function Park({ parked }: { parked: string[] }) {
+  const [text, setText] = useState("");
+  const full = parked.length >= PARKED_MAX;
+  return (
+    <form
+      className={f.park}
+      data-quiet
+      onSubmit={(e) => {
+        e.preventDefault();
+        const clean = text.replace(/\s+/g, " ").trim().slice(0, PARKED_LENGTH);
+        if (!clean || full) return;
+        saveParked([...parked, clean]);
+        setText("");
+      }}
+    >
+      <label className={f.parkLabel}>
+        <span className="visually-hidden">Park a stray thought for later</span>
+        <input
+          className={f.parkInput}
+          value={text}
+          maxLength={PARKED_LENGTH}
+          placeholder={full ? "that's plenty for one session" : "a stray thought? park it here ↵"}
+          disabled={full}
+          spellCheck={false}
+          autoComplete="off"
+          enterKeyHint="done"
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setText("");
+              (e.target as HTMLInputElement).blur();
+            }
+          }}
+        />
+      </label>
+      {parked.length > 0 && <span className={f.parkCount}>{parked.length} parked for later</span>}
+    </form>
+  );
+}
+
+/** What was parked, handed back once the session is over: copy it somewhere real, or let it go. */
+function Parked({ parked }: { parked: string[] }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className={f.parked} data-quiet>
+      <p className={f.parkedHead}>parked while you focused</p>
+      <ul className={f.parkedList}>
+        {parked.map((t, i) => (
+          <li key={`${i}-${t}`}>{t}</li>
+        ))}
+      </ul>
+      <p className={f.parkedActions}>
+        <button
+          type="button"
+          className={f.control}
+          onClick={() => {
+            void navigator.clipboard?.writeText(parked.map((t) => `- ${t}`).join("\n")).then(
+              () => setCopied(true),
+              () => {},
+            );
+          }}
+        >
+          {copied ? "copied" : "copy them"}
+        </button>
+        <button type="button" className={f.control} onClick={() => saveParked([])}>
+          let them go
+        </button>
+      </p>
+    </div>
+  );
+}
+
+/** Why it's built this way, with the studies. Small ones, mostly; said as such. */
+function Science() {
+  return (
+    <details className={f.science}>
+      <summary>Why it works this way, allegedly</summary>
+      <ul>
+        <li>
+          <b>Breaks on a schedule.</b> Students given fixed breaks finished the same work in less time, and in a better mood, than students who rested when they felt like it.{" "}
+          <cite>Biwer et al., 2023, “Understanding effort regulation: Comparing ‘Pomodoro’ breaks and self-regulated breaks”, British Journal of Educational Psychology.</cite>
+        </li>
+        <li>
+          <b>Short breaks keep you on task.</b> Attention on one thing fades with time; stepping away briefly and coming back prevents the drop.{" "}
+          <cite>Ariga &amp; Lleras, 2011, “Brief and rare mental ‘breaks’ keep you focused”, Cognition.</cite>
+        </li>
+        <li>
+          <b>Say what it's for.</b> A concrete intention makes starting likelier than good intentions do.{" "}
+          <cite>Gollwitzer, 1999, “Implementation intentions: Strong effects of simple plans”, American Psychologist.</cite>
+        </li>
+        <li>
+          <b>Park stray thoughts.</b> An unfinished task keeps intruding on the one in front of you; writing down a plan for it makes it stop.{" "}
+          <cite>Masicampo &amp; Baumeister, 2011, “Consider it done!”, Journal of Personality and Social Psychology.</cite>
+        </li>
+        <li>
+          <b>One thing per session.</b> Switching tasks leaves part of your attention on the last one.{" "}
+          <cite>Leroy, 2009, “Why is it so hard to do my work? The challenge of attention residue”, Organizational Behavior and Human Decision Processes.</cite>
+        </li>
+        <li>
+          <b>Breathe first, if you like.</b> Five minutes a day of cyclic sighing (two breaths in, one long breath out) lifted mood and slowed breathing more than mindfulness meditation did. Here it's three, about half a minute.{" "}
+          <cite>Balban et al., 2023, “Brief structured respiration practices enhance mood and reduce physiological arousal”, Cell Reports Medicine.</cite>
+        </li>
+        <li>
+          <b>Rest on something green.</b> Forty seconds of looking at a meadow sustained attention better than looking at concrete, and nature sounds restored attention better than city sounds. Hence the landscape, and birdsong in the rests.{" "}
+          <cite>Lee et al., 2015, Journal of Environmental Psychology; Van Hedger et al., 2019, Psychonomic Bulletin &amp; Review.</cite>
+        </li>
+        <li>
+          <b>Steady sound, no words.</b> Steady noise helps some people concentrate (studied mostly in people with ADHD), while speech and lyrics get in the way of reading. So: rain, water or brown noise, soft by default, and one click to silence.{" "}
+          <cite>Söderlund et al., 2007, Journal of Child Psychology and Psychiatry.</cite>
+        </li>
+        <li>
+          <b>Rest your eyes.</b> Look at something about six metres away for twenty seconds. <cite>The 20-20-20 rule, American Academy of Ophthalmology.</cite>
+        </li>
+      </ul>
+      <p className={f.scienceNote}>Small studies, mostly students and lab tasks. It's a timer, not a treatment.</p>
+    </details>
   );
 }
 

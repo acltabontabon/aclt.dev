@@ -402,6 +402,7 @@
 .below {
   display: grid;
   gap: 1.75rem;
+  transition: opacity 0.3s var(--ease);
 
   & .sentence,
   & .note {
@@ -674,4 +675,213 @@
   fill: var(--sage);
   /* the light steps onto the next stone instead of blinking there */
   animation: arrive 0.32s var(--ease) both;
+}
+
+/* ── settling in: three cyclic sighs before a session ─────────────────────
+ * A ring of dots that fills with the breath in (two sips) and empties with
+ * the long breath out. It holds the figures' place, so nothing moves. */
+.breath {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.35rem 3ch;
+  min-height: calc(var(--num) * 1.25);
+}
+
+.lung {
+  grid-row: span 2;
+  width: calc(var(--num) * 1.2);
+  aspect-ratio: 1;
+  border: 2px dotted var(--sage);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sage) 18%, transparent), transparent 70%);
+  transform: scale(0.82);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lung {
+    animation: sigh var(--cycle) cubic-bezier(0.45, 0, 0.55, 1) var(--rounds) both;
+  }
+}
+
+/* in for two seconds, a short second sip, then out slowly for six */
+@keyframes sigh {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.55;
+  }
+  22% {
+    transform: scale(0.84);
+    opacity: 0.9;
+  }
+  33% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.5);
+    opacity: 0.55;
+  }
+}
+
+.breathWord {
+  align-self: end;
+  color: var(--fg);
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.3rem);
+  letter-spacing: -0.01em;
+}
+
+.breathCount {
+  align-self: start;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  letter-spacing: 0.06em;
+}
+
+/* ── a stray thought, parked ─────────────────────────────────────────────── */
+.park {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 2ch;
+  width: min(34rem, 100%);
+  margin-top: clamp(1rem, 3vh, 1.75rem);
+  transition: opacity 1.2s var(--ease);
+}
+
+.focus[data-idle] .park:not(:focus-within) {
+  opacity: 0.28;
+}
+
+.parkLabel {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.parkInput {
+  width: 100%;
+  padding: 0.15em 0;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  background: transparent;
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--fs-s);
+  outline: none;
+  transition: border-color 0.3s var(--ease);
+
+  &::placeholder {
+    color: var(--fg-3);
+    opacity: 1;
+  }
+
+  &:focus {
+    border-bottom-color: var(--hair);
+    color: var(--fg);
+  }
+}
+
+.parkCount {
+  color: var(--sand);
+  font-size: var(--fs-s);
+}
+
+.parked {
+  width: min(34rem, 100%);
+  margin-top: clamp(1rem, 3vh, 1.75rem);
+  font-size: var(--fs-s);
+}
+
+.parkedHead {
+  color: var(--sand);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.parkedList {
+  margin: 0.4rem 0 0.2rem;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-2);
+
+  & li {
+    overflow-wrap: anywhere;
+  }
+
+  & li::before {
+    content: "– ";
+    color: var(--fg-3);
+  }
+}
+
+.parkedActions {
+  display: flex;
+  gap: 2.4ch;
+}
+
+/* ── why it works this way ────────────────────────────────────────────── */
+.science {
+  max-width: 64ch;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+
+  & summary {
+    width: fit-content;
+    color: var(--fg-2);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: "+ ";
+      color: var(--fg-3);
+    }
+
+    &:hover {
+      color: var(--fg);
+    }
+  }
+
+  &[open] summary::before {
+    content: "– ";
+  }
+
+  & ul {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & b {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  & cite {
+    color: var(--fg-3);
+    font-style: italic;
+  }
+}
+
+.scienceNote {
+  margin-top: 0.9rem;
+  color: var(--fg-3);
+}
+
+/* ── while a session runs and nobody moves, everything else steps back ─── */
+.focus[data-idle] .below {
+  opacity: 0.2;
+  transition: opacity 1.6s var(--ease);
+}
+
+/* the rest of the transcript too; any movement brings it all back at once */
+:global(main):has(.focus[data-mood="focus"][data-idle]) > :global(article):not(:has(.focus)) {
+  opacity: 0.12;
+  transition: opacity 1.6s var(--ease);
 }

@@ -1,10 +1,12 @@
-import type { Chime } from "./engine";
+import type { Ambient, Chime, Phase } from "./engine";
 
 /**
  * Every sound the focus timer makes, synthesised on the spot: no files, no
- * streams. The chimes only ever play once the visitor has chosen one, and
- * the ambient sound only once they have switched it on in this visit, with
- * a click: nothing here starts by itself.
+ * streams, nothing downloaded. The ambient sound is on by default but only
+ * ever starts with the click (or Space) that begins a session, which is what
+ * browsers ask for; a timer found running after a reload waits for the first
+ * touch or key. Focus gets the chosen sound (rain, a stream, brown noise);
+ * rests get birdsong over a quiet stream instead, so a rest sounds like one.
  */
 
 type Ctx = AudioContext;
@@ -17,11 +19,29 @@ function audio(): Ctx | null {
       if (!Context) return null;
       shared = new Context();
     }
-    if (shared.state === "suspended") void shared.resume();
+    if (shared.state === "suspended") {
+      void shared.resume().catch(() => {});
+      wakeOnTouch();
+    }
     return shared;
   } catch {
     return null;
   }
+}
+
+/** A context made without a click (a timer still running after a reload) is suspended: the first touch or key wakes it. */
+let waiting = false;
+function wakeOnTouch() {
+  if (waiting) return;
+  waiting = true;
+  const wake = () => {
+    waiting = false;
+    window.removeEventListener("pointerdown", wake, true);
+    window.removeEventListener("keydown", wake, true);
+    if (shared?.state === "suspended") void shared.resume().catch(() => {});
+  };
+  window.addEventListener("pointerdown", wake, true);
+  window.addEventListener("keydown", wake, true);
 }
 
 /** A sine partial with a soft attack and an exponential tail. */
@@ -116,124 +136,242 @@ function noiseBuffer(ctx: Ctx, seconds: number, colour: "white" | "pink" | "brow
   return buffer;
 }
 
-export type Ambient = "none" | "rain" | "brown";
-export const AMBIENTS: Ambient[] = ["none", "rain", "brown"];
+/** What is playing: one of the focus sounds, or the rest. */
+type Scape = Exclude<Ambient, "none"> | "rest";
+
+interface Playing {
+  out: GainNode;
+  stop: () => void;
+}
+
+/** Rain on a window: a steady wash with a slow swell in it, and drops close to the glass. */
+function rain(ctx: Ctx, out: AudioNode): Playing["stop"] {
+  const wash = loop(ctx, noiseBuffer(ctx, 6, "pink"));
+  const low = filter(ctx, "lowpass", 2600);
+  const high = filter(ctx, "highpass", 380);
+  const level = gain(ctx, 0.055);
+  const swell = lfo(ctx, 0.07, 0.015, level.gain);
+  wash.connect(low).connect(high).connect(level).connect(out);
+  const drops = loop(ctx, dropsBuffer(ctx, 7));
+  drops.connect(gain(ctx, 0.05)).connect(out);
+  return starts([wash, swell, drops]);
+}
+
+/** Brown noise: a low, even hum that covers a room's chatter. */
+function brown(ctx: Ctx, out: AudioNode): Playing["stop"] {
+  const hum = loop(ctx, noiseBuffer(ctx, 6, "brown"));
+  hum.connect(filter(ctx, "lowpass", 520)).connect(gain(ctx, 0.11)).connect(out);
+  return starts([hum]);
+}
+
+/** A stream over stones: two bands of water whose pitch wanders, and small bubbles. `level` is how close it is. */
+function stream(ctx: Ctx, out: AudioNode, level = 1): Playing["stop"] {
+  const body = loop(ctx, noiseBuffer(ctx, 8, "pink"));
+  const low = filter(ctx, "bandpass", 700, 0.7);
+  const high = filter(ctx, "bandpass", 2200, 1.1);
+  const lowLevel = gain(ctx, 0.07 * level);
+  const highLevel = gain(ctx, 0.03 * level);
+  body.connect(low).connect(lowLevel).connect(out);
+  body.connect(high).connect(highLevel).connect(out);
+  const wanderLow = lfo(ctx, 0.11, 260, low.frequency);
+  const wanderHigh = lfo(ctx, 0.17, 700, high.frequency);
+  const surge = lfo(ctx, 0.05, 0.02 * level, lowLevel.gain);
+  const bubbles = loop(ctx, bubblesBuffer(ctx, 11));
+  bubbles.connect(filter(ctx, "highpass", 300)).connect(gain(ctx, 0.05 * level)).connect(out);
+  return starts([body, wanderLow, wanderHigh, surge, bubbles]);
+}
+
+/** Birds in no hurry: a short phrase every few seconds, somewhere to the left or right. */
+function birds(ctx: Ctx, out: AudioNode): Playing["stop"] {
+  let timer = 0;
+  const phrase = () => {
+    const t = ctx.currentTime + 0.05;
+    const pan = typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
+    if (pan) pan.pan.value = Math.random() * 1.4 - 0.7;
+    const bus = gain(ctx, 0.5 + Math.random() * 0.5);
+    if (pan) bus.connect(pan).connect(out);
+    else bus.connect(out);
+    const base = 2400 + Math.random() * 2000;
+    const notes = 2 + Math.floor(Math.random() * 5);
+    const kind = Math.random();
+    let at = t;
+    for (let n = 0; n < notes; n++) {
+      const dur = 0.05 + Math.random() * 0.07;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      const from = base * (0.9 + Math.random() * 0.2);
+      osc.frequency.setValueAtTime(from, at);
+      // some birds rise, some fall, some trill
+      osc.frequency.exponentialRampToValueAtTime(kind < 0.4 ? from * 1.4 : kind < 0.75 ? from * 0.7 : from * 1.08, at + dur);
+      env.gain.setValueAtTime(0, at);
+      env.gain.linearRampToValueAtTime(0.012 + Math.random() * 0.016, at + 0.01);
+      env.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      osc.connect(env).connect(bus);
+      osc.start(at);
+      osc.stop(at + dur + 0.02);
+      at += dur + 0.03 + Math.random() * 0.09;
+    }
+    window.setTimeout(() => bus.disconnect(), (at - ctx.currentTime + 0.5) * 1000);
+    timer = window.setTimeout(phrase, 1800 + Math.random() * 5200);
+  };
+  timer = window.setTimeout(phrase, 900);
+  return () => window.clearTimeout(timer);
+}
+
+/** A rest: birdsong over the stream, further off. */
+function rest(ctx: Ctx, out: AudioNode): Playing["stop"] {
+  const water = stream(ctx, out, 0.45);
+  const song = birds(ctx, out);
+  return () => {
+    water();
+    song();
+  };
+}
+
+const SCAPES: Record<Scape, (ctx: Ctx, out: AudioNode) => Playing["stop"]> = { rain, brown, stream, rest };
+
+function loop(ctx: Ctx, buffer: AudioBuffer): AudioBufferSourceNode {
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  return source;
+}
+
+function filter(ctx: Ctx, type: BiquadFilterType, frequency: number, q?: number): BiquadFilterNode {
+  const node = ctx.createBiquadFilter();
+  node.type = type;
+  node.frequency.value = frequency;
+  if (q !== undefined) node.Q.value = q;
+  return node;
+}
+
+function gain(ctx: Ctx, value: number): GainNode {
+  const node = ctx.createGain();
+  node.gain.value = value;
+  return node;
+}
+
+/** A slow oscillator moving `target` by `depth` either way. */
+function lfo(ctx: Ctx, frequency: number, depth: number, target: AudioParam): OscillatorNode {
+  const osc = ctx.createOscillator();
+  osc.frequency.value = frequency;
+  osc.connect(gain(ctx, depth)).connect(target);
+  return osc;
+}
+
+function starts(sources: AudioScheduledSourceNode[]): Playing["stop"] {
+  sources.forEach((source) => source.start());
+  return () =>
+    sources.forEach((source) => {
+      try {
+        source.stop();
+      } catch {
+        // already stopped
+      }
+    });
+}
 
 /**
- * Optional sound while a phase runs: rain on a window, or brown noise. It
- * plays only after a click chose it in this visit, follows the timer (quiet
- * while paused, gone when it stops) and is never remembered.
+ * The sound while a phase runs. It follows the timer (clock.ts calls
+ * `follow` on every change): the chosen sound while focusing, the rest's
+ * while resting, quiet while paused, gone when it stops. A change of phase
+ * crossfades; a change of volume glides.
  */
 class Atmosphere {
-  kind: Ambient = "none";
-  private nodes: { stop: () => void; out: GainNode } | null = null;
-  private playing = false;
-  private listeners = new Set<() => void>();
+  private scape: Scape | null = null;
+  private playing: Playing | null = null;
+  private trial: Playing | null = null;
+  private trialTimer = 0;
+  private volume = 0.35;
 
-  /** Chosen with a click: that click is what lets it play. */
-  choose(kind: Ambient, running: boolean) {
-    this.kind = kind;
-    this.stopNow();
-    this.follow(running);
-    this.listeners.forEach((fn) => fn());
-  }
-
-  subscribe(fn: () => void) {
-    this.listeners.add(fn);
-    return () => void this.listeners.delete(fn);
-  }
-
-  /** Called whenever the timer changes. */
-  follow(running: boolean) {
-    const want = running && this.kind !== "none";
-    if (want === this.playing) return;
-    if (want) this.start();
-    else this.fadeOut();
-  }
-
-  private start() {
-    const ctx = audio();
-    if (!ctx) return;
-    this.playing = true;
-    const out = ctx.createGain();
-    out.gain.setValueAtTime(0, ctx.currentTime);
-    out.gain.linearRampToValueAtTime(1, ctx.currentTime + 3);
-    out.connect(ctx.destination);
-    const sources: AudioScheduledSourceNode[] = [];
-    if (this.kind === "rain") {
-      // a steady wash, and a slow swell in it
-      const wash = ctx.createBufferSource();
-      wash.buffer = noiseBuffer(ctx, 6, "pink");
-      wash.loop = true;
-      const low = ctx.createBiquadFilter();
-      low.type = "lowpass";
-      low.frequency.value = 2600;
-      const high = ctx.createBiquadFilter();
-      high.type = "highpass";
-      high.frequency.value = 380;
-      const level = ctx.createGain();
-      level.gain.value = 0.055;
-      const swell = ctx.createOscillator();
-      swell.frequency.value = 0.07;
-      const depth = ctx.createGain();
-      depth.gain.value = 0.015;
-      swell.connect(depth).connect(level.gain);
-      wash.connect(low).connect(high).connect(level).connect(out);
-      // and drops, close to the glass
-      const drops = ctx.createBufferSource();
-      drops.buffer = dropsBuffer(ctx, 7);
-      drops.loop = true;
-      const dropLevel = ctx.createGain();
-      dropLevel.gain.value = 0.05;
-      drops.connect(dropLevel).connect(out);
-      sources.push(wash, swell, drops);
-    } else {
-      const hum = ctx.createBufferSource();
-      hum.buffer = noiseBuffer(ctx, 6, "brown");
-      hum.loop = true;
-      const low = ctx.createBiquadFilter();
-      low.type = "lowpass";
-      low.frequency.value = 520;
-      const level = ctx.createGain();
-      level.gain.value = 0.11;
-      hum.connect(low).connect(level).connect(out);
-      sources.push(hum);
+  follow(running: boolean, phase: Phase | null, kind: Ambient, volume: number) {
+    const want: Scape | null = running && phase && kind !== "none" ? (phase === "focus" ? kind : "rest") : null;
+    if (volume !== this.volume) {
+      this.volume = volume;
+      if (this.playing && shared) glide(this.playing.out.gain, level(volume), 0.4);
     }
-    sources.forEach((s) => s.start());
-    this.nodes = {
-      out,
-      stop: () => {
-        sources.forEach((s) => {
-          try {
-            s.stop();
-          } catch {
-            // already stopped
-          }
-        });
-        out.disconnect();
-      },
-    };
+    if (want === this.scape) return;
+    this.scape = want;
+    if (this.playing) fade(this.playing, 2);
+    this.playing = want ? this.start(want, 3) : null;
+    if (this.playing) this.endTrial();
   }
 
-  private fadeOut() {
-    const nodes = this.nodes;
-    this.playing = false;
-    this.nodes = null;
-    if (!nodes) return;
-    const ctx = shared;
-    if (ctx) {
-      nodes.out.gain.cancelScheduledValues(ctx.currentTime);
-      nodes.out.gain.setValueAtTime(nodes.out.gain.value, ctx.currentTime);
-      nodes.out.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5);
-      window.setTimeout(() => nodes.stop(), 1700);
-    } else nodes.stop();
+  /** Wakes the audio inside a click, for a session that will begin a little later (after breathing). */
+  prime() {
+    audio();
   }
 
-  private stopNow() {
-    this.nodes?.stop();
-    this.nodes = null;
-    this.playing = false;
+  /** A few seconds of a sound, when it's chosen while nothing runs: choosing is a click, so it may play. */
+  preview(kind: Ambient | "rest", volume: number) {
+    this.endTrial();
+    if (kind === "none" || this.playing) return;
+    this.volume = volume;
+    this.trial = this.start(kind, 0.6);
+    this.trialTimer = window.setTimeout(() => this.endTrial(), 4500);
   }
+
+  private endTrial() {
+    window.clearTimeout(this.trialTimer);
+    if (this.trial) fade(this.trial, 1.2);
+    this.trial = null;
+  }
+
+  private start(scape: Scape, fadeIn: number): Playing | null {
+    const ctx = audio();
+    if (!ctx) return null;
+    try {
+      const out = ctx.createGain();
+      out.gain.setValueAtTime(0, ctx.currentTime);
+      out.gain.linearRampToValueAtTime(level(this.volume), ctx.currentTime + fadeIn);
+      out.connect(ctx.destination);
+      const stop = SCAPES[scape](ctx, out);
+      return { out, stop };
+    } catch {
+      return null;
+    }
+  }
+}
+
+/** The volume setting as a gain: loudness is roughly logarithmic, so the steps are squared. */
+const level = (volume: number) => Math.min(1.6, volume * volume * 2.2);
+
+function glide(param: AudioParam, to: number, seconds: number) {
+  if (!shared) return;
+  const now = shared.currentTime;
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(param.value, now);
+  param.linearRampToValueAtTime(to, now + seconds);
+}
+
+function fade(playing: Playing, seconds: number) {
+  glide(playing.out.gain, 0, seconds);
+  window.setTimeout(() => {
+    playing.stop();
+    playing.out.disconnect();
+  }, seconds * 1000 + 200);
+}
+
+/** Bubbles in running water: tiny rising whistles at random places in a loop. */
+function bubblesBuffer(ctx: Ctx, seconds: number): AudioBuffer {
+  const length = Math.floor(ctx.sampleRate * seconds);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  const count = Math.floor(seconds * 7);
+  for (let n = 0; n < count; n++) {
+    const len = Math.floor(ctx.sampleRate * (0.015 + Math.random() * 0.03));
+    const at = Math.floor(Math.random() * (length - len - 1));
+    const from = 350 + Math.random() * 700;
+    const to = from * (1.6 + Math.random() * 0.8);
+    const amp = 0.1 + Math.random() * 0.35;
+    let phase = 0;
+    for (let i = 0; i < len; i++) {
+      const k = i / len;
+      phase += (2 * Math.PI * (from + (to - from) * k)) / ctx.sampleRate;
+      data[at + i] += Math.sin(phase) * Math.sin(Math.PI * k) * amp;
+    }
+  }
+  return buffer;
 }
 
 /** Single drops scattered through a loop: short, bright, quiet, at random places. */

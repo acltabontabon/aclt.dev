@@ -17,8 +17,17 @@ export type Chime = "off" | "bell" | "bowl" | "wood";
 /** How precisely the time left is shown. */
 export type Countdown = "seconds" | "minutes" | "hidden";
 
+/**
+ * What plays while a phase runs. Rests always get birdsong over a quiet stream instead (nature sounds
+ * restore attention; see Science in View.tsx), unless this is "none".
+ */
+export type Ambient = "none" | "rain" | "stream" | "brown";
+
 export const CHIMES: Chime[] = ["off", "bell", "bowl", "wood"];
 export const COUNTDOWNS: Countdown[] = ["seconds", "minutes", "hidden"];
+export const AMBIENTS: Ambient[] = ["rain", "stream", "brown", "none"];
+/** How loud the ambient sound is: soft is the default, well under the level that starts to hurt reading. */
+export const VOLUMES = [0.35, 0.6, 0.9] as const;
 
 export interface FocusPrefs {
   /** Minutes. */
@@ -32,9 +41,25 @@ export interface FocusPrefs {
   sound: Chime;
   notify: boolean;
   countdown: Countdown;
+  /** The sound while focusing. On by default: it starts with the click that begins a session. */
+  ambient: Ambient;
+  /** One of VOLUMES. */
+  volume: number;
 }
 
-export const DEFAULT_PREFS: FocusPrefs = { focus: 25, short: 5, long: 15, longEvery: 4, auto: false, sound: "off", notify: false, countdown: "seconds" };
+export const DEFAULT_PREFS: FocusPrefs = {
+  focus: 25,
+  short: 5,
+  long: 15,
+  longEvery: 4,
+  auto: false,
+  // a rest nobody notices isn't taken: the end is heard by default
+  sound: "bowl",
+  notify: false,
+  countdown: "seconds",
+  ambient: "rain",
+  volume: VOLUMES[0],
+};
 
 export interface TimerState {
   /** Unique per phase run; history uses it to record each phase once. */

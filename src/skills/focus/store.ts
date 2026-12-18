@@ -1,5 +1,5 @@
 import { isRecord, read, write } from "../lib/storage";
-import { CHIMES, COUNTDOWNS, DEFAULT_PREFS, record, seedOf, type Chime, type Countdown, type FocusPrefs, type HistoryEntry, type Phase, type TimerState } from "./engine";
+import { AMBIENTS, CHIMES, COUNTDOWNS, DEFAULT_PREFS, record, seedOf, VOLUMES, type Ambient, type Chime, type Countdown, type FocusPrefs, type HistoryEntry, type Phase, type TimerState } from "./engine";
 
 /**
  * Where the focus timer lives between renders, tabs and visits: four
@@ -40,6 +40,8 @@ function cleanPrefs(raw: unknown): FocusPrefs | undefined {
     sound: CHIMES.includes(raw.sound as Chime) ? (raw.sound as Chime) : raw.sound === true ? "bell" : DEFAULT_PREFS.sound,
     notify: raw.notify === true,
     countdown: COUNTDOWNS.includes(raw.countdown as Countdown) ? (raw.countdown as Countdown) : DEFAULT_PREFS.countdown,
+    ambient: AMBIENTS.includes(raw.ambient as Ambient) ? (raw.ambient as Ambient) : DEFAULT_PREFS.ambient,
+    volume: (VOLUMES as readonly number[]).includes(raw.volume as number) ? (raw.volume as number) : DEFAULT_PREFS.volume,
   };
 }
 
@@ -95,6 +97,34 @@ export function addHistory(entries: readonly HistoryEntry[], now: number): Histo
 export function saveIntent(text: string): void {
   const clean = cleanIntent(text) ?? "";
   write(INTENT, clean.trim() ? clean : undefined);
+  emit();
+}
+
+/**
+ * Thoughts parked during a session: written down so they stop pulling at
+ * you, handed back when it ends. Session storage only (gone with the tab),
+ * never in the history, never sent anywhere.
+ */
+const PARKED = "act.focus.parked";
+export const PARKED_MAX = 20;
+export const PARKED_LENGTH = 140;
+
+export function loadParked(): string[] {
+  try {
+    const raw: unknown = JSON.parse(sessionStorage.getItem(PARKED) ?? "[]");
+    return Array.isArray(raw) ? raw.filter((t): t is string => typeof t === "string").map((t) => t.slice(0, PARKED_LENGTH)).slice(0, PARKED_MAX) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveParked(thoughts: readonly string[]): void {
+  try {
+    if (thoughts.length) sessionStorage.setItem(PARKED, JSON.stringify(thoughts.slice(0, PARKED_MAX)));
+    else sessionStorage.removeItem(PARKED);
+  } catch {
+    // private mode or full: they stay on the page until it closes
+  }
   emit();
 }
 

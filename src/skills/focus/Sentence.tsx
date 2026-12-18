@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import type { Chime, Countdown, FocusPrefs } from "./engine";
-import { ambient, AMBIENTS, chime, type Ambient } from "./sound";
+import { AMBIENTS, VOLUMES, type Ambient, type Chime, type Countdown, type FocusPrefs } from "./engine";
+import { ambient, chime } from "./sound";
 import f from "./focus.module.css";
 
 /**
@@ -100,16 +100,14 @@ const ordinal = (n: number) => `${n}${n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
 
 const CHIME_WORDS: Record<Chime, string> = { off: "in silence", bell: "with a small bell", bowl: "with a singing bowl", wood: "with two knocks on wood" };
 const COUNT_WORDS: Record<Countdown, string> = { seconds: "to the second", minutes: "by the minute", hidden: "not at all, only the picture" };
-const AMBIENT_WORDS: Record<Ambient, string> = { none: "nothing plays", rain: "rain plays", brown: "brown noise plays" };
+const AMBIENT_WORDS: Record<Ambient, string> = { rain: "rain falls", stream: "a stream runs", brown: "brown noise hums", none: "nothing plays" };
+const VOLUME_WORDS = ["softly", "quietly", "clearly"] as const;
 
 export function Sentence({ prefs, setPrefs, running }: { prefs: FocusPrefs; setPrefs: (patch: Partial<FocusPrefs>) => void; running: boolean }) {
   const [permission, setPermission] = useState<string>("default");
-  const [sound, setSound] = useState<Ambient>("none");
   useEffect(() => {
     if (typeof Notification === "undefined") setPermission("unsupported");
     else setPermission(Notification.permission);
-    setSound(ambient.kind);
-    return ambient.subscribe(() => setSound(ambient.kind));
   }, []);
 
   const focusOptions = [...new Set([15, 20, 25, 30, 45, 50, 60, 90, prefs.focus])].sort((a, b) => a - b);
@@ -181,14 +179,33 @@ export function Sentence({ prefs, setPrefs, running }: { prefs: FocusPrefs; setP
         options={(Object.keys(COUNT_WORDS) as Countdown[]).map((v) => ({ value: v, label: COUNT_WORDS[v] }))}
         onChoose={(v) => setPrefs({ countdown: v })}
       />
-      . While a session runs,{" "}
+      . While you focus,{" "}
       <Word
-        label="Sound while it runs"
-        value={sound}
+        label="Sound while focusing"
+        value={prefs.ambient}
         options={AMBIENTS.map((v) => ({ value: v, label: AMBIENT_WORDS[v] }))}
-        onChoose={(v) => ambient.choose(v, running)}
+        onChoose={(v) => {
+          setPrefs({ ambient: v });
+          // choosing is a click: hear a few seconds of it (a running session just switches)
+          if (!running) ambient.preview(v, prefs.volume);
+        }}
       />
-      {sound !== "none" && <span className={f.aside}> (this visit only)</span>}.
+      {prefs.ambient !== "none" && (
+        <>
+          ,{" "}
+          <Word
+            label="Volume"
+            value={prefs.volume}
+            options={VOLUMES.map((v, i) => ({ value: v, label: VOLUME_WORDS[i] }))}
+            onChoose={(v) => {
+              setPrefs({ volume: v });
+              if (!running) ambient.preview(prefs.ambient, v);
+            }}
+          />
+          , and rests get birdsong
+        </>
+      )}
+      .
     </p>
   );
 }
