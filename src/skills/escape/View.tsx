@@ -3,7 +3,7 @@ import { useBlock } from "@/terminal/context";
 import { Cmd, Next } from "@/terminal/present";
 import { pick as pickOne } from "@/terminal/lib/seed";
 import { modeOf, type SkillViewProps } from "../catalog";
-import { reducedMotion, useMounted } from "../hooks";
+import { useMounted } from "../hooks";
 import { coveredYears, HOLIDAYS, holidaysIn } from "../holidays/data";
 import { flagNumber, parseArgs } from "../lib/args";
 import { dayOf, fromDay, toDay, MONTHS, parseDateList, parseWeekdays, rangeLabel, shortDate, todayIn, weekday, yearOf } from "../lib/days";
@@ -14,7 +14,6 @@ import { cleanRule } from "../payday/cycle";
 import type { Rule as PayRule } from "../payday/schedule";
 import { Top } from "../ui";
 import { Almanac, type AlmanacLocal } from "./Almanac";
-import { Allocation } from "./Allocation";
 import { ahead, arrange, balances as balancesOf, groundFor } from "./around";
 import { APPETITE, chances as findChances, verify, type Chance } from "./chances";
 import { ChanceBlock, HazardNote, type ChanceActions } from "./Chance";
@@ -22,6 +21,7 @@ import { monthsBetween, nextHoliday } from "./calendar";
 import { Advisory, Respawn, Review, type DeskDay, type RealWeather } from "./Editorial";
 import { cleanCycle, diagnose, predict, type Cycle } from "./ailments";
 import { MedicalHistory } from "./Medical";
+import { Wallet } from "./Wallet";
 import { OccasionNote } from "./Occasion";
 import { cleanEvents, occasionsIn, type Event } from "./occasions";
 import { Months } from "./Months";
@@ -38,20 +38,17 @@ import { useForecast, useHere } from "./weather/useWeather";
 import { BETTER_LINES, breakNames, chanceLine, chanceNames, COMMENTARY, dismissWord, editRemark, INSIGHT_LINES, ledgerLine, TAGLINE, voice, type ChanceFlavor, type WeatherFacts } from "./flavor";
 import { Exports } from "./Exports";
 import { awayOf, baselineOf, discoveries, everyBreak, ledger as ledgerOf, shift, shiftText, type DiscoveryId } from "./tally";
-import { Journey } from "./Journey";
 import { Ledger } from "./Ledger";
 import { Ribbon } from "./Ribbon";
 import { Strategies } from "./Strategies";
 import { CATEGORIES, CATEGORY, cleanArsenal, defaultArsenal, isPreset, poolsFor, withPreset, type Arsenal as ArsenalValue, type Category, type Preset } from "./leave";
 import { Lens } from "./Lens";
 import { markOf, mondayIndex, type Mark } from "./marks";
-import { Days } from "./Brief";
 import { betterWindows, curve, fromLeave, parseStrategy, setup, solve, STRATEGIES, strategyInfo, tradeOffs, type LeaveDay, type Plan, type StrategyId, type WeatherInput } from "./optimize";
 import { weekday as weekdayOf } from "../lib/days";
 import { classify, returnDay, type CalendarRules, type Window } from "./plan";
 import { autoSplit, fits, freeByKind, look, lookRange, opportunities } from "./playground";
 import { DayInspector, RangeInspector, type InspectorActions, type KindChoice } from "./Inspector";
-import { Presets } from "./Presets";
 import { monthChoices, monthShare, monthSpend, rangeChoices, rangeFor } from "./range";
 import { review } from "./review";
 import { Ruler } from "./Ruler";
@@ -205,15 +202,7 @@ export default function EscapeView({ args }: SkillViewProps) {
 
   // Commands with dates, a strategy or flags already express an intent.
   // A calendar edited by hand opens where the visitor left it.
-  const [route, setRoute] = useState<"start" | "guide" | "plan">(args.length ? "plan" : "start");
-  const fixedCount = stored.fixed.pins.length + stored.fixed.guards.length;
-  const guiding = route === "guide" || (route === "start" && fixedCount === 0);
-  useEffect(() => {
-    if (route === "start" && loaded && fixedCount > 0) setRoute("plan");
-  }, [route, loaded, fixedCount]);
-  const [customizing, setCustomizing] = useState(false);
   const planStart = useRef<HTMLDivElement>(null);
-  const moveFocus = useRef(false);
 
   // arguments win for this block until the matching control is touched; changes are saved
   const flagStrategy = typeof parsed.flags.strategy === "string" ? parseStrategy(parsed.flags.strategy) : undefined;
@@ -264,7 +253,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   const edits = history.present;
 
   // a Philippine calendar: today is Manila's today, wherever the visitor's clock is
-  const today = mounted && !(guiding && route === "start") ? todayIn("Asia/Manila") : null;
+  const today = mounted && loaded ? todayIn("Asia/Manila") : null;
   // dates fixed for a break that has passed are history: kept, never a conflict
   const pins = useMemo(() => ahead(edits.pins, today ?? 0), [edits.pins, today]);
   const range = useMemo(() => {
@@ -559,19 +548,6 @@ export default function EscapeView({ args }: SkillViewProps) {
     setStrategy(id);
     if (id !== "government") setLastPaid(id);
     if (id !== "government" && plannable === 0 && arsenal.leave.vacation.credits === 0) setVacation(1);
-  };
-  const finishJourney = (days?: number, goal?: StrategyId) => {
-    if (days !== undefined && days !== arsenal.leave.vacation.credits) setVacation(days);
-    if (goal) {
-      setPrevious(null);
-      setStrategy(goal);
-      if (goal !== "government") setLastPaid(goal);
-      setFocus(null);
-      setSelection(null);
-      setRangeFrom(null);
-    }
-    moveFocus.current = true;
-    setRoute("plan");
   };
   // Let the grid reveal the selected month after the editor has rendered.
   const showOnCalendar = (sel: Selection) => {
@@ -1204,20 +1180,6 @@ export default function EscapeView({ args }: SkillViewProps) {
     return { away: everyBreak(st, ideal).reduce((n, b) => n + b.length, 0) - (ledgerData?.total ?? 0), credits: ideal.size - leaveSet.size };
   }, [st, arranged, edits.held, leaveSet, ledgerData]);
 
-  // the preset, in credits: what the optimizer may place and what stays protected
-  const presetSummary = (() => {
-    const parts = CATEGORIES.filter((c) => (balances[c]?.cap ?? 0) > 0).map((c) => `${balances[c]!.cap} ${CATEGORY[c].short}`);
-    const cap = CATEGORIES.reduce((n, c) => n + (balances[c]?.cap ?? 0), 0);
-    const kept2 = (["sick", "emergency"] as Category[]).filter((c) => arsenal.leave[c].on && !arsenal.leave[c].shared && (balances[c]?.total ?? 0) - (balances[c]?.cap ?? 0) > 0);
-    const keptText = kept2.map((c) => `${balances[c]!.total - balances[c]!.cap} ${CATEGORY[c].short}`).join(" and ");
-    if (!protectiveOn) return "Add sick or emergency leave below to set how much the plan can use.";
-    return (
-      <>
-        The plan may use up to {plural(cap, "credit")}: {parts.join(" + ") || "none"}.{keptText ? ` ${keptText} stay protected.` : ""}
-      </>
-    );
-  })();
-
   const destinationPanel = (
     <Destination
       value={choice}
@@ -1249,13 +1211,10 @@ export default function EscapeView({ args }: SkillViewProps) {
   );
   const setupItems = (r: NonNullable<typeof range>): SetupItem[] => {
     const holidayWords = workplace ? `${workplace.name}'s holidays too` : "Philippine holidays";
-    const leaveWords = CATEGORIES.filter((c) => arsenal.leave[c].on && (c === "vacation" || (balances[c]?.total ?? 0) > 0 || c === "birthday"))
-      .map((c) => (c === "birthday" ? "birthday" : arsenal.leave[c].shared ? `${CATEGORY[c].short} (shared)` : `${arsenal.leave[c].credits} ${CATEGORY[c].short}`))
-      .join(" · ");
     const items: SetupItem[] = [
       {
         id: "goal",
-        kicker: "compare plans",
+        kicker: "goal",
         label: WANTS[effective],
         name: `Compare plans: ${WANTS[effective]}`,
         panel: (
@@ -1267,7 +1226,7 @@ export default function EscapeView({ args }: SkillViewProps) {
       },
       {
         id: "range",
-        kicker: "date range",
+        kicker: "when",
         label: r.label,
         name: `Planning range: ${r.label}`,
         panel: (
@@ -1330,25 +1289,6 @@ export default function EscapeView({ args }: SkillViewProps) {
           </>
         ),
       },
-      {
-        id: "leave",
-        kicker: "leave types",
-        label: leaveWords,
-        name: `Your leave: ${leaveWords}`,
-        panel: (
-          <>
-            <Presets value={preset} onChange={(x) => update({ preset: x, arsenal: x === "custom" ? withPreset(arsenal, preset) : arsenal })} summary={presetSummary} />
-            <Allocation
-              value={arsenal}
-              onChange={(a) => update({ arsenal: a })}
-              preset={preset}
-              onCustom={(a) => update({ arsenal: a, preset: "custom" })}
-              balances={balances}
-              notes={pools?.notes ?? []}
-            />
-          </>
-        ),
-      },
     ];
     const weatherLabel = choice.where !== "none" ? `${placeName || "your location"} · ${prefName}` : "Add destination";
     const payLabel = basis ? (basis.source === "payday" ? "from /payday" : PAY_CHOICES.find((c) => c.id === settings.pay)!.label) : "Add schedule";
@@ -1364,14 +1304,6 @@ export default function EscapeView({ args }: SkillViewProps) {
   const pendingChance = openPick ? { band: { start: openPick.run.start, end: openPick.run.end }, add: openPick.take.map((t) => t.day), release: openPick.release.map((r) => r.day) } : undefined;
 
   const ready = !!range && !!st && !!plan && !!pools && !localWaiting && !!arranged && !!ledgerData;
-  useEffect(() => {
-    if (!moveFocus.current || (!guiding && !ready)) return;
-    moveFocus.current = false;
-    const target = planStart.current;
-    if (!target) return;
-    target.focus({ preventScroll: true });
-    if (target.getBoundingClientRect().top < 0) target.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
-  }, [guiding, ready]);
   const conflicts = ground?.conflicts ?? [];
   const pinnedCount = arranged?.fixed.length ?? 0;
   const toolbar = (
@@ -1483,17 +1415,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     <div className={s.escape} data-escape ref={planStart} tabIndex={-1}>
       <Top name="Strategic Disappearance Plan">{TAGLINE}</Top>
 
-      {guiding && loaded ? (
-        <Journey
-          balance={arsenal.leave.vacation.credits}
-          reserved={arsenal.leave.vacation.reserved}
-          otherLeave={CATEGORIES.some((c) => c !== "vacation" && arsenal.leave[c].on && !arsenal.leave[c].shared && arsenal.leave[c].credits > 0)}
-          fixed={stored.fixed.pins.length}
-          calendar={`${workweekLabel(settings.workdays)} · PH holidays`}
-          onFinish={finishJourney}
-          onSkip={() => finishJourney()}
-        />
-      ) : perspective === "holidays" ? (
+      {perspective === "holidays" ? (
         <HolidaysPerspective
           year={shownYear}
           setYear={setAlmanacYear}
@@ -1514,41 +1436,50 @@ export default function EscapeView({ args }: SkillViewProps) {
         </div>
       ) : (
         <>
+          <section className={s.deck} aria-label="What the plan is made with">
+            <Wallet
+              value={arsenal}
+              onChange={(a) => {
+                setPrevious(null);
+                update({ arsenal: a });
+                // days to spend again: back from free-weekends-only to the last real plan
+                if (strategy === "government" && CATEGORIES.some((c) => a.leave[c].on && a.leave[c].credits > 0)) setStrategy(lastPaid);
+              }}
+              preset={preset}
+              onCustom={(a) => update({ arsenal: a, preset: "custom" })}
+              balances={balances}
+              notes={pools?.notes ?? []}
+              birthdayOffer={(() => {
+                if (today === null || plan.leave.some((l) => l.category === "birthday")) return undefined;
+                const pool = planned.find((x) => x.category === "birthday" && x.count > 0 && x.last >= today);
+                if (!pool) return undefined;
+                const open = [];
+                for (let d = Math.max(pool.first, today); d <= pool.last; d++) if (byDay.get(d) && !byDay.get(d)!.off && !byDay.get(d)!.blocked && !leaveSet.has(d)) open.push(d);
+                if (open.length === 0) return undefined;
+                // the day itself when it can be taken, else the nearest day its window allows
+                const birthday = occasions.find((o) => o.glyph === "cake" && o.day >= pool.first - 3 && o.day <= pool.last + 3)?.day ?? open[0];
+                const day = open.reduce((a, b) => (Math.abs(b - birthday) < Math.abs(a - birthday) ? b : a));
+                return { label: shortDay(day, today), take: () => actions.assign([{ day, category: "birthday" }], "Birthday: taken") };
+              })()}
+              birthdayOn={(() => {
+                const days = plan.leave.filter((l) => l.category === "birthday").map((l) => l.day);
+                return days.length > 0 && today !== null ? days.map((d) => shortDay(d, today)).join(", ") : undefined;
+              })()}
+            />
+            <SetupLine items={setupItems(range)} open={panel} onOpen={setPanel} />
+          </section>
           <section className={s.result} aria-label={info.name}>
             <div className={s.planLine}>
               <p className={s.kicker}>
-                {info.name} <span className={s.dim}>· {range.label}</span>
+                {info.name}
                 {pinnedCount > 0 && <span className={p.dim}> · around {plural(pinnedCount, "date")} you fixed</span>}
               </p>
-              <span className={s.planActions}>
-                <button
-                  type="button"
-                  className={s.action}
-                  aria-expanded={customizing}
-                  title="Dates, work week, leave, weather & paydays"
-                  onClick={() => {
-                    setPanel(null);
-                    setDetails(false);
-                    setCustomizing(!customizing);
-                  }}
-                >
-                  {customizing ? "done adjusting" : "adjust plan"}
-                </button>
-                <button type="button" className={s.action} onClick={() => {
-                  setCustomizing(false);
-                  setDetails(false);
-                  setPanel(null);
-                  moveFocus.current = true;
-                  setRoute("guide");
-                }}>plan again</button>
-              </span>
             </div>
-            {customizing && <SetupLine items={setupItems(range)} open={panel} onOpen={setPanel} />}
+
             <Ledger
               data={ledgerData}
               spent={plan.credits}
               available={totalCredits}
-              balance={<Days value={arsenal.leave.vacation.credits} onChange={changeBudget} max={60} />}
               restWord={restWord}
               tentative={tentativeAny}
               protectedCredits={range.month ? totalCredits - plan.credits : CATEGORIES.reduce((n, c) => n + (balances[c]?.kept ?? 0), 0)}
@@ -1593,7 +1524,6 @@ export default function EscapeView({ args }: SkillViewProps) {
                     expanded={details}
                     onDetails={() => {
                       setDetails(!details);
-                      setCustomizing(false);
                       setPanel(null);
                     }}
                     names={nameOf}
@@ -1649,7 +1579,7 @@ export default function EscapeView({ args }: SkillViewProps) {
             </Ledger>
           </section>
 
-          {customizing && effective === "fugitive" && trade.length > 1 && activity && (
+          {panel === "goal" && effective === "fugitive" && trade.length > 1 && activity && (
             <div className={s.trade}>
               <p className={s.dim}>Days away against days in favorable conditions for {PREFERENCES.find((x) => x.id === activity)!.name} in {placeName} ({planBasis ? "the forecast where it reaches, monthly averages beyond" : "monthly averages"}), same leave. None of these is better at both.</p>
               <table className={s.tradeTable}>
@@ -1957,12 +1887,10 @@ export default function EscapeView({ args }: SkillViewProps) {
         </>
       )}
 
-      {!guiding && (
-        <Next>
-          <Cmd chip to="/payday">and payday?</Cmd>
-          <Cmd chip to="/focus">until then, focus</Cmd>
-        </Next>
-      )}
+      <Next>
+        <Cmd chip to="/payday">and payday?</Cmd>
+        <Cmd chip to="/focus">until then, focus</Cmd>
+      </Next>
     </div>
   );
 }

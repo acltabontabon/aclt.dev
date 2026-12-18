@@ -25,11 +25,6 @@
   line-height: 1.5;
 }
 
-.quote {
-  color: var(--fg-2);
-  font-style: italic;
-}
-
 /* ── the actions ──────────────────────────────────────────────────────── */
 
 .primary,
@@ -211,113 +206,12 @@
   }
 }
 
-.tag {
-  color: var(--leave);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.04em;
-}
-
 /* ── the preset ───────────────────────────────────────────────────────── */
-
-.presets {
-  display: grid;
-  gap: 0.55rem;
-  justify-items: start;
-}
-
-.question {
-  margin: 0;
-  color: var(--fg-2);
-  font-size: var(--fs-s);
-}
-
-.presetLine {
-  margin: 0;
-  max-width: 130ch;
-  color: var(--fg-2);
-  font-size: var(--fs-s);
-  line-height: 1.55;
-}
 
 /* ── the leave ledger ─────────────────────────────────────────────────── */
 
-.alloc {
-  display: grid;
-  gap: 0.9rem;
-}
-
-.allocTable {
-  display: grid;
-  grid-template-columns: minmax(24ch, 1fr) repeat(4, max-content) 2.6rem;
-  column-gap: 4ch;
-  align-items: center;
-  font-size: var(--fs-s);
-}
-
-.allocHead,
-.allocRow {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-}
-
-.allocHead {
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--line);
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.allocRow {
-  row-gap: 0.45rem;
-  padding: 0.7rem 0 0.75rem;
-  border-bottom: 1px solid var(--line);
-  --kc: var(--leave);
-
-  &[data-kind="birthday"] {
-    --kc: var(--k-birthday);
-  }
-  &[data-kind="wellness"] {
-    --kc: var(--k-wellness);
-  }
-  &[data-kind="compensatory"] {
-    --kc: var(--k-compensatory);
-  }
-  &[data-kind="other"] {
-    --kc: var(--k-other);
-  }
-  &[data-kind="sick"] {
-    --kc: var(--k-sick);
-  }
-  &[data-kind="emergency"] {
-    --kc: var(--k-emergency);
-  }
-}
-
-.allocName {
-  display: flex;
-  align-items: baseline;
-  gap: 1ch;
-  min-width: 0;
-  color: var(--fg);
-}
-
 .kindGlyph {
   color: var(--kc, var(--leave));
-}
-
-.allocLine {
-  display: block;
-  color: var(--fg-3);
-  font-size: var(--fs-xs);
-}
-
-.allocCell {
-  min-width: 0;
-  color: var(--fg-2);
 }
 
 .num {
@@ -325,89 +219,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.allocTools {
-  justify-self: end;
-}
-
-.disclose {
-  display: grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border: 1px solid var(--hair);
-  border-radius: 5px;
-  background: none;
-  color: var(--fg-2);
-  font: inherit;
-  cursor: pointer;
-
-  & > span {
-    transition: rotate 0.2s var(--ease);
-  }
-
-  &[aria-expanded="true"] {
-    border-color: var(--fg-3);
-    color: var(--fg);
-
-    & > span {
-      rotate: 180deg;
-    }
-  }
-
-  &:hover {
-    color: var(--fg);
-  }
-}
-
 /* four numbers, one picture: fixed by hand, placed, room left, protected */
-.bar {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: 2px;
-  height: 5px;
-
-  & > i {
-    min-width: 3px;
-    border-radius: 1px;
-  }
-
-  & > [data-part="fixed"] {
-    background: var(--kc);
-    box-shadow: inset 0 0 0 1px var(--fg);
-  }
-
-  & > [data-part="auto"] {
-    background: var(--kc);
-  }
-
-  & > [data-part="room"] {
-    border: 1px solid color-mix(in srgb, var(--kc) 70%, transparent);
-  }
-
-  & > [data-part="kept"] {
-    background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--kc) 55%, transparent) 0 1px, transparent 1px 4px);
-  }
-}
-
-.allocMore {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 0.7rem;
-  justify-items: start;
-  padding: 0.5rem 0 0.25rem 2.5ch;
-  border-left: 1px solid var(--line);
-}
-
-.rules {
-  display: grid;
-  gap: 0.6rem;
-}
 
 /* a kind's settings, opened inside the ledger: they wrap to the table's width instead of widening its columns */
-.allocRow .rules {
-  width: 0;
-  min-width: 100%;
-}
 
 .rule {
   display: flex;
@@ -433,13 +247,6 @@
   }
 }
 
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8ch;
-  cursor: pointer;
-}
-
 .count {
   position: relative;
   display: inline-flex;
@@ -450,65 +257,6 @@
   &:focus-within {
     border-color: var(--fg-3);
   }
-}
-
-.countStep {
-  display: grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 2rem;
-  border: 0;
-  background: none;
-  color: var(--fg-2);
-  font: inherit;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    color: var(--fg);
-  }
-
-  &:disabled {
-    color: var(--fg-3);
-    opacity: 0.4;
-    cursor: default;
-  }
-}
-
-.countInput {
-  width: 3ch;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-
-  &:focus {
-    outline: none;
-  }
-}
-
-.countNote {
-  position: absolute;
-  top: calc(100% + 0.3rem);
-  left: 0;
-  z-index: 2;
-  width: max-content;
-  max-width: 34ch;
-  padding: 0.3rem 0.8ch;
-  border: 1px solid var(--hair);
-  background: var(--bg-raise);
-  color: var(--fg-2);
-  font-size: var(--fs-xs);
-}
-
-.addLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.2ch;
-  margin: 0;
 }
 
 .add {

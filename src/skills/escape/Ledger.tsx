@@ -101,7 +101,6 @@ export function Ledger({
   data,
   spent,
   available,
-  balance,
   restWord,
   protectedCredits = 0,
   tentative,
@@ -109,7 +108,7 @@ export function Ledger({
   ribbon,
   adds,
   spend,
-  protectedWord = "protected",
+  protectedWord = "kept back",
   children,
 }: {
   data: LedgerData;
@@ -117,7 +116,6 @@ export function Ledger({
   spent: number;
   /** Credits it could have spent. */
   available: number;
-  balance: ReactNode;
   restWord: string;
   /** Credits the plan leaves alone on purpose (kept back, or not worth spending). */
   protectedCredits?: number;
@@ -129,7 +127,7 @@ export function Ledger({
   adds?: ReactNode;
   /** One month planned: how much of the balance it spends. */
   spend?: ReactNode;
-  /** What credits left alone are called: "protected", or "kept for other months". */
+  /** What credits left alone are called: "kept back", or "kept for other months". */
   protectedWord?: string;
   children?: ReactNode;
 }) {
@@ -157,7 +155,10 @@ export function Ledger({
   return (
     <div className={s.ledger}>
       <div className={s.equation}>
-        {balance}
+        <p className={s.outcome} data-side="in">
+          <Total value={spent} />
+          <span className={s.eqUnit}>{spent === 1 ? "leave day" : "leave days"}</span>
+        </p>
         <Flight trip={total} />
         <p className={s.outcome} aria-live="polite" aria-atomic="true">
           <Total value={total} />
@@ -171,7 +172,6 @@ export function Ledger({
       </div>
       <p className={s.across}>
         <span>{plural(breaks, "break")}</span>
-        <span><b>{plural(spent, "leave day")}</b> used</span>
         {data.baseline > 0 && <span>{plural(data.baseline, "day")} already off without leave</span>}
         {protectedCredits > 0 && <span>{plural(protectedCredits, "credit")} {protectedWord}</span>}
         {available > spent + protectedCredits && <span>{available - spent - protectedCredits} unused</span>}

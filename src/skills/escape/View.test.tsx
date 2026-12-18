@@ -45,41 +45,71 @@ const fill = (text: string) => act(async () => {
   input().dispatchEvent(new Event("input", { bubbles: true }));
 });
 
-it("asks one question at a time and commits a balance only when the goal is chosen", async () => {
+const type = async (text: string) => {
+  await act(async () => input().focus());
+  await fill(text);
+  await act(async () => input().blur());
+};
+const stored = () => JSON.parse(localStorage.getItem("act.escape")!);
+const slider = (kind: string) => host.querySelector<HTMLElement>(`[role="slider"][aria-label="${kind}: how many the plan may use"]`);
+
+it("shows the plan at once, with the leave on cards and no questions first", async () => {
   await open();
-  expect(grid()).toBeNull();
-  expect(input().value).toBe("5");
-  await fill("3.5");
-  expect(button("Choose my escape")?.disabled).toBe(true);
-  await fill("3");
-  await click("Choose my escape");
-  expect(grid()).toBeNull();
-  expect(document.activeElement?.textContent).toContain("What kind of escape?");
-  await click("change balance");
-  expect(input().value).toBe("3");
-  expect(localStorage.getItem("act.escape")).toBeNull();
-  await click("Choose my escape");
-  await click("Take one long vacation");
   expect(grid()).not.toBeNull();
-  expect(host.textContent).toContain("Witness Protection");
-  expect(JSON.parse(localStorage.getItem("act.escape")!).arsenal.leave.vacation.credits).toBe(3);
-  expect(button("Add destination")).toBeUndefined();
+  expect(input().value).toBe("5");
+  expect(host.textContent).toContain("The Annual Vanishing");
+  expect(localStorage.getItem("act.escape")).toBeNull();
+  // a number that isn't whole days is put right, and said
+  await type("3.5");
+  expect(input().value).toBe("3");
+  expect(stored().arsenal.leave.vacation.credits).toBe(3);
+  // everything the plan is made with is on the page, not behind a button
+  expect(button("Add destination")).toBeDefined();
   await click("Details & export");
   expect(button("Show on calendar")).toBeDefined();
-  await click("adjust plan");
-  expect(button("Add destination")).toBeDefined();
-  expect(button("Show on calendar")).toBeUndefined();
-  await click("plan again");
-  await fill("12");
-  await click("Skip to calendar");
-  expect(input().value).toBe("3");
-  expect(host.textContent).toContain("Witness Protection");
 });
 
-it("finds free long weekends without inventing credits or asking a second question", async () => {
+it("adds a kind of leave in one tap, and its dots say how much the plan may use", async () => {
   await open();
-  await fill("0");
-  await click("Find free weekends");
+  expect(slider("Sick leave")).toBeNull();
+  await click("Sick leave");
+  // Strategic Absence: a third of five, rounded down
+  expect(slider("Sick leave")!.getAttribute("aria-valuenow")).toBe("1");
+  expect(host.textContent).toContain("Strategic Absence");
+  await act(async () => (slider("Sick leave")!.children[2] as HTMLElement).click());
+  expect(slider("Sick leave")!.getAttribute("aria-valuenow")).toBe("3");
+  expect(stored().preset).toBe("custom");
+  expect(stored().arsenal.leave.sick).toMatchObject({ on: true, credits: 5, reserved: 2 });
+  // the last dot the plan may use gives it back
+  await act(async () => (slider("Sick leave")!.children[2] as HTMLElement).click());
+  expect(slider("Sick leave")!.getAttribute("aria-valuenow")).toBe("2");
+  // vacation leave kept every one of its days through all of it
+  expect(slider("Vacation leave")!.getAttribute("aria-valuenow")).toBe("5");
+});
+
+it("asks a birthday for its date and nothing else, and says when it is missing", async () => {
+  await open();
+  await click("Birthday leave");
+  expect(host.textContent).toContain("When is it?");
+  const pick = (label: string, value: string) =>
+    act(async () => {
+      const el = host.querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`)!;
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(el, value);
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  await pick("Birthday month", "6");
+  await pick("Birthday day", "17");
+  expect(host.textContent).not.toContain("When is it?");
+  expect(stored().arsenal.birthday).toMatchObject({ month: 6, day: 17 });
+  // a Wednesday: a lone day off adds nothing to the plan, so it asks instead of skipping it silently
+  expect(host.textContent).toContain("Wed 17 Jun isn't in the plan");
+  await click("take it anyway");
+  expect(host.textContent).toContain("the plan takes Wed 17 Jun");
+});
+
+it("finds free long weekends when there is no leave to spend, without being asked", async () => {
+  await open();
+  await type("0");
   expect(grid()).not.toBeNull();
   expect(host.textContent).toContain("Government Sponsored");
   expect(input().value).toBe("0");

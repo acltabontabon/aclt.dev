@@ -98,17 +98,22 @@ test.describe("a shared link is a whole entry point", () => {
 });
 
 test.describe("/escape", () => {
-  test("a guided plan, then a workplace's local days change it, offline-safe", async ({ page }) => {
+  test("the plan is there at once, leave is set on its cards, then a workplace's local days change it", async ({ page }) => {
     await open(page, "/escape");
     const settings = page.getByRole("button", { name: /^Work week and holidays/ });
-    await expect(settings).toHaveCount(0);
-    await page.getByRole("textbox", { name: "Vacation days you have left" }).fill("4");
-    await page.getByRole("button", { name: /Choose my escape/ }).click();
-    await page.getByRole("button", { name: /Get the most days away/ }).click();
+    await expect(page.getByText(/days away/).first()).toBeVisible();
+    const vacation = page.getByRole("textbox", { name: "Vacation days you have left" });
+    await vacation.fill("4");
+    await vacation.press("Tab");
+    // a kind of leave is one tap, and its dots say how much of it the plan may use
+    await page.getByRole("button", { name: /Sick leave/ }).click();
+    const dots = page.getByRole("slider", { name: "Sick leave: how many the plan may use" });
+    await expect(dots).toHaveAttribute("aria-valuenow", "1");
+    await dots.press("ArrowRight");
+    await expect(dots).toHaveAttribute("aria-valuenow", "2");
     await expect(page.getByText(/days away/).first()).toBeVisible();
     await page.getByRole("button", { name: "Details & export" }).click();
     await expect(page.getByRole("heading", { name: /^(File |Nothing to file)/ })).toBeVisible();
-    await page.getByRole("button", { name: /adjust plan/i }).click();
     await expect(settings).toContainText("Philippine holidays");
     await settings.click();
     const search = page.getByRole("combobox", { name: /workplace/i });
@@ -125,7 +130,6 @@ test.describe("/escape", () => {
 
   test("the year is editable: take a date, see what it did, undo it, and fixed dates survive a change of strategy", async ({ page }) => {
     await open(page, "/escape");
-    await page.getByRole("button", { name: "Skip to calendar" }).click();
     const year = page.getByRole("grid", { name: /The year, a row per month/ });
     await expect(year).toBeVisible();
     // a working day well ahead, not already in the plan
@@ -138,7 +142,6 @@ test.describe("/escape", () => {
     await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();
     await expect(page.getByText(/ taken\./)).toBeVisible();
     // a new strategy plans around it
-    await page.getByRole("button", { name: /adjust plan/i }).click();
     await page.getByRole("button", { name: /^Compare plans/ }).click();
     await page.getByRole("radio", { name: /one long break/ }).click();
     await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();
@@ -179,7 +182,6 @@ test.describe("/escape", () => {
     await bedRot(page);
     await page.route(/api\.open-meteo\.com\/v1\/forecast/, (route) => route.fulfill({ json: drizzle() }));
     await open(page, "/escape");
-    await page.getByRole("button", { name: "Skip to calendar" }).click();
     const discover = page.getByRole("button", { name: /suspiciously convenient opportunit/ });
     await expect(discover).toBeVisible();
     await discover.click();
@@ -206,7 +208,6 @@ test.describe("/escape", () => {
     await bedRot(page);
     await page.route(/api\.open-meteo\.com/, (route) => route.abort("internetdisconnected"));
     await open(page, "/escape");
-    await page.getByRole("button", { name: "Skip to calendar" }).click();
     await expect(page.getByRole("grid", { name: /The year, a row per month/ })).toBeVisible();
     await expect(page.getByText(/days away/).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /suspiciously convenient/ })).toHaveCount(0);

@@ -1002,8 +1002,6 @@
   color: var(--fg);
 }
 
-
-
 @container (max-width: 52rem) {  .line > .count,
   .line > .lineToggle,
   .line > .dim {
@@ -1500,32 +1498,22 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--line);
 }
 
 .configLine {
-  display: grid;
-  grid-template-columns: 1.1fr 1.05fr 1.5fr 0.85fr 1fr 0.9fr;
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.7rem 3.2ch;
   margin: 0;
   color: var(--fg-3);
   font-size: var(--fs-s);
   line-height: 1.35;
 }
 
-@container (max-width: 66rem) {
-  .configLine { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@container (max-width: 36rem) {
-  .configLine { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 .configItem {
   display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 0.2rem;
+  gap: 0.15rem;
   min-width: 0;
 }
 
@@ -1536,36 +1524,35 @@
   text-transform: uppercase;
 }
 
+/* a choice is a word with a dotted rule under it, not a form field */
 .configWord {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 1ch;
+  gap: 0.8ch;
   min-width: 0;
-  min-height: 2.2rem;
-  padding: 0.3rem 0.9ch 0.3rem 1.2ch;
-  border: 1px solid var(--hair);
-  border-radius: 5px;
+  min-height: 1.9rem;
+  padding: 0.15rem 0;
+  border: 0;
+  border-bottom: 1px dotted var(--fg-3);
   text-align: start;
   background: none;
   color: var(--fg);
   font: inherit;
   cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
+  transition: border-color 0.15s, color 0.15s;
 
   &:hover {
-    border-color: var(--fg-3);
-    background: color-mix(in srgb, var(--fg) 4%, transparent);
+    border-bottom-color: var(--fg);
   }
 
   &[aria-expanded="true"] {
-    border-color: var(--leave);
-    background: color-mix(in srgb, var(--leave) 8%, transparent);
+    border-bottom: 1px solid var(--leave);
+    color: var(--leave);
   }
 
   &:focus-visible {
     outline: 1px solid var(--fg);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 }
 
@@ -2083,7 +2070,6 @@
   flex-wrap: wrap;
   align-items: baseline;
 }
-
 
 .stepBtn {
   width: 1.7rem;
@@ -3281,13 +3267,6 @@
   --figure-size: clamp(2.65rem, 7cqi, 4.8rem);
 }
 
-.balanceNote {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  font-size: var(--fs-s);
-  color: var(--gift);
-}
-
 .balance,
 .outcome {
   display: grid;
@@ -3433,34 +3412,6 @@
   display: inline-flex;
   align-items: center;
   gap: 1ch;
-}
-
-.daysInput {
-  width: 2.1ch;
-  padding: 0;
-  border: 0;
-  border-bottom: 2px solid color-mix(in srgb, var(--leave) 55%, transparent);
-  background: none;
-  color: var(--leave);
-  font: inherit;
-  font-size: var(--figure-size);
-  font-variant-numeric: tabular-nums;
-  font-weight: 200;
-  letter-spacing: -0.06em;
-  line-height: 1;
-  text-align: center;
-  caret-color: var(--leave);
-  transition: border-color 0.15s, background-color 0.15s;
-
-  &:hover {
-    border-bottom-color: var(--leave);
-  }
-
-  &:focus {
-    outline: none;
-    border-bottom-color: var(--leave);
-    background: color-mix(in srgb, var(--leave) 9%, transparent);
-  }
 }
 
 .days .stepBtn,
@@ -3906,11 +3857,6 @@
 }
 
 /* the plan's own controls, at the right of its title */
-.planActions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 2.5ch;
-}
 
 /* the asides under the result (short weeks, the weather): small print, one line where it fits */
 .ledger > .dim {
@@ -3955,23 +3901,6 @@
 }
 
 /* a mark in the corner of a date: a forecast hazard (!) or an exceptional suggestion (*) */
-.cellSign {
-  position: absolute;
-  top: 1px;
-  right: 2px;
-  font-size: 0.62em;
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-
-  &[data-sign="hazard"] {
-    color: var(--alarm);
-  }
-
-  &[data-sign="great"] {
-    color: var(--tint);
-  }
-}
 
 @keyframes taken {
   0% {
@@ -4008,12 +3937,6 @@
     color: var(--gift);
     letter-spacing: .04em;
   }
-}
-
-.refine {
-  padding-top: .6rem;
-  border-top: 1px solid var(--line);
-  & button { color: var(--leave); }
 }
 
 /* "just one month": twelve small calendars of dots */
@@ -4446,4 +4369,18 @@
   &:hover {
     background: color-mix(in srgb, var(--leave) 18%, transparent);
   }
+}
+
+/* what the plan is made with: your leave, then the five other choices, always on the page */
+.deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* what goes in: the leave the plan spends */
+.outcome[data-side="in"] .eqNum {
+  color: var(--leave);
 }
