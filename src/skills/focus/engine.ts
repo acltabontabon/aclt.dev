@@ -21,11 +21,11 @@ export type Countdown = "seconds" | "minutes" | "hidden";
  * What plays while a phase runs. Rests always get birdsong over a quiet stream instead (nature sounds
  * restore attention; see Science in View.tsx), unless this is "none".
  */
-export type Ambient = "none" | "rain" | "stream" | "brown";
+export type Ambient = "none" | "music" | "rain" | "stream" | "brown";
 
 export const CHIMES: Chime[] = ["off", "bell", "bowl", "wood"];
 export const COUNTDOWNS: Countdown[] = ["seconds", "minutes", "hidden"];
-export const AMBIENTS: Ambient[] = ["rain", "stream", "brown", "none"];
+export const AMBIENTS: Ambient[] = ["music", "rain", "stream", "brown", "none"];
 /** How loud the ambient sound is: soft is the default, well under the level that starts to hurt reading. */
 export const VOLUMES = [0.35, 0.6, 0.9] as const;
 
@@ -58,7 +58,7 @@ export const DEFAULT_PREFS: FocusPrefs = {
   notify: false,
   // figures that change every second are motion at the edge of your eye, and motion takes attention: minutes, unless asked
   countdown: "minutes",
-  ambient: "rain",
+  ambient: "music",
   volume: VOLUMES[0],
 };
 

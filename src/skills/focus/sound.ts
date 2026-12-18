@@ -5,8 +5,9 @@ import type { Ambient, Chime, Phase } from "./engine";
  * streams, nothing downloaded. The ambient sound is on by default but only
  * ever starts with the click (or Space) that begins a session, which is what
  * browsers ask for; a timer found running after a reload waits for the first
- * touch or key. Focus gets the chosen sound (rain, a stream, brown noise);
- * rests get birdsong over a quiet stream instead, so a rest sounds like one.
+ * touch or key. Focus gets the chosen sound (music by default, or rain, a
+ * stream, brown noise); rests get birdsong over a quiet stream instead, so a
+ * rest sounds like one.
  */
 
 type Ctx = AudioContext;
@@ -105,33 +106,49 @@ export function chime(kind: Chime, soft = false): void {
   }
 }
 
+/**
+ * Noise of a colour, as a buffer that loops without a seam. A loop must
+ * never fade to silence where it joins (that dip, every few seconds, is
+ * heard as a stutter): instead a little extra is generated past the end and
+ * crossfaded, at equal power, into the start, so the last sample flows into
+ * the first.
+ */
 function noiseBuffer(ctx: Ctx, seconds: number, colour: "white" | "pink" | "brown"): AudioBuffer {
   const length = Math.floor(ctx.sampleRate * seconds);
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
+  const overlap = Math.min(Math.floor(length / 4), Math.floor(ctx.sampleRate * 0.5));
+  const raw = new Float32Array(length + overlap);
   let b0 = 0;
   let b1 = 0;
   let b2 = 0;
   let last = 0;
-  for (let i = 0; i < length; i++) {
+  for (let i = 0; i < raw.length; i++) {
     const white = Math.random() * 2 - 1;
-    if (colour === "white") data[i] = white;
+    if (colour === "white") raw[i] = white;
     else if (colour === "pink") {
       b0 = 0.99765 * b0 + white * 0.099046;
       b1 = 0.963 * b1 + white * 0.2965164;
       b2 = 0.57 * b2 + white * 1.0526913;
-      data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.18;
+      raw[i] = (b0 + b1 + b2 + white * 0.1848) * 0.18;
     } else {
       last = (last + 0.02 * white) / 1.02;
-      data[i] = last * 3.2;
+      raw[i] = last * 3.2;
     }
   }
-  // a loop shouldn't click where it joins
-  const fade = Math.min(length / 2, Math.floor(ctx.sampleRate * 0.05));
-  for (let i = 0; i < fade; i++) {
-    const k = i / fade;
-    data[i] *= k;
-    data[length - 1 - i] *= k;
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  data.set(raw.subarray(0, length));
+  // a single short sound (a knock) needs no loop: just don't let it click at the ends
+  if (seconds < 1) {
+    const edge = Math.min(length / 2, Math.floor(ctx.sampleRate * 0.004));
+    for (let i = 0; i < edge; i++) {
+      data[i] *= i / edge;
+      data[length - 1 - i] *= i / edge;
+    }
+    return buffer;
+  }
+  for (let i = 0; i < overlap; i++) {
+    const k = i / overlap;
+    data[i] = raw[i] * Math.sin((k * Math.PI) / 2) + raw[length + i] * Math.cos((k * Math.PI) / 2);
   }
   return buffer;
 }
@@ -146,27 +163,27 @@ interface Playing {
 
 /** Rain on a window: a steady wash with a slow swell in it, and drops close to the glass. */
 function rain(ctx: Ctx, out: AudioNode): Playing["stop"] {
-  const wash = loop(ctx, noiseBuffer(ctx, 6, "pink"));
+  const wash = loop(ctx, noiseBuffer(ctx, 14, "pink"));
   const low = filter(ctx, "lowpass", 2600);
   const high = filter(ctx, "highpass", 380);
   const level = gain(ctx, 0.055);
   const swell = lfo(ctx, 0.07, 0.015, level.gain);
   wash.connect(low).connect(high).connect(level).connect(out);
-  const drops = loop(ctx, dropsBuffer(ctx, 7));
+  const drops = loop(ctx, dropsBuffer(ctx, 13));
   drops.connect(gain(ctx, 0.05)).connect(out);
   return starts([wash, swell, drops]);
 }
 
 /** Brown noise: a low, even hum that covers a room's chatter. */
 function brown(ctx: Ctx, out: AudioNode): Playing["stop"] {
-  const hum = loop(ctx, noiseBuffer(ctx, 6, "brown"));
+  const hum = loop(ctx, noiseBuffer(ctx, 14, "brown"));
   hum.connect(filter(ctx, "lowpass", 520)).connect(gain(ctx, 0.11)).connect(out);
   return starts([hum]);
 }
 
 /** A stream over stones: two bands of water whose pitch wanders, and small bubbles. `level` is how close it is. */
 function stream(ctx: Ctx, out: AudioNode, level = 1): Playing["stop"] {
-  const body = loop(ctx, noiseBuffer(ctx, 8, "pink"));
+  const body = loop(ctx, noiseBuffer(ctx, 16, "pink"));
   const low = filter(ctx, "bandpass", 700, 0.7);
   const high = filter(ctx, "bandpass", 2200, 1.1);
   const lowLevel = gain(ctx, 0.07 * level);
@@ -176,7 +193,7 @@ function stream(ctx: Ctx, out: AudioNode, level = 1): Playing["stop"] {
   const wanderLow = lfo(ctx, 0.11, 260, low.frequency);
   const wanderHigh = lfo(ctx, 0.17, 700, high.frequency);
   const surge = lfo(ctx, 0.05, 0.02 * level, lowLevel.gain);
-  const bubbles = loop(ctx, bubblesBuffer(ctx, 11));
+  const bubbles = loop(ctx, bubblesBuffer(ctx, 17));
   bubbles.connect(filter(ctx, "highpass", 300)).connect(gain(ctx, 0.05 * level)).connect(out);
   return starts([body, wanderLow, wanderHigh, surge, bubbles]);
 }
@@ -228,7 +245,162 @@ function rest(ctx: Ctx, out: AudioNode): Playing["stop"] {
   };
 }
 
-const SCAPES: Record<Scape, (ctx: Ctx, out: AudioNode) => Playing["stop"]> = { rain, brown, stream, rest };
+/**
+ * Music to work to, written by rules rather than recorded, so it never
+ * loops and never repeats exactly. What it is follows what the studies say
+ * background music should be while you think (see Science in View.tsx):
+ * no words; slow and soft; no beat to tap along to; consonant (the melody
+ * keeps to a pentatonic scale, so no two notes ever clash); harmony that
+ * changes once every fourteen seconds or so, so nothing surprises; and,
+ * in Eno's phrase for ambient music, as ignorable as it is interesting.
+ *
+ * Four chords drift over a low root (D major, mostly sevenths and ninths),
+ * each fading in over seconds and out over more; now and then a single soft
+ * bell-like note from the scale, walking a step or two from the last one,
+ * with a long echo. A slow filter sweep keeps it breathing.
+ */
+const CHORDS = [
+  { root: 38, tones: [62, 66, 69, 73, 76] }, // Dmaj9
+  { root: 35, tones: [62, 66, 69, 71, 74] }, // Bm7
+  { root: 31, tones: [59, 62, 66, 69, 71] }, // Gmaj9
+  { root: 33, tones: [61, 64, 66, 69, 71] }, // A6/9
+];
+/** D major pentatonic, for the melody: D E F# A B, across two octaves. */
+const SCALE = [74, 76, 78, 81, 83, 86, 88, 90, 93, 95];
+const CHORD_SECONDS = 14;
+const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
+
+let hall: AudioBuffer | null = null;
+/** A large, soft room: two channels of noise dying away over a few seconds. */
+function room(ctx: Ctx): AudioBuffer {
+  if (hall && hall.sampleRate === ctx.sampleRate) return hall;
+  const seconds = 4.5;
+  const length = Math.floor(ctx.sampleRate * seconds);
+  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const data = buffer.getChannelData(c);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3.2);
+  }
+  hall = buffer;
+  return buffer;
+}
+
+function music(ctx: Ctx, out: AudioNode): Playing["stop"] {
+  const sources = new Set<AudioScheduledSourceNode>();
+  const track = (node: AudioScheduledSourceNode) => {
+    sources.add(node);
+    node.onended = () => sources.delete(node);
+  };
+  // everything through one room; the pads through a slowly sweeping filter first
+  // as loud as the other sounds at the same volume setting
+  const level = gain(ctx, 2.6);
+  level.connect(out);
+  const verb = ctx.createConvolver();
+  verb.buffer = room(ctx);
+  verb.connect(gain(ctx, 0.6)).connect(level);
+  const dry = gain(ctx, 0.75);
+  dry.connect(level);
+  const padTone = filter(ctx, "lowpass", 1300, 0.4);
+  padTone.connect(dry);
+  padTone.connect(verb);
+  const sweep = lfo(ctx, 1 / 47, 450, padTone.frequency);
+  sweep.start();
+  // the melody, with an echo that answers it a little quieter each time
+  const bell = gain(ctx, 1);
+  const echo = ctx.createDelay(2);
+  echo.delayTime.value = 0.62;
+  const feedback = gain(ctx, 0.38);
+  bell.connect(dry);
+  bell.connect(verb);
+  bell.connect(echo);
+  echo.connect(feedback).connect(echo);
+  echo.connect(filter(ctx, "lowpass", 2400)).connect(verb);
+
+  const chordAt = (chord: (typeof CHORDS)[number], t: number) => {
+    const tone = (freq: number, level: number, type: OscillatorType, detune: number) => {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.value = freq;
+      osc.detune.value = detune;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(level, t + 4.5);
+      env.gain.setValueAtTime(level, t + CHORD_SECONDS);
+      env.gain.setTargetAtTime(0, t + CHORD_SECONDS, 2.2);
+      osc.connect(env).connect(padTone);
+      osc.start(t);
+      osc.stop(t + CHORD_SECONDS + 12);
+      track(osc);
+    };
+    for (const m of chord.tones) {
+      // two voices a few cents apart: the slow beating between them is what makes a pad feel alive
+      tone(hz(m), 0.011, "sine", -4);
+      tone(hz(m), 0.007, "triangle", 5);
+    }
+    tone(hz(chord.root + 12), 0.03, "sine", 0);
+    tone(hz(chord.root), 0.018, "sine", 0);
+  };
+
+  let step = 2;
+  const noteAt = (t: number) => {
+    // a step or two from the last note, rarely a leap; kept inside the scale
+    const move = Math.random() < 0.15 ? (Math.random() < 0.5 ? -3 : 3) : Math.random() < 0.5 ? -1 : 1;
+    step = Math.max(0, Math.min(SCALE.length - 1, step + move));
+    const f = hz(SCALE[step]);
+    const level = 0.018 + Math.random() * 0.012;
+    // a soft bell: the note, and two quiet overtones that die sooner
+    [
+      [1, 1, 3.2],
+      [2, 0.22, 1.6],
+      [3.01, 0.07, 0.9],
+    ].forEach(([mult, amp, decay]) => {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = f * mult;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, t);
+      env.gain.linearRampToValueAtTime(level * amp, t + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+      osc.connect(env).connect(bell);
+      osc.start(t);
+      osc.stop(t + decay + 0.1);
+      track(osc);
+    });
+  };
+
+  // schedule a little ahead, on the audio clock, so nothing a busy page does can make it stumble
+  let index = 0;
+  let nextChord = ctx.currentTime + 0.1;
+  let nextNote = ctx.currentTime + 5;
+  const ahead = () => {
+    const horizon = ctx.currentTime + 2;
+    while (nextChord < horizon) {
+      chordAt(CHORDS[index++ % CHORDS.length], nextChord);
+      nextChord += CHORD_SECONDS;
+    }
+    while (nextNote < horizon) {
+      noteAt(nextNote);
+      // sparse: a few seconds between notes, sometimes a pair, sometimes a long silence
+      nextNote += Math.random() < 0.2 ? 0.7 + Math.random() * 0.5 : 3.5 + Math.random() * 7;
+    }
+  };
+  ahead();
+  const timer = window.setInterval(ahead, 500);
+  return () => {
+    window.clearInterval(timer);
+    sweep.stop();
+    sources.forEach((source) => {
+      try {
+        source.stop();
+      } catch {
+        // already stopped
+      }
+    });
+    sources.clear();
+    echo.disconnect();
+  };
+}
+
+const SCAPES: Record<Scape, (ctx: Ctx, out: AudioNode) => Playing["stop"]> = { music, rain, brown, stream, rest };
 
 function loop(ctx: Ctx, buffer: AudioBuffer): AudioBufferSourceNode {
   const source = ctx.createBufferSource();

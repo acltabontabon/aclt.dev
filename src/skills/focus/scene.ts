@@ -3,9 +3,9 @@ import { clamp, hash2, noise, smooth } from "../greet/art/engine";
 /**
  * The view a focus session looks out on, as pure functions: no canvas, no
  * clock. A session's seed decides its mountains. The time decides the light:
- * the sun crosses the sky over a focus session along a path you can see,
- * so how much is left is where the sun still has to go, and it sets behind
- * the ridge as the session ends. A short rest is the dusk after it, a long
+ * the sun crosses the sky over a focus session, so how much is left is
+ * where the sun still has to go, and it sets behind the ridge as the
+ * session ends. A short rest is the dusk after it, a long
  * one the night, with stars and the moon climbing. A small window lights up
  * on the near hillside when a session is done. horizon.ts only draws what
  * these functions say.

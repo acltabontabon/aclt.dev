@@ -6,8 +6,8 @@ import { blend, lampAt, light, ranges, ridgeTop, settled, sunPath, type Light, t
 /**
  * The view a session looks out on: layered mountains going back into haze,
  * a still lake that holds them upside down, and a sun that crosses the sky
- * over the session along a path you can see. What's left of the path is
- * what's left of the time; at the end the sun sets behind the ridge. Rests
+ * over the session: where it stands is how far through you are, and at the
+ * end it sets behind the ridge. Rests
  * happen in the same place: a short one in the afterglow, a long one at
  * night, under stars and a climbing moon.
  *
@@ -373,21 +373,8 @@ export class Horizon {
       ctx.globalAlpha = 1;
     }
 
-    // ── the sun, and the path still ahead of it ──
+    // ── the sun ──
     if (l.sun >= 0 && l.day > 0.02) {
-      const pathColor = rgba(mix(horizon, P.fg, 0.55));
-      const steps = Math.max(24, Math.round((geo.sky.right - geo.sky.left) / 13));
-      ctx.fillStyle = pathColor;
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const p = sunPath(t, geo.sky);
-        // the path ahead is the time left: it reads clearly; what's behind is only a trace
-        ctx.globalAlpha = (t >= l.sun ? 0.42 : 0.1) * l.day * l.dim;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, t >= l.sun ? 1.3 : 1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
       const sun = sunPath(l.sun, geo.sky);
       const R = clamp(W * 0.018, 9, 20);
       const core = this.sunColor(P, l);

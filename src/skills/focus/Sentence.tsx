@@ -100,7 +100,7 @@ const ordinal = (n: number) => `${n}${n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
 
 const CHIME_WORDS: Record<Chime, string> = { off: "in silence", bell: "with a small bell", bowl: "with a singing bowl", wood: "with two knocks on wood" };
 const COUNT_WORDS: Record<Countdown, string> = { seconds: "to the second", minutes: "by the minute", hidden: "not at all, only the picture" };
-const AMBIENT_WORDS: Record<Ambient, string> = { rain: "rain falls", stream: "a stream runs", brown: "brown noise hums", none: "nothing plays" };
+const AMBIENT_WORDS: Record<Ambient, string> = { music: "quiet music plays", rain: "rain falls", stream: "a stream runs", brown: "brown noise hums", none: "nothing plays" };
 const VOLUME_WORDS = ["softly", "quietly", "clearly"] as const;
 
 export function Sentence({ prefs, setPrefs, running }: { prefs: FocusPrefs; setPrefs: (patch: Partial<FocusPrefs>) => void; running: boolean }) {

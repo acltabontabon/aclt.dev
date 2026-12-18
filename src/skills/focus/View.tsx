@@ -15,7 +15,6 @@ import {
   resume,
   runOf,
   seedOf,
-  skip,
   span,
   spanWords,
   start,
@@ -102,7 +101,7 @@ const dayKey = (ms: number) => {
 /** The ending the visitor set aside, for the rest of the visit: running /focus again shouldn't bring it back. */
 let setAside: string | null = null;
 /** The sound to bring back when the sound button is pressed again. */
-let lastSound: Exclude<Ambient, "none"> = "rain";
+let lastSound: Exclude<Ambient, "none"> = "music";
 
 export default function FocusView({ args }: SkillViewProps) {
   const { block, depth } = useBlock();
@@ -169,9 +168,39 @@ export default function FocusView({ args }: SkillViewProps) {
     else if (askedMinutes !== undefined) begin("focus", askedMinutes);
   }, [opening, askedMinutes, block.id, loaded, begin]);
 
+  /**
+   * Into the view: the picture takes the window, and the screen if the
+   * browser allows it. Only ever from the visitor's own click or key (that is
+   * what full screen needs); a session started by `/focus 25` stays put.
+   */
+  const fullscreen = useRef(false);
+  const immerse = useCallback(() => {
+    setSanctuary(true);
+    const el = section.current;
+    if (el && document.fullscreenEnabled && !document.fullscreenElement) {
+      fullscreen.current = true;
+      void el.requestFullscreen().catch(() => (fullscreen.current = false));
+    }
+  }, []);
+  const leave = useCallback(() => {
+    setSanctuary(false);
+    fullscreen.current = false;
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  }, []);
+
+  // begins from the visitor's hand: into the view at the same time
+  const go = useCallback(
+    (phase: Phase) => {
+      immerse();
+      begin(phase);
+    },
+    [begin, immerse],
+  );
+
   // three cyclic sighs, then the session begins by itself; skipping begins it at once
   const settle = () => {
     ambient.prime();
+    immerse();
     setSettling(Date.now());
   };
   const settled = useCallback(() => {
@@ -183,9 +212,9 @@ export default function FocusView({ args }: SkillViewProps) {
     if (settling !== null) return settled();
     const s = loadState();
     const at = Date.now();
-    if (!s) begin(proposed);
+    if (!s) go(proposed);
     else saveState(s.status === "running" ? pause(s, at) : resume(s, at));
-  }, [begin, proposed, settling, settled]);
+  }, [go, proposed, settling, settled]);
 
   const stop = () => {
     const s = loadState();
@@ -195,15 +224,7 @@ export default function FocusView({ args }: SkillViewProps) {
     if (entry) addHistory([entry], at);
     saveState(null);
     setChosen(null);
-  };
-
-  const onward = () => {
-    const s = loadState();
-    if (!s) return;
-    const at = Date.now();
-    const result = skip(s, loadPrefs(), at);
-    if (result.entry) addHistory([result.entry], at);
-    saveState(result.state);
+    leave();
   };
 
   // the length of what would begin, edited where it stands
@@ -214,8 +235,8 @@ export default function FocusView({ args }: SkillViewProps) {
   };
 
   // ─── keys: Space begins, pauses and resumes; Escape leaves the sanctuary ───
-  const live = useRef({ toggle, sanctuary, settling });
-  live.current = { toggle, sanctuary, settling };
+  const live = useRef({ toggle, sanctuary, settling, leave });
+  live.current = { toggle, sanctuary, settling, leave };
   useEffect(() => {
     const latest = () => {
       const article = section.current?.closest("article");
@@ -228,11 +249,12 @@ export default function FocusView({ args }: SkillViewProps) {
       if (e.key === "Escape" && live.current.settling !== null && !typing) {
         e.preventDefault();
         setSettling(null);
+        live.current.leave();
         return;
       }
       if (e.key === "Escape" && live.current.sanctuary && !target?.closest("[role=listbox]")) {
         e.preventDefault();
-        setSanctuary(false);
+        live.current.leave();
         return;
       }
       if (typing) return;
@@ -254,12 +276,21 @@ export default function FocusView({ args }: SkillViewProps) {
     const html = document.documentElement;
     const overflow = html.style.overflow;
     html.style.overflow = "hidden";
-    const leave = () => setSanctuary(false);
-    window.addEventListener("popstate", leave);
+    const back = () => setSanctuary(false);
+    // Escape in full screen is the browser's: it leaves full screen, and the view with it
+    const screen = () => {
+      if (!document.fullscreenElement && fullscreen.current) {
+        fullscreen.current = false;
+        setSanctuary(false);
+      }
+    };
+    window.addEventListener("popstate", back);
+    document.addEventListener("fullscreenchange", screen);
     section.current?.focus({ preventScroll: true });
     return () => {
       html.style.overflow = overflow;
-      window.removeEventListener("popstate", leave);
+      window.removeEventListener("popstate", back);
+      document.removeEventListener("fullscreenchange", screen);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     };
   }, [sanctuary]);
@@ -385,7 +416,7 @@ export default function FocusView({ args }: SkillViewProps) {
                 if (e.key === "Enter") {
                   e.preventDefault();
                   (e.target as HTMLInputElement).blur();
-                  if (!loadState()) begin(proposed);
+                  if (!loadState()) go(proposed);
                 } else if (e.key === "Escape") (e.target as HTMLInputElement).blur();
               }}
             />
@@ -418,24 +449,26 @@ export default function FocusView({ args }: SkillViewProps) {
                 <button type="button" className={f.primary} onClick={settled}>
                   begin now <kbd className={f.key}>space</kbd>
                 </button>
-                <button type="button" className={f.control} onClick={() => setSettling(null)}>
+                <button
+                  type="button"
+                  className={f.control}
+                  onClick={() => {
+                    setSettling(null);
+                    leave();
+                  }}
+                >
                   not now
                 </button>
               </>
             )}
             {!state && settling === null && (
               <>
-                <button type="button" className={f.primary} onClick={() => begin(proposed)}>
+                <button type="button" className={f.primary} onClick={() => go(proposed)}>
                   {mood === "done" ? (proposed === "focus" ? "another" : "rest") : "begin"} <kbd className={f.key}>space</kbd>
                 </button>
-                {proposed === "focus" && (
+                {proposed === "focus" && mood !== "done" && (
                   <button type="button" className={f.control} onClick={settle} title="Three slow breaths, about half a minute, then the session begins">
                     breathe first
-                  </button>
-                )}
-                {mood === "done" && (
-                  <button type="button" className={f.control} onClick={() => begin("focus")}>
-                    another {prefs.focus} min
                   </button>
                 )}
                 {(mood === "done" || mood === "rested") && (
@@ -445,6 +478,7 @@ export default function FocusView({ args }: SkillViewProps) {
                     onClick={() => {
                       setDismissed(end?.id ?? null);
                       setChosen(null);
+                      leave();
                     }}
                   >
                     not now
@@ -457,45 +491,38 @@ export default function FocusView({ args }: SkillViewProps) {
                 <button type="button" className={f.primary} onClick={toggle}>
                   {paused ? "resume" : "pause"} <kbd className={f.key}>space</kbd>
                 </button>
-                <button type="button" className={f.control} onClick={onward}>
-                  {state.phase === "focus" ? "rest now" : "back to focus"}
-                </button>
                 <button type="button" className={f.control} onClick={stop}>
                   end
                 </button>
               </>
             )}
-            <button
-              type="button"
-              className={f.control}
-              aria-pressed={prefs.ambient !== "none"}
-              title={prefs.ambient === "none" ? "Play sound while you focus" : "Silence"}
-              onClick={() => {
-                if (prefs.ambient === "none") {
-                  setPrefs({ ambient: lastSound });
-                  if (!running) ambient.preview(lastSound, prefs.volume);
-                } else {
-                  lastSound = prefs.ambient;
-                  setPrefs({ ambient: "none" });
-                }
-              }}
-            >
-              {prefs.ambient === "none" ? "sound off" : `♪ ${state && state.phase !== "focus" ? "birdsong" : SOUND_NAME[prefs.ambient]}`}
-            </button>
-            <button type="button" className={f.control} data-on={sanctuary || undefined} onClick={() => setSanctuary(!sanctuary)}>
-              {sanctuary ? "leave the sanctuary" : "sanctuary"}
-            </button>
-            {sanctuary && typeof document !== "undefined" && document.fullscreenEnabled && (
+            {sanctuary && (
               <button
                 type="button"
                 className={f.control}
+                aria-pressed={prefs.ambient !== "none"}
+                aria-label={prefs.ambient === "none" ? "Sound off. Turn it on" : "Sound on. Silence it"}
                 onClick={() => {
-                  if (document.fullscreenElement) void document.exitFullscreen();
-                  else void section.current?.requestFullscreen().catch(() => {});
+                  if (prefs.ambient === "none") setPrefs({ ambient: lastSound });
+                  else {
+                    lastSound = prefs.ambient;
+                    setPrefs({ ambient: "none" });
+                  }
                 }}
               >
-                full screen
+                {prefs.ambient === "none" ? "♪ off" : `♪ ${state && state.phase !== "focus" ? "birdsong" : SOUND_NAME[prefs.ambient]}`}
               </button>
+            )}
+            {sanctuary ? (
+              <button type="button" className={f.control} onClick={leave}>
+                leave <kbd className={f.key}>esc</kbd>
+              </button>
+            ) : (
+              state && (
+                <button type="button" className={f.control} onClick={immerse}>
+                  full view
+                </button>
+              )
             )}
           </div>
 
@@ -537,7 +564,7 @@ export default function FocusView({ args }: SkillViewProps) {
   );
 }
 
-const SOUND_NAME: Record<Exclude<Ambient, "none">, string> = { rain: "rain", stream: "stream", brown: "brown noise" };
+const SOUND_NAME: Record<Exclude<Ambient, "none">, string> = { music: "music", rain: "rain", stream: "stream", brown: "brown noise" };
 
 /** One cyclic sigh: in through the nose, a second short sip, then a long, slow breath out. Three of them. */
 const CYCLE = 9000;
@@ -708,7 +735,11 @@ function Science() {
           <cite>Abrams &amp; Christ, 2003, “Motion onset captures attention”, Psychological Science.</cite>
         </li>
         <li>
-          <b>Steady sound, no words.</b> Steady noise helps some people concentrate (studied mostly in people with ADHD), while speech and lyrics get in the way of reading. So: rain, water or brown noise, soft by default, and one click to silence.{" "}
+          <b>Music that asks nothing.</b> The default sound is music written by rules as it plays, so it never loops: no words, slow and soft, no beat, a scale in which no two notes clash, and harmony that changes about every fourteen seconds. Fast, loud music hurts reading comprehension where slow, soft music doesn't, and across studies background music gets in the way most when it's arousing or has lyrics. Brian Eno's rule for ambient music was that it be “as ignorable as it is interesting”.{" "}
+          <cite>Thompson, Schellenberg &amp; Letnic, 2012, “Fast and loud background music disrupts reading comprehension”, Psychology of Music; Kämpfe, Sedlmeier &amp; Renkewitz, 2011, “The impact of background music on adult listeners: a meta-analysis”, Psychology of Music; Eno, 1978, Music for Airports.</cite>
+        </li>
+        <li>
+          <b>Steady sound, no words.</b> Steady noise helps some people concentrate (studied mostly in people with ADHD), while speech and lyrics get in the way of reading. So the other sounds are rain, water or brown noise, soft by default, and one click silences any of them.{" "}
           <cite>Söderlund et al., 2007, Journal of Child Psychology and Psychiatry.</cite>
         </li>
         <li>
