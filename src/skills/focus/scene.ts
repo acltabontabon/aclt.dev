@@ -1,14 +1,14 @@
 import { clamp, hash2, noise, smooth } from "../greet/art/engine";
 
 /**
- * The landscape a focus session paints, as pure functions: no canvas, no
- * clock. A session's seed decides its ranges; how far through the session
- * the visitor is decides how much of them is painted, ridge by ridge, from
- * the farthest to the nearest, the brush going back and forth like a hand
- * laying in a wash. Before it starts, the whole range waits as a pencil
- * underdrawing; when it ends, a small light comes on in the foreground.
- * Breaks happen in the same landscape: a short one at dusk, a long one under
- * the stars. ridge.ts only draws what these functions say.
+ * The view a focus session looks out on, as pure functions: no canvas, no
+ * clock. A session's seed decides its mountains. The time decides the light:
+ * the sun crosses the sky over a focus session along a path you can see,
+ * so how much is left is where the sun still has to go, and it sets behind
+ * the ridge as the session ends. A short rest is the dusk after it, a long
+ * one the night, with stars and the moon climbing. A small window lights up
+ * on the near hillside when a session is done. horizon.ts only draws what
+ * these functions say.
  */
 
 /** What the scene is showing. "done" is a focus session just finished; "rested" a break just over. */
@@ -80,126 +80,91 @@ export function ridgeTop(r: Ridge, u: number): number {
   return r.base - r.amp * gather * (0.25 + 1.05 * shape * shape);
 }
 
-/** How much of ridge `k` is painted, 0–1, when `paint` of the whole range is. */
-export function layerPaint(paint: number, k: number, n = RIDGES): number {
-  return clamp(paint * n - k);
-}
-
-/**
- * The brush starts on the farthest ridge from the open side, where the
- * range rises (the words are on the other), and turns back on the next.
- */
-export function leftToRight(k: number): boolean {
-  return k % 2 === 1;
-}
-
-/** Whether `u` (0–1 across) of ridge `k` is painted, given how much of it is. Ignores the brush's ragged edge. */
-export function painted(u: number, amount: number, k: number): boolean {
-  if (amount <= 0) return false;
-  if (amount >= 1) return true;
-  return leftToRight(k) ? u <= amount : u >= 1 - amount;
-}
-
-/**
- * The order the brush reaches each column of a ridge, 0–1, given how much
- * of it can be seen there (0–1). Columns lost in the mist, or behind a
- * nearer ridge, take no time: the brush passes them at once, so a session's
- * minutes are only ever spent where they can be watched.
- */
-export function paintOrder(seen: ArrayLike<number>, ltr: boolean): Float32Array {
-  const n = seen.length;
-  const order = new Float32Array(n);
-  let total = 0;
-  for (let i = 0; i < n; i++) total += seen[i] > 0.25 ? seen[i] : 0;
-  let sum = 0;
-  for (let j = 0; j < n; j++) {
-    const i = ltr ? j : n - 1 - j;
-    const w = total > 0 ? (seen[i] > 0.25 ? seen[i] : 0) / total : 1 / n;
-    sum += w;
-    // a column is painted once the brush has passed its middle
-    order[i] = Math.min(1, sum - w / 2);
-  }
-  return order;
-}
-
-/** Where the brush is now: the ridge, and how far across (0–1) it has reached; null when nothing or everything is painted. */
-export function brush(paint: number, n = RIDGES): { k: number; u: number } | null {
-  if (paint <= 0 || paint >= 1) return null;
-  const k = Math.min(n - 1, Math.floor(paint * n));
-  const amount = layerPaint(paint, k, n);
-  return { k, u: leftToRight(k) ? amount : 1 - amount };
-}
-
-export interface Air {
-  /** How much of the range is painted, 0–1. */
-  paint: number;
-  /** The pencil underdrawing still waiting to be painted, 0–1. */
-  sketch: number;
-  /** The dusk glow of a short break, 0–1. */
-  warm: number;
-  /** Night: stars and the moon of a long break, 0–1. */
+export interface Light {
+  /** Where the sun is on its path, 0 (just risen) to 1 (set), or -1 when it isn't up. */
+  sun: number;
+  /** How clearly the sun and its path show, 0–1. */
+  day: number;
+  /** The warmth of dawn at the horizon, 0–1. */
+  dawn: number;
+  /** The glow after sunset, 0–1. */
+  dusk: number;
+  /** Night: stars, 0–1. */
   night: number;
-  /** How high the moon has climbed, 0–1. */
+  /** How high the moon has climbed, 0–1 (0: not up). */
   moon: number;
-  /** Mist in the valleys, 0–1. */
-  mist: number;
-  /** How fast the mist drifts: none at all while paused. */
+  /** How fast things drift: none at all while paused. */
   drift: number;
   /** The whole picture's strength: a paused one recedes a little. */
   dim: number;
-  /** The small light in the foreground, 0–1. */
+  /** The lit window, 0–1. */
   lamp: number;
 }
 
 /**
- * The air of the scene for a mood, `p` of the way through it (0–1). The
- * picture changes with the time, so the time can be read off it: the range
- * fills in while focusing, the dusk sinks through a short break, the moon
- * climbs through a long one.
+ * The light for a mood, `p` of the way through it (0–1). The picture changes
+ * with the time, so the time can be read off it: the sun travels while
+ * focusing, the afterglow fades through a short rest, the moon climbs
+ * through a long one.
  */
-export function air(mood: Mood, p: number, paused = false): Air {
+export function light(mood: Mood, p: number, paused = false): Light {
   p = clamp(p);
-  let a: Air;
+  let l: Light;
   switch (mood) {
     case "ready":
-      a = { paint: 0, sketch: 1, warm: 0, night: 0, moon: 0, mist: 0.55, drift: 0.5, dim: 1, lamp: 0 };
+      // the sun waits at the start of its path, the whole of it ahead
+      l = { sun: 0, day: 0.75, dawn: 0.7, dusk: 0, night: 0, moon: 0, drift: 0.4, dim: 1, lamp: 0 };
       break;
     case "rested":
-      a = { paint: 0, sketch: 1, warm: 0, night: 0.12, moon: 0, mist: 0.6, drift: 0.5, dim: 1, lamp: 0 };
+      l = { sun: 0, day: 0.6, dawn: 0.5, dusk: 0, night: 0.1, moon: 0, drift: 0.4, dim: 1, lamp: 0 };
       break;
     case "focus":
-      // the mist thins as the session goes on
-      a = { paint: p, sketch: 0.75, warm: 0, night: 0, moon: 0, mist: 0.55 - 0.3 * p, drift: 1, dim: 1, lamp: 0 };
+      // dawn burns off early; the last stretch turns golden as the sun nears the ridge
+      l = { sun: p, day: 1, dawn: 0.6 * (1 - smooth(0, 0.3, p)), dusk: 0.6 * smooth(0.82, 1, p), night: 0, moon: 0, drift: 1, dim: 1, lamp: 0 };
       break;
     case "done":
-      a = { paint: 1, sketch: 0, warm: 0.12, night: 0.22, moon: 0, mist: 0.25, drift: 0.35, dim: 1, lamp: 1 };
+      l = { sun: 1, day: 0.5, dawn: 0, dusk: 0.85, night: 0.15, moon: 0, drift: 0.4, dim: 1, lamp: 1 };
       break;
     case "short":
-      // the glow sinks behind the far range, and the mist rises to meet it
-      a = { paint: 1, sketch: 0, warm: 1 - 0.75 * p, night: 0.3 * smooth(0.4, 1, p), moon: 0, mist: 0.25 + 0.45 * p, drift: 0.6, dim: 1, lamp: 0.55 + 0.25 * p };
+      // the afterglow sinks; the first stars come out near the end
+      l = { sun: -1, day: 0, dawn: 0, dusk: 1 - 0.65 * p, night: 0.55 * smooth(0.35, 1, p), moon: 0, drift: 0.7, dim: 1, lamp: 0.6 + 0.3 * p };
       break;
     case "long":
-      // the stars come out, and the moon climbs over the range
-      a = { paint: 1, sketch: 0, warm: 0.25 * (1 - smooth(0, 0.25, p)), night: 0.35 + 0.65 * smooth(0, 0.45, p), moon: p, mist: 0.4, drift: 0.45, dim: 1, lamp: 0.85 };
+      l = { sun: -1, day: 0, dawn: 0, dusk: 0.35 * (1 - smooth(0, 0.25, p)), night: 0.45 + 0.55 * smooth(0, 0.4, p), moon: Math.max(0.02, p), drift: 0.6, dim: 1, lamp: 0.85 };
       break;
   }
   if (paused) {
-    a.drift = 0;
-    a.dim = 0.62;
+    l.drift = 0;
+    l.dim = 0.7;
   }
-  return a;
+  return l;
 }
 
-/** Eases one air towards another by `k` (0–1), field by field. */
-export function blend(from: Air, to: Air, k: number): Air {
+/** Eases one light towards another by `k` (0–1), field by field; the sun jumps rather than sweeping back across the sky. */
+export function blend(from: Light, to: Light, k: number): Light {
   const out = { ...from };
-  for (const key of Object.keys(to) as (keyof Air)[]) out[key] = from[key] + (to[key] - from[key]) * k;
+  for (const key of Object.keys(to) as (keyof Light)[]) out[key] = from[key] + (to[key] - from[key]) * k;
+  if (from.sun < 0 || to.sun < 0 || Math.abs(to.sun - from.sun) > 0.25) out.sun = to.sun;
   return out;
 }
 
-/** Whether two airs are close enough that easing between them would draw nothing new. */
-export function settled(a: Air, b: Air): boolean {
-  return (Object.keys(a) as (keyof Air)[]).every((key) => Math.abs(a[key] - b[key]) < 0.004);
+/** Whether two lights are close enough that easing between them would draw nothing new. */
+export function settled(a: Light, b: Light): boolean {
+  return (Object.keys(a) as (keyof Light)[]).every((key) => Math.abs(a[key] - b[key]) < 0.004);
+}
+
+/**
+ * Where the sun is at `t` (0–1) along its path: it rises from behind the
+ * ridge at the left foot (`startY`), peaks a little past the middle at
+ * `top`, and sets behind the ridge at the right foot (`endY`).
+ */
+export function sunPath(t: number, box: { left: number; right: number; top: number; startY: number; endY: number }): { x: number; y: number } {
+  t = clamp(t);
+  const x = box.left + (box.right - box.left) * t;
+  const foot = box.startY + (box.endY - box.startY) * t;
+  // a sine arc, its peak pulled a little right, so the sun climbs longer than it sinks
+  const lift = Math.sin(Math.PI * Math.pow(t, 1.2));
+  return { x, y: foot - (foot - box.top) * lift };
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { air, blend, brush, layerPaint, painted, paintOrder, profile, ranges, ridgeTop, RIDGES, settled } from "./scene";
+import { blend, light, profile, ranges, ridgeTop, RIDGES, settled, sunPath } from "./scene";
 
 describe("the ranges", () => {
   it("are the same for the same seed, and different for another", () => {
@@ -23,70 +23,62 @@ describe("the ranges", () => {
   });
 });
 
-describe("painting", () => {
-  it("spends no time where the ridge can't be seen", () => {
-    // visible, hidden, hidden, visible: the hidden columns are passed at once
-    const order = paintOrder([1, 0, 0, 1], true);
-    expect(order[0]).toBeCloseTo(0.25);
-    expect(order[1]).toBeCloseTo(0.5);
-    expect(order[2]).toBeCloseTo(0.5);
-    expect(order[3]).toBeCloseTo(0.75);
-    expect(paintOrder([1, 1], false)[1]).toBeCloseTo(0.25);
-    // nothing to see at all: an even sweep
-    expect(paintOrder([0, 0], true)[1]).toBeCloseTo(0.75);
+describe("the light", () => {
+  it("reads as the time: the sun crosses the sky, the afterglow sinks, the moon climbs", () => {
+    expect(light("focus", 0.4).sun).toBeCloseTo(0.4);
+    expect(light("ready", 0).sun).toBe(0);
+    expect(light("done", 0).sun).toBe(1);
+    expect(light("short", 0.5).sun).toBeLessThan(0);
+    expect(light("focus", 0.95).dusk).toBeGreaterThan(light("focus", 0.5).dusk);
+    expect(light("short", 0.9).dusk).toBeLessThan(light("short", 0.1).dusk);
+    expect(light("long", 0.8).moon).toBeGreaterThan(light("long", 0.2).moon);
+    expect(light("long", 0.8).night).toBeGreaterThan(light("short", 0.8).night);
+    expect(light("done", 0).lamp).toBe(1);
   });
 
-  it("fills one ridge after another, far to near", () => {
-    expect(layerPaint(0, 0)).toBe(0);
-    expect(layerPaint(0.1, 0)).toBeCloseTo(0.5);
-    expect(layerPaint(0.1, 1)).toBe(0);
-    expect(layerPaint(0.5, 2)).toBeCloseTo(0.5);
-    expect(layerPaint(1, 4)).toBe(1);
-    // the amounts always add up to the progress
-    for (const p of [0, 0.13, 0.5, 0.77, 1]) {
-      const total = Array.from({ length: RIDGES }, (_, k) => layerPaint(p, k)).reduce((a, b) => a + b, 0);
-      expect(total / RIDGES).toBeCloseTo(p);
-    }
+  it("holds still while paused, and keeps the time", () => {
+    const l = light("focus", 0.5, true);
+    expect(l.drift).toBe(0);
+    expect(l.dim).toBeLessThan(1);
+    expect(l.sun).toBeCloseTo(0.5);
   });
 
-  it("goes back and forth, like a brush", () => {
-    // the farthest ridge from the right, where the sky is open; the next one back from the left
-    expect(painted(0.8, 0.3, 0)).toBe(true);
-    expect(painted(0.2, 0.3, 0)).toBe(false);
-    expect(painted(0.2, 0.3, 1)).toBe(true);
-    expect(painted(0.8, 0.3, 1)).toBe(false);
-    expect(brush(0.1)).toEqual({ k: 0, u: expect.closeTo(0.5) });
-    expect(brush(0.05)?.u).toBeCloseTo(0.75);
-    expect(brush(0.3)?.k).toBe(1);
-    expect(brush(0.3)?.u).toBeCloseTo(0.5);
-    expect(brush(0)).toBeNull();
-    expect(brush(1)).toBeNull();
+  it("eases from one mood to the next, but never sweeps the sun back across the sky", () => {
+    const from = light("focus", 1);
+    const to = light("short", 0);
+    expect(blend(from, to, 0)).toMatchObject({ ...from, sun: to.sun });
+    expect(settled(blend(from, to, 1), to)).toBe(true);
+    expect(blend(from, to, 0.5).night).toBeCloseTo(to.night / 2);
+    // a new session: the sun is back at the start at once, not dragged there
+    expect(blend(light("done", 0), light("focus", 0), 0.1).sun).toBe(0);
   });
 });
 
-describe("the air", () => {
-  it("follows the time: the range fills, the dusk sinks, the moon climbs", () => {
-    expect(air("focus", 0.4).paint).toBeCloseTo(0.4);
-    expect(air("short", 0.9).warm).toBeLessThan(air("short", 0.1).warm);
-    expect(air("long", 0.8).moon).toBeGreaterThan(air("long", 0.2).moon);
-    expect(air("long", 0.8).night).toBeGreaterThan(air("short", 0.8).night);
-    expect(air("done", 0).lamp).toBe(1);
-    expect(air("ready", 0).sketch).toBe(1);
+describe("the sun's path", () => {
+  const box = { left: 100, right: 900, top: 50, startY: 400, endY: 420 };
+
+  it("rises from behind the ridge, peaks past the middle, and sets into it", () => {
+    expect(sunPath(0, box)).toEqual({ x: 100, y: 400 });
+    expect(sunPath(1, box).x).toBe(900);
+    expect(sunPath(1, box).y).toBeCloseTo(420);
+    let peak = { t: 0, y: Infinity };
+    for (let t = 0; t <= 1; t += 0.01) {
+      const y = sunPath(t, box).y;
+      if (y < peak.y) peak = { t, y };
+    }
+    expect(peak.y).toBeCloseTo(50, 0);
+    expect(peak.t).toBeGreaterThan(0.5);
   });
 
-  it("holds still while paused", () => {
-    const a = air("focus", 0.5, true);
-    expect(a.drift).toBe(0);
-    expect(a.dim).toBeLessThan(1);
-    expect(a.paint).toBeCloseTo(0.5);
-  });
-
-  it("eases from one mood to the next", () => {
-    const from = air("focus", 1);
-    const to = air("short", 0);
-    expect(blend(from, to, 0)).toEqual(from);
-    expect(settled(blend(from, to, 1), to)).toBe(true);
-    expect(blend(from, to, 0.5).warm).toBeCloseTo(0.5);
+  it("only ever moves on, left to right, as the time goes", () => {
+    let last = -Infinity;
+    for (let t = 0; t <= 1; t += 0.05) {
+      const { x } = sunPath(t, box);
+      expect(x).toBeGreaterThan(last);
+      last = x;
+    }
+    expect(sunPath(-1, box)).toEqual(sunPath(0, box));
+    expect(sunPath(2, box)).toEqual(sunPath(1, box));
   });
 });
 

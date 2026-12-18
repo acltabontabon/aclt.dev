@@ -15,7 +15,7 @@ const LINES: Record<Mood | "paused", readonly string[]> = {
     "Say what it's for. You'll start sooner.",
     "Close the other tabs. They're tiny meetings.",
   ],
-  rested: ["Whenever you're ready.", "The ridge is waiting. It's good at that.", "Back to it, or not yet. Both are fine."],
+  rested: ["Whenever you're ready.", "The mountains are waiting. They're good at that.", "Back to it, or not yet. Both are fine."],
   focus: [
     "The world can wait.",
     "Nothing else needs you right now.",
@@ -25,7 +25,7 @@ const LINES: Record<Mood | "paused", readonly string[]> = {
     "Productivity, allegedly.",
   ],
   paused: ["Paused. The mountains don't mind.", "Holding still.", "Paused. Take the time you need."],
-  done: ["That was yours.", "Done. Nobody needed you after all.", "Finished. The ridge is complete."],
+  done: ["That was yours.", "Done. Nobody needed you after all.", "Finished. The sun went down on it."],
   short: [
     "Look at something six metres away for twenty seconds. Your eyes asked.",
     "Look out a window. Green counts double. That's peer-reviewed.",

@@ -7,6 +7,7 @@ import {
   abandon,
   DEFAULT_PREFS,
   ending,
+  face,
   lastSeed,
   next,
   pause,
@@ -19,12 +20,13 @@ import {
   spanWords,
   start,
   type Ambient,
+  type Countdown,
   type FocusPrefs,
   type HistoryEntry,
   type Phase,
   type TimerState,
 } from "./engine";
-import type { LandInput, Tone } from "./ridge";
+import type { LandInput } from "./horizon";
 import { Record } from "./Record";
 import { Picture } from "./Picture";
 import type { Mood } from "./scene";
@@ -36,16 +38,17 @@ import { Stones } from "./Stones";
 import f from "./focus.module.css";
 
 /**
- * A little pocket of silence. The session is an ink landscape: before it
- * begins the range waits as a pencil underdrawing, and the time spent
- * focusing paints it in, ridge by ridge, far to near. A short rest happens
- * at dusk in the same place, a long one under the stars; when a session
- * ends, a small light comes on in the foreground.
+ * A little pocket of silence. The session looks out on mountains over a
+ * still lake, and the sun crosses the sky while you focus, along a path you
+ * can see: what's left of the path is what's left of the time, and it sets
+ * behind the ridge as the session ends. A short rest is the afterglow, a
+ * long one the night; when a session ends, a window lights up on the near
+ * hillside.
  *
  * Three things are always clear: what the session is for (the line at the
- * top, optional), how much time is left (the figures, made of the same dots
- * as the land, or only the picture if the visitor prefers), and whether
- * it's focus or rest (the word above the figures, and the light itself).
+ * top, optional), how much time is left (the figures in plain type, and the
+ * sun's path), and whether it's focus or rest (the word above the figures,
+ * and the light itself).
  *
  * The timer is engine.ts and clock.ts, stored in this browser; this view
  * only shows it and changes it. It keeps running while the visitor uses the
@@ -133,7 +136,7 @@ export default function FocusView({ args }: SkillViewProps) {
   const showEnd = end && end.id !== dismissed ? end : null;
   const run = now !== null ? runOf(history, now) : 0;
   const completedToday = useMemo(() => (now === null ? 0 : history.filter((h) => h.phase === "focus" && h.outcome === "completed" && h.end >= dayKey(now)).length), [history, now]);
-  // the range waiting to be painted next: a new one for every session of the day, the same one across a refresh
+  // the mountains of the next session: new ones for every session of the day, the same ones across a refresh
   const readySeed = now === null ? 1 : seedOf(dayKey(now) + completedToday * 7919_000);
   const mood: Mood = state ? (state.phase === "focus" ? "focus" : state.phase) : showEnd ? (showEnd.phase === "focus" ? "done" : "rested") : "ready";
   const paused = state?.status === "paused";
@@ -286,22 +289,15 @@ export default function FocusView({ args }: SkillViewProps) {
 
   // ─── what the picture is told ───
   const editing = mood === "ready" || mood === "rested" || mood === "done";
-  const tone: Tone = paused ? "dim" : mood === "short" || mood === "long" ? "warm" : editing ? "soft" : "fg";
+  // the figures' colour: ivory while focusing, sand for rest, grey while paused
+  const tone = paused ? "dim" : mood === "short" || mood === "long" || (editing && proposed !== "focus") ? "warm" : editing ? "soft" : "fg";
   const stillMinutes = lengthOf(proposed);
   const input: LandInput | null = useMemo(
     () =>
       loaded && mounted
-        ? {
-            seed,
-            mood,
-            timer: state ? { status: state.status, endsAt: state.endsAt, remainingMs: state.remainingMs, durationMs: state.durationMs } : null,
-            // while breathing, the figures step aside for the breath
-            still: settling !== null ? { big: "", small: "" } : { big: String(stillMinutes), small: prefs.countdown === "seconds" ? "00" : "" },
-            countdown: prefs.countdown,
-            tone: editing && proposed !== "focus" ? "warm" : tone,
-          }
+        ? { seed, mood, timer: state ? { status: state.status, endsAt: state.endsAt, remainingMs: state.remainingMs, durationMs: state.durationMs } : null }
         : null,
-    [loaded, mounted, seed, mood, state, stillMinutes, prefs.countdown, tone, editing, proposed, settling],
+    [loaded, mounted, seed, mood, state],
   );
 
   // ─── words ───
@@ -404,6 +400,9 @@ export default function FocusView({ args }: SkillViewProps) {
           ) : (
           <Dial
             editable={!state}
+            state={state}
+            countdown={prefs.countdown}
+            tone={tone}
             minutes={stillMinutes}
             label={timeLabel}
             hidden={!!state && prefs.countdown === "hidden"}
@@ -722,13 +721,46 @@ function Science() {
 }
 
 /**
- * The figures. Drawn by the picture, in its own dots; this element only
- * holds their place, carries their meaning for assistive technology, and,
- * before a session begins, lets the length be changed right where it reads:
- * arrows, Page Up and Down, typing a number, or dragging up and down.
+ * The time, as plain type: minutes large, seconds small beside them when
+ * asked for. It re-renders only when what it shows changes (once a minute
+ * by default), never the rest of the view.
+ */
+function Face({ state, countdown, still }: { state: TimerState | null; countdown: Countdown; still: { big: string; small: string } }) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!state || state.status !== "running" || countdown === "hidden") return;
+    const unit = countdown === "seconds" ? 1000 : 60_000;
+    let timer = 0;
+    const next = () => {
+      const left = state.endsAt - Date.now();
+      if (left <= 0) return;
+      timer = window.setTimeout(() => {
+        tick((n) => n + 1);
+        next();
+      }, (left % unit || unit) + 15);
+    };
+    next();
+    return () => window.clearTimeout(timer);
+  }, [state, countdown]);
+  const shown = state ? face(state.status === "paused" ? state.remainingMs : Math.max(0, state.endsAt - Date.now()), countdown) : still;
+  return (
+    <span className={f.face} aria-hidden="true">
+      {shown.big}
+      {shown.small && <span className={f.seconds}>{shown.small}</span>}
+    </span>
+  );
+}
+
+/**
+ * The figures, and before a session begins, the control for its length,
+ * right where it reads: arrows, Page Up and Down, typing a number, or
+ * dragging up and down. Assistive technology hears the time in words.
  */
 function Dial({
   editable,
+  state,
+  countdown,
+  tone,
   minutes,
   label,
   hidden,
@@ -737,6 +769,9 @@ function Dial({
   onChange,
 }: {
   editable: boolean;
+  state: TimerState | null;
+  countdown: Countdown;
+  tone: string;
   minutes: number;
   label: string;
   hidden: boolean;
@@ -800,6 +835,7 @@ function Dial({
         data-numerals
         data-quiet
         data-hidden={hidden || undefined}
+        data-tone={tone}
         role={editable ? "spinbutton" : "timer"}
         tabIndex={editable ? 0 : undefined}
         aria-label={editable ? "Length in minutes" : label}
@@ -815,6 +851,7 @@ function Dial({
         onPointerCancel={onPointerUp}
       >
         <span className="visually-hidden">{label}</span>
+        <Face state={state} countdown={countdown} still={{ big: String(minutes), small: countdown === "seconds" ? "00" : "" }} />
       </div>
       {editable && (
         <div className={f.presets} role="group" aria-label="Lengths">

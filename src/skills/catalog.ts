@@ -249,7 +249,7 @@ export const SKILLS: Skill[] = [
     cooking: [],
     seo: {
       title: "Focus Timer",
-      description: "A quiet focus timer: each session paints an ink landscape, ridge by ridge, while you work. Survives refreshes and sleeping laptops; the record stays in your browser.",
+      description: "A quiet focus timer: the sun crosses a calm mountain lake while you work, and sets when the session ends. Survives refreshes and sleeping laptops; the record stays in your browser.",
     },
     ...view("focus/View"),
   },
