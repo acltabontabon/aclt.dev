@@ -279,6 +279,9 @@ export const STAMPS: Record<StrategyId, string> = {
   fugitive: "Weather permitting",
 };
 
+/** The other ratings on the form, which the reviewer did not tick. */
+export const RATINGS_NOT_TICKED = ["Exceeds expectations", "Meets expectations", "Needs improvement"] as const;
+
 /** The made-up ones, from the real ones. Labelled as such on the page. */
 export function satire(f: ReviewFacts): [string, string][] {
   return [

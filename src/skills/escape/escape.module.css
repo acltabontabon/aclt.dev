@@ -2901,9 +2901,7 @@
   gap: 1.4rem;
   padding: clamp(1.1rem, 3cqi, 2.2rem);
   border: 1px solid var(--hair);
-  background:
-    repeating-linear-gradient(0deg, transparent 0 1.6rem, color-mix(in srgb, var(--line) 55%, transparent) 1.6rem calc(1.6rem + 1px)),
-    var(--bg-raise);
+  background: var(--bg-raise);
   overflow: hidden;
 }
 
@@ -2940,23 +2938,248 @@
   text-transform: uppercase;
 }
 
+.letterhead {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .formRating {
   position: relative;
 
   & .rating {
-    font-size: clamp(1.5rem, 4.4cqi, 2.6rem);
+    font-size: clamp(1.4rem, 3.8cqi, 2.3rem);
     font-weight: 300;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.03em;
     line-height: 1.1;
-    max-width: 18ch;
+  }
+}
+
+/* the rating scale: three boxes nobody ticked, and the one HR had to invent */
+.ticks {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+
+  & li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 1.4ch;
+  }
+
+  & i {
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    border: 1px solid var(--fg-3);
+    border-radius: 2px;
+  }
+
+  & li:not(.ticked) {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--fg-3) 60%, transparent);
+  }
+}
+
+.ticked {
+  margin-top: 0.35rem;
+  color: var(--fg);
+
+  & i {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid var(--terra);
+
+    /* the tick, in the same red as the stamp: two strokes, drawn, not a glyph */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      background:
+        linear-gradient(45deg, transparent calc(50% - 1px), var(--terra) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+        linear-gradient(-45deg, transparent calc(50% - 1px), var(--terra) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+    }
+  }
+}
+
+.added {
+  color: var(--terra);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* the four that say it all */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14ch), 1fr));
+  gap: 1rem 3ch;
+  margin: 0;
+  padding: 1rem 0;
+  border-block: 1px solid var(--line);
+
+  & div {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  & dd {
+    order: -1;
+    margin: 0;
+    color: var(--fg);
+    font-size: clamp(1.6rem, 4cqi, 2.4rem);
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  & dt {
+    color: var(--fg-3);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  & div:first-child dd {
+    color: var(--leave);
+  }
+}
+
+/* Exhibit A: a square per weekday, a week per column */
+.desk {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.deskGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  max-width: 64rem;
+
+  & i {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--fg-3) 32%, transparent);
+  }
+
+  & i[data-k="none"] {
+    background: none;
+  }
+
+  & i[data-k="leave"] {
+    background: var(--leave);
+  }
+
+  & i[data-k="off"] {
+    background: var(--gift);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the year fills in, a week at a time */
+  .review .deskGrid i {
+    animation: fade 0.4s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 3ms);
+  }
+}
+
+.deskKey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 3ch;
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+
+  & span[data-k]::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.8ch;
+    border-radius: 2px;
+    vertical-align: -0.05em;
+  }
+
+  & span[data-k="work"]::before {
+    background: color-mix(in srgb, var(--fg-3) 32%, transparent);
+  }
+
+  & span[data-k="leave"]::before {
+    background: var(--leave);
+  }
+
+  & span[data-k="off"]::before {
+    background: var(--gift);
+  }
+}
+
+.deskNote {
+  margin-left: auto;
+  color: var(--fg-2);
+  font-style: italic;
+}
+
+/* a reason, blacked out the way HR would want it */
+.redacted {
+  padding: 0 0.6ch;
+  background: var(--fg-2);
+  color: transparent;
+  cursor: help;
+  user-select: none;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover {
+    background: transparent;
+    color: var(--fg-2);
+  }
+}
+
+/* the employee's signature: a palm tree, from wherever they are */
+.scrawl {
+  display: block;
+  width: 7.5rem;
+  height: 1.9rem;
+  border-bottom: 1px solid var(--fg-3);
+  fill: none;
+  stroke: var(--leave);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .review .scrawl path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: sign 1.6s 0.4s ease-out forwards;
+  }
+}
+
+@keyframes sign {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
 .stamp {
   position: absolute;
   right: clamp(0rem, 2cqi, 1.5rem);
-  top: 50%;
-  translate: 0 -50%;
+  top: 1.2rem;
   rotate: -9deg;
   padding: 0.35rem 1.1ch;
   border: 2px solid color-mix(in srgb, var(--terra) 75%, transparent);
@@ -3014,7 +3237,7 @@
 
   & i {
     display: block;
-    height: 1.4rem;
+    height: 1.9rem;
     border-bottom: 1px solid var(--fg-3);
   }
 }
@@ -3673,6 +3896,20 @@
   from {
     transform: scaleX(0);
   }
+}
+
+/* the stretch the calendar shows, at the far right of its controls */
+.yearRange {
+  margin-left: auto;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+}
+
+/* the plan's own controls, at the right of its title */
+.planActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2.5ch;
 }
 
 /* the asides under the result (short weeks, the weather): small print, one line where it fits */

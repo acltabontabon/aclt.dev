@@ -108,7 +108,7 @@ test.describe("/escape", () => {
     await expect(page.getByText(/days away/).first()).toBeVisible();
     await page.getByRole("button", { name: "Details & export" }).click();
     await expect(page.getByRole("heading", { name: /^(File |Nothing to file)/ })).toBeVisible();
-    await page.getByRole("button", { name: /Adjust plan/ }).click();
+    await page.getByRole("button", { name: /adjust plan/i }).click();
     await expect(settings).toContainText("Philippine holidays");
     await settings.click();
     const search = page.getByRole("combobox", { name: /workplace/i });
@@ -138,7 +138,7 @@ test.describe("/escape", () => {
     await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();
     await expect(page.getByText(/ taken\./)).toBeVisible();
     // a new strategy plans around it
-    await page.getByRole("button", { name: /Adjust plan/ }).click();
+    await page.getByRole("button", { name: /adjust plan/i }).click();
     await page.getByRole("button", { name: /^Compare plans/ }).click();
     await page.getByRole("radio", { name: /one long break/ }).click();
     await expect(year.getByRole("gridcell", { name: `${label}, file vacation leave, fixed by you` })).toBeVisible();

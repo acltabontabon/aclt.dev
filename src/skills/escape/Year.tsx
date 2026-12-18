@@ -61,6 +61,7 @@ export interface Signal {
 }
 
 export function Year({
+  stretch,
   byDay,
   rows,
   chosen,
@@ -88,6 +89,8 @@ export function Year({
   pending,
   fresh,
 }: {
+  /** The stretch shown, quietly, at the right of the year's controls. */
+  stretch?: string;
   byDay: ReadonlyMap<number, DayInfo>;
   rows: readonly MonthRow[];
   chosen: readonly Window[];
@@ -300,6 +303,7 @@ export function Year({
             <summary>Calendar key</summary>
             {legend}
           </details>
+          {stretch && <span className={s.yearRange}>{stretch}</span>}
         </div>
       )}
       <div

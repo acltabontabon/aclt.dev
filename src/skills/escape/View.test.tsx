@@ -66,7 +66,7 @@ it("asks one question at a time and commits a balance only when the goal is chos
   expect(button("Add destination")).toBeUndefined();
   await click("Details & export");
   expect(button("Show on calendar")).toBeDefined();
-  await click("Adjust plan");
+  await click("adjust plan");
   expect(button("Add destination")).toBeDefined();
   expect(button("Show on calendar")).toBeUndefined();
   await click("plan again");

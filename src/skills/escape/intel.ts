@@ -164,7 +164,9 @@ export function unclaimed(st: Setup, plan: Plan, baseline: Plan, place: string):
   const credits = baseline.credits - plan.credits;
   const touched = plan.breaks.filter((b) => holidays.some((h) => h.day >= b.start && h.day <= b.end)).length;
   // no gain is said quietly, never celebrated
-  return { id: "local", weight: days > 0 || credits > 0 ? 100 : 4, place, days, credits, holidays, touched };
+  // a workplace that changes nothing isn't news: said only when it buys days or saves credits
+  if (days <= 0 && credits <= 0) return null;
+  return { id: "local", weight: 100, place, days, credits, holidays, touched };
 }
 
 /* ------------------------------------------------------- one good credit */

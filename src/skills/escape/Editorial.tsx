@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { ModelId } from "@/terminal/types";
 import { fromDay, MONTH_NAMES, shortDate } from "../lib/days";
-import { advisoryLine, BEDROT_LINES, conditions, rating, remark, RESPAWN, satire, SKY_LINES, STAMPS, visibility, voice, type WeatherFacts } from "./flavor";
+import { advisoryLine, BEDROT_LINES, conditions, rating, RATINGS_NOT_TICKED, remark, RESPAWN, satire, SKY_LINES, STAMPS, visibility, voice, type WeatherFacts } from "./flavor";
 import { CopyAction } from "./Lens";
 import { seasonalOf } from "./weather/climate";
 import { rainSparkline, rainWord, skyGlyph, tempWord, type BreakWeather, type SkyKind } from "./weather/model";
@@ -227,41 +227,108 @@ const spentByKind = (by: Partial<Record<Category, number>>) =>
     .map((c) => `${by[c]} ${CATEGORY[c].short}`)
     .join(" · ") || "none";
 
-export function Review({ data, model, depth, period }: { data: ReviewData; model: ModelId; depth: number; period: string }) {
+/** A weekday of the plan, for Exhibit A: at a desk, on leave, or the office closed. */
+export type DeskDay = { day: number; weekday: number; k: "work" | "leave" | "off" };
+
+/** Exhibit A: every weekday of the period, a square each, a week per column. */
+function Desk({ days }: { days: DeskDay[] }) {
+  if (days.length === 0) return null;
+  const empty = days.filter((d) => d.k !== "work").length;
+  const leave = days.filter((d) => d.k === "leave").length;
+  // the first column starts on its own weekday
+  const lead = Math.max(0, days[0].weekday - 1);
+  return (
+    <figure className={s.desk}>
+      <p className={s.formLabel}>Exhibit A · Desk occupancy</p>
+      <div className={s.deskGrid} role="img" aria-label={`${days.length} weekdays: at the desk on ${days.length - empty}, on leave on ${leave}, the office closed on ${empty - leave}.`}>
+        {Array.from({ length: lead }, (_, i) => (
+          <i key={`lead${i}`} data-k="none" />
+        ))}
+        {days.map((d, i) => (
+          <i key={d.day} data-k={d.k} style={{ "--i": i } as CSSProperties} />
+        ))}
+      </div>
+      <figcaption className={s.deskKey}>
+        <span data-k="work">at the desk</span>
+        <span data-k="leave">on leave</span>
+        <span data-k="off">office closed</span>
+        <span className={s.deskNote}>Desk empty on {empty} weekdays. Facilities has questions.</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** A signature, as signed from somewhere with a beach: a palm tree and a wave. */
+const Scrawl = () => (
+  <svg className={s.scrawl} viewBox="0 0 120 34" aria-hidden="true">
+    <path pathLength={1} d="M6 28c10-2 18 1 28-1s18-3 30 0 20 2 30-1M52 27q-2-10 3-18M55 9q-7-4-13 1M55 9q6-5 13-1M55 9q-4 3-5 9M55 9q5 2 7 8" />
+  </svg>
+);
+
+export function Review({ data, model, depth, period, desk }: { data: ReviewData; model: ModelId; depth: number; period: string; desk?: DeskDay[] }) {
+  // the four that say it all, big; the rest small, and never a line that says zero
+  const headline: [string, string][] = [
+    ["days away", String(data.days)],
+    [data.breaks === 1 ? "break" : "breaks", String(data.breaks)],
+    ["longest disappearance", data.longest ? `${data.longest}d` : "—"],
+    ["days per leave day", data.ratio === null ? "—" : data.ratio.toFixed(1)],
+  ];
   const real: [string, string][] = [
     ["Leave credits spent", `${data.credits} of ${data.available}`],
-    ["Days away", `${data.days} in ${data.breaks} break${data.breaks === 1 ? "" : "s"}`],
-    ["Longest disappearance", data.longest ? `${data.longest} day${data.longest === 1 ? "" : "s"}` : "none"],
-    ["Days per credit", data.ratio === null ? "no credits spent" : data.ratio.toFixed(1)],
-    ["Long weekends engineered", String(data.engineered)],
-    ["Shortened weeks", `${data.weeksShort}${data.weeksAdded > 0 ? ` (${data.weeksAdded} by leave)` : ""}`],
+    ...(data.engineered > 0 ? ([["Long weekends engineered", String(data.engineered)]] as [string, string][]) : []),
+    ...(data.weeksShort > 0 ? ([["Shortened weeks", `${data.weeksShort}${data.weeksAdded > 0 ? ` (${data.weeksAdded} by leave)` : ""}`]] as [string, string][]) : []),
     ["Longest stretch without a break", `${data.drought} days`],
-    ["Months with a long weekend or better", String(data.months)],
+    ...(data.months > 0 ? ([["Months with a long weekend or better", String(data.months)]] as [string, string][]) : []),
     ["Leave by kind", spentByKind(data.byCategory)],
     ...(data.birthday ? ([["Birthday", "successfully exploited"]] as [string, string][]) : []),
     ...(data.fixed > 0 ? ([["Dates chosen by hand", String(data.fixed)]] as [string, string][]) : []),
     ...(data.preserved > 0 ? ([["Credits still in reserve", String(data.preserved)]] as [string, string][]) : []),
-  ].slice(0, depth >= 2 ? undefined : 7) as [string, string][];
-  const made = satire(data).slice(0, depth >= 2 ? 10 : 6);
+  ].slice(0, depth >= 2 ? undefined : 5) as [string, string][];
+  const made = satire(data).slice(0, depth >= 2 ? 8 : 5);
   const comment = remark(data, model);
+  const verdict = rating(data);
   return (
     <section className={s.review} aria-label="Annual performance review">
       <div className={s.form}>
         <header className={s.formHead}>
+          <p className={s.letterhead}>Human Resources · Department of Mild Disappointment</p>
           <p className={s.formTitle}>Annual Performance Review</p>
           <p className={s.formMeta}>
             <span>Form HR-365</span>
-            <span>Period: {period}</span>
-            <span>Classification: confidential, apparently</span>
+            <span>{period}</span>
+            <span>Confidential, apparently</span>
           </p>
         </header>
+
         <div className={s.formRating}>
           <p className={s.formLabel}>Overall rating</p>
-          <p className={s.rating}>{rating(data)}</p>
+          <ul className={s.ticks} aria-label={`Overall rating: ${verdict}`}>
+            {RATINGS_NOT_TICKED.map((r) => (
+              <li key={r} aria-hidden="true">
+                <i /> {r}
+              </li>
+            ))}
+            <li className={s.ticked}>
+              <i aria-hidden="true" /> <span className={s.rating}>{verdict}</span>
+              <span className={s.added}>category added for you</span>
+            </li>
+          </ul>
           <span className={s.stamp} aria-hidden="true">
             {STAMPS[data.strategy]}
           </span>
         </div>
+
+        <dl className={s.figures}>
+          {headline.map(([k, v]) => (
+            <div key={k}>
+              <dd>{v}</dd>
+              <dt>{k}</dt>
+            </div>
+          ))}
+        </dl>
+
+        {desk && <Desk days={desk} />}
+
         <div className={s.reviewGrid}>
           <div>
             <p className={s.formLabel}>I. Measured</p>
@@ -272,11 +339,17 @@ export function Review({ data, model, depth, period }: { data: ReviewData; model
                   <dd>{v}</dd>
                 </div>
               ))}
+              <div>
+                <dt>Reason for absence</dt>
+                <dd>
+                  <span className={s.redacted} title="Not required. It's leave.">not required</span>
+                </dd>
+              </div>
             </dl>
           </div>
           <div>
             <p className={s.formLabel}>
-              II. Observed <span className={s.dim}>(made up; the other column isn't)</span>
+              II. Observed <span className={s.dim}>(made up)</span>
             </p>
             <dl className={s.metrics} data-made>
               {made.map(([k, v]) => (
@@ -288,14 +361,16 @@ export function Review({ data, model, depth, period }: { data: ReviewData; model
             </dl>
           </div>
         </div>
+
         <div className={s.formComment}>
           <p className={s.formLabel}>III. Reviewer's comments</p>
           <p className={s.remark}>“{comment}”</p>
         </div>
+
         <footer className={s.formSign}>
           <span>
-            <i aria-hidden="true" />
-            Employee <span className={s.dim}>(unavailable for signature)</span>
+            <Scrawl />
+            Employee <span className={s.dim}>signed remotely, location withheld</span>
           </span>
           <span>
             <i aria-hidden="true" />

@@ -19,7 +19,7 @@ import { ahead, arrange, balances as balancesOf, groundFor } from "./around";
 import { APPETITE, chances as findChances, verify, type Chance } from "./chances";
 import { ChanceBlock, HazardNote, type ChanceActions } from "./Chance";
 import { monthsBetween, nextHoliday } from "./calendar";
-import { Advisory, Respawn, Review, type RealWeather } from "./Editorial";
+import { Advisory, Respawn, Review, type DeskDay, type RealWeather } from "./Editorial";
 import { Destination } from "./Destination";
 import { apply, fromStored, historyOf, NO_EDITS, record, redo, release, toStored, undo, type Edit, type History, type StoredEdits } from "./edits";
 import { cleanWeather, NO_WEATHER, type WeatherChoice } from "./weather/choice";
@@ -993,6 +993,18 @@ export default function EscapeView({ args }: SkillViewProps) {
     [st, plan, allBreaks, ledgerData, preset, totalCredits, arranged],
   );
 
+  // Exhibit A of the review: every weekday of the period, at the desk, on leave, or the office closed
+  const desk = useMemo(() => {
+    if (!range) return undefined;
+    const out: DeskDay[] = [];
+    for (let day = range.from; day <= range.to; day++) {
+      const wd = weekdayOf(day);
+      if (wd === 0 || wd === 6) continue;
+      out.push({ day, weekday: wd, k: leaveSet.has(day) ? "leave" : byDay.get(day)?.off ? "off" : "work" });
+    }
+    return out;
+  }, [range, byDay, leaveSet]);
+
   // what else the plan turned up: computed from what is already on the page, nothing new asked
   const kept = useMemo(() => {
     const out: Partial<Record<Category, { count: number; last: number }>> = {};
@@ -1401,14 +1413,30 @@ export default function EscapeView({ args }: SkillViewProps) {
                 {info.name} <span className={s.dim}>· {range.label}</span>
                 {pinnedCount > 0 && <span className={p.dim}> · around {plural(pinnedCount, "date")} you fixed</span>}
               </p>
-              <button type="button" className={s.action} onClick={() => {
-                setCustomizing(false);
-                setDetails(false);
-                setPanel(null);
-                moveFocus.current = true;
-                setRoute("guide");
-              }}>plan again</button>
+              <span className={s.planActions}>
+                <button
+                  type="button"
+                  className={s.action}
+                  aria-expanded={customizing}
+                  title="Dates, work week, leave, weather & paydays"
+                  onClick={() => {
+                    setPanel(null);
+                    setDetails(false);
+                    setCustomizing(!customizing);
+                  }}
+                >
+                  {customizing ? "done adjusting" : "adjust plan"}
+                </button>
+                <button type="button" className={s.action} onClick={() => {
+                  setCustomizing(false);
+                  setDetails(false);
+                  setPanel(null);
+                  moveFocus.current = true;
+                  setRoute("guide");
+                }}>plan again</button>
+              </span>
             </div>
+            {customizing && <SetupLine items={setupItems(range)} open={panel} onOpen={setPanel} />}
             <Ledger
               data={ledgerData}
               spent={plan.credits}
@@ -1486,17 +1514,6 @@ export default function EscapeView({ args }: SkillViewProps) {
                 </p>
               ))}
             </Ledger>
-            <div className={s.refine}>
-              <button type="button" className={s.action} aria-expanded={customizing} onClick={() => {
-                setPanel(null);
-                setDetails(false);
-                setCustomizing(!customizing);
-              }}>
-                <span aria-hidden="true">{customizing ? "−" : "+"} </span>Adjust plan
-              </button>
-              <span>{customizing ? "Choose a setting below" : "Dates, work week, leave, weather & paydays"}</span>
-            </div>
-            {customizing && <SetupLine items={setupItems(range)} open={panel} onOpen={setPanel} />}
           </section>
 
           {customizing && effective === "fugitive" && trade.length > 1 && activity && (
@@ -1658,13 +1675,6 @@ export default function EscapeView({ args }: SkillViewProps) {
           )}
 
           <section className={p.playground} aria-label="The year">
-            <p className={s.sectionHead}>
-              <span>Escape calendar</span>
-              <span className={s.dim}>
-                {rangeLabel(range.from, range.to)}
-                {workplace ? ` · ${workplace.name}'s local days included` : ""}
-              </span>
-            </p>
             {toolbar}
             {conflicts.length > 0 && (
               <div className={p.conflicts} role="status">
@@ -1692,6 +1702,7 @@ export default function EscapeView({ args }: SkillViewProps) {
             )}
             <Year
               key={`${range.from}-${range.to}`}
+              stretch={`${rangeLabel(range.from, range.to)}${workplace && localInRange > 0 ? ` · ${plural(localInRange, `${workplace.name} local day`)} off` : ""}`}
               byDay={byDay}
               rows={rows}
               chosen={allBreaks}
@@ -1755,7 +1766,7 @@ export default function EscapeView({ args }: SkillViewProps) {
           {depth >= 1 && reviewData && allBreaks.length > 0 && (
             <details className={s.fold}>
               <summary>Your Annual Performance Review</summary>
-              <Review data={reviewData} model={model.id} depth={depth} period={rangeLabel(range.from, range.to)} />
+              <Review data={reviewData} model={model.id} depth={depth} period={rangeLabel(range.from, range.to)} desk={desk} />
             </details>
           )}
 
@@ -1771,7 +1782,7 @@ export default function EscapeView({ args }: SkillViewProps) {
                 links={linksFor(DISRUPTIONS.links, [settings.workplace ?? undefined, tripTo], metro)}
                 metro={metro}
                 local={
-                  workplace && local
+                  workplace && local && localInRange > 0
                     ? `${workplace.name}: ${plural(localInRange, "local day")} off in this stretch, from ${[...new Set(local.days.map((d) => d.entry.authority))].slice(0, 4).join(", ") || "no statute or proclamation yet"}. Checked ${localData ? shortDate(toDay(localData.version), true) : ""}. Only what a statute or proclamation declares for ${workplace.name}; festivals and anniversaries without one aren't days off.`
                     : undefined
                 }

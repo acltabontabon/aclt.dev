@@ -33,23 +33,19 @@ describe("unclaimed freedom", () => {
     expect(fact.holidays).toEqual([{ day: d("2027-03-05"), name: "Town Day", onRest: false, shared: false }]);
   });
 
-  it("says nothing worth leading with when the local day lands on a weekend", () => {
+  it("says nothing at all when the local day lands on a weekend", () => {
     const pools = () => [vac(1, "2027-03-01", "2027-03-31")];
     const base = planOn([], "2027-03-01", "2027-03-31", pools(), "annual").plan;
     const { st, plan } = planOn([local("2027-03-06")], "2027-03-01", "2027-03-31", pools(), "annual");
-    const fact = unclaimed(st, plan, base, "Town")!;
-    expect(fact.days).toBe(0);
-    expect(fact.holidays[0].onRest).toBe(true);
-    expect(fact.weight).toBeLessThan(25);
+    // it buys nothing: not worth a card
+    expect(unclaimed(st, plan, base, "Town")).toBeNull();
   });
 
-  it("notices a local day on a national holiday, and gives it nothing", () => {
+  it("says nothing at all about a local day that shares a national holiday", () => {
     const pools = () => [vac(1, "2027-03-01", "2027-03-31")];
     const base = planOn([hol("2027-03-17")], "2027-03-01", "2027-03-31", pools(), "annual").plan;
     const { st, plan } = planOn([hol("2027-03-17"), local("2027-03-17")], "2027-03-01", "2027-03-31", pools(), "annual");
-    const fact = unclaimed(st, plan, base, "Town")!;
-    expect(fact.holidays[0].shared).toBe(true);
-    expect(fact.days).toBe(0);
+    expect(unclaimed(st, plan, base, "Town")).toBeNull();
     expect(plan.days).toBe(base.days);
   });
 });

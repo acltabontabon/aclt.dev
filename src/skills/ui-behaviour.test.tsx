@@ -374,7 +374,7 @@ describe("escape planner", () => {
   });
 
   it("keeps the balance separate from the cost of a no-leave plan and restores focus on Escape", () => {
-    const adjust = [...host.querySelectorAll("button")].find((b) => b.textContent.includes("Adjust plan"))!;
+    const adjust = [...host.querySelectorAll("button")].find((b) => b.textContent.includes("adjust plan"))!;
     act(() => adjust.click());
     const goal = button("Compare plans");
     act(() => goal.click());
