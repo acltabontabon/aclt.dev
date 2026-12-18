@@ -66,10 +66,6 @@ export const SUGGESTIONS: { command: string; say: Record<ModelId, string> }[] = 
     command: "duck",
     say: { crisgpt: "explain the bug to a duck", architect: "think out loud, then sort the notes", unhinged: "therapy for your code, from a duck" },
   },
-  {
-    command: "regex",
-    say: { crisgpt: "test a regex before it tests you", architect: "test a pattern against real text", unhinged: "test a regex before it ruins your weekend" },
-  },
 ];
 
 /** The visitor's own calendar day, as a number. */

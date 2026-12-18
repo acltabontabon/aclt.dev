@@ -83,7 +83,7 @@ export interface Skill {
 
 // Keep lazy imports and the static build’s CSS entry points in one catalogue.
 const views = import.meta.glob<{ default: ComponentType<SkillViewProps> }>([
-  "./*/View.tsx", "./Privacy.tsx", "./engineering/{Regex,Http}.tsx", "./games/Deploy.tsx",
+  "./*/View.tsx", "./Privacy.tsx", "./engineering/Http.tsx", "./games/Deploy.tsx",
 ]);
 
 function view(path: string) {
@@ -447,23 +447,6 @@ export const SKILLS: Skill[] = [
       description: "Format, validate, repair, explore and compare JSON in your browser, with every number kept exactly as written. Your payload never leaves the tab.",
     },
     ...view("json/View"),
-  },
-  {
-    id: "regex-demon",
-    name: "Summon the Regex Demon",
-    category: "engineering",
-    glyph: ".*",
-    line: "Test a regex before it ruins your weekend",
-    command: "regex",
-    aliases: ["regexp", "re"],
-    page: true,
-    wide: true,
-    raw: true,
-    argHint: "[/pattern/flags text]",
-    intents: [{ pattern: /\b(test (a |my |this )?regex|regex tester|regular expression)\b/ }],
-    cooking: ["Summoning an ancient language nobody admits to understanding.", "Consulting the forbidden symbols."],
-    seo: { title: "Regex Tester", description: "Test JavaScript regular expressions with highlighted matches and capture groups, safely sandboxed in a worker." },
-    ...view("engineering/Regex"),
   },
   {
     id: "rubber-duck-therapy",

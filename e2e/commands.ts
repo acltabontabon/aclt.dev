@@ -20,7 +20,6 @@ export const SLASH_COMMANDS = [
   "meanwhile",
   "dsm",
   "json",
-  "regex",
   "duck",
   "greet",
   "decide",

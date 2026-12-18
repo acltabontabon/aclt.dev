@@ -27,8 +27,6 @@ interface Props {
   run: (input: string) => void;
 }
 
-const REGEXISH = /^\^|[^\\]\$$|\\[dwsbDWSB]|\(\?[:=!<]|\[\^?[^\]]+\][*+?{]/;
-
 interface Handoff {
   label: string;
   title: string;
@@ -41,7 +39,6 @@ function handoffs(tape: Tape, text: string, node: number, run: (input: string) =
   if (kind === STRING) {
     const value = decode(text, tape.start[node], tape.end[node]);
     if (/^\d{10}(\d{3})?$/.test(value)) out.push({ label: "read as a time", title: "Open this timestamp in Meanwhile, Elsewhere.", act: () => run(`/epoch ${value}`) });
-    if (value.length <= 400 && !value.includes("/") && !value.includes("\n") && REGEXISH.test(value)) out.push({ label: "try in /regex", title: "Open this pattern in /regex, below.", act: () => run(`/regex /${value}/`) });
     const trimmed = value.trim();
     if ((trimmed.startsWith("{") || trimmed.startsWith("[")) && trimmed.length <= 4 * 1024 * 1024) {
       const inner = parse(trimmed);

@@ -48,7 +48,6 @@ nobody. Each one lives at `aclt.dev/<command>`.
 /meanwhile    time zones, and a meeting time nobody hates
 /dsm          remember what you did before stand-up asks
 /json         rehab for that payload
-/regex        test it before it ruins your weekend
 /duck         explain the bug to a duck. it listens.
 /greet        feelings, delivered as a link
 /decide       let chance decide, then blame it

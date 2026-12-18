@@ -139,7 +139,7 @@ describe("a failed view isn't failed forever", () => {
   const render = async (Loaded: ComponentType<{ word: string }>, reload?: () => { safe: boolean; lands: boolean }) => {
     await act(async () =>
       root.render(
-        <ResponseBoundary what="/regex" reload={reload}>
+        <ResponseBoundary what="/json" reload={reload}>
           <Suspense fallback={<p>Loading…</p>}>
             <Loaded word="ready" />
           </Suspense>
@@ -155,7 +155,7 @@ describe("a failed view isn't failed forever", () => {
     const load = loader().mockRejectedValueOnce(CHROMIUM).mockResolvedValue({ default: View });
     const Loaded = reloadable(load);
     await render(Loaded);
-    expect(host.querySelector('[role="alert"]')!.textContent).toContain("/regex hasn’t been downloaded yet, and the connection is down.");
+    expect(host.querySelector('[role="alert"]')!.textContent).toContain("/json hasn’t been downloaded yet, and the connection is down.");
     expect(host.querySelector('[data-failure="network"]')).not.toBeNull();
     await act(async () => button("try again")!.click());
     await flush();
@@ -185,12 +185,12 @@ describe("a failed view isn't failed forever", () => {
     await act(async () =>
       root.render(
         <>
-          <ResponseBoundary what="/regex">
+          <ResponseBoundary what="/json">
             <Suspense fallback={null}>
               <Loaded word="first" />
             </Suspense>
           </ResponseBoundary>
-          <ResponseBoundary what="/regex">
+          <ResponseBoundary what="/json">
             <Suspense fallback={null}>
               <Loaded word="again" />
             </Suspense>
@@ -219,7 +219,7 @@ describe("a failed view isn't failed forever", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     await render(reloadable<{ word: string }>(async () => ({ default: Broken })));
     const text = host.querySelector('[data-failure="runtime"]')!.textContent;
-    expect(text).toContain("/regex broke while opening.");
+    expect(text).toContain("/json broke while opening.");
     expect(text).toContain("That’s a bug on this side, not something you typed.");
     vi.restoreAllMocks();
   });

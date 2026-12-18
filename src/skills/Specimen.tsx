@@ -72,14 +72,6 @@ const SPECIMENS: Record<string, ReactNode> = {
       <path d="M3 13.5 H4 M7 13.5 H8 M13 13.5 H15 M18 13.5 H19" />
     </>
   ),
-  // a railroad: a box on the track, a loop under it
-  regex: (
-    <>
-      <path d="M0 6 H7 M17 6 H24" />
-      <rect x="7" y="3" width="10" height="6" rx="1.5" />
-      <path d="M17 6 C19.5 6 19.5 13 17 13 H7 C4.5 13 4.5 6 7 6" strokeDasharray="0.8 1" />
-    </>
-  ),
   // a rubber duck on the water
   duck: (
     <>

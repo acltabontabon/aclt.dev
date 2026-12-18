@@ -201,7 +201,9 @@ describe("the command menu", () => {
     expect(items.slice(0, 3)).toEqual(["/coping", "/escape", "/focus"]);
     expect(items).not.toContain("/noodles");
     expect(items).not.toContain("/writing");
-    expect(items).toContain("/regex");
+    expect(items).toContain("/json");
+    // gone on purpose: not listed, not found by typing, just "command not found"
+    expect(items).not.toContain("/regex");
   });
 
   it("offers one command per tool, and a shortcut only once it's typed", () => {
@@ -218,8 +220,8 @@ describe("the command menu", () => {
   });
 
   it("finds everything else by typing, without flags", () => {
-    const items = complete("/reg", DEFAULT_PREFS).items;
-    expect(items[0].label).toBe("/regex");
+    const items = complete("/dec", DEFAULT_PREFS).items;
+    expect(items[0].label).toBe("/decide");
     for (const item of complete("/e", DEFAULT_PREFS).items) expect(item.arg ?? "").not.toContain("--");
   });
 });
