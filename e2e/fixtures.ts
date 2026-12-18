@@ -65,7 +65,7 @@ export async function run(page: Page, input: string) {
 export async function answered(page: Page, input?: string) {
   const block = last(page);
   if (input !== undefined) await expect(block.locator("p").first()).toContainText(input);
-  await expect(block.getByText(/^Loading…$|^Still downloading/)).toHaveCount(0, { timeout: 15_000 });
+  await expect(block.getByText(/^Kneading .*…$|^Still downloading/)).toHaveCount(0, { timeout: 15_000 });
   await expect(block.locator("[data-failure]")).toHaveCount(0);
   return block;
 }

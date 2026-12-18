@@ -460,14 +460,17 @@
   align-items: center;
   justify-content: center;
   border-top: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
-  background:
-    repeating-linear-gradient(120deg, color-mix(in srgb, var(--tone) 75%, transparent) 0 1px, transparent 1px 6px),
-    linear-gradient(to top, color-mix(in srgb, var(--tone) 16%, transparent), transparent);
-  background-size:
-    13.86px 24px,
-    100% 100%;
-  animation: drift 9s linear infinite;
+  background: linear-gradient(to top, color-mix(in srgb, var(--tone) 16%, transparent), transparent);
+  /* the hatching drifts on its own layer, one tile wider than the gap, so the drift is a transform the compositor runs, not a repaint every frame */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -13.86px;
+    background: repeating-linear-gradient(120deg, color-mix(in srgb, var(--tone) 75%, transparent) 0 1px, transparent 1px 6px);
+    background-size: 13.86px 24px;
+  }
   & b {
+    position: relative;
     padding: 0.05rem 0.45rem;
     background: var(--bg);
     color: var(--tone);
@@ -475,14 +478,17 @@
     white-space: nowrap;
   }
 }
-.ruler[data-tone="1"] .gap {
-  animation-direction: reverse;
+@media (prefers-reduced-motion: no-preference) {
+  .gap::before {
+    animation: drift 9s linear infinite;
+  }
+  .ruler[data-tone="1"] .gap::before {
+    animation-direction: reverse;
+  }
 }
 @keyframes drift {
   to {
-    background-position:
-      13.86px 0,
-      0 0;
+    transform: translateX(13.86px);
   }
 }
 .middle {

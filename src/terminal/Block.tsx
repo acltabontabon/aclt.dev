@@ -56,18 +56,45 @@ function Cooking({ block }: { block: BlockData }) {
   );
 }
 
-/** While a view downloads; on a slow connection it says so instead of sitting there. */
-function Pending({ what }: { what: string }) {
+/** The pot while a view downloads: a strand of braille being kneaded. Fourteen cells, so it never wraps. */
+const DOUGH = "⣿".repeat(14);
+
+/**
+ * While a view downloads. A quick download never shows it (it fades in after
+ * a beat); a slow one says so plainly instead of sitting there.
+ */
+function Pending({ what, onGone }: { what: string; onGone: () => void }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setSlow(true), 6000);
     return () => window.clearTimeout(timer);
   }, []);
+  // leaving means the view has arrived: it can develop from its first frame
+  useClientLayoutEffect(() => onGone, [onGone]);
   return (
-    <p role="status" className={s.dim}>
-      {slow ? `Still downloading ${what}. The connection is slow; it appears here as soon as it arrives.` : "Loading…"}
+    <p role="status" className={s.pending}>
+      <span className={s.dough} aria-hidden="true">
+        {[...DOUGH].map((cell, i) => (
+          <span key={i} style={{ "--i": i } as CSSProperties}>
+            {cell}
+          </span>
+        ))}
+      </span>
+      <span className={s.pendingText}>
+        {slow ? `Still downloading ${what}. The connection is slow; it appears here as soon as it arrives.` : `Kneading ${what === "This answer" ? "the answer" : what}…`}
+      </span>
     </p>
   );
+}
+
+/**
+ * Says when a view that was already downloaded has arrived. React may commit
+ * this beside a view that is still downloading, so it only counts when no
+ * Pending is showing; otherwise Pending says so as it leaves.
+ */
+function Arrived({ onArrive }: { onArrive: (waiting: boolean) => void }) {
+  useClientLayoutEffect(() => onArrive(true), [onArrive]);
+  return null;
 }
 
 function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onRecook }: BlockProps) {
@@ -132,6 +159,37 @@ function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onR
   // The reveal is decoration: the content is already in the page. End it on a
   // timer so a response is never left half-lit. Instant has none at all.
   const reveals = effort.depth > 0;
+
+  // Printed line by line: each line of an answer waits its turn (STEP apart), set before paint.
+  useClientLayoutEffect(() => {
+    const el = response.current;
+    if (!el || !block.fresh || !reveals) return;
+    [...el.children].forEach((child, i) => (child as HTMLElement).style.setProperty("--i", String(Math.min(i, 24))));
+  }, [block.fresh, block.id, block.seed, reveals]);
+
+  // A tool doesn't print: it develops, like a print in a tray, in the personality's own
+  // technique (CSS: halftone, a plotter's lines, a misregistered press). The tool is there
+  // and usable throughout; a key or a tap, or the end of the animation, lifts the mask.
+  const develops = arrive && reveals && !plain && Boolean(def.skill);
+  const [developing, setDeveloping] = useState(false);
+  const developed = useRef(false);
+  const onArrive = useCallback((waiting = false) => {
+    if (!develops || developed.current || prefersReducedMotion()) return;
+    if (waiting && response.current?.querySelector(`.${CSS.escape(s.pending)}`)) return;
+    developed.current = true;
+    setDeveloping(true);
+  }, [develops]);
+  useEffect(() => {
+    if (!developing) return;
+    const done = () => setDeveloping(false);
+    const timer = window.setTimeout(done, 1400);
+    const interactions = ["keydown", "pointerdown"] as const;
+    for (const event of interactions) window.addEventListener(event, done, { once: true, passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      for (const event of interactions) window.removeEventListener(event, done);
+    };
+  }, [developing]);
   useEffect(() => {
     if (!block.fresh) return;
     const lines = response.current?.childElementCount ?? 0;
@@ -177,12 +235,13 @@ function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onR
   const content = useMemo(
     () => (
       <ResponseBoundary what={what} emergency={block.name === "sos"} reload={reload}>
-        <Suspense fallback={<Pending what={what} />}>
+        <Suspense fallback={<Pending what={what} onGone={onArrive} />}>
           <View args={block.args} />
+          <Arrived onArrive={onArrive} />
         </Suspense>
       </ResponseBoundary>
     ),
-    [View, block.args, block.name, what, reload],
+    [View, block.args, block.name, what, reload, onArrive],
   );
 
   const stale = last && !welcome && !plain && (block.model !== prefs.model || block.effort !== prefs.effort);
@@ -214,8 +273,12 @@ function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onR
         <div
           ref={response}
           className={s.response}
-          // Keep tools immediately visible and interactive.
+          // Tools are visible and usable at once; they develop instead of printing.
           data-fresh={!plain && !def.skill && reveals && block.fresh}
+          data-develop={developing || undefined}
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) setDeveloping(false);
+          }}
         >
           {content}
           {repeat && !welcome && !plain && <p className={s.aside}>{repeat}</p>}

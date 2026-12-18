@@ -255,6 +255,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .response[data-fresh="true"] > * {
     animation: print 0.2s steps(18, end) both;
+    /* one line after another (--i is set before paint, at most 24 deep) */
+    animation-delay: calc(var(--i, 0) * 26ms);
   }
 
   .cooking[data-fresh="true"] .cookingTail {
@@ -281,6 +283,127 @@
   0% { transform: translate(0, 0); }
   50% { transform: translate(0.5px, -0.5px); }
   100% { transform: translate(-0.5px, 0.5px); }
+}
+
+/*
+ * A tool develops instead of printing, like the portrait on /about: it is
+ * there and usable from the first frame, only seen through a mask that fills
+ * in. Each personality has its own technique. The mask lives only while the
+ * attribute does (Block lifts it at the end, or on a key or a tap), so
+ * nothing stays masked, stacked or repainting afterwards.
+ */
+@property --dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sweep {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* CrisGPT: a halftone. Dots grow out of the paper and merge; behind a slow diagonal the print is solid */
+  .response[data-develop] {
+    mask-image:
+      linear-gradient(165deg, #000 calc(var(--sweep) - 30%), transparent var(--sweep)),
+      radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + 0.8px));
+    /* the sweep spans a screen, not the whole tool: a long one still comes up where you are looking */
+    mask-size: 100% 100vh, 7px 7px;
+    mask-repeat: no-repeat, repeat;
+    animation: develop 0.9s linear both;
+  }
+
+  /* the Architect: a plotter. Ruled lines thicken, top to bottom, at a mechanical pace */
+  .block[data-model="architect"] .response[data-develop] {
+    mask-image:
+      linear-gradient(180deg, #000 calc(var(--sweep) - 30%), transparent var(--sweep)),
+      repeating-linear-gradient(180deg, #000 0 var(--dot), transparent var(--dot) 6px);
+    mask-size: 100% 100vh, 100% 100%;
+    mask-repeat: no-repeat, no-repeat;
+    animation: develop 0.9s steps(6, end) both;
+  }
+
+  /* Unhinged: the same press, badly registered, in a hurry */
+  .block[data-model="unhinged"] .response[data-develop] {
+    animation:
+      develop 0.65s linear both,
+      misregister 0.65s steps(1, end) both;
+  }
+}
+
+/* the dots hold as a halftone for most of it (a 7px cell is about half covered at 2.6px), then close up */
+@keyframes develop {
+  0% {
+    --dot: 0px;
+    --sweep: 0%;
+  }
+  55% {
+    --dot: 2.2px;
+  }
+  85% {
+    --dot: 3.4px;
+  }
+  100% {
+    /* past full coverage for both screens: 7px dots and 6px rules */
+    --dot: 6.5px;
+    --sweep: 130%;
+  }
+}
+
+@keyframes misregister {
+  0% { mask-position: 0 0, 3px -2px; translate: -3px 1px; }
+  18% { mask-position: 0 0, -2px 3px; translate: 2px -1px; }
+  36% { mask-position: 0 0, 2px 1px; translate: -1px 0; }
+  54% { mask-position: 0 0, -1px -1px; translate: 1px 1px; }
+  72% { mask-position: 0 0, 1px 0; translate: 0 -1px; }
+  90%, 100% { mask-position: 0 0, 0 0; translate: none; }
+}
+
+/* While a tool downloads: a strand of dough being kneaded. Fades in after a beat, so a quick download never shows it. */
+.pending {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 2ch;
+  color: var(--fg-3);
+  font-size: var(--fs-s);
+  animation: arrive 0.3s var(--ease) 0.25s both;
+}
+
+.dough {
+  color: var(--tint);
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+
+  & > span {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dough > span {
+    animation: knead 1.3s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 65ms);
+  }
+}
+
+@keyframes knead {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  45% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
 }
 
 
