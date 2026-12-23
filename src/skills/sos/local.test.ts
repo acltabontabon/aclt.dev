@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { candidates } from "../../../scripts/check-sos-sources.mjs";
+import { candidates, significant } from "../../../scripts/check-sos-sources.mjs";
 import { hasArea, loadArea, placesIn, type Area } from "./places/areas";
 import { BARANGAY_LIMIT, inside, locate, pick, refine, type Outlines } from "./places/locate";
 import { chain, describe as said, isPlace, label, learn, lguOf, NCR, PH, PLACES, placeOf } from "./places/places";
@@ -359,6 +359,12 @@ describe("discovery", () => {
     const found = candidates(html, new Set(["9178998727"]));
     expect(found.map((f) => f.written.replace(/\s/g, ""))).toEqual(["(02)8790-2300", "8-643-0000"]);
     expect(found[0].context).toContain("Rescue Hotline");
+  });
+
+  it("knows a number written with its area code from the same one without it", () => {
+    const html = `<p>TAGUIG BFP: 8837-0740</p><p>Rescue: (02) 8988-4242</p><p>Fire sub-station: 8292-7339</p>`;
+    const listed = new Set([significant("(02) 8837 0740"), significant("8988-4242")]);
+    expect(candidates(html, listed).map((f) => f.written)).toEqual(["8292-7339"]);
   });
 
   it("leaves dates, years and bare digits alone", () => {

@@ -111,12 +111,15 @@ const HELP = /emergenc|rescue|hotline|command|drrm|disaster|alert|police|pnp|fir
 
 export function candidates(html, known = new Set()) {
   const text = textOf(html);
+  // a page may leave out the area code the directory has, or the other way round: still one number
+  const local = (digits) => (/^2\d{8}$/.test(digits) ? digits.slice(1) : digits);
+  const listed = new Set([...known].map(local));
   const out = new Map();
   const pattern = /(?:\+?63[\s-]?|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}|(?:\(?\+?63\s?2\)?|\(0?2\)|02)?[\s-]?\b[2-9](?:\d{3}[\s-]\d{4}|-\d{3}-\d{4})\b/g;
   for (const match of text.matchAll(pattern)) {
     const written = match[0].trim();
-    const key = significant(written);
-    if (key.length < 7 || known.has(key) || out.has(key)) continue;
+    const key = local(significant(written));
+    if (key.length < 7 || listed.has(key) || out.has(key)) continue;
     const from = Math.max(0, match.index - 70);
     const before = text.slice(from, match.index).trim();
     // the label is what comes right before (or, in a table that puts the number first, right after)
