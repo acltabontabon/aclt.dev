@@ -234,6 +234,12 @@ export function monthSpan(m: MonthRef, today: number, last: number): { from: num
   return to >= from ? { from, to } : null;
 }
 
+/** The month itself when some of it can be planned, else the nearest one that can: this month, or the last one with proclaimed holidays. */
+export function nearestMonth(m: MonthRef, today: number, last: number): MonthRef {
+  if (monthSpan(m, today, last)) return m;
+  return monthOfDay(dayOf(m.year, m.month, 1) < today ? today : last);
+}
+
 /** Every month from this one to the one the calendar stops in. */
 export function monthsThrough(today: number, last: number): MonthRef[] {
   const out: MonthRef[] = [];
@@ -281,8 +287,9 @@ export function takeWords(days: readonly number[]): string {
   const the = (d: number) => `${weekdayName(d)} the ${ordinal(dateOf(d))}`;
   if (days.length === 1) return the(days[0]);
   if (days.length === 2) return `${the(days[0])} and ${the(days[1])}`;
-  const short = days.map((d) => `${WEEKDAY[weekday(d)].slice(0, 3)} ${dateOf(d)}`);
-  return `${days.length} days: ${short.slice(0, -1).join(", ")} and ${short[short.length - 1]} ${SHORT_MONTH[monthOf(days[days.length - 1]) - 1]}`;
+  // each month named once, after its last date: "Wed 30 Dec, Mon 4 and Tue 5 Jan"
+  const short = days.map((d, i) => `${WEEKDAY[weekday(d)].slice(0, 3)} ${dateOf(d)}${i === days.length - 1 || monthOf(days[i + 1]) !== monthOf(d) ? ` ${SHORT_MONTH[monthOf(d) - 1]}` : ""}`);
+  return `${days.length} days: ${short.slice(0, -1).join(", ")} and ${short[short.length - 1]}`;
 }
 
 /** "One vacation day", "Two leave days" (when the kinds differ). */

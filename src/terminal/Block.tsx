@@ -22,6 +22,8 @@ interface BlockProps {
   block: BlockData;
   first: boolean;
   last: boolean;
+  /** Put away while the welcome has the page to itself: still there, as it was left, behind Back. */
+  away: boolean;
   /** Scroll to it when it appears. False for the block the page loaded with. */
   arrive: boolean;
   prefs: Prefs;
@@ -97,7 +99,7 @@ function Arrived({ onArrive }: { onArrive: (waiting: boolean) => void }) {
   return null;
 }
 
-function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onRecook }: BlockProps) {
+function BlockView({ block, first, last, away, arrive, prefs, onSettle, onNoodles, onRecook }: BlockProps) {
   const ref = useRef<HTMLElement>(null);
   const response = useRef<HTMLDivElement>(null);
   const def = COMMANDS[block.name] ?? COMMANDS.fallback;
@@ -136,7 +138,12 @@ function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onR
     const el = ref.current;
     if (!arrive || !el) return;
     const align = () => el.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "instant" : "smooth" });
-    const frame = requestAnimationFrame(align);
+    const frame = requestAnimationFrame(() => {
+      align();
+      // a tool tucks the prompt away, and a phone puts its keyboard down: focus goes to the answer, not to nowhere
+      const active = document.activeElement;
+      if (!active || active === document.body || active.closest("[hidden]")) el.focus({ preventScroll: true });
+    });
     // The page reflows as the previous response gives up its reserved height,
     // which can leave a smooth scroll short. Check once, unless the visitor
     // has started scrolling for themselves.
@@ -252,6 +259,8 @@ function BlockView({ block, first, last, arrive, prefs, onSettle, onNoodles, onR
       <article
         ref={ref}
         id={`b-${block.id}`}
+        tabIndex={-1}
+        hidden={away || undefined}
         className={s.block}
         data-effort={block.effort}
         data-model={block.model}

@@ -78,6 +78,8 @@
   line-height: 1.3;
   white-space: nowrap;
   transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+  /* tucking away: the pill settles in where the prompt was (untucking rises the prompt back, in Composer.tsx) */
+  animation: lift 0.22s var(--ease);
 
   & kbd {
     display: none;
@@ -114,11 +116,6 @@
   .tuck kbd { display: inline-block; }
 }
 
-/* tucking away: the pill settles in where the prompt was (untucking rises the prompt back, in Composer.tsx) */
-.tuck {
-  animation: lift 0.22s var(--ease);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .tuck:is(:hover, :focus-visible) .steam {
     animation: simmer 0.85s var(--ease);
@@ -148,16 +145,9 @@
   }
 }
 
-/* a block that must never be covered (/sos): the way back waits at the end of the page */
-.composer[data-settled] {
+/* a tool is never covered: the way back waits at the end of its page (or behind the / key) */
+.composer[data-tucked] {
   position: static;
-}
-
-@media (max-width: 60rem) {
-  /* the workshop's own actions own the bottom of a phone screen */
-  .composer[data-tucked] {
-    position: static;
-  }
 }
 
 .inner {
@@ -311,17 +301,13 @@
 }
 
 /* The mirror is a single line. Keep the hint shorter than the space
-   left after the run button and any workshop controls. */
+   left after the run button and any workshop controls: a hint cut off
+   before "or type /" hides half of how this works. */
 .shortHint {
   display: none;
 }
 
-@container prompt (max-width: 24rem) {
-  .composer[data-stage="session"] .fullHint { display: none; }
-  .composer[data-stage="session"] .shortHint { display: inline; }
-}
-
-@container prompt (max-width: 17rem) {
+@container prompt (max-width: 28rem) {
   .fullHint { display: none; }
   .shortHint { display: inline; }
 }
@@ -624,6 +610,9 @@
 
 .options,
 .menu {
+  /* what's visually hidden in a row is placed from here: without it, the rows scrolled out of sight
+     still make the page as tall as the whole list */
+  position: relative;
   flex: 1;
   min-width: 0;
   max-height: min(52vh, 26rem);
@@ -729,7 +718,7 @@
 .option[data-theme-swatch="black"] { --sw-bg: #000000; --sw-fg: #efe8d9; --sw-accent: #d8b878; }
 .option[data-theme-swatch="phosphor"] { --sw-bg: #050805; --sw-fg: #c3ecb6; --sw-accent: #e4f0a0; }
 .option[data-theme-swatch="midnight"] { --sw-bg: #0d1016; --sw-fg: #dce1ec; --sw-accent: #d3be93; }
-.option[data-theme-swatch="paper"] { --sw-bg: #f3f1e9; --sw-fg: #22231e; --sw-accent: #7a6233; }
+.option[data-theme-swatch="paper"] { --sw-bg: #f3f1e9; --sw-fg: #22231e; --sw-accent: #735c2f; }
 .option[data-theme-swatch="broth"] { --sw-bg: #120806; --sw-fg: #f5dfc4; --sw-accent: #ff8552; }
 
 .suggestion {
@@ -758,24 +747,23 @@
       transition-duration: 0s;
     }
   }
+}
 
-  /* group labels, drawn from the data so the list stays a flat listbox */
-  &[data-heading] {
-    margin-top: 0.6rem;
+/* a group's title: a row of its own, so the highlight never covers it */
+.sugGroup {
+  padding: 0.9rem 2ch 0.25rem calc(2ch + 2px);
+  color: var(--fg-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 
-    &::before {
-      content: attr(data-heading);
-      grid-column: 1 / -1;
-      padding-bottom: 0.25rem;
-      color: var(--fg-3);
-      font-size: var(--fs-xs);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
+  &:first-child {
+    padding-top: 0.4rem;
+  }
 
-    &:first-child {
-      margin-top: 0.1rem;
-    }
+  /* going back up the list brings the title back into view with its first row */
+  & + .suggestion {
+    scroll-margin-top: 2.6rem;
   }
 }
 
@@ -826,11 +814,6 @@
   }
 
   .sendLabel {
-    display: none;
-  }
-
-  /* a phone: the keycap says it; the word would push the controls onto two lines */
-  .pillMenu .meterLabel {
     display: none;
   }
 

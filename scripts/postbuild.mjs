@@ -53,6 +53,14 @@ if (Object.keys(manifest).some((key) => key.includes("sos/places/areas/") && man
   throw new Error("SOS requests must not identify individual areas");
 }
 
+// What /sos asks for only when it's needed (the outlines that turn a position
+// into a city): named in its page, so its offline copy is whole or not at all
+// (public/sos-sw.js).
+const later = ["src/skills/sos/places/shapes.ts", "src/skills/sos/places/atlas.ts"].map((key) => {
+  if (!manifest[key]) throw new Error("Missing SOS outlines " + key);
+  return "/" + manifest[key].file;
+});
+
 // A project website may move off this domain. Catch stale same-site buttons
 // in the rendered markup before shipping a link to the terminal’s 404 page.
 const routes = new Set(paths);
@@ -80,7 +88,8 @@ for (const route of paths) {
     }
   }
   if (!noindex) urls.push(canonical);
-  const page = template.replace("</head>", () => head + assets(entry) + "</head>").replace(root, () => body);
+  const extra = route === "/sos" ? `<meta name="sos-files" content="${later.join(" ")}"/>` : "";
+  const page = template.replace("</head>", () => head + assets(entry) + extra + "</head>").replace(root, () => body);
   const file = route === "/404" ? "dist/404.html" : path.join("dist", route, "index.html");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, page);

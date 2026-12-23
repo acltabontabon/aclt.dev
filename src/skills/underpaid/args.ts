@@ -2,7 +2,8 @@ import { recordsFor } from "./compare";
 import type { MarketId } from "./data";
 import { DATA } from "./data-files";
 import { OCCUPATIONS, type Occupation } from "./occupations";
-import { search, type Found } from "./search";
+import { payIn, type PayWords } from "./pay-words";
+import { settle, type Found } from "./search";
 
 /** Occupations some market publishes, in the catalogue's order. */
 export const OFFERED = OCCUPATIONS.filter((o) => DATA.some((d) => recordsFor(d, o.id).national));
@@ -18,10 +19,34 @@ export const MARKET_WORDS: [RegExp, MarketId][] = [
   [/^(jp|jpn|japan|tokyo)$/, "JP"],
 ];
 
-/** `/underpaid nurse singapore`: a market word anywhere, the rest searched as an occupation. */
-export function readArgs(args: string[]): { occupation: Occupation | null; market: MarketId | null; via: Found | null; unmatched?: boolean } {
-  const words = args
-    .join(" ")
+/** Words around a job in a question about its pay, which name no job themselves. */
+const FILLER = /^(in|at|on|with|a|an|as|the|for|salary|salaries|wages?|pay|paid|earn|earning|make|making|get|getting|job|jobs|role|position|average|median|underpaid|fair|good|ok|okay|enough|am|is|are|be|being|i|i'm|im|my|of|per|month|monthly|year|years|yrs|yearly|experience|exp|ng|sa|ang|mga|\d+)$/;
+
+/** Whose money an amount is in, when its sign or code says so. A bare "$" could be five countries'. */
+const CURRENCY_WORDS: [RegExp, MarketId][] = [
+  [/₱|php|pesos?\b|^p\s?\d/i, "PH"],
+  [/s\$|sgd/i, "SG"],
+  [/us\$|usd/i, "US"],
+  [/£|gbp/i, "GB"],
+  [/a\$|aud/i, "AU"],
+  [/c\$|cad/i, "CA"],
+  [/¥|jpy|yen/i, "JP"],
+];
+
+export interface Asked {
+  occupation: Occupation | null;
+  market: MarketId | null;
+  via: Found | null;
+  /** What was typed, when it isn't one clear job here, and the few it could be. */
+  unmatched?: { text: string; could: Found[] };
+  /** The pay they typed with it. */
+  pay?: PayWords;
+}
+
+/** `/underpaid nurse singapore S$4,500`: a market word and an amount anywhere, the rest searched as an occupation. */
+export function readArgs(args: string[]): Asked {
+  const { pay, rest: asked } = payIn(args.join(" "));
+  const words = asked
     .toLowerCase()
     .replace(/united states/g, "usa")
     .replace(/united kingdom/g, "uk")
@@ -33,7 +58,8 @@ export function readArgs(args: string[]): { occupation: Occupation | null; marke
     if (m && !market) market = m[1];
     return !m;
   });
-  const text = rest.filter((w) => !/^(in|a|an|as|the|for|salary|pay|am|i|i'm|im|my|of)$/.test(w)).join(" ");
-  const found = text ? (search(OFFERED, text)[0] ?? null) : null;
-  return { ...(text && !found ? { unmatched: true } : {}), occupation: found?.occupation ?? null, market, via: found?.via ? found : null };
+  if (pay && !market) market = CURRENCY_WORDS.find(([re]) => re.test(pay.text))?.[1] ?? null;
+  const text = rest.filter((w) => !FILLER.test(w)).join(" ");
+  const { found, could } = text ? settle(OFFERED, text) : { found: null, could: [] };
+  return { ...(pay && { pay }), ...(text && !found ? { unmatched: { text, could } } : {}), occupation: found?.occupation ?? null, market, via: found?.via ? found : null };
 }

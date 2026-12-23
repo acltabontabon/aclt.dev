@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { LISTED } from "../skills/catalog";
 import { fromPath } from "./registry";
-import { complete, ghostOf } from "./complete";
+import { resolve } from "./resolve";
+import { complete, ghostOf, PROMPTS } from "./complete";
 import { DEFAULT_PREFS } from "./prefs";
 
 const at = (input: string) => {
@@ -75,5 +76,32 @@ describe("complete: the / menu", () => {
   it("offers the three personalities and the three efforts as arguments", () => {
     expect(complete("/model ", DEFAULT_PREFS).items.map((item) => item.insert)).toEqual(["/model crisgpt", "/model architect", "/model unhinged"]);
     expect(complete("/effort ", DEFAULT_PREFS).items.map((item) => item.insert)).toEqual(["/effort instant", "/effort aldente", "/effort slow"]);
+  });
+});
+
+describe("complete: Enter runs what was typed", () => {
+  it("finishes a name being spelled out", () => {
+    expect(at("/freeshit hab").picked).toBe("/freeshit habi");
+    expect(at("/greet birth").picked).toBe("/greet birthday");
+    expect(at("/model uni").picked ?? at("/model unh").picked).toBe("/model unhinged");
+  });
+
+  it("never swaps an example for what was meant", () => {
+    // two minutes, not twenty-five; two people, not three; an accountant here, not in Singapore
+    for (const typed of ["/focus 2", "/decide order Ana, Ben", "/underpaid accountant", "/decide ramen"]) {
+      expect(at(typed).initial, typed).toBe(-1);
+      expect(ghostOf(typed, at(typed)), typed).toBe("");
+    }
+  });
+
+  it("offers every tool a nickname belongs to, and picks none of them", () => {
+    const { items, initial } = at("/salary");
+    expect(items.map((item) => item.insert)).toEqual(expect.arrayContaining(["/payday", "/capitalism", "/underpaid"]));
+    expect(initial).toBe(-1);
+    expect(resolve("/salary")).toEqual({ name: "clarify", args: ["money"] });
+  });
+
+  it("only suggests questions it can answer", () => {
+    for (const question of PROMPTS) expect(resolve(question).name, question).not.toBe("fallback");
   });
 });

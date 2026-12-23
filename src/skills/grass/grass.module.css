@@ -82,10 +82,6 @@
   opacity: 0;
 }
 
-.remark {
-  pointer-events: none;
-}
-
 .grass[data-idle] .controls:hover,
 .grass[data-idle] .controls:focus-within {
   opacity: 1;

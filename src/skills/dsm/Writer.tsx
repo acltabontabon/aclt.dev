@@ -6,8 +6,9 @@ const SIGN: Record<Kind, string> = { done: "+ ", next: "> ", blocked: "! " };
 
 /**
  * The next empty line of today's page. Write and press Enter; it is done
- * unless it says otherwise ("> " for later, "! " for blocked), and the mark
- * beside it always shows what Enter will keep. Nothing is chosen up front.
+ * unless it says otherwise ("> " for later, "! " for blocked), and the three
+ * choices over it always show which one Enter will keep. Nothing has to be
+ * chosen up front.
  */
 export function Writer({ draft, setDraft, chosen, time, ready, known, placeholder, focus, onKeep }: {
   draft: string;

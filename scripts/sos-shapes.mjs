@@ -3,6 +3,15 @@
  * position into a place, entirely in the browser. Metro Manila's cities and
  * municipality at medium resolution, the country's regions much coarser.
  *
+ * The cities are drawn from their own barangays (places/areas), not from the
+ * source's city outlines: those still had Bonifacio Global City and the
+ * EMBO barangays in Makati while the barangays were already Taguig's, so a
+ * position there was given the wrong city's numbers. Drawn from the same
+ * barangays, the two can't disagree. To redraw only the cities from the
+ * committed barangays, without the source maps:
+ *
+ *   node scripts/sos-shapes.mjs --cities
+ *
  * Source: faeldon/philippines-json-maps (MIT), built from OCHA's COD-AB
  * boundaries by NAMRIA and PSA (CC BY-IGO), with PSA's PSGC codes. Clone it
  * (or download its latest/geojson) and point this at that folder:
@@ -16,10 +25,113 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const OUT = path.join(ROOT, "src/skills/sos/places/shapes.ts");
+const AREAS = path.join(ROOT, "src/skills/sos/places/areas");
 const dir = process.argv[2];
 if (!dir) {
-  console.error("usage: node scripts/sos-shapes.mjs path/to/philippines-json-maps/latest");
+  console.error("usage: node scripts/sos-shapes.mjs path/to/philippines-json-maps/latest | --cities");
   process.exit(1);
+}
+if (dir === "--cities") {
+  const now = fs.readFileSync(OUT, "utf8");
+  const list = citiesFromBarangays();
+  const next = now
+    .replace(/export const CITY_SHAPES: Shape\[\] = .*;/, () => `export const CITY_SHAPES: Shape[] = ${JSON.stringify(list)};`)
+    .replace(/(16 cities and 1 municipality)[^*]*\*\//, () => `16 cities and 1 municipality, drawn from their barangays (${points(list)} points). */`);
+  fs.writeFileSync(OUT, next);
+  console.log(`redrew ${list.length} cities from their barangays: ${points(list)} points`);
+  process.exit(0);
+}
+
+/**
+ * Each Metro Manila city's outline, traced around its barangays: they are
+ * painted on one grid (about 22 m a cell), the hairline gaps between them
+ * closed, and the edge of each city followed and simplified.
+ */
+function citiesFromBarangays() {
+  const CELL = 2e-4;
+  const files = fs.readdirSync(AREAS).filter((f) => f.startsWith("138"));
+  const areas = files.map((f) => JSON.parse(fs.readFileSync(path.join(AREAS, f), "utf8")));
+  let [w, e, s, n] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const a of areas)
+    for (const p of a.places)
+      for (const r of p.rings)
+        for (let i = 0; i < r.length; i += 2) {
+          w = Math.min(w, r[i] / a.scale);
+          e = Math.max(e, r[i] / a.scale);
+          s = Math.min(s, r[i + 1] / a.scale);
+          n = Math.max(n, r[i + 1] / a.scale);
+        }
+  const cols = Math.ceil((e - w) / CELL) + 4;
+  const rows = Math.ceil((n - s) / CELL) + 4;
+  const [ox, oy] = [w - 2 * CELL, s - 2 * CELL];
+  const grid = new Uint8Array(cols * rows);
+  areas.forEach((a, k) => {
+    for (const p of a.places)
+      for (let row = 0; row < rows; row++) {
+        const y = (oy + (row + 0.5) * CELL) * a.scale;
+        const xs = [];
+        for (const r of p.rings)
+          for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > y !== r[j + 1] > y) xs.push(((r[j] - r[i]) * (y - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]);
+        xs.sort((p1, p2) => p1 - p2);
+        for (let i = 0; i + 1 < xs.length; i += 2) for (let col = Math.ceil((xs[i] / a.scale - ox) / CELL - 0.5); (ox + (col + 0.5) * CELL) * a.scale <= xs[i + 1]; col++) grid[row * cols + col] = k + 1;
+      }
+  });
+  // gaps a cell or two wide between neighbours belong to whoever surrounds them most
+  for (let pass = 0; pass < 2; pass++) {
+    const was = grid.slice();
+    for (let row = 1; row < rows - 1; row++)
+      for (let col = 1; col < cols - 1; col++) {
+        const i = row * cols + col;
+        if (was[i]) continue;
+        const around = [i - 1, i + 1, i - cols, i + cols, i - cols - 1, i - cols + 1, i + cols - 1, i + cols + 1].map((j) => was[j]).filter(Boolean);
+        if (around.length < 5) continue;
+        grid[i] = around.sort((p1, p2) => around.filter((v) => v === p2).length - around.filter((v) => v === p1).length)[0];
+      }
+  }
+  return areas
+    .map((a, k) => ({ code: a.of, rings: trace(grid, cols, rows, k + 1).map((ring) => flat(simplify(ring.map(([x, y]) => [ox + x * CELL, oy + y * CELL]), CELL * 1.5), 1e4)).filter((r) => r.length >= 8) }))
+    .sort((p1, p2) => p1.code.localeCompare(p2.code));
+}
+
+/** The closed edges of every patch of `id` on a grid, as rings of grid corners, inside kept on the left. */
+function trace(grid, cols, rows, id) {
+  const at = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && grid[y * cols + x] === id;
+  const next = new Map();
+  const add = (x1, y1, x2, y2) => next.set(`${x1},${y1}`, [...(next.get(`${x1},${y1}`) ?? []), [x2, y2]]);
+  for (let y = 0; y < rows; y++)
+    for (let x = 0; x < cols; x++) {
+      if (!at(x, y)) continue;
+      if (!at(x, y - 1)) add(x, y, x + 1, y);
+      if (!at(x + 1, y)) add(x + 1, y, x + 1, y + 1);
+      if (!at(x, y + 1)) add(x + 1, y + 1, x, y + 1);
+      if (!at(x - 1, y)) add(x, y + 1, x, y);
+    }
+  const rings = [];
+  for (const [key, outs] of next)
+    while (outs.length > 0) {
+      const ring = [key.split(",").map(Number)];
+      let here = outs.pop();
+      while (`${here[0]},${here[1]}` !== key) {
+        ring.push(here);
+        here = next.get(`${here[0]},${here[1]}`).pop();
+      }
+      ring.push(ring[0]);
+      // specks of a few cells are the grid's, not the city's
+      if (Math.abs(area(ring)) >= 30) rings.push(ring);
+    }
+  return rings;
+}
+
+function flat(ring, scale) {
+  const out = [];
+  let last = "";
+  for (const [lon, lat] of ring) {
+    const key = `${Math.round(lon * scale)},${Math.round(lat * scale)}`;
+    if (key !== last) out.push(...key.split(",").map(Number));
+    last = key;
+  }
+  return out;
 }
 
 const read = (file) => JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
@@ -86,15 +198,10 @@ function encode(geometry, scale, tolerance, minArea = 0) {
   return rings;
 }
 
-const cities = [];
-for (const district of ["1303900000", "1307400000", "1307500000", "1307600000"]) {
-  const file = `geojson/provdists/medres/municities-provdist-${district}.0.01.json`;
-  for (const feature of read(file).features) {
-    const code = String(feature.properties.adm3_psgc).padStart(10, "0");
-    cities.push({ code, rings: encode(feature.geometry, 1e4, 0) });
-  }
-}
-cities.sort((a, b) => a.code.localeCompare(b.code));
+const cityCodes = ["1303900000", "1307400000", "1307500000", "1307600000"]
+  .flatMap((district) => read(`geojson/provdists/medres/municities-provdist-${district}.0.01.json`).features)
+  .map((feature) => String(feature.properties.adm3_psgc).padStart(10, "0"))
+  .sort();
 
 const regions = read("geojson/country/lowres/country.0.001.json").features.map((feature) => ({
   code: String(feature.properties.adm1_psgc).padStart(10, "0"),
@@ -102,29 +209,6 @@ const regions = read("geojson/country/lowres/country.0.001.json").features.map((
   rings: encode(feature.geometry, 1e3, 0.02, 0.005),
 }));
 regions.sort((a, b) => a.code.localeCompare(b.code));
-
-const points = (list) => list.reduce((sum, item) => sum + item.rings.reduce((s, r) => s + r.length / 2, 0), 0);
-const body = `// Generated by scripts/sos-shapes.mjs from faeldon/philippines-json-maps ${manifest.version} (PSGC ${manifest.psgc}).
-// Boundaries: OCHA COD-AB by NAMRIA and PSA, CC BY-IGO. Do not edit by hand.
-
-export const SHAPES_SOURCE = { psgc: ${JSON.stringify(manifest.psgc)}, version: ${JSON.stringify(manifest.version)} };
-
-/** Rings as flat [lon, lat, …] integers: cities × 1e4 (about 11 m), regions × 1e3. */
-export interface Shape {
-  code: string;
-  rings: number[][];
-}
-
-/** Metro Manila's 16 cities and 1 municipality (${points(cities)} points). */
-export const CITY_SHAPES: Shape[] = ${JSON.stringify(cities)};
-
-/** The country's regions, coarse (${points(regions)} points): enough to say which region, never which street. */
-export const REGION_SHAPES: Shape[] = ${JSON.stringify(regions)};
-`;
-const out = path.join(ROOT, "src/skills/sos/places/shapes.ts");
-fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, body);
-console.log(`wrote ${path.relative(ROOT, out)}: ${cities.length} cities (${points(cities)} pts), ${regions.length} regions (${points(regions)} pts), ${(body.length / 1024).toFixed(1)} KB`);
 
 /*
  * The finer levels, one file per parent, loaded only once a position (or a
@@ -136,7 +220,6 @@ console.log(`wrote ${path.relative(ROOT, out)}: ${cities.length} cities (${point
  * src/skills/sos/places/areas/<parent PSGC>.json:
  *   { of, level, scale, psgc, places: [{ code, name, level, rings }] }
  */
-const AREAS = path.join(ROOT, "src/skills/sos/places/areas");
 fs.rmSync(AREAS, { recursive: true, force: true });
 fs.mkdirSync(AREAS, { recursive: true });
 const code10 = (n) => String(n).padStart(10, "0");
@@ -184,12 +267,12 @@ for (const file of fs.readdirSync(path.join(dir, "geojson/provdists/lowres"))) {
 }
 
 // Metro Manila's cities → barangays (Manila's sub-municipalities overlap its barangays, so only barangays)
-for (const city of cities) {
-  const file = fs.readdirSync(path.join(dir, "geojson/municities/medres")).find((f) => f.startsWith(`bgysubmuns-municity-${Number(city.code)}.`));
-  if (!file) throw new Error(`no barangays for ${city.code}`);
+for (const code of cityCodes) {
+  const file = fs.readdirSync(path.join(dir, "geojson/municities/medres")).find((f) => f.startsWith(`bgysubmuns-municity-${Number(code)}.`));
+  if (!file) throw new Error(`no barangays for ${code}`);
   const { features } = read(`geojson/municities/medres/${file}`);
   writeArea(
-    city.code,
+    code,
     "barangay",
     1e5,
     features
@@ -198,3 +281,28 @@ for (const city of cities) {
   );
 }
 console.log(`wrote ${areaFiles} area files to ${path.relative(ROOT, AREAS)}: ${(areaBytes / 1024).toFixed(0)} KB in all, loaded one at a time`);
+
+// last, because the cities are drawn from the barangays just written
+function points(list) {
+  return list.reduce((sum, item) => sum + item.rings.reduce((s, r) => s + r.length / 2, 0), 0);
+}
+const cities = citiesFromBarangays();
+const body = `// Generated by scripts/sos-shapes.mjs from faeldon/philippines-json-maps ${manifest.version} (PSGC ${manifest.psgc}).
+// Boundaries: OCHA COD-AB by NAMRIA and PSA, CC BY-IGO. Do not edit by hand.
+
+export const SHAPES_SOURCE = { psgc: ${JSON.stringify(manifest.psgc)}, version: ${JSON.stringify(manifest.version)} };
+
+/** Rings as flat [lon, lat, …] integers: cities × 1e4 (about 11 m), regions × 1e3. */
+export interface Shape {
+  code: string;
+  rings: number[][];
+}
+
+/** Metro Manila's 16 cities and 1 municipality, drawn from their barangays (${points(cities)} points). */
+export const CITY_SHAPES: Shape[] = ${JSON.stringify(cities)};
+
+/** The country's regions, coarse (${points(regions)} points): enough to say which region, never which street. */
+export const REGION_SHAPES: Shape[] = ${JSON.stringify(regions)};
+`;
+fs.writeFileSync(OUT, body);
+console.log(`wrote ${path.relative(ROOT, OUT)}: ${cities.length} cities (${points(cities)} pts), ${regions.length} regions (${points(regions)} pts), ${(body.length / 1024).toFixed(1)} KB`);

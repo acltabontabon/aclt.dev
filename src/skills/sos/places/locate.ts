@@ -6,7 +6,8 @@ import type { Shape } from "./shapes";
  * visitor asks to use their location). Pure and tested.
  *
  * It never claims more than it knows. The outlines are simplified (Metro
- * Manila's to within a couple of hundred metres, the regions' far more), and
+ * Manila's cities, traced from their barangays, to within some tens of
+ * metres; the regions' far more), and
  * a phone's fix has its own error, so anything near a boundary is said to be
  * approximate, with the neighbours it could be.
  */
@@ -35,8 +36,11 @@ const OUTLINE_SLACK = 250;
 /** A fix worse than this can't name a city at all. */
 export const CITY_LIMIT = 3_000;
 
-/** A box around the whole archipelago, generous on purpose. */
-const PH_BOUNDS = { south: 4.2, north: 21.5, west: 116.0, east: 127.2 };
+/** Boxes around the whole archipelago, generous on purpose: the main one, and the Kalayaan islands west of Palawan. */
+const PH_BOUNDS = [
+  { south: 4.2, north: 21.5, west: 116.0, east: 127.2 },
+  { south: 7.5, north: 12.5, west: 113.0, east: 116.0 },
+];
 
 const M_PER_DEG = 111_320;
 
@@ -83,7 +87,7 @@ export function edgeDistance(shape: Shape, scale: number, lon: number, lat: numb
 }
 
 function inPhilippines(lat: number, lon: number): boolean {
-  return lat >= PH_BOUNDS.south && lat <= PH_BOUNDS.north && lon >= PH_BOUNDS.west && lon <= PH_BOUNDS.east;
+  return PH_BOUNDS.some((b) => lat >= b.south && lat <= b.north && lon >= b.west && lon <= b.east);
 }
 
 /** One place among several, as precisely as a fix and the outlines allow. */
@@ -140,19 +144,25 @@ export function locate(fix: Fix, cities: Shape[], regions: Shape[]): Located {
   return { kind: "abroad" };
 }
 
-// --- finer: barangays, provinces, towns ---------------------------------------------
+// --- finer: barangays and towns ------------------------------------------------------
 
-/** The barangay outlines are close to the source (a few metres); the source itself and its age leave a little more. */
+/** How far a barangay's outline can be from the real boundary: a few metres when it was drawn, and a little for its age. */
 const BARANGAY_SLACK = 40;
 /** A fix worse than this can't name a barangay: most in Metro Manila are a few hundred metres across. */
 export const BARANGAY_LIMIT = 250;
-/** Provinces are drawn coarsely: only ever used to find the right towns' file, never claimed on their own if a town can be. */
-const PROVINCE_SLACK = 1_500;
-/** Towns outside Metro Manila are simplified to within a couple of hundred metres. */
-const TOWN_SLACK = 400;
+/**
+ * The same for a town outside Metro Manila. Those are drawn with a dozen
+ * points each: usually within a few hundred metres, but not always (Obando's
+ * outline is three kilometres from its town hall), so no town is certain
+ * with another this close.
+ */
+const TOWN_SLACK = 3_000;
 
-/** An area file's outlines, as locate() reads them. */
+/** An area file's outlines, as refine() reads them. */
 export interface Outlines {
+  /** The place these are in: a barangay's city, a town's province. */
+  of: string;
+  level: string;
   scale: number;
   places: Shape[];
 }
@@ -161,38 +171,101 @@ export interface Resolution {
   /** The most specific place that can honestly be named, or undefined for nationwide. */
   code: string | undefined;
   sure: boolean;
-  /** Places at the same level it could also be. */
+  /** Cities or towns it could also be. */
   others: string[];
-  /** When the city is known but the barangay isn't: the barangays the fix is on the edge of. */
+  /** When the barangay isn't certain: the ones the fix is on the edge of. */
   between: string[];
 }
 
+/** An outline a fix is in, or could be in. */
+interface Hit {
+  code: string;
+  /** What it is in: a barangay's city, a town's province. */
+  of: string;
+  within: boolean;
+  /** To its nearest edge, in metres. */
+  edge: number;
+}
+
+/** Whether a position is inside a shape's box, or within `reach` metres of it: most shapes stop here. */
+function nearBox(shape: Shape, scale: number, lon: number, lat: number, reach: number): boolean {
+  const dy = (reach / M_PER_DEG) * scale;
+  const dx = dy / Math.cos((lat * Math.PI) / 180);
+  let [w, e, s, n] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const ring of shape.rings)
+    for (let i = 0; i < ring.length; i += 2) {
+      if (ring[i] < w) w = ring[i];
+      if (ring[i] > e) e = ring[i];
+      if (ring[i + 1] < s) s = ring[i + 1];
+      if (ring[i + 1] > n) n = ring[i + 1];
+    }
+  const [px, py] = [lon * scale, lat * scale];
+  return px >= w - dx && px <= e + dx && py >= s - dy && py <= n + dy;
+}
+
+/** Every outline of a level that the position is in or within `reach` metres of: the one it is deepest inside first, then the nearest. */
+function within(areas: readonly Outlines[], level: string, lat: number, lon: number, reach: number): Hit[] {
+  const hits: Hit[] = [];
+  for (const area of areas) {
+    if (area.level !== level) continue;
+    for (const shape of area.places) {
+      if (!nearBox(shape, area.scale, lon, lat, reach)) continue;
+      const hit = { code: shape.code, of: area.of, within: inside(shape, area.scale, lon, lat), edge: edgeDistance(shape, area.scale, lon, lat) };
+      if (hit.within || hit.edge <= reach) hits.push(hit);
+    }
+  }
+  return hits.sort((a, b) => Number(b.within) - Number(a.within) || (a.within ? b.edge - a.edge : a.edge - b.edge));
+}
+
+const AROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
+
 /**
- * Takes a city or region from locate() as far down as the outlines go: a
- * Metro Manila city to its barangay, a region to its province and town.
- * `load` fetches an area file (null if there is none or it can't be had);
- * each step only happens when the one before it gave something to go on.
+ * The same fix against every barangay and town outline there is, whatever
+ * the coarse outlines said first: a border is where the wrong city does the
+ * most harm, and only the finer outlines know it. Every one is looked at
+ * because none can be ruled out by a coarser one; it takes a few
+ * milliseconds.
+ *
+ * Metro Manila's barangays are drawn well, so being inside one settles the
+ * city unless a neighbour is within reach. Everywhere else the outlines are
+ * rough: the town is named, but only called certain with no other near it,
+ * and a position in none of them gets the province its neighbours share.
+ *
+ * `atlas` gives every area file (null when they can't be had: then the
+ * coarse answer stands).
  */
-export async function refine(fix: Fix, located: Located, load: (code: string) => Promise<Outlines | null>): Promise<Resolution> {
-  if (located.kind === "city") {
-    const city: Resolution = { code: located.code, sure: located.sure, others: located.others, between: [] };
-    if (radius(fix) > BARANGAY_LIMIT) return city;
-    const area = await load(located.code);
-    const bgy = area && pick(fix, area.places, area.scale, BARANGAY_SLACK);
-    if (!bgy) return city;
-    if (bgy.sure) return { code: bgy.code, sure: true, others: [], between: [] };
-    return { ...city, between: [bgy.code, ...bgy.others].slice(0, 3) };
+export async function refine(fix: Fix, located: Located, atlas: () => Promise<readonly Outlines[] | null>): Promise<Resolution> {
+  const coarse: Resolution =
+    located.kind === "city"
+      ? { code: located.code, sure: located.sure, others: located.others, between: [] }
+      : { code: located.kind === "region" ? located.code : undefined, sure: false, others: [], between: [] };
+  const { lat, lon } = fix;
+  const error = radius(fix);
+  if (located.kind === "abroad" || error > CITY_LIMIT || !Number.isFinite(lat) || !Number.isFinite(lon)) return coarse;
+  const areas = await atlas();
+  if (!areas) return coarse;
+
+  const reach = error + BARANGAY_SLACK;
+  const barangays = within(areas, "barangay", lat, lon, reach);
+  // a neighbouring province is only possible where Metro Manila ends: when something within reach is in none of its barangays
+  const [dy, dx] = [reach / M_PER_DEG, reach / M_PER_DEG / Math.cos((lat * Math.PI) / 180)];
+  const edge = !barangays[0]?.within || AROUND.some(([x, y]) => !within(areas, "barangay", lat + y * dy, lon + x * dx, 0)[0]?.within);
+  const towns = edge ? within(areas, "city", lat, lon, error + TOWN_SLACK) : [];
+
+  const home = barangays[0];
+  if (home) {
+    const cities = [...new Set([...barangays.map((b) => b.of), ...towns.map((t) => t.code)])];
+    const fine = error <= BARANGAY_LIMIT;
+    const sure = home.within && cities.length === 1;
+    if (sure && fine && barangays.length === 1) return { code: home.code, sure: true, others: [], between: [] };
+    return { code: home.of, sure, others: cities.slice(1, 4), between: fine && barangays.length > 1 ? barangays.slice(0, 3).map((b) => b.code) : [] };
   }
-  if (located.kind === "region") {
-    const region: Resolution = { code: located.code, sure: false, others: [], between: [] };
-    if (radius(fix) > CITY_LIMIT) return region;
-    const provinces = await load(located.code);
-    const province = provinces && pick(fix, provinces.places, provinces.scale, PROVINCE_SLACK);
-    if (!province) return region;
-    const towns = await load(province.code);
-    const town = towns && pick(fix, towns.places, towns.scale, TOWN_SLACK);
-    if (town) return { code: town.code, sure: town.sure, others: town.others, between: [] };
-    return { code: province.code, sure: province.sure, others: province.others, between: [] };
-  }
-  return { code: undefined, sure: false, others: [], between: [] };
+
+  const [town, ...rest] = towns;
+  if (!town) return coarse;
+  if (town.within) return { code: town.code, sure: rest.length === 0, others: rest.slice(0, 3).map((t) => t.code), between: [] };
+  // in none of them: what the nearest ones share, with their names to choose from
+  const provinces = new Set(towns.map((t) => t.of));
+  const shared = provinces.size === 1 ? town.of : located.kind === "region" ? located.code : town.code;
+  return { code: shared, sure: false, others: towns.filter((t) => t.code !== shared).slice(0, 3).map((t) => t.code), between: [] };
 }

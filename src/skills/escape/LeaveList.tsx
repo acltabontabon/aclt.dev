@@ -1,14 +1,17 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { MONTH_NAMES, MONTHS, daysInMonth } from "../lib/days";
-import type { Balance } from "./around";
+import { MONTH_NAMES, MONTHS, daysInMonth, shortDate } from "../lib/days";
 import { BIRTHDAY_POLICIES, CATEGORY, MAX_CREDITS, planCap, suggestible, wholeCredits, withPreset, type Arsenal, type BirthdayConfig, type Category, type CategoryConfig, type PoolNote, type Preset } from "./leave";
+import type { Left, Standing } from "./standing";
 import n from "./now.module.css";
 
 /**
- * Your leave, as a short list: a row per kind you have, with its days as a
- * number you can type or step, and what is left once the saved plan is taken
- * out. A kind's own rules (how much of it may be suggested, an expiry, a
- * yearly grant, a shared balance) show only while that kind is being edited.
+ * Your leave, as a short list: a row per kind you have, with the days in hand
+ * today as a number you can type or step (leave taken since it was typed is
+ * already out of it: standing.ts), and what is left once the saved plan is
+ * taken out. Vacation leave also says what each January adds, because the
+ * calendar reaches into next year. A kind's other rules (how much of it may
+ * be suggested, an expiry, a shared balance) show only while that kind is
+ * being edited.
  * Sick leave is never suggested unless the visitor says their employer
  * allows planned recovery days; emergency leave never is. Either can still
  * be filed by hand on a date.
@@ -75,15 +78,20 @@ export function Leave({
   onChange,
   preset,
   onCustom,
-  balances,
+  left,
+  taken,
   notes,
 }: {
+  /** The balances as they stand today. */
   value: Arsenal;
   onChange: (next: Arsenal) => void;
   preset: Preset;
   /** A kind's "may be suggested" number set by hand: every kind keeps its numbers from here on. */
   onCustom: (next: Arsenal) => void;
-  balances: Partial<Record<Category, Balance>>;
+  /** What the saved plan leaves of each kind. */
+  left: Partial<Record<Category, Left>>;
+  /** Days taken since each number was typed. */
+  taken: Standing["taken"];
   notes: PoolNote[];
 }) {
   const id = useId();
@@ -100,16 +108,23 @@ export function Leave({
     onChange({ ...value, birthday: next });
   };
   const opened = open && value.leave[open].on ? open : null;
+  const yearly = (category: Category) => (
+    <span className={n.rule}>
+      <span>Every 1 January, another</span>
+      <Count value={value.leave[category].renews} label={`${CATEGORY[category].name} granted each 1 January`} onChange={(v) => set(category, { renews: v })} />
+    </span>
+  );
   return (
     <div className={n.leave}>
       <ul className={n.kinds}>
         {on.map((category) => {
           const config = value.leave[category];
           const info = CATEGORY[category];
-          const b = balances[category];
+          const hand = left[category]?.hand;
           const note = notes.find((x) => x.category === category);
           const cap = planCap(category, config, preset);
-          const used = b ? b.fixed : 0;
+          const used = hand ? hand.total - hand.left : 0;
+          const gone = taken[category];
           const isBirthday = category === "birthday";
           const unset = isBirthday && !(birthday.month && birthday.day);
           const editing = opened === category;
@@ -125,9 +140,14 @@ export function Leave({
                     : used > 0
                       ? "in your plan"
                       : "1 day, yours by right"
-                  : config.credits === 0
-                    ? "how many days?"
-                    : [`${Math.max(0, config.credits - used)} left`, used > 0 ? `${used} in your plan` : "", !suggestible(category, config) ? "never suggested" : config.credits - cap > 0 ? `${config.credits - cap} kept back` : ""].filter(Boolean).join(" · ");
+                  : [
+                      config.credits === 0 ? (gone ? "none left" : "how many days?") : `${Math.max(0, config.credits - used)} left`,
+                      used > 0 ? `${used} in your plan` : "",
+                      gone ? `${gone.days} taken since ${shortDate(gone.since)}` : "",
+                      config.credits === 0 ? "" : !suggestible(category, config) ? "never suggested" : config.credits - cap > 0 ? `${config.credits - cap} kept back` : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ");
           return (
             <li key={category} className={n.kind} data-kind={category} data-open={editing || undefined}>
               <span className={n.kindName}>{info.name}</span>
@@ -161,6 +181,7 @@ export function Leave({
               <button type="button" className={n.link} aria-expanded={editing} aria-controls={editing ? `${id}-${category}` : undefined} aria-label={`${info.name}: rules`} onClick={() => setOpen(editing ? null : category)}>
                 {editing ? "done" : "rules"}
               </button>
+              {category === "vacation" && <span className={n.yearly}>{yearly(category)}</span>}
               {editing && (
                 <div id={`${id}-${category}`} className={n.rules} role="group" aria-label={`${info.name}: rules`}>
                   {isBirthday ? (
@@ -216,10 +237,7 @@ export function Leave({
                               </button>
                             )}
                           </label>
-                          <span className={n.rule}>
-                            <span>Every 1 January, another</span>
-                            <Count value={config.renews} label={`${info.name} granted each 1 January`} onChange={(v) => set(category, { renews: v })} />
-                          </span>
+                          {category !== "vacation" && yearly(category)}
                         </>
                       )}
                       {(category === "sick" || category === "emergency") && (

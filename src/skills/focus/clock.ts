@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { remaining, settle, shortClock, spokenLeft, type Countdown, type HistoryEntry, type TimerState } from "./engine";
 import { ambient, chime } from "./sound";
-import { addHistory, loadPrefs, loadState, saveState, subscribe } from "./store";
+import { addHistory, loadPrefs, loadState, saveState, subscribe, tabName } from "./store";
 
 /**
  * The focus timer's heartbeat, mounted once by the terminal so it keeps
@@ -34,6 +34,12 @@ function announce(fresh: readonly HistoryEntry[]): void {
   }
 }
 
+/** Whether a session's sounds are this tab's to play. One from before tabs had names is anybody's. */
+const mine = (state: TimerState | null) => !state?.tab || state.tab === tabName();
+
+/** How long another tab leaves a finished phase to the one it was begun in, which can ring for it. */
+const COURTESY = 1500;
+
 /** True while a finished phase is being written down: the store's own change events mustn't settle it again. */
 let settling = false;
 
@@ -41,7 +47,7 @@ let settling = false;
 export function tickOnce(now = Date.now()): TimerState | null {
   const state = loadState();
   if (!state || settling) return state;
-  const { state: next, finished } = settle(state, loadPrefs(), now);
+  const { state: next, finished } = settle(state, loadPrefs(), mine(state) ? now : now - COURTESY);
   if (finished.length === 0) return state;
   settling = true;
   let fresh: HistoryEntry[];
@@ -114,15 +120,17 @@ export function useFocusClock(): FocusClock | null {
         if (sameFace(current, state, left, countdown)) return current;
         return { state, left, countdown };
       });
-      setTitle(state, now, countdown);
+      // in a background tab the title is all there is to see: it moves by the minute, about as often as a browser lets it
+      const hidden = document.visibilityState === "hidden";
+      setTitle(state, now, hidden && countdown === "seconds" ? "minutes" : countdown);
       const prefs = loadPrefs();
-      ambient.follow(state?.status === "running", state?.phase ?? null, prefs.ambient, prefs.volume);
+      ambient.follow(state?.status === "running" && mine(state), state?.phase ?? null, prefs.ambient, prefs.volume);
       window.clearInterval(timer);
       window.clearTimeout(wake);
       if (state?.status === "running") {
-        if (document.visibilityState !== "hidden") timer = window.setInterval(update, 1000);
-        // a background tab is throttled, but this still fires close to the end
-        wake = window.setTimeout(update, Math.max(0, state.endsAt - now) + 50);
+        if (!hidden) timer = window.setInterval(update, 1000);
+        const left = Math.max(0, state.endsAt - now) + (mine(state) ? 0 : COURTESY);
+        wake = window.setTimeout(update, (hidden ? Math.min(left, left % 60_000 || 60_000) : left) + 50);
       }
     };
     update();

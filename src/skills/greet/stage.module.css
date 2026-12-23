@@ -211,6 +211,7 @@
 /* ───────── the letter ───────── */
 
 .letter {
+  position: relative;
   display: grid;
   grid-template-rows: 1fr;
   transition:
@@ -331,9 +332,6 @@
   font-size: 0.75rem;
   font-style: normal;
   letter-spacing: 0.06em;
-}
-
-.dateEdit {
   position: relative;
   display: inline-flex;
   align-items: baseline;
@@ -552,6 +550,19 @@
   }
 }
 
+/* quieter than making one back: beside it, and out of the bowl's corner */
+.keep {
+  margin-right: auto;
+  padding: 0.4rem 0;
+  color: var(--s-fg-3);
+  font-size: inherit;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--s-fg);
+  }
+}
+
 .corner {
   display: inline-flex;
   align-items: center;
@@ -661,30 +672,6 @@
   background: radial-gradient(ellipse at 50% 32%, #0c354a, transparent 54%), var(--bg);
 }
 
-.letter {
-  position: relative;
-}
-
-.letter::before {
-  position: absolute;
-  inset-inline: 0;
-  content: "";
-  width: min(84%, 44rem);
-  height: 1px;
-  margin: 0 auto;
-  background: linear-gradient(90deg, transparent, var(--ink), var(--a), var(--ink), transparent);
-}
-
-.stage[data-pending] .letter {
-  position: relative;
-}
-
-.letter::before {
-  position: absolute;
-  inset-inline: 0;
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .touch {
     display: none;
@@ -696,5 +683,13 @@
 
   .stage, .letter, .letterInner, .after {
     transition: none;
+  }
+}
+
+/* an iPhone zooms the whole page into any field set smaller than this, and stays there */
+@media (pointer: coarse) {
+  .dateEdit input,
+  .dateEdit[data-field] input {
+    font-size: max(16px, 1em);
   }
 }

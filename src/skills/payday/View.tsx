@@ -13,7 +13,7 @@ import { cleanRule, dayMarks, endOfDay, locate, longWeekends, typicalLength, unc
 import { RuleSentence } from "./Rule";
 import { DEFAULT_RULE, WEEKDAY_NAMES, type Rule } from "./schedule";
 import { Seascape } from "./Seascape";
-import { hourLabel, movedSentence, remarkFor, shiftLabel } from "./words";
+import { hourLabel, hourPhrase, movedSentence, remarkFor, shiftLabel } from "./words";
 import c from "./payday.module.css";
 
 /**
@@ -56,6 +56,8 @@ export default function PaydayView({ args }: SkillViewProps) {
   const [pointed, setPointed] = useState<number | null>(null);
 
   const cycle: Cycle | null = useMemo(() => (now === null ? null : locate(shown, now, 10)), [shown, now]);
+  // the rule's own next payday, whatever is being previewed: new rules start from it
+  const nextDay = useMemo(() => (now === null ? null : locate(rule, now, 1).next.nominal), [rule, now]);
   // opening a panel focuses (and so previews) the current choice: that isn't a preview of anything
   const ruleKey = JSON.stringify(rule);
   const previewRule = useCallback((next: Rule | null) => setPreview(next && JSON.stringify(next) !== ruleKey ? next : null), [ruleKey]);
@@ -82,14 +84,13 @@ export default function PaydayView({ args }: SkillViewProps) {
         </div>
       )}
 
-      <RuleSentence rule={rule} setRule={setRule} onPreview={previewRule} today={cycle?.today ?? null} nextDay={cycle?.next.nominal ?? null} initiallyOpen={configure} />
+      <RuleSentence rule={rule} setRule={setRule} onPreview={previewRule} today={cycle?.today ?? null} nextDay={nextDay} initiallyOpen={configure} />
 
       {cycle && <Ahead cycle={cycle} rule={shown} depth={depth} />}
 
       <div className={c.notes}>
         <p className={c.note}>
-          A date calculated from your rule, not a deposit: whether it has landed is between you and your bank. Counting to {hourLabel(rule.hour)}
-          {rule.hour === 0 ? " at the start of payday" : " on payday"}, on your clock.
+          A date calculated from your rule, not a deposit: whether it has landed is between you and your bank. Counting to {hourPhrase(rule.hour)}, on your clock.
         </p>
         {depth >= 2 && (
           <p className={c.note}>

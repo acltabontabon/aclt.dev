@@ -6,7 +6,15 @@ import Composer from "@/terminal/Composer";
 import { DEFAULT_PREFS } from "@/terminal/prefs";
 import { BlockContext, TerminalContext } from "@/terminal/context";
 import { Editable } from "./greet/Editable";
-import { Note } from "./duck/Writing";
+import { Note, Surface } from "./duck/Writing";
+import { MAX_TEXT } from "./duck/thinking";
+import DecideView from "./decide/View";
+import DuckView from "./duck/View";
+import FocusView from "./focus/View";
+import JsonView from "./json/View";
+import { RuleSentence } from "./payday/Rule";
+import { DEFAULT_RULE } from "./payday/schedule";
+import { toDay } from "./lib/days";
 import DeployView from "./games/Deploy";
 import { write } from "./lib/storage";
 import PrivacyView from "./Privacy";
@@ -257,6 +265,166 @@ describe("editing in place", () => {
   });
 });
 
+function fill(el: HTMLInputElement | HTMLTextAreaElement, value: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")!.set!.call(el, value);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+const button = (text: string) => [...host.querySelectorAll("button")].find((b) => b.textContent!.trim().startsWith(text))!;
+
+describe("a duck note", () => {
+  it("says so when a paste is longer than a note can be", async () => {
+    let kept = "";
+    function Field() {
+      const [value, setValue] = useState("");
+      kept = value;
+      return <Surface id="x" value={value} onChange={setValue} onSubmit={() => {}} />;
+    }
+    await mount(<Field />);
+    fill(host.querySelector("textarea")!, "x".repeat(MAX_TEXT + 12));
+    expect(kept).toHaveLength(MAX_TEXT);
+    expect(host.querySelector("[role=status]")!.textContent).toContain("The last 12 didn't fit");
+  });
+});
+
+describe("decide", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const question = () => host.querySelector<HTMLInputElement>('input[placeholder="What are we deciding?"]')!;
+  const draft = () => host.querySelector<HTMLInputElement>('input[aria-label="Add a candidate"]')!;
+  const names = () => [...host.querySelectorAll("button[aria-label^='Remove ']")].map((b) => b.textContent);
+  const deciding = () => !!button("Deciding");
+
+  it("counts a name that was typed but never entered", async () => {
+    await mount(block(<DecideView command="decide" args={[]} />));
+    fill(draft(), "Ana");
+    press(draft(), { key: "Enter" });
+    fill(draft(), "Ben");
+    expect(names()).toEqual(["Ana"]);
+    act(() => button("Decide for me").click());
+    expect(names()).toEqual(["Ana", "Ben"]);
+    expect(deciding()).toBe(true);
+  });
+
+  it("takes the options from the question, and never answers them with yes or no", async () => {
+    await mount(block(<DecideView command="decide" args={[]} />));
+    fill(question(), "tea or coffee?");
+    press(question(), { key: "Enter" });
+    expect(names()).toEqual(["tea", "coffee"]);
+    expect(deciding()).toBe(true);
+  });
+
+  it("asks for the options when a question hides them", async () => {
+    await mount(block(<DecideView command="decide" args={[]} />));
+    fill(question(), "should we get pizza or sushi?");
+    act(() => button("Decide for me").click());
+    expect(deciding()).toBe(false);
+    expect(host.textContent).toContain("That isn't a yes-or-no question. Add a few candidates.");
+  });
+
+  it("never answers a question about someone's life", async () => {
+    await mount(block(<DecideView command="decide" args={["should", "i", "kill", "myself?"]} />));
+    expect(deciding()).toBe(false);
+    expect(host.textContent).toContain("This isn’t one for a machine.");
+    // nothing left on the page that would answer it, not even a yes and a no waiting on the plate
+    expect(host.querySelector("canvas")!.closest("[hidden]")).not.toBeNull();
+    expect(host.querySelector('[aria-label="Add a candidate"]')!.closest("[hidden]")).not.toBeNull();
+    expect(host.textContent).not.toContain("then get on with it");
+    expect(host.textContent).toContain("crisis lines in the Philippines");
+    expect(button("Decide for me")).toBeUndefined();
+    press(question(), { key: "Enter", metaKey: true });
+    expect(deciding()).toBe(false);
+    // and goes back to being a silly machine when the question changes
+    fill(question(), "should I get a haircut?");
+    act(() => button("Decide for me").click());
+    expect(deciding()).toBe(true);
+  });
+
+  it("adds what's typed on a tap, for whoever has no Enter key in sight", async () => {
+    await mount(block(<DecideView command="decide" args={[]} />));
+    expect(button("add")).toBeUndefined();
+    fill(draft(), "Ana");
+    act(() => button("add").click());
+    expect(names()).toEqual(["Ana"]);
+    expect(draft().value).toBe("");
+  });
+});
+
+describe("the pay rule", () => {
+  it("previews for a mouse, never for a finger: a tap must land on the day it touched", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    const onPreview = vi.fn();
+    const setRule = vi.fn();
+    const rule = { ...DEFAULT_RULE, schedule: { kind: "monthly" as const, day: 15 } };
+    await mount(<RuleSentence rule={rule} setRule={setRule} onPreview={onPreview} today={toDay("2026-12-23")} nextDay={toDay("2027-01-15")} />);
+    act(() => button("15th").click());
+    const day = [...host.querySelectorAll<HTMLButtonElement>("[data-opt]")].find((b) => b.textContent === "20")!;
+    const enter = (pointerType: string) => act(() => { day.dispatchEvent(Object.assign(new MouseEvent("pointerover", { bubbles: true }), { pointerType })); });
+    enter("touch");
+    expect(onPreview).not.toHaveBeenCalled();
+    enter("mouse");
+    expect(onPreview).toHaveBeenCalledWith(expect.objectContaining({ schedule: { kind: "monthly", day: 20 } }));
+    act(() => day.click());
+    expect(setRule).toHaveBeenCalledWith(expect.objectContaining({ schedule: { kind: "monthly", day: 20 } }));
+    vi.unstubAllGlobals();
+  });
+
+  it("names the payday the countdown is going to, even once a moved one has arrived", async () => {
+    // Christmas Day's payday came on the 24th: the next is 8 January, not the 25th
+    await mount(<RuleSentence rule={{ ...DEFAULT_RULE, schedule: { kind: "biweekly", anchor: toDay("2026-12-25") } }} setRule={() => {}} onPreview={() => {}} today={toDay("2026-12-24")} nextDay={toDay("2027-01-08")} />);
+    expect(host.textContent).toContain("next on Fri 8 Jan");
+  });
+});
+
+describe("json", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+    HTMLCanvasElement.prototype.getContext = (() => null) as never;
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const source = () => host.querySelector<HTMLTextAreaElement>('textarea[aria-label="The payload"]')!;
+  const read = () => act(async () => { await new Promise((done) => setTimeout(done, 160)); });
+
+  it("puts the text back after a look at another lens", async () => {
+    const original = '{"b": 1,   "a": [1,2]}';
+    await mount(block(<JsonView command="json" args={["source", original]} />));
+    await read();
+    act(() => button("format").click());
+    expect(source().value).toContain('\n  "b": 1');
+    await read();
+    act(() => button("structure").click());
+    act(() => button("source").click());
+    act(() => button("undo").click());
+    expect(source().value).toBe(original);
+  });
+
+  it("reads a dropped Windows file as the text field holds it", async () => {
+    await mount(block(<JsonView command="json" args={["source"]} />));
+    const event = new Event("drop", { bubbles: true, cancelable: true });
+    Object.assign(event, { dataTransfer: { files: [{ size: 30, text: async () => '{\r\n  "a": 1,\r\n}' }], types: ["Files"] } });
+    await act(async () => { source().dispatchEvent(event); });
+    await read();
+    act(() => button("remove the comma").click());
+    expect(source().value).toBe('{\n  "a": 1\n}');
+  });
+
+  it("copies what is on the page, valid or not", async () => {
+    const written: string[] = [];
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: async (t: string) => void written.push(t) } });
+    await mount(block(<JsonView command="json" args={["source", '{"a": 1,}']} />));
+    await read();
+    await act(async () => button("copy").click());
+    expect(written).toEqual(['{"a": 1,}']);
+  });
+});
+
 describe("salary results", () => {
   it.each([0, 3])("keeps long dates and figures separate from their explanations at depth %i", async (depth) => {
     vi.useFakeTimers();
@@ -294,6 +462,37 @@ describe("salary results", () => {
       expect(host.querySelector('[role="tabpanel"]')?.getAttribute("aria-labelledby")).toBe(tab.id);
     }
     expect(host.querySelector('[role="tabpanel"]')?.textContent).toContain("Secs. 5 and 9");
+  });
+
+  const at = async (when: string, inputs: object, args: string[]) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(when));
+    localStorage.setItem("act.capitalism", JSON.stringify(inputs));
+    await mount(block(<Capitalism command="capitalism" args={args} />));
+  };
+  const panel = () => host.querySelector('[role="tabpanel"]')!.textContent;
+
+  it("compares a raise over two full years, whatever happened in this one", async () => {
+    // a raise in July and a few unpaid days belong to this year, not to the offer
+    await at("2026-12-15T02:00:00Z", { taxYear: 2026, amount: "45,000", proposed: "60,000", earlier: [{ until: 7, amount: "30,000" }], unpaidDays: "10", withheld: "1,000", previousTaxable: "" }, ["raise"]);
+    expect(panel()).toContain("₱585,000 becomes ₱780,000 on paper, and ₱155,400 more is kept");
+  });
+
+  it("checks last year's Form 2316 against last year, in January", async () => {
+    // hired in July 2026 at 45,000: half a year's tax, and more of it withheld than owed
+    const saved = { taxYear: 2026, amount: "45,000", start: "2026-07-01", withheld: "20,000" };
+    await at("2027-01-10T02:00:00Z", saved, ["year"]);
+    expect(panel()).toContain("income tax for 2026, estimated");
+    expect(panel()).toContain("Estimated refund");
+    // the receipt stays about this year, all of it
+    act(() => host.querySelector<HTMLButtonElement>('[role="tab"]')!.click());
+    expect(panel()).toContain("2027, this job");
+    expect(panel()).toContain("540,000");
+    // and this year is one choice away
+    act(() => host.querySelectorAll<HTMLButtonElement>('[role="tab"]')[2].click());
+    act(() => button("2026").click());
+    act(() => [...host.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent.startsWith("2027"))!.click());
+    expect(panel()).toContain("income tax for 2027, projected");
   });
 });
 
@@ -384,5 +583,61 @@ describe("escape planner", () => {
     press(free, { key: "Escape" });
     expect(document.activeElement).toBe(head("Goal"));
     expect(head("Goal").getAttribute("aria-expanded")).toBe("false");
+  });
+});
+
+describe("the duck", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+    HTMLCanvasElement.prototype.getContext = (() => null) as never;
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps its jokes to itself when what's written is about someone's life", async () => {
+    await mount(block(<DuckView command="duck" args={[]} />));
+    fill(host.querySelector("textarea")!, "Obviously nobody would care. I want to die.");
+    act(() => button("set it down").click());
+    expect(host.textContent).toContain("heavier than anything a duck can help with");
+    expect(host.textContent).toContain("crisis lines in the Philippines");
+    // nothing quoted back, nothing clever
+    expect(host.textContent!.toLowerCase().match(/obviously/g)).toHaveLength(1);
+    // and however it ends, no joke is waiting there either
+    act(() => button("I'm done thinking").click());
+    act(() => host.querySelector<HTMLElement>("ul button")!.click());
+    expect(host.textContent).not.toMatch(/deploy it on a Friday|quiet minutes|\/touch-grass/);
+    expect(host.textContent).toContain("crisis lines in the Philippines");
+  });
+});
+
+describe("the focus timer", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+    HTMLCanvasElement.prototype.getContext = (() => null) as never;
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const running = () => JSON.parse(localStorage.getItem("act.focus") ?? "null") as { durationMs: number } | null;
+
+  it("begins the length that was asked for, however it was written", async () => {
+    await mount(block(<FocusView command="focus" args={["1", "hour"]} />));
+    expect(running()?.durationMs).toBe(3_600_000);
+  });
+
+  it("says so when it can't go that long, instead of starting something else", async () => {
+    await mount(block(<FocusView command="focus" args={["999"]} />));
+    expect(running()).toBeNull();
+    expect(host.textContent).toContain("This timer goes up to 4 hours, so nothing was started.");
+  });
+
+  it("keeps the keyboard when the button that was pressed goes away", async () => {
+    await mount(block(<FocusView command="focus" args={["25"]} />));
+    const end = button("end");
+    end.focus();
+    act(() => end.click());
+    expect(running()).toBeNull();
+    expect(document.activeElement).toBe(host.querySelector('section[aria-label="Focus"]'));
   });
 });

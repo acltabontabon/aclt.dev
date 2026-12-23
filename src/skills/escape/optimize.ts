@@ -349,6 +349,34 @@ export function stateFor(st: Setup, k: number): number {
   return s;
 }
 
+/**
+ * A limit over every kind of leave at once ("up to 4 leave days", whoever
+ * pays for them) is a choice of how to split it between the classes. These
+ * are the states worth starting from: the ones that hold exactly the limit,
+ * since credits left over never hurt. Just the full state when it is no limit.
+ */
+function statesWithin(st: Setup, k: number, most: number): number[] {
+  const s0 = stateFor(st, k);
+  const m = st.classes.length;
+  const units = Array.from({ length: m }, (_, c) => st.digits[s0 * m + c]);
+  const room = new Array<number>(m + 1).fill(0);
+  for (let c = m - 1; c >= 0; c--) room[c] = room[c + 1] + units[c];
+  if (room[0] <= most) return [s0];
+  const out: number[] = [];
+  const walk = (c: number, left: number, s: number) => {
+    if (c === m) {
+      out.push(s);
+      return;
+    }
+    for (let take = Math.min(units[c], left); take >= 0 && left - take <= room[c + 1]; take--) walk(c + 1, left - take, s + take * st.strides[c]);
+  };
+  walk(0, Math.max(0, most), 0);
+  return out;
+}
+
+/** The state a table promises the most from; the first of equals, which holds the credits that lapse soonest. */
+const bestOf = (states: readonly number[], worth: (s: number) => number) => states.reduce((a, b) => (worth(b) > worth(a) ? b : a));
+
 function fits(st: Setup, s: number, split: Split): boolean {
   const m = st.classes.length;
   for (let c = 0; c < m; c++) if (split.x[c] > st.digits[s * m + c]) return false;
@@ -687,12 +715,13 @@ function spread(st: Setup, k: number, picks: { i: number; split: Split }[]): { d
 /** Exact comparison of two ratios a/b and c/d (b, d > 0). */
 const cmpRatio = (a: number, b: number, c: number, d: number) => a * d - c * b;
 
-function returnPicks(st: Setup, s0: number): { i: number; split: Split }[] {
+function returnPicks(st: Setup, k: number, most: number): { i: number; split: Split }[] {
+  const s0 = stateFor(st, k);
   // the best ratio any single window reaches from this state
   let num = 0;
   let den = 0;
   st.windows.forEach((w, i) => {
-    if (w.leave.length === 0 || !firstFit(st, s0, i)) return;
+    if (w.leave.length === 0 || w.leave.length > most || !firstFit(st, s0, i)) return;
     if (den === 0 || cmpRatio(w.length, w.leave.length, num, den) > 0) {
       num = w.length;
       den = w.leave.length;
@@ -707,14 +736,16 @@ function returnPicks(st: Setup, s0: number): { i: number; split: Split }[] {
     });
     st.cache.set(key, chain(st, items, returnValue(st)));
   }
-  return walkChain(st, st.cache.get(key) as Chain, s0, returnValue(st));
+  const c = st.cache.get(key) as Chain;
+  return walkChain(st, c, bestOf(statesWithin(st, k, most), (s) => c.g[c.rows[0] + s]), returnValue(st));
 }
 
-function witnessPick(st: Setup, s0: number): { i: number; split: Split }[] {
+function witnessPick(st: Setup, k: number, most: number): { i: number; split: Split }[] {
+  const s0 = stateFor(st, k);
   let best = -1;
   let split: Split | undefined;
   st.windows.forEach((w, i) => {
-    if (w.leave.length === 0) return;
+    if (w.leave.length === 0 || w.leave.length > most) return;
     const sp = firstFit(st, s0, i);
     if (!sp) return;
     const b = best < 0 ? undefined : st.windows[best];
@@ -1079,38 +1110,48 @@ export function fromLeave(st: Setup, strategy: StrategyId, k: number, leave: rea
   return assemble(st, strategy, k, [...leave].sort((a, b) => a.day - b.day), new Map());
 }
 
-/** The plan one strategy makes when the primary pool holds `k` credits. */
-export function solve(st: Setup, strategy: StrategyId, k: number): Plan {
-  const key = `plan:${strategy}:${k}`;
+/**
+ * The plan one strategy makes when the primary pool holds `k` credits and
+ * no more than `most` are spent in all, of whatever kind.
+ */
+export function solve(st: Setup, strategy: StrategyId, k: number, most: number = Infinity): Plan {
+  const key = `plan:${strategy}:${k}:${most}`;
   const cached = st.cache.get(key) as Plan | undefined;
   if (cached) return cached;
-  const s0 = stateFor(st, k);
+  const months = (c: MonthChain) => spread(st, k, walkMonths(st, c, bestOf(statesWithin(st, k, most), (s) => c.g[c.rows[0] + s * 2])));
   let picks: { days: readonly number[]; split: Split }[];
   switch (strategy) {
     case "witness":
-      picks = witnessPick(st, s0).map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
+      picks = witnessPick(st, k, most).map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
       break;
     case "return":
-      picks = returnPicks(st, s0).map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
+      picks = returnPicks(st, k, most).map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
       break;
     case "annual":
-      picks = spread(st, k, walkMonths(st, annualMonths(st), s0));
+      picks = months(annualMonths(st));
       break;
     case "intermittent":
-      picks = spread(st, k, walkMonths(st, intermittentMonths(st), s0));
+      picks = months(intermittentMonths(st));
       break;
-    case "fourday":
-      picks = fourdayPicks(st, s0);
+    case "fourday": {
+      const t = fourdayTable(st);
+      picks = fourdayPicks(st, bestOf(statesWithin(st, k, most), (s) => t.g[s]));
       break;
+    }
     case "government":
       picks = governmentPicks(st).map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
       break;
-    case "fugitive":
+    case "fugitive": {
       // without weather there is nothing to be fair about: it is the Annual Vanishing
-      picks = st.weather
-        ? walkChain(st, longChain(st, "fugitive", fugitiveValue(st)), s0, fugitiveValue(st)).map((p) => ({ days: st.windows[p.i].leave, split: p.split }))
-        : spread(st, k, walkMonths(st, annualMonths(st), s0));
+      if (!st.weather) {
+        picks = months(annualMonths(st));
+        break;
+      }
+      const c = longChain(st, "fugitive", fugitiveValue(st));
+      const s0 = bestOf(statesWithin(st, k, most), (s) => c.g[c.rows[0] + s]);
+      picks = walkChain(st, c, s0, fugitiveValue(st)).map((p) => ({ days: st.windows[p.i].leave, split: p.split }));
       break;
+    }
   }
   const { leave, used } = label(st, k, picks);
   const plan = assemble(st, strategy, k, leave, used);

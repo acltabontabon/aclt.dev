@@ -19,7 +19,7 @@ import { ResponseBoundary } from "./Failure";
 import { Tribute } from "./views/Tribute";
 import { WelcomeMenu } from "./views/Welcome";
 import { COMMANDS, fromPath, SECRETS } from "./registry";
-import { canonical, hrefFor, resolve } from "./resolve";
+import { canonical, hrefFor, lost, resolve } from "./resolve";
 import { unlockSound } from "./noodles/unlock";
 import { cook, EMPTY, reducer, totalNoodles, type Session } from "./session";
 import { effortOf, parseEffort } from "./flavor/efforts";
@@ -67,8 +67,6 @@ const giftReload = () => ({ safe: true, lands: true });
 
 /** Skills that are a workspace of their own: the prompt collapses while they're the latest block. */
 const WORKSHOPS = new Set(["greet", "duck", "focus", "pomodoro", "break", "touch-grass", "decide", "dice", "coin", "pick", "json", "capitalism", "underpaid", "escape", "holidays", "longweekends", "leaves"]);
-// workshops long enough to scroll: their tucked prompt waits at the end of the page instead of floating over it
-const SETTLED = new Set(["capitalism", "underpaid", "escape", "holidays", "longweekends", "leaves"]);
 
 const MOODS: Record<string, Expression> = {
   sudo: "brow",
@@ -125,6 +123,8 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
     return () => window.removeEventListener("popstate", check);
   }, []);
   const [announcement, setAnnouncement] = useState("");
+  // the same words twice are no change, and a screen reader only reads changes: the second time gets a space nobody sees
+  const announce = useCallback((text: string) => setAnnouncement((was) => (was === text ? `${text}\u00a0` : text)), []);
   const [notice, setNotice] = useState<Notice | null>(null);
   const composer = useRef<ComposerHandle>(null);
   const counter = useRef(0);
@@ -133,15 +133,13 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
   const live = useRef({ session, prefs, location });
   live.current = { session, prefs, location };
 
-  useEffect(() => {
-    // Now that the page is live, tell a lost visitor what they actually asked for.
-    const { location: here, session: current } = live.current;
-    const route = fromPath(here.pathname);
-    const first = current.blocks[0];
-    if (first?.name === "notfound" && route.name === "notfound" && route.args[0]) {
-      dispatch({ type: "reset", blocks: [{ ...first, args: route.args, input: route.args[0] }] });
-    }
-  }, []);
+  // The welcome with nothing after it: it has the page to itself, and the prompt sits right under it. Whatever
+  // came before it is put away as it was, half-typed or not, and Back brings it out again. After the next answer
+  // the prompt settles at the bottom of the screen.
+  const latestBlock = session.blocks.at(-1);
+  const alone = latestBlock?.name === "home" && latestBlock.id === blockId(location.key);
+  const aloneRef = useRef(alone);
+  aloneRef.current = alone;
 
   // one expression at a time: a new one gets its own 2.6s, not what was left of the last one's
   const moodTimer = useRef(0);
@@ -178,10 +176,10 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
           repeat: current.counts[key] ?? 0,
         },
       });
-      setAnnouncement(`Response ready: ${input}`);
+      announce(`Response ready: ${input}`);
       react(MOODS[finalName]);
     },
-    [react],
+    [announce, react],
   );
 
   const unlock = useCallback(
@@ -208,7 +206,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       const say = (text: string, name = "") => {
         const line = name ? `${name}. ${text}` : text;
         setNotice({ id: Date.now(), kind, text: line });
-        setAnnouncement(line);
+        announce(line);
       };
       if (kind === "model") {
         const id = parseModel(value);
@@ -245,7 +243,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       if (theme.id !== now.theme) setPrefs({ theme: theme.id as ThemeId });
       say(theme.note, theme.label);
     },
-    [react, setPrefs],
+    [announce, react, setPrefs],
   );
 
   const run = useCallback(
@@ -265,11 +263,12 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       if (name === "clear") {
         dispatch({ type: "reset", blocks: [] });
         navigate("/", { state: { bare: true }, replace: here.pathname === "/" });
-        setAnnouncement("Session cleared");
+        announce("Session cleared");
         return;
       }
-      if (name === "home") {
-        navigate("/", { state: { reset: true } });
+      if (name === "home" && aloneRef.current) {
+        window.scrollTo({ top: 0 });
+        announce("You’re at the beginning");
         return;
       }
 
@@ -292,8 +291,31 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       }
       addLocal(input, name, args);
     },
-    [addLocal, configure, navigate, unlock],
+    [addLocal, announce, configure, navigate, unlock],
   );
+
+  // Now that the page is live, an address nobody published can be read: 404.html is one page for all of them.
+  // A command without a page of its own is simply run; anything else is named, with the nearest thing to it.
+  useEffect(() => {
+    const { location: here, session: current } = live.current;
+    const first = current.blocks[0];
+    const [address] = fromPath(here.pathname).args;
+    if (first?.name !== "notfound" || !address) return;
+    const { name, args } = lost(address);
+    const def = COMMANDS[name];
+    if (name === "notfound") {
+      dispatch({ type: "reset", blocks: [{ ...first, args, input: address }] });
+      return;
+    }
+    const path = def.path?.(args);
+    if (path || def.pref || name === "clear") {
+      navigate(path ?? "/", { state: {}, replace: true });
+      if (def.pref) composer.current?.open(def.pref);
+      return;
+    }
+    dispatch({ type: "reset", blocks: [] });
+    addLocal(canonical(name, args), name, args);
+  }, [addLocal, navigate]);
 
   // A new history entry is a new block; an old one is a place to scroll back to.
   useEffect(() => {
@@ -312,14 +334,8 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
       return;
     }
     const block = routeBlock(location, now, current, id, true);
-    const def = COMMANDS[block.name];
-    if (state?.reset) {
-      dispatch({ type: "reset", blocks: [{ ...block, fresh: false }] });
-      window.scrollTo({ top: 0 });
-    } else {
-      dispatch({ type: "add", block, entity: def.entity?.(block.args) });
-    }
-    setAnnouncement(`Response ready: ${block.input}`);
+    dispatch({ type: "add", block, entity: COMMANDS[block.name].entity?.(block.args) });
+    announce(block.name === "home" ? "Back at the beginning" : `Response ready: ${block.input}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
 
@@ -418,7 +434,7 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
     const own = COMMANDS[block.name]?.path?.(block.args);
     const here = window.location.pathname.replace(/(.)\/+$/, "$1");
     const lands = index === current.blocks.length - 1 && typeof own === "string" && own === here;
-    return { safe, lands };
+    return { safe, lands, to: typeof own === "string" ? own : undefined };
   }, []);
 
   const api = useMemo<TerminalApi>(
@@ -436,11 +452,10 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
   );
 
   const route = fromPath(location.pathname);
-  const seo = COMMANDS[route.name].seo?.(route.args) ?? { path: location.pathname };
+  // an address without a page that turned out to be a command: not an error, but not a page to index either
+  const seo = route.name === "notfound" && session.blocks[0]?.name !== "notfound" ? { path: location.pathname, noindex: true } : (COMMANDS[route.name].seo?.(route.args) ?? { path: location.pathname });
   const bare = session.blocks.length === 0;
-  // The welcome on its own: the prompt sits right under it. After the first
-  // answer it settles at the bottom of the screen for the rest of the visit.
-  const stage = session.blocks.length === 1 && session.blocks[0].name === "home" ? "welcome" : "session";
+  const stage = alone ? "welcome" : "session";
   // a workshop skill (the greeting maker, the duck) has its own inputs: the prompt steps aside while it's the latest thing on screen
   const currentBlock = session.blocks.at(-1);
   const latest = currentBlock?.name ?? "";
@@ -474,8 +489,9 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
             <Block
               key={block.id}
               block={block}
-              first={index === 0}
+              first={alone ? index === session.blocks.length - 1 : index === 0}
               last={index === session.blocks.length - 1}
+              away={alone && index < session.blocks.length - 1}
               arrive={block.id !== INITIAL}
               prefs={prefs}
               onSettle={onSettle}
@@ -509,7 +525,6 @@ export default function Terminal({ initialPath }: { initialPath: string }) {
           stage={stage}
           below={stage === "welcome" ? <WelcomeMenu /> : undefined}
           workshopId={workshop ? currentBlock?.id : undefined}
-          settled={Boolean(COMMANDS[latest]?.plain) || SETTLED.has(latest)}
         />
         {stage === "welcome" && <Tribute />}
         <div className="visually-hidden" role="status" aria-live="polite">

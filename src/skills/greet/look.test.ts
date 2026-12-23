@@ -37,6 +37,7 @@ describe("the look of a greeting", () => {
   it("knows which year a New Year greeting arrives at", () => {
     expect(arrivingYear({ d: "" }, new Date("2026-12-31T10:00:00Z"))).toBe(2027);
     expect(arrivingYear({ d: "" }, new Date("2027-01-02T10:00:00Z"))).toBe(2027);
+    expect(arrivingYear({ d: "" }, new Date("2027-08-02T10:00:00Z"))).toBe(2027);
     expect(arrivingYear({ d: "2027-12-30" }, new Date("2026-03-01T00:00:00Z"))).toBe(2028);
   });
 

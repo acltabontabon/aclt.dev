@@ -136,7 +136,7 @@ describe("a failed view isn't failed forever", () => {
   const flush = async () => {
     for (let i = 0; i < 5; i++) await act(async () => new Promise((resolve) => setTimeout(resolve, 5)));
   };
-  const render = async (Loaded: ComponentType<{ word: string }>, reload?: () => { safe: boolean; lands: boolean }) => {
+  const render = async (Loaded: ComponentType<{ word: string }>, reload?: () => { safe: boolean; lands: boolean; to?: string }) => {
     await act(async () =>
       root.render(
         <ResponseBoundary what="/json" reload={reload}>
@@ -234,6 +234,18 @@ describe("a failed view isn't failed forever", () => {
     expect(reload).not.toHaveBeenCalled();
     await act(async () => button("load the new version")!.click());
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("goes to what was asked for, whatever was run since, and says to run it again only when it has no page", async () => {
+    live("/assets/index-NEW22222.js");
+    const reload = vi.spyOn(page, "reload").mockImplementation(() => {});
+    await render(reloadable(loader().mockRejectedValue(CHROMIUM)), () => ({ safe: false, lands: false, to: "/json" }));
+    expect(host.querySelector('[data-failure="stale"]')!.textContent).not.toContain("Then run /json again.");
+    await act(async () => button("load the new version")!.click());
+    expect(reload).toHaveBeenCalledWith("/json");
+
+    await render(reloadable(loader().mockRejectedValue(CHROMIUM)), () => ({ safe: false, lands: false }));
+    expect(host.querySelector('[data-failure="stale"]')!.textContent).toContain("will be cleared. Then run /json again.");
   });
 
   it("loads a newer version by itself once, when nothing would be lost, and never loops", async () => {

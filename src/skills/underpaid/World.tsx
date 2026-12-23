@@ -7,7 +7,7 @@ import type { Reference } from "./instrument";
 import { useWidth } from "./useWidth";
 import { stack } from "./ruler-core";
 import type { Period } from "./state";
-import { lensPhrase, MEASURE_WORD, WORLD, pick, scopeOf, titles } from "./words";
+import { lensPhraseFor, MEASURE_WORD, WORLD, pick, scopeOf, titles } from "./words";
 import u from "./underpaid.module.css";
 
 const ORDINAL = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
@@ -71,8 +71,7 @@ export function World({
   const homeOwn = inHome[0].toUpperCase() + inHome.slice(1) + (inHome.endsWith("s") ? "’" : "’s");
   const named = (m: MarketId) => standing && (standing.best.market === m || standing.worst.market === m);
   const place = rows.findIndex((r) => r.market === market) + 1;
-  const rateYear = others[0]?.world?.rateYear;
-  const how = rateYear ? lensPhrase(lens, rateYear) : lens === "fx" ? "converted" : "at purchasing power";
+  const how = lensPhraseFor(lens, others.map((r) => r.world?.rateYear));
   const you = hypothetical ? "your what-if" : "you’re paid";
   const them = hypothetical ? "your what-if" : "you";
   return (

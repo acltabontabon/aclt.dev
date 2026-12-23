@@ -71,7 +71,7 @@ export function Market({
           word={MEASURE_WORD[measure]}
           stamp={{ period: shortPeriod(period), years }}
           old={old}
-          today={restated !== null && rise !== null && rise >= 0.005 ? { value: restated, label: `${short(restated, currency)}: ${shortPeriod(period)}’s ${short(value, currency)} in ${shortPeriod(CPI.latest)} prices` } : null}
+          today={restated !== null && rise !== null && rise >= 0.005 ? { value: restated, label: `${short(restated, currency)} in ${shortPeriod(CPI.latest)} prices` } : null}
           difference={comparison ? comparison.difference : null}
           label={`A line-up where height is pay a ${per}: ${people.map((p) => `${p.you ? "you" : (LABEL[p.id as Measure] ?? p.id)} ${cash(p.value, currency)}`).join(", ")}. Observed ${periodLabel(period)}, ${ago(years)} ago.`}
         />

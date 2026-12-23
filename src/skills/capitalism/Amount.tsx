@@ -45,6 +45,7 @@ export function Amount({
   onChange: (value: string) => void;
   /** Read aloud; not shown. */
   label: string;
+  /** Words ("your pay") rather than an example amount: at this size a number reads as an answer already given. */
   placeholder?: string;
   size?: "hero" | "large" | "inline";
   step?: number;

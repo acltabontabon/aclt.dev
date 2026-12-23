@@ -1,5 +1,5 @@
 import { hhmm, MINUTE, type Wall } from "../timezone/zones";
-import type { State, Verdict } from "./moment";
+import type { Settings, State, Verdict } from "./moment";
 import type { SunNear } from "./sun";
 
 /**
@@ -152,12 +152,18 @@ export function fromNow(ms: number, now: number): string {
 
 // ───────── the meeting verdict ─────────
 
-const STATE_WORDS: Record<Exclude<State, "work">, (time: string, day: string) => string> = {
-  early: (time) => `${time}, before working hours`,
-  late: (time) => `${time}, after working hours`,
-  night: (time) => `${time}, outside waking hours`,
-  weekend: (_, day) => `on a ${day}`,
-};
+type Hours = Pick<Settings, "end" | "sleep">;
+
+const hourWord = (h: number) => (h === 24 ? "midnight" : `${String(Math.floor(h)).padStart(2, "0")}:${h % 1 ? "30" : "00"}`);
+
+/** What the meeting asks of one place: when it starts there, and whether that is already outside its hours or only where it ends up. */
+function outsideWords(o: Verdict["outside"][number], wall: Wall, hours: Hours): string {
+  const time = hhmm(wall);
+  if (o.state === "weekend") return o.begins === "weekend" ? `on a ${DAYS[wall.weekday]}` : `${time}, running into the weekend`;
+  if (o.state === "night") return o.begins === "night" ? `${time}, outside waking hours` : `${time}, running past ${hourWord(hours.sleep)}`;
+  if (o.state === "late") return o.begins === "late" ? `${time}, after working hours` : `${time}, running past ${hourWord(hours.end)}`;
+  return `${time}, before working hours`;
+}
 
 const ASIDE: Record<State | "everyone" | "never", string[]> = {
   everyone: ["A diplomatic window has been found.", "Everyone is inside their hours. A statistical miracle.", "Book it before the Earth moves."],
@@ -178,10 +184,10 @@ export interface Said {
  * The verdict for a meeting starting at the moment, in words. `names[i]` and
  * `walls[i]` are the places in the same order as `zones` was for the verdict.
  */
-export function sayVerdict(v: Verdict, names: string[], walls: Wall[], duration: string): Said {
+export function sayVerdict(v: Verdict, names: string[], walls: Wall[], duration: string, hours: Hours): Said {
   if (v.outside.length === 0) return { aside: pick(ASIDE.everyone, String(Math.floor(v.start / 3_600_000))), line: `A ${duration} meeting from here keeps everyone inside working hours.` };
   const worst = v.outside.reduce((a, b) => (rank(b.state) > rank(a.state) ? b : a));
-  const parts = v.outside.map((o) => `${names[o.index]} ${STATE_WORDS[o.state as Exclude<State, "work">](hhmm(walls[o.index]), DAYS[walls[o.index].weekday])}`);
+  const parts = v.outside.map((o) => `${names[o.index]} ${outsideWords(o, walls[o.index], hours)}`);
   return { aside: pick(ASIDE[worst.state], `${v.start}`), line: `${sentence(parts)}.` };
 }
 

@@ -115,6 +115,11 @@
   --rail: min(2.5ch, var(--pad) - 0.65rem);
   padding: clamp(1.25rem, 4vh, 2.5rem) 0 1rem;
 
+  /* it takes focus when it arrives, so a screen reader starts reading there: the scroll says it to everyone else */
+  &:focus {
+    outline: none;
+  }
+
   /* room to bring a short final response to the top of the screen */
   &[data-last] {
     min-height: calc(100vh - var(--composer-h) - 0.5rem);

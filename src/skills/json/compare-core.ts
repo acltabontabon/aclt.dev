@@ -76,8 +76,22 @@ function mix(h: number): number {
   return h >>> 0;
 }
 
-/** A hash per value, equal for values that compare as the same (key order and number spelling aside). */
-function hashes(doc: Doc): Uint32Array {
+/** The arrays whose items are matched wherever they are: every one as a set, or those with records that carry the key. */
+function unordered({ tape, text }: Doc, mode: ArrayMode, key: string | null | undefined): Uint8Array {
+  const loose = new Uint8Array(tape.count);
+  if (mode === "order") return loose;
+  for (let k = 0; k < tape.count; k++) {
+    if (mode === "set") loose[k] = Number(tape.kind[k] === ARRAY);
+    else if (key && k > 0 && tape.kind[k] === OBJECT && tape.kind[tape.parent[k]] === ARRAY && !loose[tape.parent[k]]) {
+      const v = memberValue(tape, text, k, key);
+      if (v >= 0 && tape.kind[v] > ARRAY) loose[tape.parent[k]] = 1;
+    }
+  }
+  return loose;
+}
+
+/** A hash per value, equal for values that compare as the same (key order and number spelling aside, and the order of `loose` arrays). */
+function hashes(doc: Doc, loose: Uint8Array): Uint32Array {
   const { tape, text } = doc;
   const h = new Uint32Array(tape.count);
   const acc = new Uint32Array(tape.count);
@@ -91,7 +105,7 @@ function hashes(doc: Doc): Uint32Array {
     h[k] = own;
     const p = tape.parent[k];
     if (p >= 0) {
-      const part = tape.kind[p] === OBJECT ? mix((fnv(keyOf(tape, text, k)!) ^ Math.imul(own, 0x2545f491)) >>> 0) : mix((own ^ Math.imul(tape.ord[k] + 1, 0x9e3779b1)) >>> 0);
+      const part = tape.kind[p] === OBJECT ? mix((fnv(keyOf(tape, text, k)!) ^ Math.imul(own, 0x2545f491)) >>> 0) : mix((own ^ (loose[p] ? 0x632be5ab : Math.imul(tape.ord[k] + 1, 0x9e3779b1))) >>> 0);
       acc[p] = (acc[p] + part) >>> 0;
     }
   }
@@ -158,8 +172,10 @@ export const tooDeep = (A: Doc, B: Doc): boolean => A.tape.maxDepth >= COMPARE_D
 export function compare(A: Doc, B: Doc, options: { arrays?: ArrayMode; key?: string | null; limit?: number } = {}): Comparison {
   const mode = options.arrays ?? "order";
   const limit = options.limit ?? 5000;
-  const ha = hashes(A);
-  const hb = hashes(B);
+  const looseA = unordered(A, mode, options.key);
+  const looseB = unordered(B, mode, options.key);
+  const ha = hashes(A, looseA);
+  const hb = hashes(B, looseB);
   const counts: Record<Op, number> = { added: 0, removed: 0, changed: 0, retyped: 0, rewritten: 0 };
   const changes: Change[] = [];
   let reordered = 0;
@@ -359,7 +375,8 @@ export function compare(A: Doc, B: Doc, options: { arrays?: ArrayMode; key?: str
       return node;
     };
 
-    if (mode === "order") {
+    // an array of anything but such records keeps its order: steps in another order are other steps
+    if (!looseA[a] && !looseB[b]) {
       const script = ia.length * ib.length > 0 ? myers(ia.map((x) => ha[x]), ib.map((y) => hb[y]), 4000) : null;
       if (!script && ia.length && ib.length) {
         positional++;

@@ -13,6 +13,7 @@ import {
   summarize,
   trimToYear,
   weekday,
+  withReleases,
   yearStart,
   type Footprint,
   type FootRepo,
@@ -173,6 +174,21 @@ describe("the stored record", () => {
     );
     expect(r.commits).toHaveLength(1);
     expect(r.releases.map((x) => x.tag)).toEqual(["v2"]);
+  });
+});
+
+describe("releases the other snapshot already knows", () => {
+  const release = (tag: string, publishedAt: string) => ({ tag, version: tag.slice(1), url: `https://github.com/${ME}/a/releases/tag/${tag}`, publishedAt, prerelease: false });
+
+  it("never lets one page be a version behind the other", () => {
+    const fp = record([repo("A", { releases: [release("v2.0.0", "2026-12-01T00:00:00Z")] }), repo("b")]);
+    const known = { [`${ME}/a`]: [release("v2.0.1", "2026-12-10T00:00:00Z"), release("v2.0.0", "2026-12-01T00:00:00Z"), release("v0.1.0", "2024-01-01T00:00:00Z")] };
+    const [a, b] = withReleases(fp, known).repos;
+    // the new one, once each, and nothing from before the year
+    expect(a.releases.map((r) => r.tag)).toEqual(["v2.0.1", "v2.0.0"]);
+    expect(b.releases).toEqual([]);
+    expect(summarize(withReleases(fp, known)).latestRelease?.version).toBe("2.0.1");
+    expect(withReleases(fp, {})).toEqual(fp);
   });
 });
 

@@ -38,7 +38,7 @@ function Months({ year }: { year: YearOf }) {
   };
   const at = (i: number) => i * (W + GAP) + (i >= 12 ? GAP : 0);
   return (
-    <svg className={c.months} viewBox={`0 0 ${columns * (W + GAP) + GAP} ${H + 18}`} aria-hidden="true">
+    <svg className={c.months} viewBox={`0 0 ${columns * (W + GAP) + GAP} ${H + 20}`} aria-hidden="true">
       {year.months.map((m, i) => lines(at(i), (m.earned / top) * H, "month", `m${i}`))}
       {extra.map((e, k) => (
         <g key={e.label}>
@@ -47,12 +47,12 @@ function Months({ year }: { year: YearOf }) {
         </g>
       ))}
       {MONTHS.map((m, i) => (
-        <text key={m} className={c.monthName} x={at(i) + W / 2} y={H + 13} textAnchor="middle">
+        <text key={m} className={c.monthName} x={at(i) + W / 2} y={H + 15} textAnchor="middle">
           {m[0]}
         </text>
       ))}
       {extra.map((e, k) => (
-        <text key={e.label} className={c.monthName} data-part={e.part} x={at(12 + k) + W / 2} y={H + 13} textAnchor="middle">
+        <text key={e.label} className={c.monthName} data-part={e.part} x={at(12 + k) + W / 2} y={H + 15} textAnchor="middle">
           {e.label}
         </text>
       ))}
@@ -73,7 +73,9 @@ function extraName(pay: number): string {
   return `the 14th to ${pay}th months`;
 }
 
-const UNTIL: WordOption<string>[] = MONTHS.slice(1).map((m, i) => ({ id: String(i + 2), label: m }));
+const FROM: WordOption<string>[] = MONTHS.slice(1).map((m, i) => ({ id: String(i + 2), label: m }));
+/** "July", and past December the January after. */
+const fromName = (month: number, year: number) => (month > 12 ? `January ${year + 1}` : MONTHS[month - 1]);
 
 export function Annual({
   year,
@@ -83,7 +85,8 @@ export function Annual({
   week,
   inputs,
   set,
-  calendarYear,
+  today,
+  taxYear,
   seed,
 }: {
   year: YearOf;
@@ -93,7 +96,10 @@ export function Annual({
   week: Workweek;
   inputs: Inputs;
   set: (patch: Partial<Inputs>) => void;
-  calendarYear: number;
+  /** Today in Manila (ISO). */
+  today: string;
+  /** The year these figures are for: this one, or last year. */
+  taxYear: number;
   seed: number;
 }) {
   const id = useId();
@@ -102,9 +108,24 @@ export function Annual({
   const { depth } = useBlock();
   const daily = ratesOf(takeHome, week).day;
   const days = daily > 0 ? year.netBenefits / daily : 0;
+  const calendarYear = Number(today.slice(0, 4));
+  const last = taxYear < calendarYear;
 
   return (
     <div className={c.lens}>
+      <p className={c.sentence}>
+        Everything here is for{" "}
+        <Word
+          value={String(taxYear)}
+          shown={String(taxYear)}
+          options={[calendarYear, calendarYear - 1].map((y) => ({ id: String(y), label: `${y}, ${y === calendarYear ? "this year" : "last year"}` }))}
+          label="Which year"
+          onChoose={(y) => set({ taxYear: Number(y) === calendarYear ? null : Number(y) })}
+        />
+        {/* employers hand out last year's by the end of January, and it's filed by mid-April */}
+        {!last && today.slice(5, 7) <= "04" && <span className={c.dim}> (the Form 2316 you get in January is for {calendarYear - 1})</span>}
+        {last && <span className={c.dim}> (at the salary above; if it was different then, say so under “make it more accurate”)</span>}
+      </p>
       <div className={c.yearGrid}>
         <section className={c.yearPart} aria-labelledby={`${id}-13`}>
           <h3 id={`${id}-13`} className={c.partTitle}>
@@ -113,7 +134,7 @@ export function Annual({
           <p className={c.sentence}>
             Paid{" "}
             <Word value={String(year.pay)} shown={PAY_MONTHS.find((o) => o.id === String(year.pay))!.label} options={PAY_MONTHS} label="Months of pay a year" onChoose={(m) => set({ months: Number(m) })} />{" "}
-            a year, plus <Amount value={inputs.otherBenefits} onChange={(v) => set({ otherBenefits: v })} label="Other bonuses this year" placeholder="0" describedBy={`${id}-bonus`} /> in other
+            a year, plus <Amount value={inputs.otherBenefits} onChange={(v) => set({ otherBenefits: v })} label={`Other bonuses in ${taxYear}`} placeholder="0" describedBy={`${id}-bonus`} /> in other
             bonuses.
             <AmountError value={inputs.otherBenefits} id={`${id}-bonus`} />
           </p>
@@ -132,7 +153,7 @@ export function Annual({
                   <>Less than a month in this job by year-end. No statutory 13th month is assumed.</>
                 ) : year.pay >= 13 ? (
                   <>
-                    The 13th month is a twelfth of the {peso(year.basicEarned, { cents: false })} of basic pay earned in {calendarYear}
+                    The 13th month is a twelfth of the {peso(year.basicEarned, { cents: false })} of basic pay earned in {taxYear}
                     {year.monthsWorked < 11.99 && <> ({count(year.monthsWorked, 1)} months of it)</>}.
                     {year.pay > 13 && <> {extraName(year.pay)[0].toUpperCase() + extraName(year.pay).slice(1)} are counted the same way; they're company policy, not law, so your employer's rule decides.</>}{" "}
                     <span className={c.dim}>{pickLine(THIRTEENTH, seed)}</span>
@@ -204,7 +225,7 @@ export function Annual({
             <>
               <p className={c.partFigure} data-part="tax">
                 {peso(year.taxDue, { cents: false })}
-                <span className={c.partUnit}>income tax for {calendarYear}, projected</span>
+                <span className={c.partUnit}>income tax for {taxYear}, {last ? "estimated" : "projected"}</span>
               </p>
               <p className={c.say}>
                 Estimated on {peso(year.taxable)} of taxable pay across employers, before crediting withholding.
@@ -212,9 +233,9 @@ export function Annual({
             </>
           )}
           <p className={c.sentence}>
-            Full-year withholding from this employer{" "}
-            <Amount value={inputs.withheld} onChange={(v) => set({ withheld: v })} label="Tax withheld this year" placeholder="?" describedBy={`${id}-withheld`} />{" "}
-            <span className={c.dim}>(Form 2316 or all payslips for the year, not just year to date)</span>
+            Tax this employer withheld in all of {taxYear}{" "}
+            <Amount value={inputs.withheld} onChange={(v) => set({ withheld: v })} label={`Tax withheld in ${taxYear}`} placeholder="?" describedBy={`${id}-withheld`} />{" "}
+            <span className={c.dim}>(from the {taxYear} Form 2316, or every payslip of the year added up)</span>
             <AmountError value={inputs.withheld} id={`${id}-withheld`} />
           </p>
           {outcome && <Verdict outcome={outcome} />}
@@ -235,20 +256,19 @@ export function Annual({
                 className={c.dateInput}
                 type="date"
                 aria-label="Start date"
-                min={`${calendarYear}-01-01`}
-                max={`${calendarYear}-12-31`}
+                max={`${taxYear}-12-31`}
                 value={inputs.start}
                 onChange={(e) => set({ start: e.target.value })}
               />{" "}
-              <span className={c.dim}>(leave it empty if it was before {calendarYear})</span>
+              <span className={c.dim}>(only matters if it was in {taxYear})</span>
             </p>
             {inputs.earlier.map((e, i) => (
               <p key={i} className={c.sentence}>
-                Until{" "}
+                Before{" "}
                 <Word
                   value={String(e.until)}
-                  shown={MONTHS[e.until - 1]}
-                  options={UNTIL}
+                  shown={fromName(e.until, taxYear)}
+                  options={last || e.until > 12 ? [...FROM, { id: "13", label: fromName(13, taxYear) }] : FROM}
                   label="The month the basic changed"
                   columns={3}
                   onChoose={(m) => set({ earlier: inputs.earlier.map((x, j) => (j === i ? { ...x, until: Number(m) } : x)) })}
@@ -257,7 +277,7 @@ export function Annual({
                 <Amount
                   value={e.amount}
                   onChange={(v) => set({ earlier: inputs.earlier.map((x, j) => (j === i ? { ...x, amount: v } : x)) })}
-                  label={`Basic salary until ${MONTHS[e.until - 1]}`}
+                  label={`Basic salary before ${fromName(e.until, taxYear)}`}
                   placeholder="?"
                 />{" "}
                 <button type="button" className={c.inlineLink} onClick={() => set({ earlier: inputs.earlier.filter((_, j) => j !== i) })}>
@@ -267,8 +287,8 @@ export function Annual({
             ))}
             {inputs.earlier.length < 6 && (
               <p className={c.sentence}>
-                <button type="button" className={c.inlineLink} onClick={() => set({ earlier: [...inputs.earlier, { until: 7, amount: "" }] })}>
-                  + my basic changed during {calendarYear}
+                <button type="button" className={c.inlineLink} onClick={() => set({ earlier: [...inputs.earlier, { until: last ? 13 : 7, amount: "" }] })}>
+                  + my basic was different {last ? "then, or for part of it" : `for part of ${taxYear}`}
                 </button>
               </p>
             )}
@@ -278,20 +298,20 @@ export function Annual({
                 className={c.daysInput}
                 type="text"
                 inputMode="decimal"
-                aria-label="Unpaid days this year"
+                aria-label={`Unpaid days in ${taxYear}`}
                 placeholder="0"
                 maxLength={5}
                 value={inputs.unpaidDays}
                 onChange={(e) => set({ unpaidDays: e.target.value })}
               />{" "}
-              unpaid days this year <span className={c.dim}>(they come out of the basic, and of every month counted from it)</span>.
+              unpaid days in {taxYear} <span className={c.dim}>(they come out of the basic, and of every month counted from it)</span>.
             </p>
             <p className={c.sentence}>
-              Other taxable pay this year came to <Amount value={inputs.additional} onChange={(v) => set({ additional: v })} label="Other taxable pay this year" placeholder="0" />{" "}
+              Other taxable pay in {taxYear} came to <Amount value={inputs.additional} onChange={(v) => set({ additional: v })} label={`Other taxable pay in ${taxYear}`} placeholder="0" />{" "}
               <span className={c.dim}>(overtime, night and holiday pay, commissions, taxable allowances)</span>.
             </p>
             <p className={c.sentence}>
-              A previous employer this year paid <Amount value={inputs.previousTaxable} onChange={(v) => set({ previousTaxable: v })} label="Previous employer: taxable pay" placeholder="0" /> of
+              A previous employer in {taxYear} paid <Amount value={inputs.previousTaxable} onChange={(v) => set({ previousTaxable: v })} label="Previous employer: taxable pay" placeholder="0" /> of
               taxable pay and withheld <Amount value={inputs.previousWithheld} onChange={(v) => set({ previousWithheld: v })} label="Previous employer: tax withheld" placeholder="0" />{" "}
               and reported <Amount value={inputs.previousExempt} onChange={(v) => set({ previousExempt: v })} label="Previous employer: exempt 13th month and other benefits" placeholder="?" /> in exempt 13th-month pay and other benefits (Form 2316).
             </p>

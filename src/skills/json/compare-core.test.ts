@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPARE_DEPTH, compare, diffRows, suggestKey, tooDeep, type Comparison, type Doc } from "./compare-core";
 import { parse } from "./tape";
+import { compareRemark } from "./words";
 
 const doc = (text: string): Doc => {
   const r = parse(text);
@@ -16,6 +17,28 @@ describe("structural comparison", () => {
     expect(c.changes).toEqual([]);
     expect(c.reordered).toBe(1);
     expect(c.root.op).toBe("inner"); // a reordering is noticed, not counted
+  });
+
+  it("matches records by their key, and keeps every other array in order", () => {
+    const steps = (list: string[]) => JSON.stringify({ runs: [{ id: 1, steps: list }, { id: 2, steps: ["x"] }] });
+    // the same record with its steps the other way round has changed
+    const c = diff(steps(["build", "test"]), steps(["test", "build"]), { arrays: "key", key: "id" });
+    expect(c.root.op).toBe("inner");
+    expect(c.changes.length).toBeGreaterThan(0);
+    // the records themselves may come in any order
+    const swapped = JSON.stringify({ runs: [{ id: 2, steps: ["x"] }, { id: 1, steps: ["build", "test"] }] });
+    expect(diff(steps(["build", "test"]), swapped, { arrays: "key", key: "id" }).root.op).toBe("same");
+  });
+
+  it("ignores order all the way down when asked to", () => {
+    const c = diff('{"groups":[["a","b"],["c","d"]]}', '{"groups":[["d","c"],["b","a"]]}', { arrays: "set" });
+    expect(c.root.op).toBe("same");
+    expect(diff('{"groups":[["a","b"]]}', '{"groups":[["a","a"]]}', { arrays: "set" }).root.op).toBe("inner");
+  });
+
+  it("says so when only the order of properties differs", () => {
+    const c = diff('{"a":1,"b":2}', '{"b":2,"a":1}');
+    expect(compareRemark(c.root.op === "same", c.counts.rewritten, 0)).toBe("Same contents, different seating.");
   });
 
   it("is identical for identical documents", () => {

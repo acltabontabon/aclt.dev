@@ -333,3 +333,10 @@
     animation: none;
   }
 }
+
+/* an iPhone zooms the whole page into any field set smaller than this, and stays there */
+@media (pointer: coarse) {
+  .cycleForm input {
+    font-size: max(16px, 1em);
+  }
+}

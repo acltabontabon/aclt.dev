@@ -62,7 +62,7 @@ export function generate(corpus: LanguageCorpus, input: GenerateInput): Generate
   const used: string[] = [];
 
   const name = input.to.trim() || "you";
-  const what = input.custom.trim() || "this";
+  const what = input.custom.trim() || corpus.unnamed;
   // Insert a name or occasion once, literally, even if it contains $& or {what}.
   const fill = (text: string) => text.replace(/\{(to|what|WHAT)\}/g, (_, key) => key === "to" ? name : key === "what" ? what : what.toUpperCase());
 

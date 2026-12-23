@@ -39,9 +39,11 @@ export function usePay(asked: ReturnType<typeof readArgs>) {
       const unit = stored.enteredPer ?? stored.per ?? marketInfo(stored.market).says;
       entries[stored.market] = { text: stored.amount, unit, origin: "Restored from this browser." };
     }
+    // typed with the question: that's the pay being asked about, whatever was here before
+    if (asked.pay) entries[place] = { text: asked.pay.text, unit: asked.pay.per ?? marketInfo(place).says };
     setWallet(entries);
     setSaved(stored);
-    if (stored.market && stored.per) setPeriods({ [stored.market]: stored.per });
+    setPeriods({ ...(stored.market && stored.per && { [stored.market]: stored.per }), ...(asked.pay && { [place]: entries[place]!.unit }) });
     // only a removal (here, or everything from /privacy) clears: another tab saving, or /capitalism remembering as it's typed, must not wipe what's typed here
     const clear = (e: StorageEvent) => {
       if (e.newValue !== null) return;

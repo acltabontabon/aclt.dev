@@ -11,9 +11,11 @@ import { Signature } from "./Signature";
 import { Writer } from "./Writer";
 import {
   briefing, change, current, leftOff, longDate, lookback, move, noEdits, pages, parse, record, reword, tickets, unword,
-  type Edits, type Entry, type Kind, type State,
+  type Edits, type Entry, type Kind, type Line, type State,
 } from "./journal";
-import { loadDraft, loadQuiet, saveDraft, saveQuiet } from "./local";
+import {
+  askToKeep, loadDraft, loadQuiet, loadRewrites, loadUnsaved, rewriteKey, saveDraft, saveQuiet, saveRewrites, saveUnsaved, type Rewrite,
+} from "./local";
 import { minuteOf } from "./signature-core";
 import { useJournal } from "./useJournal";
 import { daily, EMPTY_DAY, NEVER, PLACEHOLDERS, REMARKS, said, type Moment } from "./words";
@@ -63,11 +65,28 @@ export default function View({ args }: SkillViewProps) {
 
   const [draft, setDraftState] = useState("");
   const [chosen, setChosen] = useState<Kind | null>(null);
+  const [rewrites, setRewrites] = useState<Record<string, Rewrite>>({});
+  const [failed, setFailedState] = useState<Entry[]>([]);
   useEffect(() => {
     const saved = loadDraft();
     setDraftState(saved.text);
     setChosen(saved.chosen);
+    setRewrites(loadRewrites());
+    setFailedState(loadUnsaved());
   }, []);
+  const setFailed = useCallback((next: (list: Entry[]) => Entry[]) => setFailedState(list => {
+    const after = next(list);
+    saveUnsaved(after);
+    return after;
+  }), []);
+  const setRewrite = useCallback((line: Line, rewrite: Rewrite | null) => setRewrites(all => {
+    const after = { ...all };
+    const key = rewriteKey(line.entry.id, line.moment.day);
+    if (rewrite) after[key] = rewrite;
+    else delete after[key];
+    saveRewrites(after);
+    return after;
+  }), []);
   const setDraft = (text: string, selection: Kind | null = chosen) => {
     setDraftState(text);
     setChosen(selection);
@@ -82,7 +101,6 @@ export default function View({ args }: SkillViewProps) {
   const [fresh, setFresh] = useState<string>();
   const [remark, setRemark] = useState<{ text: string; key: string }>();
   const remarked = useRef(new Set<string>());
-  const [failed, setFailed] = useState<Entry[]>([]);
   const [status, setStatus] = useState("");
 
   useEffect(() => {
@@ -93,6 +111,11 @@ export default function View({ args }: SkillViewProps) {
 
   const days = useMemo(() => pages(entries), [entries]);
   const todays = useMemo(() => days.get(today) ?? [], [days, today]);
+  // midnight turns the page, but not under someone's pen: an entry begun on it stays until its rewrite is done
+  const held = useMemo(() => Object.entries(rewrites).flatMap(([key, r]) => {
+    const [id, day] = key.split("@");
+    return r.on === "today" && Number(day) !== today ? days.get(Number(day))?.filter(l => l.entry.id === id) ?? [] : [];
+  }), [rewrites, days, today]);
   const left = useMemo(() => leftOff(entries, today, quiet), [entries, today, quiet]);
   const groups = useMemo(() => briefing(entries, today, quiet), [entries, today, quiet]);
   const covered = useMemo(() => lookback(entries, today), [entries, today]);
@@ -132,15 +155,26 @@ export default function View({ args }: SkillViewProps) {
       setFailed(list => [...list, ...created]);
       return;
     }
+    askToKeep();
     setFresh(created.at(-1)?.id);
     setStatus(created.length === 1 ? "Kept." : `Kept ${created.length} entries.`);
     if (first) say("first");
     else if (blocker) say("blocked");
   };
-  const retry = async (entry: Entry) => {
-    setFailed(list => list.filter(e => e !== entry));
-    if (!(await save({ add: entry }))) setFailed(list => [...list, entry]);
-  };
+  const retry = useCallback(async (entries: Entry[]) => {
+    const ids = new Set(entries.map(e => e.id));
+    if (await save({ add: entries })) setFailed(list => list.filter(e => !ids.has(e.id)));
+  }, [save, setFailed]);
+  // what couldn't be saved before a reload is tried once more as soon as the journal opens
+  const tried = useRef(false);
+  useEffect(() => {
+    if (!ready || tried.current) return;
+    tried.current = true;
+    const have = new Set(entries.map(e => e.id));
+    const waiting = loadUnsaved().filter(e => !have.has(e.id));
+    setFailed(() => waiting);
+    if (waiting.length) void retry(waiting);
+  }, [ready, entries, retry, setFailed]);
   const setState = (entry: Entry, state: State) => once(entry, async () => {
     setPreview(null);
     const before = current(entry).state;
@@ -228,9 +262,10 @@ export default function View({ args }: SkillViewProps) {
             ready={Boolean(ready)} known={known} placeholder={daily(PLACEHOLDERS, today)} focus
             onKeep={keep} />
           <p className={s.remark} aria-live="polite">{remark ? <span key={remark.key}>{remark.text}</span> : openingLine}</p>
-          {(todays.length > 0 || failed.length > 0) && <ol className={s.log} aria-label="Today’s entries">
-            {todays.slice().reverse().map(line => <Note key={line.entry.id} line={line} today={today} hot={hot === line.entry.id}
-              fresh={fresh === line.entry.id} onHot={setHot} onState={setState} onEdit={edit} onDelete={remove}
+          {(todays.length > 0 || held.length > 0 || failed.length > 0) && <ol className={s.log} aria-label="Today’s entries">
+            {[...todays.slice().reverse(), ...held].map(line => <Note key={line.entry.id} line={line} today={today} page="today"
+              rewrite={rewrites[rewriteKey(line.entry.id, line.moment.day)]} onRewrite={setRewrite}
+              hot={hot === line.entry.id} fresh={fresh === line.entry.id} onHot={setHot} onState={setState} onEdit={edit} onDelete={remove}
               onPreview={(id, state) => setPreview(state ? { id, state } : null)} />)}
             {failed.map(entry => <li key={entry.id} className={s.note} data-state="unsaved">
               <time className={s.time}>{entry.history[0].time}</time>
@@ -240,7 +275,7 @@ export default function View({ args }: SkillViewProps) {
                 <p className={s.meta}><span className={s.danger}>not saved yet</span></p>
               </div>
               <span className={s.acts} data-shown="">
-                <button type="button" className={s.primary} disabled={!ready} onClick={() => retry(entry)}>retry</button>
+                <button type="button" className={s.primary} disabled={!ready} onClick={() => retry([entry])}>retry</button>
               </span>
             </li>)}
           </ol>}
@@ -261,7 +296,8 @@ export default function View({ args }: SkillViewProps) {
       {view === "standup" && <Briefing groups={ready ? groups : []} edits={edits} covered={covered} today={today}
         empty={!entries.length} setEdits={e => setBrief({ day: today, edits: e })} onFix={fix} onBack={() => setView("today")} />}
 
-      {view === "archive" && <Archive initialPeriod={week ? "week" : "all"} days={days} today={today} hot={hot} onHot={setHot} actions={actions} />}
+      {view === "archive" && <Archive initialPeriod={week ? "week" : "all"} days={days} today={today} hot={hot} onHot={setHot} actions={actions}
+        rewrites={rewrites} onRewrite={setRewrite} />}
     </div>
 
     <Data entries={entries} ready={Boolean(ready)} save={save} today={today} />

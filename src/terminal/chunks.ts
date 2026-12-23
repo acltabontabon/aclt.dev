@@ -207,7 +207,15 @@ export function reloadedFor(latest: string): boolean {
 
 /** Loading the page again; one place, so every way of doing it is the same. */
 export const page = {
-  reload: () => window.location.reload(),
+  /**
+   * `to` is a response's own address, for when something else has been run
+   * since. It goes in the address bar and is then reloaded, not visited: a
+   * visit may be answered with the old page, from the browser's cache.
+   */
+  reload: (to?: string) => {
+    if (to && to !== window.location.pathname.replace(/(.)\/+$/, "$1")) window.history.pushState(null, "", to);
+    window.location.reload();
+  },
 };
 
 let reloading = false;

@@ -39,7 +39,7 @@ export interface Lineup {
   width: number;
 }
 
-export const VIEW = { width: 320, height: 238, floor: 190, top: 26, left: 38, right: 6 } as const;
+export const VIEW = { width: 320, height: 238, floor: 190, top: 26, left: 46, right: 4 } as const;
 
 /** Where `value` sits on the wall. */
 export function heightOf(value: number, max: number): number {

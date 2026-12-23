@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { numbersOn, published, significant } from "../../../scripts/check-sos-sources.mjs";
-import { digits, sameNumber, smsHref, telHref } from "./dial";
-import { accuracyWords, ageWords, compose, locationText, mapLink, saysWhere } from "./message";
+import { dialable, digits, sameNumber, smsHref, telHref } from "./dial";
+import { accuracyWords, ageWords, compose, locationText, mapLink, messageLines, rebase, saysWhere, written } from "./message";
 import { CITY_LIMIT, edgeDistance, inside, locate } from "./places/locate";
 import { minimap } from "./places/minimap";
 import { chain, describe as said, learn, NCR, PH, PLACES, pickable, placeOf } from "./places/places";
@@ -15,25 +15,28 @@ import {
   coverageOf,
   DATASETS,
   directoryVersion,
-  distance,
   essentials,
   forSituation,
   isStale,
   KIND_ORDER,
   localTo,
   NATIONAL_EMERGENCY_ID,
+  numberOf,
   order,
-  placesMatching,
-  search,
-  situationsMatching,
   validate,
 } from "./registry/registry";
+import { distance, placesMatching, search, situationsMatching } from "./registry/search";
 import type { Contact, Dataset } from "./registry/types";
 import { SITUATIONS } from "./situations";
 import { cleanPrefs } from "./usePlace";
 
 const at = (lat: number, lon: number, accuracy = 20) => locate({ lat, lon, accuracy }, CITY_SHAPES, REGION_SHAPES);
 const ids = (cs: Contact[]) => cs.map((c) => c.id);
+/** Everything a search finds, where the visitor is and elsewhere. */
+const find = (query: string, place?: string) => {
+  const { here, elsewhere } = search(query, place);
+  return [...here, ...elsewhere];
+};
 
 describe("the registry", () => {
   it("meets every rule", () => {
@@ -148,6 +151,9 @@ describe("priority", () => {
 });
 
 describe("search", () => {
+  const MAKATI = "1380300000";
+  const QC = "1381300000";
+
   it("understands everyday words, in English and Filipino", () => {
     for (const [word, expected] of [
       ["ambulance", "prc-143"],
@@ -159,55 +165,116 @@ describe("search", () => {
       ["brownout", "meralco"],
       ["nawawala", "pnp-text"],
       ["red cross", "prc-143"],
+      ["prc", "prc-143"],
       ["kuryente", "meralco"],
       ["ofw", "owwa-dmw"],
       ["bfp", "bfp"],
+      ["coast guard", "pcg"],
+      ["embassy", "dfa-atn"],
     ] as const) {
-      expect(ids(search(word)), word).toContain(expected);
+      expect(ids(find(word)), word).toContain(expected);
     }
   });
 
+  it("puts 911 first for anything that sounds like an emergency, however it's put", () => {
+    for (const said of ["emergency", "emergency number", "help", "tulong!", "saklolo", "atake sa puso", "hindi makahinga", "Hindi ako makahinga", "di makahinga", "may sunog sa bahay namin", "my father had a stroke", "can't breathe", "baha", "ninakawan ako", "manganganak na", "gas leak", "rescue"]) {
+      for (const place of [undefined, MAKATI, QC]) expect(search(said, place).here[0]?.id, `${said} at ${place}`).toBe(NATIONAL_EMERGENCY_ID);
+    }
+    // and never when it's someone to talk to that they need: the crisis lines lead
+    for (const said of ["suicide", "want to die", "gusto ko nang mamatay", "I want to end it all"]) expect(search(said).here[0].kind, said).toBe("crisis");
+  });
+
+  it("takes words whole: a flood isn't Bahay Toro, an ER isn't water, Maynila isn't Maynilad", () => {
+    expect(ids(find("baha")).filter((id) => /bahay/i.test(id))).toEqual([]);
+    expect(placesMatching("baha")).toEqual([]);
+    for (const c of find("er", QC).filter((c) => c.id !== NATIONAL_EMERGENCY_ID)) expect(c.for).toContain("medical");
+    expect(ids(find("maynila"))).not.toContain("maynilad");
+    expect(find("maynila").every((c) => c.coverage !== PH && c.coverage !== NCR)).toBe(true);
+    expect(placesMatching("maynila")[0]).toBe("1380600000");
+    expect(ids(find("maynilad"))).toEqual(["maynilad"]);
+  });
+
+  it("knows a name from a need: the Red Cross, not everything medical", () => {
+    for (const c of find("red cross")) expect(c.org).toMatch(/red cross/i);
+    expect(ids(find("manila water"))).toEqual(["manila-water"]);
+    // an agency nothing is listed under still leads to the right kind of help
+    expect(find("slex").length).toBeGreaterThan(0);
+    for (const c of find("slex")) expect(c.for).toContain("transport");
+  });
+
+  it("finds nothing for a barangay it doesn't know, rather than somebody else's hall", () => {
+    expect(find("barangay 9999")).toEqual([]);
+    expect(find("brgy nonesuch")).toEqual([]);
+  });
+
+  it("looks where the search says, before where the visitor is", () => {
+    const qc = search("ambulance quezon city", MAKATI);
+    expect(qc.place).toBe(QC);
+    expect(qc.here.some((c) => c.coverage === QC)).toBe(true);
+    expect(qc.here.some((c) => c.coverage === MAKATI)).toBe(false);
+    expect(search("bgc police").place).toBe("1381500000");
+  });
+
+  it("keeps other cities' lines apart from the visitor's own", () => {
+    const { here, elsewhere } = search("fire station", QC);
+    expect(here.length).toBeGreaterThan(0);
+    expect(elsewhere.length).toBeGreaterThan(0);
+    expect(here.every((c) => applies(c, QC))).toBe(true);
+    expect(elsewhere.some((c) => applies(c, QC))).toBe(false);
+    // with nowhere chosen, only what works everywhere is certain to help
+    expect(search("fire station").here.every((c) => c.coverage === PH)).toBe(true);
+  });
+
   it("forgives a slip of the thumb, but never guesses short words", () => {
-    expect(ids(search("ambulanse"))).toContain("prc-143");
-    expect(ids(search("earthqauke"))).toContain("phivolcs");
+    expect(ids(find("ambulanse"))).toContain("prc-143");
+    expect(ids(find("earthqauke"))).toContain("phivolcs");
     expect(distance("sunog", "sunog")).toBe(0);
     expect(distance("ambulanse", "ambulansya")).toBe(2);
-    expect(search("xyz")).toEqual([]);
+    expect(find("xyz")).toEqual([]);
+  });
+
+  it("finds while it is still being typed", () => {
+    expect(ids(find("ambul"))).toContain("prc-143");
+    expect(ids(find("sun"))).toContain("bfp");
+    expect(ids(find("meral"))).toEqual(["meralco"]);
   });
 
   it("puts responders first", () => {
-    const fire = search("sunog");
+    const fire = find("sunog");
     expect(fire[0].id).toBe(NATIONAL_EMERGENCY_ID);
-    const firstNonEmergency = fire.findIndex((c) => c.kind !== "emergency");
-    if (firstNonEmergency >= 0) expect(fire.slice(firstNonEmergency).every((c) => c.kind !== "emergency")).toBe(true);
+    const here = search("sunog").here;
+    const firstNonEmergency = here.findIndex((c) => c.kind !== "emergency");
+    if (firstNonEmergency >= 0) expect(here.slice(firstNonEmergency).every((c) => c.kind !== "emergency")).toBe(true);
   });
 
-  it("puts the visitor's own city before other cities", () => {
-    const qc = search("rescue", "1381300000");
-    const firstOther = qc.findIndex((c) => !applies(c, "1381300000"));
-    expect(firstOther).toBeGreaterThan(0);
-    expect(qc.slice(firstOther).every((c) => !applies(c, "1381300000"))).toBe(true);
-  });
-
-  it("finds by number, and finds nothing rather than inventing", () => {
-    expect(ids(search("911"))).toContain(NATIONAL_EMERGENCY_ID);
-    expect(search("qwertyuiop")).toEqual([]);
-    expect(search("   ")).toEqual([]);
-    expect(search("PARANAQUE")).toEqual(search("Parañaque"));
+  it("finds by number however it is spaced, and finds nothing rather than inventing", () => {
+    expect(ids(find("911"))).toContain(NATIONAL_EMERGENCY_ID);
+    expect(ids(find("(02) 8790-2300"))).toContain("prc-143");
+    expect(ids(find("8790 2300"))).toContain("prc-143");
+    expect(ids(find("143"))).toEqual(["prc-143"]);
+    expect(find("qwertyuiop")).toEqual([]);
+    expect(find("   ")).toEqual([]);
+    expect(find("PARANAQUE")).toEqual(find("Parañaque"));
   });
 
   it("offers a place when one is typed", () => {
-    expect(placesMatching("makati")).toEqual(["1380300000"]);
-    expect(placesMatching("quezon")).toContain("1381300000");
+    expect(placesMatching("makati")).toEqual([MAKATI]);
+    expect(placesMatching("quezon")).toContain(QC);
+    expect(placesMatching("qc")).toEqual([QC]);
+    expect(placesMatching("ambulance makati")).toEqual([MAKATI]);
     expect(placesMatching("ma")).toEqual([]);
   });
 
   it("points words to situations", () => {
     expect(situationsMatching("flood")).toEqual(["disaster"]);
-    expect(situationsMatching("baha")).toContain("disaster");
+    expect(situationsMatching("baha")).toEqual(["disaster"]);
     expect(situationsMatching("sunog")).toContain("fire");
     expect(situationsMatching("binugbog")).toContain("violence");
     expect(situationsMatching("zzzz")).toEqual([]);
+  });
+
+  it("has no phrase that means nothing once its little words are gone", () => {
+    for (const s of SITUATIONS) for (const word of [...s.words, ...s.agencies]) expect(situationsMatching(word), word).toContain(s.id);
   });
 });
 
@@ -233,6 +300,27 @@ describe("dialling", () => {
   it("knows two ways of writing the same number", () => {
     expect(sameNumber("(02) 8790-2300", "+63 2 8790 2300")).toBe(true);
     expect(sameNumber("911", "143")).toBe(false);
+  });
+
+  it("writes every number the way any phone can dial it", () => {
+    expect(dialable("9682507956")).toBe("0968 250 7956");
+    expect(dialable("0917-899-8727")).toBe("0917 899 8727");
+    expect(dialable("+63 919 056 0709")).toBe("0919 056 0709");
+    for (const same of ["8887-1798", "88871798", "8-887-1798", "(02) 8887 1798", "(632) 8-887-17-98", "+63 2 8887 1798"]) expect(dialable(same)).toBe("(02) 8887-1798");
+    expect(dialable("(074) 442-1234")).toBe("(074) 442-1234");
+    for (const short of ["911", "143", "1-35000", "(02) 16211", "8-161"]) expect(dialable(short)).toBe(short);
+    // for someone abroad
+    expect(dialable("(632) 8 834-4000", true)).toBe("+63 2 8834-4000");
+    expect(dialable("0917 899 8727", true)).toBe("+63 917 899 8727");
+  });
+
+  it("never changes which phone rings, and leaves no mobile without its 0 or landline without its area code", () => {
+    for (const c of CONTACTS)
+      for (const ch of c.channels.filter((ch) => ch.type !== "web")) {
+        const shown = numberOf(c, ch);
+        expect(telHref(shown), `${c.id} ${ch.value}`).toBe(telHref(ch.value));
+        expect(shown, `${c.id} ${ch.value}`).toMatch(/^(\d[\d-]{2,6}|\(02\) \d{4,5}|\(0\d{1,2}\) \d{3,4}-\d{4}|09\d{2} \d{3} \d{4}|\+63[\d -]+)$/);
+      }
   });
 
   it("puts a message in a text without sending it", () => {
@@ -362,6 +450,28 @@ describe("the message", () => {
     expect(compose({ fix, clock, now: fix.at }).toLowerCase()).not.toContain("sent");
   });
 
+  it("keeps what someone wrote when they add a landmark, or their position is taken again", () => {
+    const before = messageLines({ area: "Makati, Metro Manila", fix: { lat: 14.5571, lon: 121.0231, accuracy: 20 } });
+    const edited = written(before).replace("I need help.", "My mother collapsed, please come.") + "\nWe have a dog.";
+    // a landmark typed after the edit goes in, and nothing they wrote goes missing
+    const landmark = messageLines({ area: "Makati, Metro Manila", fix: { lat: 14.5571, lon: 121.0231, accuracy: 20 }, landmark: "Blue gate" });
+    const one = rebase(edited, before, landmark);
+    expect(one).toContain("My mother collapsed, please come.");
+    expect(one).toContain("We have a dog.");
+    expect(one.split("\n").filter((l) => l === "I'm at: Blue gate")).toHaveLength(1);
+    // a newer position replaces the old one, and only it
+    const moved = messageLines({ area: "Makati, Metro Manila", fix: { lat: 14.56, lon: 121.03, accuracy: 10 }, landmark: "Blue gate" });
+    const two = rebase(one, landmark, moved);
+    expect(two).toContain("14.56000, 121.03000");
+    expect(two).not.toContain("14.55710");
+    expect(two).toContain("We have a dog.");
+    // a line they rewrote themselves stays theirs
+    const mine = one.replace("Area: Makati, Metro Manila", "Area: near the mall");
+    expect(rebase(mine, landmark, messageLines({ area: "Pasay, Metro Manila", landmark: "Blue gate" }))).toContain("Area: near the mall");
+    // and one taken out again leaves
+    expect(rebase(one, landmark, before)).not.toContain("Blue gate");
+  });
+
   it("is useful before anything is typed, and works with coordinates alone", () => {
     expect(compose({ fix })).toContain("14.55720, 121.02335");
     expect(compose({ fix, area: "Makati, Metro Manila", areaFrom: "approximate" })).toContain("(approximate)");
@@ -383,7 +493,7 @@ describe("the card", () => {
   it("leads with 911 and holds only responders, crisis and help lines", () => {
     const lines = nationalLines();
     expect(lines[0].number).toBe("911");
-    const allowed = new Set(CONTACTS.filter((c) => KIND_ORDER.indexOf(c.kind) <= 2).flatMap((c) => c.channels.map((ch) => ch.value)));
+    const allowed = new Set(CONTACTS.filter((c) => KIND_ORDER.indexOf(c.kind) <= 2).flatMap((c) => c.channels.map((ch) => numberOf(c, ch))));
     for (const l of lines) expect(allowed.has(l.number), l.label).toBe(true);
   });
 
@@ -392,6 +502,22 @@ describe("the card", () => {
     expect(localLines("1381300000")[0].number).toBe("122");
     expect(hasLocalCard("1381701000")).toBe(false);
     expect(hasLocalCard(undefined)).toBe(false);
+  });
+
+  it("says what a city's responders are for in a word, and a hospital by its name", () => {
+    const manila = localLines("1380600000").map((l) => l.label);
+    expect(manila[0]).toBe("Rescue");
+    expect(manila.filter((l) => /medical center|hospital/i.test(l)).length).toBeGreaterThan(0);
+    for (const p of pickable()) for (const l of localLines(p.code)) expect(l.label, p.short).not.toMatch(/[(:]|listed/);
+  });
+
+  it("never prints the same number twice, or a number nobody can dial", () => {
+    for (const p of pickable()) {
+      const numbers = localLines(p.code).map((l) => telHref(l.number));
+      expect(new Set(numbers).size, p.short).toBe(numbers.length);
+      expect(numbers.length, p.short).toBeLessThanOrEqual(6);
+      for (const n of numbers) expect(n, p.short).not.toBeNull();
+    }
   });
 
   it("never carries a position, and says when it was read", () => {

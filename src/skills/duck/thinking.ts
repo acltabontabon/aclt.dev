@@ -34,8 +34,8 @@ export interface Thinking {
 
 export const EMPTY: Thinking = { entries: [], asked: [], prompt: null, path: null, ending: null, conclusion: "", next: 1 };
 
-export const MAX_TEXT = 12_000;
-const MAX_ENTRIES = 80;
+/** As long as one note can be: a long stack trace, not a log file. */
+export const MAX_TEXT = 40_000;
 
 export type Action =
   | { type: "write"; text: string }
@@ -82,7 +82,7 @@ export function reduce(state: Thinking, action: Action): Thinking {
   switch (action.type) {
     case "write": {
       const text = clean(action.text);
-      if (!text.trim() || state.entries.length >= MAX_ENTRIES) return state;
+      if (!text.trim()) return state;
       const prompt = state.prompt ? PROMPT[state.prompt] : undefined;
       const kind: Kind = prompt?.kind ?? (state.entries.some((e) => e.kind === "problem") ? "note" : "problem");
       const entry: Entry = { id: state.next, text, kind, ...(prompt ? { prompt: prompt.id } : {}) };
@@ -114,8 +114,13 @@ export function reduce(state: Thinking, action: Action): Thinking {
       return { ...state, ending: action.ending, prompt: null };
     case "conclude":
       return { ...state, conclusion: action.text.slice(0, MAX_TEXT) };
-    case "resume":
-      return { ...state, ending: null };
+    case "resume": {
+      // the last line was an answer to that ending's question: going on, it's a note like any other
+      const text = clean(state.conclusion);
+      if (!text.trim()) return { ...state, ending: null, conclusion: "" };
+      const entry: Entry = { id: state.next, text, kind: state.ending === "next" ? "next" : "note" };
+      return { ...state, ending: null, conclusion: "", entries: [...state.entries, entry], next: state.next + 1 };
+    }
     case "forget":
       return { ...EMPTY, next: state.next };
   }

@@ -1,7 +1,8 @@
 import { useEffect, useState, type MouseEvent } from "react";
+import { copyText } from "../hooks";
 import { Composition } from "./Composition";
 import { arrivingYear } from "./look";
-import { decode, giftFragment, type DecodeError, type Greeting } from "./payload";
+import { decode, giftFragment, looksLikeGreeting, type DecodeError, type Greeting } from "./payload";
 import st from "./stage.module.css";
 
 /**
@@ -36,8 +37,14 @@ function makeOneBack(event: MouseEvent<HTMLAnchorElement>) {
   window.location.reload();
 }
 
-function Gift({ greeting }: { greeting: Greeting }) {
+function Gift({ greeting, fragment }: { greeting: Greeting; fragment: string }) {
   const [noodles, setNoodles] = useState(false);
+  // the address was tidied once this opened, so it no longer says which greeting this is: to keep or pass on, ask here
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const keep = async () => {
+    setCopied(await copyText(`${window.location.origin}/greet/${fragment}`));
+    window.setTimeout(() => setCopied(null), 1800);
+  };
   const [year] = useState(() => arrivingYear(greeting, new Date()));
   return (
     <Composition
@@ -50,6 +57,12 @@ function Gift({ greeting }: { greeting: Greeting }) {
           <a href="/greet/" onClick={makeOneBack}>
             make one back <span aria-hidden="true">→</span>
           </a>
+          <button type="button" className={st.keep} onClick={() => void keep()}>
+            {copied === null ? "copy this card’s link" : copied ? "copied" : "the clipboard said no"}
+          </button>
+          <span className="visually-hidden" role="status">
+            {copied === null ? "" : copied ? "Link copied" : "The clipboard said no"}
+          </span>
           {/* nothing else down here, just a bowl, for whoever notices */}
           <span className={st.corner}>
             {noodles && <span className={st.noodleNote}>You found the noodles. There are always noodles.</span>}
@@ -65,14 +78,23 @@ function Gift({ greeting }: { greeting: Greeting }) {
 
 /** The whole page, for a greeting link: decode the fragment, then present it. */
 export default function GiftPage() {
-  const [state, setState] = useState<{ greeting: Greeting } | { error: DecodeError } | null>(null);
+  const [state, setState] = useState<{ greeting: Greeting; fragment: string } | { error: DecodeError } | null>(null);
+  const [fragment, setFragment] = useState<string | null>(null);
+
+  // another greeting opened in the same tab, and Back to the first, change nothing but what comes after the #
+  useEffect(() => {
+    const read = () => setFragment((was) => (was === null || looksLikeGreeting(giftFragment()) ? giftFragment() : was));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
 
   useEffect(() => {
+    if (fragment === null) return;
     let cancelled = false;
-    const fragment = giftFragment();
     void decode(fragment).then((result) => {
       if (cancelled) return;
-      setState(result.ok ? { greeting: result.greeting } : { error: result.error });
+      setState(result.ok ? { greeting: result.greeting, fragment } : { error: result.error });
       delete document.documentElement.dataset.transmission;
       // Opened: tidy the address bar. The greeting moves into this tab's own
       // history entry (not storage), so a reload or Back still shows it.
@@ -83,10 +105,10 @@ export default function GiftPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [fragment]);
 
   if (!state) return null;
-  if ("greeting" in state) return <Gift greeting={state.greeting} />;
+  if ("greeting" in state) return <Gift key={state.fragment} greeting={state.greeting} fragment={state.fragment} />;
   return (
     <main className={st.broken}>
       <p className={st.occasion}>a greeting, almost</p>

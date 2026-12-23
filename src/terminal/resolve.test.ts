@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { complete } from "./complete";
 import { DEFAULT_PREFS } from "./prefs";
 import { COMMANDS, fromPath } from "./registry";
-import { resolve } from "./resolve";
+import { lost, resolve } from "./resolve";
 
 describe("resolve", () => {
   it("answers the plain-language questions the site promises", () => {
@@ -78,8 +78,11 @@ describe("resolve", () => {
     expect(resolve("how much does a nurse make").name).toBe("underpaid");
     expect(resolve("how much does a nurse make").args).toEqual(["nurse"]);
     expect(resolve("/underpaid accountant singapore")).toEqual({ name: "underpaid", args: ["accountant singapore"] });
+    // the pay in the question goes along with it
+    expect(resolve("am I underpaid at ₱45,000 a month as a nurse?")).toEqual({ name: "underpaid", args: ["nurse", "₱45,000 a month"] });
+    expect(resolve("i earn 45k as a nurse, am i underpaid?")).toEqual({ name: "underpaid", args: ["nurse", "45k"] });
+    expect(resolve("nurse salary 2026")).toEqual({ name: "underpaid", args: ["nurse"] });
     expect(resolve("when is payday?").name).toBe("payday");
-    expect(resolve("/salary").name).toBe("payday");
     expect(resolve("flip a coin")).toEqual({ name: "decide", args: ["coin"] });
     expect(resolve("help me decide").name).toBe("decide");
   });
@@ -99,6 +102,80 @@ describe("resolve", () => {
     expect(resolve("tell me a joke").name).toBe("joke");
   });
 
+  it("understands the way people actually ask", () => {
+    const asked: Record<string, string[]> = {
+      // what this is and what it does
+      "topic site": ["what is this?", "What's this", "what is this place", "what is this site about", "ano to", "wtf is this", "what is this for"],
+      help: ["what can i do here", "what do you do", "how do i use this", "show me everything", "tulong", "paano gamitin", "help me"],
+      "clarify start": ["i'm lost", "start", "get started", "show me around"],
+      home: ["back", "go home", "homepage", "start over"],
+      exit: ["bye", "close", "quit"],
+      // the look of it, without the word "theme"
+      "theme black": ["dark mode", "night mode"],
+      "theme paper": ["light mode"],
+      theme: ["change the theme", "change color", "make it brighter", "too dark"],
+      // the tools
+      "focus 25": ["25 minute timer", "set a timer for 25 minutes"],
+      "focus 120": ["2 hour timer"],
+      focus: ["i can't focus", "help me concentrate", "study timer"],
+      "focus break": ["i'm so tired", "i need a rest"],
+      escape: ["leave planner", "plan my leaves", "when should i take leave", "how many leaves do i need for holy week", "sick leave"],
+      "escape holidays": ["walang pasok", "is monday a holiday"],
+      payday: ["sweldo na ba", "kailan ang sweldo", "when will my salary arrive", "next paycheck", "sahod kailan", "kailan ako sasahod", "ilang araw pa bago sahod", "how many days until I get paid"],
+      capitalism: ["magkano sweldo ko after tax", "what's my take-home pay", "take-home", "minimum wage", "gross to net"],
+      underpaid: ["am i paid enough", "should i ask for a raise", "how much should i earn", "what do people like me earn"],
+      "underpaid nurse 30k": ["is 30k good for a nurse", "underpaid as a nurse at 30k?"],
+      "underpaid nurse": ["am i underpaid as a nurse?", "how much should a nurse be paid", "magkano sahod ng nurse", "nurse salary"],
+      "underpaid nurses": ["how much do nurses earn", "how much are nurses paid", "what do nurses make"],
+      "underpaid nurses in singapore": ["how much do nurses earn in singapore"],
+      "underpaid nurse in canada": ["salary of a nurse in canada"],
+      "underpaid software engineer philippines": ["software engineer salary philippines"],
+      "underpaid software engineer": ["average salary of a software engineer", "what does a software engineer earn", "software engineer salary comparison"],
+      "underpaid software engineer in singapore": ["am i underpaid as a software engineer in singapore"],
+      "underpaid data analyst": ["is my salary fair for a data analyst", "market rate for a data analyst"],
+      // no job named, but a country was
+      "underpaid japan": ["what would i earn in japan"],
+      meanwhile: ["world clock", "timezone converter", "what time is it"],
+      "meanwhile dubai": ["anong oras na sa dubai"],
+      "meanwhile 9:30am manila london": ["convert 9:30am manila to london"],
+      "dsm standup": ["standup", "stand-up", "standup notes"],
+      dsm: ["journal", "work log"],
+      duck: ["debug my code", "my code doesn't work"],
+      "duck stuck": ["i'm stuck"],
+      "greet birthday": ["happy birthday", "happy birthday message", "birthday card for my mom"],
+      "greet thank-you": ["thank you card"],
+      greet: ["send a card", "make a card"],
+      thanks: ["thank you", "thanks!"],
+      decide: ["pick a random name", "random picker", "raffle"],
+      "decide where should we eat": ["where should we eat?"],
+      "decide teams": ["split people into teams"],
+      "decide dice d20": ["roll a d20"],
+      privacy: ["delete my data", "do you store my data?", "is this private?", "what are you tracking"],
+      "clarify bored": ["play a game", "games"],
+      "clarify money": ["sweldo", "salary", "raise"],
+      "clarify rough": ["i hate my job", "i feel depressed", "pagod na ako"],
+    };
+    for (const [to, questions] of Object.entries(asked)) {
+      for (const question of questions) {
+        const { name, args } = resolve(question);
+        expect([name, ...args].join(" "), question).toBe(to);
+      }
+    }
+    // about the thing just looked at, "this" is that thing
+    expect(resolve("what is this?", { entity: "habi" })).toEqual({ name: "freeshit", args: ["habi"] });
+  });
+
+  it("opens a payload or a timestamp pasted straight into the prompt", () => {
+    expect(resolve('{"status": "emergency", "id": 12345678901234567890}')).toEqual({ name: "json", args: ['{"status": "emergency", "id": 12345678901234567890}'] });
+    expect(resolve('[1, 2, 3]')).toEqual({ name: "json", args: ["[1, 2, 3]"] });
+    expect(resolve("{}").name).toBe("json");
+    expect(resolve("1735689600")).toEqual({ name: "meanwhile", args: ["timestamp", "1735689600"] });
+    expect(resolve("1735689600000")).toEqual({ name: "meanwhile", args: ["timestamp", "1735689600000"] });
+    // but not everything in brackets, or every long number
+    expect(resolve("[wip] fix the build [again]").name).not.toBe("json");
+    expect(resolve("9171234567").name).toBe("fallback");
+  });
+
   it("asks when a question could mean more than one thing, and never guesses", () => {
     for (const question of ["salary", "my salary", "money", "what about my pay?"]) expect(resolve(question), question).toEqual({ name: "clarify", args: ["money"] });
     expect(resolve("i'm bored")).toEqual({ name: "clarify", args: ["bored"] });
@@ -106,8 +183,9 @@ describe("resolve", () => {
     // a bad day gets a sincere answer, and anything about crisis goes straight to /sos
     expect(resolve("I'm stressed")).toEqual({ name: "clarify", args: ["rough"] });
     expect(resolve("suicide hotline").name).toBe("sos");
-    // the explicit command still means what it always has
-    expect(resolve("/salary").name).toBe("payday");
+    // a slash doesn't make it any clearer: three tools are about a salary
+    expect(resolve("/salary")).toEqual({ name: "clarify", args: ["money"] });
+    expect(resolve("/payday").name).toBe("payday");
   });
 
   it("is honest about what it can't answer", () => {
@@ -187,6 +265,69 @@ describe("resolve", () => {
     const result = resolve("xylophone quantum");
     expect(result.name).toBe("fallback");
     expect(result.args).toEqual(["xylophone", "quantum"]);
+  });
+
+  it("reads a slash in front of anything", () => {
+    // someone in a hurry who saw that everything here starts with a slash
+    expect(resolve("/emergency")).toEqual({ name: "sos", args: [] });
+    expect(resolve("/ambulance")).toEqual({ name: "sos", args: ["medical"] });
+    expect(resolve("/fire")).toEqual({ name: "sos", args: ["fire"] });
+    expect(resolve("/i want to die")).toEqual({ name: "sos", args: ["crisis"] });
+    // a whole question, a space too many, a word that could mean several things
+    expect(resolve("/when is the next long weekend").name).toBe("escape");
+    expect(resolve("/how much is 50k after tax").name).toBe("capitalism");
+    expect(resolve("/pay day")).toEqual({ name: "payday", args: [] });
+    expect(resolve("/bored")).toEqual({ name: "clarify", args: ["bored"] });
+    expect(resolve("/greeting")).toEqual({ name: "greet", args: [] });
+    expect(resolve("/tax")).toEqual({ name: "capitalism", args: [] });
+  });
+
+  it("suggests a slip's worth away, or what the word means, and nothing further", () => {
+    const suggested = (text: string) => {
+      const { name, args } = resolve(text);
+      expect(name, text).toBe("notfound");
+      return args[1];
+    };
+    expect(suggested("/abuot")).toBe("/about");
+    expect(suggested("/helpp")).toBe("/help");
+    expect(suggested("/jsno")).toBe("/json");
+    expect(suggested("/captalism")).toBe("/capitalism");
+    expect(suggested("/focus25")).toBe("/focus");
+    expect(suggested("/salry")).toBe("/salary");
+    expect(suggested("/projects")).toBe("/freeshit");
+    expect(suggested("/quit")).toBe("/exit");
+    // these used to be offered /rust, /timezone and /clear
+    for (const stranger of ["/weather", "/admin", "/music", "/terms", "/xyz"]) expect(suggested(stranger), stranger).toBe("");
+  });
+
+  it("reads an address the same way", () => {
+    expect(lost("/pomodoro/")).toEqual({ name: "pomodoro", args: [] });
+    expect(lost("/theme/")).toEqual({ name: "theme", args: [] });
+    expect(lost("/json/anything")).toEqual({ name: "notfound", args: ["/json/anything", "/json"] });
+    expect(lost("/blog/diverse-team")).toMatchObject({ name: "notfound", args: ["/blog/diverse-team", ""] });
+    expect(lost("/freeshit/nope")).toEqual({ name: "notfound", args: ["/freeshit/nope", "/freeshit"] });
+    expect(lost("/home")).toEqual({ name: "notfound", args: ["/home", "/home"] });
+    expect(fromPath("/help/")).toEqual({ name: "help", args: [] });
+  });
+
+  it("keeps the accents in a name, and finds places without them", () => {
+    expect(resolve("birthday card for José")).toEqual({ name: "greet", args: ["birthday", "--to", "José"] });
+    expect(resolve("make a birthday card for my friend María Clara please")).toEqual({ name: "greet", args: ["birthday", "--to", "María Clara"] });
+    expect(resolve("farewell card for Ana's last day")).toEqual({ name: "greet", args: ["farewell", "--to", "Ana"] });
+    expect(resolve("card for my boss Mr. Tan")).toEqual({ name: "greet", args: ["--to", "Mr. Tan"] });
+    // an occasion, a relation and a verb aren't anyone's name
+    expect(resolve("make a greeting for christmas")).toEqual({ name: "greet", args: ["christmas"] });
+    expect(resolve("make a birthday card for my mom")).toEqual({ name: "greet", args: ["birthday"] });
+    expect(resolve("i want to send a birthday card")).toEqual({ name: "greet", args: ["birthday"] });
+    expect(resolve("what time is it in São Paulo")).toEqual({ name: "meanwhile", args: ["sao", "paulo"] });
+  });
+
+  it("knows an hour somewhere from an hour that is just late", () => {
+    expect(resolve("3pm manila to london")).toEqual({ name: "meanwhile", args: ["3pm", "manila", "london"] });
+    expect(resolve("2am in manila to london").name).toBe("meanwhile");
+    expect(resolve("it's 2am").name).toBe("2am");
+    expect(resolve("?").name).toBe("help");
+    expect(resolve("touch grass").name).toBe("touch-grass");
   });
 
   it("never evaluates what was typed", () => {

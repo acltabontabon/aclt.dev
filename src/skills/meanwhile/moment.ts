@@ -157,7 +157,10 @@ export class Clockwork {
 
 interface Outside {
   index: number;
+  /** The hardest the meeting gets for them. */
   state: State;
+  /** Where it starts for them: one that begins inside working hours can still run past them. */
+  begins: State;
 }
 
 export interface Verdict {
@@ -172,7 +175,7 @@ export function verdict(clock: Clockwork, zones: string[], start: number): Verdi
   let cost = 0;
   zones.forEach((zone, index) => {
     const state = clock.meeting(zone, start);
-    if (state !== "work") outside.push({ index, state });
+    if (state !== "work") outside.push({ index, state, begins: clock.state(zone, start) });
     cost += COST[state];
   });
   return { start, outside, cost };
@@ -205,11 +208,11 @@ export function nextWindow(clock: Clockwork, zones: string[], from: number, days
   return undefined;
 }
 
-/** The start in the 24 hours from `from` that asks least of everyone, earliest first on ties. */
+/** The start in the week from `from` that asks least of everyone, earliest first on ties: on a Friday evening the next day alone is all weekend. */
 export function leastBad(clock: Clockwork, zones: string[], from: number): Verdict {
   const first = Math.ceil(from / STEP) * STEP;
   let best = verdict(clock, zones, first);
-  for (let t = first + STEP; t < first + DAY; t += STEP) {
+  for (let t = first + STEP; t < first + 7 * DAY; t += STEP) {
     const v = verdict(clock, zones, t);
     if (better(v, best)) best = v;
   }
@@ -242,6 +245,14 @@ export interface Opening {
 }
 
 const STAMP = /^(-?\d{9,19}(\.\d+)?\s*(s|ms|us|µs|ns)?|\d{4}-\d{2}-\d{2}T\S+)$/i;
+/** After "timestamp" or "epoch", any number is one: 0 is where they start. */
+const SHORT_STAMP = /^-?\d+(\.\d+)?$/;
+/** A date and time with no offset says a clock's time, not an instant: it is read in the place it was typed for, like every other time here. */
+const LOCAL_ISO = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:[.,]\d+)?)?$/i;
+const apart = (word: string): string[] => {
+  const m = LOCAL_ISO.exec(word);
+  return m ? [m[1], m[2]] : [word];
+};
 
 /** "/meanwhile 9am Manila London", "/meanwhile meeting Tokyo", "/time 1735689600". Nothing is guessed. */
 export function readOpening(args: readonly string[]): Opening {
@@ -253,8 +264,9 @@ export function readOpening(args: readonly string[]): Opening {
     if (first !== "plain") mode = first;
     words = words.slice(1);
   }
+  words = words.flatMap(apart);
   // a timestamp may come with places after it
-  const stampAt = words.findIndex((w, i) => STAMP.test(w) || (STAMP.test(`${w} ${words[i + 1] ?? ""}`) && /^(s|ms|us|µs|ns)$/i.test(words[i + 1] ?? "")));
+  const stampAt = words.findIndex((w, i) => STAMP.test(w) || (mode === "unix" && SHORT_STAMP.test(w)) || (STAMP.test(`${w} ${words[i + 1] ?? ""}`) && /^(s|ms|us|µs|ns)$/i.test(words[i + 1] ?? "")));
   let stamp: Opening["stamp"];
   const problems: string[] = [];
   if (stampAt >= 0) {
@@ -296,10 +308,11 @@ export function resolveIn(zone: string, now: number, time: ClockTime | undefined
 /**
  * What the visitor typed into a place's time: "9am", "tomorrow 14:30",
  * "2027-01-04 9am", a Unix timestamp or an ISO date-time. Dates are that
- * place's own; a bare clock time is on the day the place is having now.
+ * place's own. A bare clock time is on the day being shown; "today" and
+ * "tomorrow" are counted from now, wherever the page has been dragged to.
  */
-export function readTyped(text: string, zone: string, shown: number): { resolution: Resolution } | { error: string } {
-  const raw = text.trim();
+export function readTyped(text: string, zone: string, shown: number, now = shown): { resolution: Resolution } | { error: string } {
+  const raw = apart(text.trim()).join(" ");
   if (!raw) return { error: "Type a time, like 9am or tomorrow 14:30." };
   if (STAMP.test(raw)) {
     const parsed = parseInput(raw);
@@ -310,5 +323,5 @@ export function readTyped(text: string, zone: string, shown: number): { resoluti
   if (q.problems.length > 0) return { error: q.problems[0] };
   if (q.unknown.length > 0 || q.places.length > 0) return { error: `Only a time and a date here: "${[...q.unknown, ...q.places.map((p) => p.label)][0]}" isn't one.` };
   if (!q.time && !q.date) return { error: "Type a time, like 9am or tomorrow 14:30." };
-  return { resolution: resolveIn(zone, shown, q.time, q.date) };
+  return { resolution: resolveIn(zone, q.date && "relative" in q.date ? now : shown, q.time, q.date) };
 }

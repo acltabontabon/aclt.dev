@@ -1,5 +1,5 @@
 import { coveredYears, holidaysIn, yearInfo } from "../holidays/data";
-import { dayOf, daysInMonth, fromDay, isISODate, MONTH_NAMES, parseMonth, rangeLabel, shortDate, toDay, yearOf } from "../lib/days";
+import { dayOf, daysInMonth, fromDay, isISODate, MONTH_NAMES, monthOf, parseMonth, rangeLabel, shortDate, toDay, yearOf } from "../lib/days";
 
 /**
  * Which stretch of the calendar a plan searches, from the command's words
@@ -8,6 +8,7 @@ import { dayOf, daysInMonth, fromDay, isISODate, MONTH_NAMES, parseMonth, rangeL
  *   /escape                    the next 12 months, stopping where the proclaimed holidays stop
  *   /escape 2027 | next | this a calendar year
  *   /escape --month december   one month (this year's, or next year's if it has passed)
+ *   /escape march | next month the same, said plainly; "march 2028" and "2028-03" name the year
  *   /escape --from A --to B    any range up to about 13 months
  */
 
@@ -31,11 +32,14 @@ export function rangeFor(words: readonly string[], flags: Readonly<Record<string
   const thisYear = yearOf(today);
   const caveats: string[] = [];
   const notes: string[] = [];
-  // "2027-03" is one month, chosen on the page
-  const ym = words.map((w) => /^(20\d\d)-(0[1-9]|1[0-2])$/.exec(w)).find(Boolean);
+  // "2027-03" is one month, chosen on the page; "next month" and "march" say one too
+  const relative = /\b(next|this) month\b/i.exec(words.join(" "))?.[1].toLowerCase();
+  const near = relative ? thisYear * 12 + monthOf(today) - 1 + (relative === "next" ? 1 : 0) : undefined;
+  const ym = words.map((w) => /^(20\d\d)-(0[1-9]|1[0-2])$/.exec(w)).find(Boolean) ?? (near !== undefined ? ["", String(Math.floor(near / 12)), String((near % 12) + 1)] : undefined);
   const word = ym ? ym[1] : words.find((w) => /^(20\d\d|next|this)$/i.test(w))?.toLowerCase();
   const year = word === "next" ? thisYear + 1 : word === "this" ? thisYear : word ? Number(word) : undefined;
-  const month = ym ? Number(ym[2]) : typeof flags.month === "string" ? parseMonth(flags.month) : undefined;
+  const named = words.map((w) => (/^[a-z]{3,9}$/i.test(w) ? parseMonth(w) : undefined)).find(Boolean);
+  const month = ym ? Number(ym[2]) : typeof flags.month === "string" ? parseMonth(flags.month) : named;
   if (typeof flags.month === "string" && !month) caveats.push(`"${flags.month}" isn't a month I recognise, so I ignored it.`);
 
   let from: number;

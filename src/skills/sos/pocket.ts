@@ -1,6 +1,7 @@
-import { chain, describe, label, PH } from "./places/places";
-import { contactById, CONTACTS, coverageOf, day, localTo, order, updatedOn } from "./registry/registry";
-import type { Contact } from "./registry/types";
+import { chain, describe, label, PH, placeOf } from "./places/places";
+import { telHref } from "./dial";
+import { contactById, CONTACTS, coverageOf, day, localTo, numberOf, order, updatedOn } from "./registry/registry";
+import type { Category, Contact } from "./registry/types";
 
 /**
  * The emergency card: the numbers worth having when there's no page to open.
@@ -29,7 +30,7 @@ const NATIONAL: [id: string, label: string][] = [
 
 function firstPhone(contact: Contact): { number: string; note?: string } | null {
   const ch = contact.channels.find((c) => c.type === "phone");
-  return ch ? { number: ch.value, note: ch.note } : null;
+  return ch ? { number: numberOf(contact, ch), note: ch.note } : null;
 }
 
 export function nationalLines(): CardLine[] {
@@ -47,11 +48,21 @@ function locals(place: string): string[] {
     .map((p) => p.code);
 }
 
-/** A card has room for a few words: the org when it's a station or a barangay, the service otherwise. */
+/** What a city's responders are for, in the word someone looks for on a card. */
+const CARD_WORDS: Partial<Record<Category, string>> = {
+  command: "City hotline",
+  rescue: "Rescue",
+  ambulance: "Ambulance",
+  police: "Police",
+  fire: "Fire",
+};
+
+/** A card has room for a few words: the name of a hospital, a station or a barangay's line, and what the rest are for. */
 function cardLabel(c: Contact): string {
-  const service = c.service.split(":")[0].replace(/^The city's /, "");
-  if (c.category === "barangay" || c.category === "tanod" || c.category === "police" || c.category === "fire" || c.category === "hospital") return c.org;
-  return service;
+  const org = c.org.split("(")[0].trim();
+  if (c.category === "hospital" || /station/i.test(org) || placeOf(c.coverage)?.level === "barangay") return org;
+  const word = c.line === "hotline" ? undefined : CARD_WORDS[c.category];
+  return word ?? c.service.split(/[:(]/)[0].replace(/^The city's /, "").trim();
 }
 
 /**
@@ -73,8 +84,10 @@ export function localLines(place: string | undefined): CardLine[] {
       c.channels
         .filter((ch) => ch.type === "phone")
         .slice(0, c.line === "dispatch" ? 2 : 1)
-        .map((ch) => ({ mine: c.coverage === own, line: { label: cardLabel(c), number: ch.value, note: [c.line === "office" ? "office" : "", ch.note ?? ""].filter(Boolean).join(", ") || undefined } })),
-    );
+        .map((ch) => ({ mine: c.coverage === own, line: { label: cardLabel(c), number: numberOf(c, ch), note: [c.line === "office" ? "office" : "", ch.note ?? ""].filter(Boolean).join(", ") || undefined } })),
+    )
+    // several offices behind one number are one line: the first, which matters most
+    .filter((l, i, all) => all.findIndex((o) => telHref(o.line.number) === telHref(l.line.number)) === i);
   // a city's dispatch lines never crowd out the visitor's own barangay: it keeps two places
   const mine = lines.filter((l) => l.mine).slice(0, 2);
   const rest = lines.filter((l) => !l.mine).slice(0, CARD_ROOM - mine.length);
@@ -83,6 +96,12 @@ export function localLines(place: string | undefined): CardLine[] {
 
 /** Lines a card's local side has room for. */
 const CARD_ROOM = 6;
+
+/** What a card has room to say about a number: the extension to ask for, or that it's an office. */
+export function brief(note: string | undefined): string | undefined {
+  const local = note && /\blocal \d+/i.exec(note)?.[0].toLowerCase();
+  return local || (note?.startsWith("office") ? "office" : undefined);
+}
 
 /** Whether a place has enough verified local numbers for a card of its own. */
 export function hasLocalCard(place: string | undefined): boolean {
@@ -107,7 +126,7 @@ export function pocketText(place: string | undefined): string {
   lines.push("", "All nationwide lines");
   for (const c of more) {
     lines.push(`  ${c.org}: ${c.service}`);
-    for (const ch of c.channels.filter((ch) => ch.type !== "web")) lines.push(`    ${ch.type === "sms" ? "Text " : ""}${ch.value}${ch.note ? ` (${ch.note})` : ""}`);
+    for (const ch of c.channels.filter((ch) => ch.type !== "web")) lines.push(`    ${ch.type === "sms" ? "Text " : ""}${numberOf(c, ch)}${ch.note ? ` (${ch.note})` : ""}`);
   }
   lines.push("", cardFooter());
   return lines.join("\n");

@@ -6,6 +6,11 @@
  */
 
 .duck {
+  /* what the topic's word picker (greet/Word) is drawn with */
+  --a: var(--accent);
+  --s-fg: var(--fg-2);
+  --s-fg-2: var(--fg-2);
+  --s-fg-3: var(--fg-3);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --indent: 0.95rem;
   container-type: inline-size;
@@ -243,6 +248,13 @@
   }
 }
 
+.over {
+  margin: 0.4rem 0 0;
+  padding-left: var(--indent);
+  color: var(--sand);
+  font-size: var(--fs-s);
+}
+
 .kbd {
   margin-left: 0.5em;
   color: var(--fg-3);
@@ -470,40 +482,6 @@
   font-size: var(--fs-s);
 }
 
-/* the subject of the next question: a word you can change, not a form field */
-.select {
-  field-sizing: content;
-  max-width: 18ch;
-  padding: 0.25rem 1.3ch 0.25rem 0;
-  border: 0;
-  border-radius: 0;
-  appearance: none;
-  background: transparent;
-  color: var(--fg-2);
-  font: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-style: dotted;
-  text-underline-offset: 0.32em;
-  cursor: pointer;
-  /* a small caret after the word */
-  background-image: linear-gradient(45deg, transparent 50%, var(--fg-3) 50%), linear-gradient(135deg, var(--fg-3) 50%, transparent 50%);
-  background-position: calc(100% - 0.55ch) 55%, calc(100% - 0.1ch) 55%;
-  background-size: 0.45ch 0.45ch;
-  background-repeat: no-repeat;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--fg);
-    outline: none;
-  }
-
-  & option {
-    background: var(--bg-raise);
-    color: var(--fg);
-  }
-}
-
 .surface {
   display: block;
   width: 100%;
@@ -697,5 +675,12 @@
 
   .canvas {
     transition: none;
+  }
+}
+
+/* an iPhone zooms the whole page into any field set smaller than this, and stays there */
+@media (pointer: coarse) {
+  .surface {
+    font-size: max(16px, 1em);
   }
 }

@@ -9,9 +9,9 @@ import type { Mode } from "./draw";
 
 export const LIMITS = { names: 100, length: 60, question: 140, dice: 100 } as const;
 
-/** One name per comma, semicolon, tab or line. `loose` also splits on " or " and " vs " (the command line: `/decide tea or coffee`). */
+/** One name per comma, semicolon, tab or line. `loose` also splits on " or " (Filipino "o") and " vs ", where the options are spelled out in a sentence: `/decide tea or coffee`. */
 export function splitNames(text: string, loose = false): string[] {
-  const separators = loose ? /\r?\n|[,;\t]|\s+or\s+|\s+vs\.?\s+|\s+versus\s+/i : /\r?\n|[,;\t]/;
+  const separators = loose ? /\r?\n|[,;\t]|\s+(?:[oO][rR]|o|[vV][sS]\.?|[vV]ersus)\s+/ : /\r?\n|[,;\t]/;
   return text
     .split(separators)
     .map(clean)
@@ -29,9 +29,43 @@ export function clean(name: string): string {
     .trim();
 }
 
-/** "What are we eating?" wants candidates; "Should I buy it?" can take a yes or a no. */
+/** Opens by asking what, who or which. */
+const OPEN = /^\s*(what|what's|whats|who|who's|whos|whom|whose|where|where's|which|when|how|why)\b/i;
+/** Opens by asking whether. "Will" and "May" are also people, so those want a pronoun after them. */
+const WHETHER = /^\s*(?:(?:should|shall|could|would|might|must|do|does|did|is|are|am|was|were|has|have|had)(?:n't)?\s+(?!or\b|vs\b)\S|(?:will|may|can)\s+(?:i|we|you|he|she|it|they|this|that|the|a|an|my|our|your|anyone|someone)\b)/i;
+/** "Go or not", "yes or no": still a yes or a no. */
+const OR_NOT = /\bor\s+(?:not|no|nah|nope)\b/i;
+
+/** "What are we eating?" and "Pizza or sushi?" want candidates; "Should I buy it?" can take a yes or a no. */
 export function openQuestion(question: string): boolean {
-  return /^\s*(what|what's|whats|who|who's|whos|whom|whose|where|where's|which|when|how|why)\b/i.test(question);
+  return OPEN.test(question) || (!OR_NOT.test(question) && splitNames(question.replace(/[,;\t\n]/g, " "), true).length > 1);
+}
+
+/** Asked so that a yes or a no answers it, rather than a word or two that could be about anything. */
+export const yesOrNo = (question: string): boolean => !openQuestion(question) && (/\?\s*$/.test(question) || WHETHER.test(question));
+
+/**
+ * The options a question spells out itself: "tea or coffee?", "lunch: ramen,
+ * adobo", "who's on call, Ana or Ben?". Where they begin isn't always clear
+ * ("should we get pizza or sushi?"): then there are none, and the visitor is
+ * asked for them rather than having "should we get pizza" win.
+ */
+export function spelledOut(text: string): { question: string; names: string[] } {
+  const listed = (list: string) => admit([], splitNames(list, true)).names;
+  // a colon ends the question, unless it's the one in 5:30
+  const colon = /^((?:\d:\d|[^,:\n]){1,140}):(?!\d)\s*([\s\S]+)$/.exec(text) ?? /^((?:\d:\d|[^,:\n]){0,139}[^,:\n\d]):\s*([\s\S]+)$/.exec(text);
+  if (colon) return { question: colon[1].trim(), names: listed(colon[2]) };
+  const none = { question: text.trim(), names: [] };
+  const names = listed(text);
+  if (names.length < 2 || OR_NOT.test(text)) return none;
+  // "should I stay or should I go": every option is one
+  if (WHETHER.test(text)) return names.every((n) => WHETHER.test(n)) ? { question: "", names } : none;
+  if (OPEN.test(text)) {
+    const cut = /^([^,;\n]+)[,;\n]\s*([\s\S]+)$/.exec(text);
+    const rest = cut ? listed(cut[2]) : [];
+    return cut && rest.length > 1 ? { question: cut[1].trim(), names: rest } : none;
+  }
+  return { question: "", names };
 }
 
 export const sameName = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
@@ -151,19 +185,7 @@ export function readArgs(args: readonly string[]): Start {
     }
   }
 
-  let question = "";
-  let list = text;
-  // a question before a colon: "lunch: ramen, adobo"
-  const colon = /^([^,:\n]{1,140}):\s*([\s\S]+)$/.exec(text);
-  if (colon) {
-    question = colon[1].trim();
-    list = colon[2];
-  } else if (/\?\s*$/.test(text) && !/[,;\n]/.test(text)) {
-    // a question with no list is a yes or no
-    return { mode, size, question: text.slice(0, LIMITS.question), names: [], run: mode === "one" && !openQuestion(text) };
-  }
-
-  const names = admit([], splitNames(list, true)).names;
-  if (!colon && names.length < 2) return { mode, size, question: text.slice(0, LIMITS.question), names: [], run: false };
-  return { mode, size, question: question.slice(0, LIMITS.question), names, run: names.length >= 2 };
+  const { question, names } = spelledOut(text);
+  // options: decide between them. None, but a question a yes or a no answers: that. Anything else waits for more.
+  return { mode, size, question: question.slice(0, LIMITS.question), names, run: names.length > 1 || (!names.length && mode === "one" && yesOrNo(text)) };
 }

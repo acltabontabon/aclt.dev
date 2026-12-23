@@ -226,6 +226,10 @@
     color: var(--accent);
   }
 
+  & > span {
+    display: inline-block;
+  }
+
   &::after {
     content: "";
     position: absolute;
@@ -472,7 +476,9 @@
 }
 
 .tool {
-  padding: 0 0.2rem;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--fg-3);
@@ -492,11 +498,12 @@
   }
 
   @media (hover: none) {
-    opacity: 0.6;
+    opacity: 1;
   }
 }
 
 .time {
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: none;
@@ -507,14 +514,15 @@
   letter-spacing: -0.01em;
   color: var(--fg);
   cursor: text;
+  /* underlined like every other word here that can be changed: nothing else says a time can be typed over */
   text-decoration: underline;
-  text-decoration-color: transparent;
+  text-decoration-color: var(--hair);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
   transition: text-decoration-color 0.15s, color 0.15s;
 
   &:hover:not(:disabled) {
-    text-decoration-color: var(--hair);
+    text-decoration-color: var(--fg-3);
   }
 
   &:focus-visible {
@@ -826,7 +834,7 @@
   }
   & svg text {
     fill: var(--fg-3);
-    font-size: 4.5px;
+    font-size: 8.4px;
   }
   & figcaption {
     display: grid;
@@ -899,4 +907,12 @@
 }
 .skyDown {
   fill: var(--fg-3);
+}
+
+/* an iPhone zooms the whole page into any field set smaller than this, and stays there */
+@media (pointer: coarse) {
+  .word,
+  .adderInput {
+    font-size: max(16px, 1em);
+  }
 }

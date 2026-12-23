@@ -38,12 +38,15 @@ export function Coins({ marginal, effective }: { marginal: number; effective: nu
         ₱1
       </text>
       <text x={cx} y="52" textAnchor="middle">
-        {label} · {Math.round(share * 1000) / 10}%
+        {label}
+      </text>
+      <text x={cx} y="62" textAnchor="middle" className={c.coinShare}>
+        {Math.round(share * 1000) / 10}%
       </text>
     </g>
   );
   return (
-    <svg className={c.coins} viewBox="0 0 150 56" aria-hidden="true">
+    <svg className={c.coins} viewBox="0 0 150 65" aria-hidden="true">
       {coin(36, marginal, "next peso")}
       {coin(112, effective, "average peso")}
     </svg>
@@ -89,25 +92,31 @@ export function MeetingTable({ people, price, hours }: { people: number; price: 
   );
 }
 
-/** Earning a thing and saving for it, as two clocks on one scale of months. */
-export function TwoClocks({ earn, save }: { earn: number; save: number }) {
+/** Earning a thing and saving for it, as two clocks on one scale of months; under a month, in working days like everything else here. */
+export function TwoClocks({ earn, save, workdays }: { earn: number; save: number; workdays: number }) {
   const max = Math.max(earn, save, 1);
-  const w = (v: number) => Math.max(1.5, (v / max) * 160);
+  const w = (v: number) => Math.max(1.5, (v / max) * 200);
   const months = Math.min(48, Math.ceil(max));
-  const say = (m: number) => (m < 1 ? `${Math.round(m * 30)} days` : `${Math.round(m * 10) / 10} months`);
+  const say = (m: number) => {
+    const n = Math.round((m < 1 ? m * workdays : m) * 10) / 10;
+    return m < 1 ? `${n} working ${n === 1 ? "day" : "days"}` : `${n} ${n === 1 ? "month" : "months"}`;
+  };
   return (
-    <svg className={c.clocks} viewBox="0 0 230 46" aria-hidden="true">
-      {Array.from({ length: months + 1 }, (_, i) => (
-        <line key={i} className={c.clockTick} x1={(i / max) * 160} x2={(i / max) * 160} y1="2" y2="40" />
-      ))}
-      <rect className={c.clockEarn} x="0" y="6" width={w(earn)} height="11" />
-      <text x={w(earn) + 4} y="14.5">
+    <svg className={c.clocks} viewBox="0 0 200 47" aria-hidden="true">
+      {Array.from({ length: Math.floor(max) + 1 }, (_, i) => i)
+        .filter((i) => i <= months)
+        .map((i) => (
+          <path key={i} className={c.clockTick} d={`M${(i / max) * 200} 10 V21 M${(i / max) * 200} 34 V45`} />
+        ))}
+      {/* the words above their bars: beside the longer one there is never room for them */}
+      <text x="0" y="7">
         earning it · {say(earn)}
       </text>
-      <rect className={c.clockSave} x="0" y="24" width={w(save)} height="11" />
-      <text x={Math.min(w(save) + 4, 165)} y="32.5">
+      <rect className={c.clockEarn} x="0" y="11" width={w(earn)} height="9" />
+      <text x="0" y="31">
         saving it · {say(save)}
       </text>
+      <rect className={c.clockSave} x="0" y="35" width={w(save)} height="9" />
     </svg>
   );
 }

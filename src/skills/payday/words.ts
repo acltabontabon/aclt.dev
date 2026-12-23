@@ -48,8 +48,11 @@ export const ADJUSTS: { id: Rule["adjust"]; label: string; hint: string }[] = [
 
 export const adjustLabel = (adjust: Rule["adjust"]) => ADJUSTS.find((a) => a.id === adjust)!.label;
 
-/** "midnight", "10:00" */
-export const hourLabel = (hour: number) => (hour === 0 ? "midnight" : `${String(hour).padStart(2, "0")}:00`);
+/** "00:00", "10:00" */
+export const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+
+/** What the countdown counts to. Never "midnight": that could be either end of payday. */
+export const hourPhrase = (hour: number) => (hour === 0 ? "the start of payday" : `${hourLabel(hour)} on payday`);
 
 // ───────── why a payday moved ─────────
 
@@ -141,6 +144,14 @@ export const REMARKS: Record<Stage, readonly string[]> = {
   ],
 };
 
+/** Payday itself, before the hour the money usually lands: there is no more sleeping to be done. */
+export const THIS_MORNING: readonly string[] = [
+  "Today. The bank just hasn't been told yet.",
+  "Any hour now. Look busy.",
+  "Do not refresh the bank app. You will, but do not.",
+  "Payday, pending.",
+];
+
 /** A remark for something about this particular cycle, when there is one worth saying. */
 function occasion(cycle: { stage: Stage; next: Payday; length: number }, typical: number): string | null {
   if (cycle.stage === "payday") return null;
@@ -166,9 +177,9 @@ export function pickIndex(n: number, ...keys: number[]): number {
   return ((h >>> 0) % n + n) % n;
 }
 
-export function remarkFor(cycle: { stage: Stage; next: Payday; prev: Payday; length: number }, typical: number): string {
+export function remarkFor(cycle: { stage: Stage; next: Payday; prev: Payday; length: number; today?: number }, typical: number): string {
   const special = occasion(cycle, typical);
   if (special) return special;
-  const pool = REMARKS[cycle.stage];
+  const pool = cycle.stage === "eve" && cycle.next.day === cycle.today ? THIS_MORNING : REMARKS[cycle.stage];
   return pool[pickIndex(pool.length, cycle.prev.day, Object.keys(REMARKS).indexOf(cycle.stage))];
 }

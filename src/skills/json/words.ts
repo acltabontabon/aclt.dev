@@ -35,9 +35,9 @@ export function remark(analysis: Analysis | null, event: Event): string | null {
   return f.bytes % 3 === 0 ? "Structurally sound. Emotionally questionable." : "The payload is stable.";
 }
 
-export function compareRemark(identical: boolean, onlyRewrites: boolean, changes: number): string {
+export function compareRemark(identical: boolean, rewritten: number, changes: number): string {
   if (identical) return "Structurally identical. Emotionally, who knows.";
-  if (onlyRewrites) return "Same values, different handwriting.";
+  if (!changes) return rewritten ? "Same values, different handwriting." : "Same contents, different seating.";
   if (changes > 200) return "A significant change in the patient's condition.";
   return "Changes in the patient's condition.";
 }

@@ -33,16 +33,15 @@ export function Offer({
   inputs,
   set,
   week,
-  year,
-  nextYear,
+  years,
 }: {
   raise: Raise | null;
   current: number;
   inputs: Inputs;
   set: (patch: Partial<Inputs>) => void;
   week: Workweek;
-  year: Year | null;
-  nextYear: Year | null;
+  /** A whole year at each salary, with the same extras. */
+  years: { now: Year; next: Year } | null;
 }) {
   const id = useId();
   const diff = (a: number, b: number) => b - a;
@@ -72,7 +71,7 @@ export function Offer({
     <div className={c.lens}>
       <p className={c.ask}>
         <span className={c.askWords}>From {peso(current, { cents: false })} to</span>{" "}
-        <Amount value={inputs.proposed} onChange={(v) => set({ proposed: v })} label="The new gross basic, a month" placeholder="60,000" size="large" step={1000} describedBy={`${id}-offer`} />{" "}
+        <Amount value={inputs.proposed} onChange={(v) => set({ proposed: v })} label="The new gross basic, a month" placeholder="the offer" size="large" step={1000} describedBy={`${id}-offer`} />{" "}
         <span className={c.askWords}>a month</span>
         <AmountError value={inputs.proposed} id={`${id}-offer`} />
       </p>
@@ -147,10 +146,11 @@ export function Offer({
           </table>
           </div>
 
-          {year && nextYear && (
+          {years && (
             <p className={c.say}>
-              Over a year, with {year.pay === 13 ? "the 13th month" : `${year.pay} months of pay`}{year.otherBenefits > 0 ? " and the same bonuses" : ""}: {peso(year.gross, { cents: false })} becomes {peso(nextYear.gross, { cents: false })} on paper, and{" "}
-              <strong>{peso(Math.abs(nextYear.kept - year.kept), { cents: false })}</strong> {nextYear.kept >= year.kept ? "more" : "less"} is kept after the year's tax and contributions.
+              Over a full year of each, with {years.now.pay === 13 ? "the 13th month" : `${years.now.pay} months of pay`}
+              {years.now.otherBenefits > 0 ? " and the same bonuses" : ""}: {peso(years.now.gross, { cents: false })} becomes {peso(years.next.gross, { cents: false })} on paper, and{" "}
+              <strong>{peso(Math.abs(years.next.kept - years.now.kept), { cents: false })}</strong> {years.next.kept >= years.now.kept ? "more" : "less"} is kept after the year's tax and contributions.
             </p>
           )}
           <p className={c.small}>Pay is one of the things that changes with a job. The others aren't on a payslip.</p>

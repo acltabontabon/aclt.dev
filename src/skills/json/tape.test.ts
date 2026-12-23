@@ -301,9 +301,16 @@ describe("diagnostics", () => {
     expect(fixOf('{"a" = 1}').fixed).toBe('{"a" : 1}');
     expect(fixOf('{"a" 1}').fixed).toBe('{"a": 1}');
     expect(fixOf("{“a”: 1}")).toMatchObject({ e: { code: "curly-quotes" }, fixed: '{"a": 1}' });
+    // an apostrophe inside isn't the end of it
+    expect(fixOf("{“note”: “Don’t panic”}").e.fix).toMatchObject({ guess: false });
+    expect(fixOf('{"note": “Don’t panic”}')).toMatchObject({ e: { code: "curly-quotes" }, fixed: '{"note": "Don’t panic"}' });
+    expect(fixOf('{"note": “said "hi" today”, "b": 1}').fixed).toBe('{"note": "said \\"hi\\" today", "b": 1}');
+    expect(fixOf("['it's fine', 'ok']")).toMatchObject({ e: { code: "single-quotes", fix: { guess: true } }, fixed: "[\"it's fine\", 'ok']" });
     expect(fixOf('{"a":\u00a01}')).toMatchObject({ e: { code: "strange-space" }, fixed: '{"a": 1}' });
     expect(fixOf('[1; 2]').fixed).toBe("[1, 2]");
     expect(fixOf('{"a": hello}')).toMatchObject({ e: { code: "bare-word" }, fixed: '{"a": "hello"}' });
+    // a word every JavaScript object happens to have
+    expect(fixOf('{"a": constructor}')).toMatchObject({ e: { code: "bare-word" }, fixed: '{"a": "constructor"}' });
   });
 
   it("notices a closing bracket of the wrong kind", () => {

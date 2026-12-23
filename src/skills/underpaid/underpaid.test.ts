@@ -16,8 +16,9 @@ import { direction, marketNote, moment, remark } from "./verdict";
 import { heightOf, lineup, silhouette, stampAge, VIEW } from "./lineup-core";
 import { lit, SKY, skyline, yOf } from "./skyline-core";
 import { shift } from "./atlas";
-import { REMARKS, benchmarkName, pick } from "./words";
-import { search } from "./search";
+import { REMARKS, benchmarkName, lensPhraseFor, pick } from "./words";
+import { payIn } from "./pay-words";
+import { search, settle } from "./search";
 import { borrow, cleanStored, guessMarket, readAmount, toStore } from "./state";
 
 const source = (over: Partial<Source> = {}): Source => ({
@@ -477,11 +478,49 @@ describe("occupations and search", () => {
     for (const q of ["teacher", "nurse", "accountant", "devops engineer"]) expect(search(OCCUPATIONS, q).length).toBeGreaterThan(0);
   });
 
+  it("takes a clear name, and asks about anything it could only guess at", () => {
+    const clear = (q: string) => settle(OFFERED, q).found?.occupation.id;
+    const asks = (q: string) => settle(OFFERED, q).could.map((f) => f.occupation.id);
+    expect(clear("nurses")).toBe("registered-nurse");
+    expect(clear("secretaries")).toBe("administrative-assistant");
+    expect(clear("waitresses")).toBe("waiter");
+    expect(clear("front end developer")).toBe("software-developer");
+    expect(clear("back-end engineer")).toBe("software-developer");
+    expect(clear("call center")).toBe("customer-service");
+    expect(clear("seller")).toBe("shop-salesperson");
+    expect(settle(OFFERED, "teller").found).toMatchObject({ occupation: { id: "cashier" }, approximate: true });
+    expect(settle(OFFERED, "service crew").found).toMatchObject({ occupation: { id: "waiter" }, approximate: true });
+    // one letter off is not the same job: a writer is not a waiter, an actor is not an attorney
+    for (const q of ["writer", "actor", "physicist", "staff", "engineer", "manager", "analyst", "seafarer", "chemist", "acountant"]) expect(clear(q), q).toBeUndefined();
+    expect(asks("writer")).toEqual(["waiter"]);
+    expect(asks("acountant")).toEqual(["accountant"]);
+    expect(asks("actor")).toEqual([]);
+    expect(asks("seafarer")).toEqual([]);
+    expect(asks("engineer")).toEqual(expect.arrayContaining(["civil-engineer", "mechanical-engineer", "electrical-engineer", "software-developer"]));
+    expect(asks("engineer")).not.toContain("it-manager");
+  });
+
   it("reads an occupation and a market from the arguments", () => {
     expect(readArgs(["nurse", "singapore"])).toMatchObject({ occupation: { id: "registered-nurse" }, market: "SG" });
     expect(readArgs(["accountant in the UK"])).toMatchObject({ occupation: { id: "accountant" }, market: "GB" });
     expect(readArgs([])).toEqual({ occupation: null, market: null, via: null });
     expect(readArgs(["japan"])).toMatchObject({ occupation: null, market: "JP" });
+    expect(readArgs(["writer in japan"])).toMatchObject({ occupation: null, market: "JP", unmatched: { text: "writer", could: [{ occupation: { id: "waiter" } }] } });
+    expect(readArgs(["underpaid as a nurse"])).toMatchObject({ occupation: { id: "registered-nurse" } });
+    expect(readArgs(["nurse with 5 years experience 2026"])).toMatchObject({ occupation: { id: "registered-nurse" } });
+    expect(readArgs(["nurse with 5 years experience 2026"]).pay).toBeUndefined();
+  });
+
+  it("reads the pay typed with the question, and whose money it is", () => {
+    expect(readArgs(["nurse", "45000"])).toMatchObject({ occupation: { id: "registered-nurse" }, market: null, pay: { text: "45000" } });
+    expect(readArgs(["nurse singapore S$4,500 a month"])).toMatchObject({ market: "SG", pay: { text: "S$4,500", per: "month" } });
+    expect(readArgs(["accountant £35k"])).toMatchObject({ occupation: { id: "accountant" }, market: "GB", pay: { text: "£35k" } });
+    expect(readArgs(["us", "95000"])).toMatchObject({ market: "US", occupation: null, pay: { text: "95000" } });
+    // a country that was named wins, and the field says the currencies don't match
+    expect(readArgs(["nurse singapore ₱45,000"])).toMatchObject({ market: "SG", pay: { text: "₱45,000" } });
+    expect(payIn("am I underpaid at only 45k as a nurse?")).toEqual({ pay: { text: "45k" }, rest: "am I underpaid as a nurse?" });
+    expect(payIn("nurse salary 2026").pay).toBeNull();
+    expect(payIn("nurse, 95,000/yr").pay).toEqual({ text: "95,000", per: "year" });
   });
 });
 
@@ -735,6 +774,13 @@ describe("the skyline and the installer", () => {
     expect(view.towers.every((t) => t.windows.every((w) => w.y > t.top))).toBe(true);
     expect(skyline([{ key: "a", value: 50 }], null)!.water).toBeNull();
     expect(lit("a", 3)).toBe(lit("a", 3));
+  });
+
+  it("names the year of a conversion only when every country shares it", () => {
+    expect(lensPhraseFor("fx", [2025, 2025, undefined])).toBe("converted at 2025 exchange rates");
+    expect(lensPhraseFor("ppp", [2024])).toBe("at 2024 purchasing power");
+    expect(lensPhraseFor("fx", [2024, 2025])).toBe("converted at each survey year’s exchange rate");
+    expect(lensPhraseFor("ppp", [2024, 2025])).toBe("at each survey year’s purchasing power");
   });
 
   it("puts the salary, the offer and the benchmark on one scale, with prices taken back", () => {

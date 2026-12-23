@@ -53,6 +53,16 @@ export function Rows({ spots, rows, instant, clock, depth, pointed, onPoint, onS
   const canvas = useRef<HTMLCanvasElement>(null);
   const ledger = useRef<Ledger | null>(null);
   const drag = useRef<{ id: number; x: number; moved: boolean } | null>(null);
+  // the × goes away with its row: the keyboard moves on to the next one, or to adding another
+  const removed = useRef<number | null>(null);
+  useEffect(() => {
+    if (removed.current === null) return;
+    const left = root.current?.querySelectorAll<HTMLElement>("[data-remove]");
+    const next = left?.[Math.min(removed.current, left.length - 1)] ?? root.current?.querySelector<HTMLElement>("[data-adder] input");
+    removed.current = null;
+    next?.focus({ preventScroll: true });
+  });
+
   // the places the page opened with are simply there; one added later fades in
   const [opened] = useState(() => new Set(rows.map((r) => r.key)));
 
@@ -121,8 +131,20 @@ export function Rows({ spots, rows, instant, clock, depth, pointed, onPoint, onS
             >
               <div className={c.left}>
                 <span className={c.tools}>
-                  {spots.length > 1 && (
-                    <button type="button" className={c.tool} onClick={() => onRemove(row.key)} aria-label={`Remove ${row.name}`} title="remove">
+                  {/* where the visitor is is always here: there is nothing to remove it from */}
+                  {spots.length > 1 && !row.here && (
+                    <button
+                      type="button"
+                      className={c.tool}
+                      data-remove
+                      onClick={(e) => {
+                        const all = [...(root.current?.querySelectorAll("[data-remove]") ?? [])];
+                        removed.current = all.indexOf(e.currentTarget);
+                        onRemove(row.key);
+                      }}
+                      aria-label={`Remove ${row.name}`}
+                      title="remove"
+                    >
                       ×
                     </button>
                   )}
@@ -234,13 +256,21 @@ function TimeField({ value, name, disabled, onSubmit }: { value: string; name: s
         onKeyDown={(e) => {
           e.stopPropagation();
           // Enter that picks a candidate in an input method is not "done"
-          if (e.key === "Enter" && !e.nativeEvent.isComposing) submit();
+          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+            // the time takes the focus back at once: the rest of this key press would open it again
+            e.preventDefault();
+            submit();
+          }
           if (e.key === "Escape") {
             back.current = true;
             setEditing(false);
           }
         }}
-        onBlur={() => setEditing(false)}
+        onBlur={() => {
+          // a phone's keyboard has no Enter in sight: tapping away means "that's it", unless it can't be read
+          if (text.trim() && text.trim() !== value) onSubmit(text);
+          setEditing(false);
+        }}
       />
       {error && (
         <span className={c.timeError} role="alert">

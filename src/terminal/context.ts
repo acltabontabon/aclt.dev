@@ -19,10 +19,10 @@ export interface TerminalApi {
   mood: Expression;
   /**
    * For a block that needs a newer deployment: whether loading the page again
-   * would lose nothing typed into the page (`safe`), and whether it would land
-   * straight back on this block's own URL (`lands`).
+   * would lose nothing typed into the page (`safe`), whether it would land
+   * straight back on this block's own URL (`lands`), and that URL (`to`).
    */
-  reloadPlan: (blockId: string) => { safe: boolean; lands: boolean };
+  reloadPlan: (blockId: string) => { safe: boolean; lands: boolean; to?: string };
 }
 
 export interface BlockCtx {

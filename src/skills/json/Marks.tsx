@@ -40,7 +40,7 @@ export function Stitches({ steps, stuck }: { steps: { guess: boolean }[]; stuck:
           ?
         </text>
       ) : (
-        <circle className={j.seam} cx={W - 6} cy="8" r="3" />
+        <circle className={j.healed} cx={W - 6} cy="8" r="3" />
       )}
     </svg>
   );

@@ -83,6 +83,7 @@ function readName(hero: HTMLElement): TextSpec[] {
   const base = hero.getBoundingClientRect();
   const text = node.textContent;
   // group the characters by the line box they land in
+  // a line is as wide as its letters, whichever way they run: Arabic and Hebrew start at the right
   const lines: { text: string; left: number; right: number; top: number }[] = [];
   const range = document.createRange();
   for (let i = 0; i < text.length; i++) {
@@ -90,21 +91,17 @@ function readName(hero: HTMLElement): TextSpec[] {
     range.setEnd(node, i + 1);
     const r = range.getClientRects()[0];
     if (!r) continue;
-    const last = lines[lines.length - 1];
-    if (last && Math.abs(r.top - last.top) < size * 0.4) {
-      last.text += text[i];
-      if (text[i].trim()) last.right = Math.max(last.right, r.right);
-    } else {
-      lines.push({ text: text[i], left: r.left, right: r.right, top: r.top });
-    }
+    let last = lines[lines.length - 1];
+    if (!last || Math.abs(r.top - last.top) >= size * 0.4) lines.push((last = { text: "", left: Infinity, right: -Infinity, top: r.top }));
+    last.text += text[i];
+    if (!text[i].trim()) continue;
+    last.left = Math.min(last.left, r.left);
+    last.right = Math.max(last.right, r.right);
   }
   return lines
-    .map((line) => {
-      const lead = line.text.length - line.text.trimStart().length;
-      return { ...line, text: line.text.trim(), left: line.left + lead * size * 0.6 };
-    })
+    .map((line) => ({ ...line, text: line.text.trim() }))
     .filter((line) => line.text)
-    .map((line) => ({ text: line.text, font, x: (line.left + line.right) / 2 - base.left, y: line.top - base.top + ascent }));
+    .map((line) => ({ text: line.text, font, size, x: (line.left + line.right) / 2 - base.left, y: line.top - base.top + ascent }));
 }
 
 export class ArtRuntime {
@@ -228,7 +225,7 @@ export class ArtRuntime {
     setQuiet(world, quiet.filter((r) => r.w > 0 && r.h > 0));
     if (key === this.nameKey) return;
     this.nameKey = key;
-    setMask(world, name.length ? rasterize(world, name) : null);
+    setMask(world, name.length ? rasterize(world, name) : null, name[0]?.size);
     if (this.reduced) this.still();
   }
 
@@ -392,7 +389,7 @@ export function stillArt(
   const { W, H, cw, ch } = cellSize(width, scale);
   const world = createWorld(width, height, cw, ch, motionOf(config.tone));
   world.hero = { x: 0, y: 0, w: width, h: height };
-  setMask(world, name.length ? rasterize(world, name) : null);
+  setMask(world, name.length ? rasterize(world, name) : null, name[0]?.size);
   settle(world, 1, true);
   const spec = SYSTEMS[sceneOf(config.occasion, config.variant)];
   const palette = paletteOf(config.occasion, config.variant, config.tone);

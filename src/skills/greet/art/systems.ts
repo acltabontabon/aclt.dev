@@ -14,7 +14,7 @@ import { clamp, DOTS, easeOut, G, hash2, noise, rasterize, smooth } from "./engi
  */
 
 export { ODD, type System, type SystemSpec } from "./draw";
-import { heroCells, oriented, put, putPx, sculpt, spaced, tops, type SystemSpec } from "./draw";
+import { fine, heroCells, oriented, put, putPx, sculpt, spaced, tops, type SystemSpec } from "./draw";
 import { GALLERY, GALLERY_IDS, type GalleryId } from "./gallery";
 
 
@@ -125,7 +125,9 @@ function constellation(candles: boolean): SystemSpec {
           }
           const s = w.motion.speed;
           const time = w.time;
-          sculpt(w, L, { color: 0, alpha: 0.5, odd: x.odd });
+          // small letters are drawn whole, in the confetti's colours, and nothing lands on them
+          if (fine(w, 10)) sculpt(w, L, { color: (c, r) => 1 + (Math.floor((c + r) / 3) % 3), alpha: 1, odd: x.odd });
+          else sculpt(w, L, { color: 0, alpha: 0.5, odd: x.odd });
           for (const chain of lines) {
             for (let k = 1; k < chain.length; k++) {
               const a = ps[chain[k - 1]];
@@ -353,7 +355,7 @@ const newYear: SystemSpec = {
     const H = w.hero;
     const hc = heroCells(w);
     const size = Math.min(H.h * 1.08, (H.w * 0.96) / (4 * 0.6));
-    const at = (text: string) => rasterize(w, [{ text, font: `200 ${size}px "Geist Mono Variable", ui-monospace, monospace`, x: H.x + H.w / 2, y: H.y + H.h / 2 + size * 0.36 }]);
+    const at = (text: string) => rasterize(w, [{ text, font: `200 ${size}px "Geist Mono Variable", ui-monospace, monospace`, size, x: H.x + H.w / 2, y: H.y + H.h / 2 + size * 0.36 }]);
     const before = at(String(x.year - 1));
     const after = at(String(x.year));
     let rollFrom = 0.9;
@@ -1054,15 +1056,17 @@ const weave: SystemSpec = {
         const time = w.time;
         const P = 8;
         const off = time * 1.3 * s;
-        sculpt(w, L, { color: 0, alpha: 0.6, odd: x.odd });
-        if (w.hasName) {
+        const along = (c: number) => (((c + off) % P) + P) % P;
+        const thread = (c: number, r: number) => ((Math.floor((r + Math.abs(along(c) - P / 2)) / 1.4) + turn) % 3) + 1;
+        // the stitches fill a letter; its outline stays its own dots, or nobody could read it. Small letters are all outline.
+        const small = fine(w, 12);
+        const woven = (c: number, r: number) => !small && w.pcell[r * w.cols + c] > 0.94;
+        sculpt(w, L, { color: thread, alpha: (c, r) => (woven(c, r) ? 0.6 : 1), odd: x.odd });
+        if (w.hasName && !small) {
           for (let r = w.box.r0; r <= w.box.r1; r++) {
             for (let c = w.box.c0; c <= w.box.c1; c++) {
-              const i = r * w.cols + c;
-              if (w.pcell[i] < 0.38) continue;
-              const u = (((c + off) % P) + P) % P;
-              const band = Math.floor((r + Math.abs(u - P / 2)) / 1.4);
-              put(w, L, c, r, G(u < P / 2 ? 0 : 1), 0.94, ((band + turn) % 3) + 1);
+              if (!woven(c, r)) continue;
+              put(w, L, c, r, G(along(c) < P / 2 ? 0 : 1), 0.94, thread(c, r));
             }
           }
         }
@@ -1150,7 +1154,9 @@ const meander: SystemSpec = {
         }
         const decay = Math.exp(-dt * 0.3);
         for (let i = 0; i < glow.length; i++) if (glow[i] > 0) glow[i] *= decay;
-        sculpt(w, L, { color: 3, alpha: (_c, _r, i) => 0.5 + 0.48 * glow[i], odd: x.odd });
+        // the name wakes as the line goes by it; a small one can't wait to be read
+        const asleep = fine(w) ? 0.78 : 0.5;
+        sculpt(w, L, { color: 3, alpha: (_c, _r, i) => asleep + (0.98 - asleep) * glow[i], odd: x.odd });
         path.forEach((p, k) => {
           if (p.g >= 0) put(w, L, p.c, p.r, G(p.g), 0.12 + 0.7 * Math.pow(k / path.length, 1.5), 1);
         });

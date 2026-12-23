@@ -11,8 +11,9 @@ import { fromLeave, planOf, setup, solve, type LeaveDay, type Plan, type Setup, 
  *           back only stops the *optimizer* from placing them).
  *   guard   a working date the visitor wants no leave on.
  *   capped  pins that were the plan's own (a date the optimizer chose, fixed
- *           where it stands, or an accepted suggestion): they draw only on
- *           what the preset lets the plan place, never on credits kept back.
+ *           where it stands, or an accepted suggestion): they count against
+ *           what the preset lets the plan place, so saving a suggestion never
+ *           unlocks credits kept back for the next one.
  *   held    the optimizer's own dates, frozen when the visitor edits, so an
  *           edit never rearranges unrelated dates. `null` means "optimize
  *           the rest": the optimizer places them again around the pins.
@@ -54,9 +55,16 @@ export function ahead<T>(pins: ReadonlyMap<number, T>, today: number): ReadonlyM
 const sourceOf = (category: Category, shared: readonly Category[]) => (shared.includes(category) ? "vacation" : category);
 
 /**
- * Which grant each pinned date uses: earliest deadline first within each
- * kind, which matches as many dates as can be matched at all. Pins that
- * can't be covered are returned as conflicts, never silently dropped.
+ * Which grant each saved date draws on: the one that lapses soonest, and of
+ * two that lapse together the one that began later, so credits that also
+ * cover earlier dates are kept for those. When a grant is full, dates already
+ * in it move to another that can take them, so every date that can be covered
+ * at all is (a matching, not a guess), the earliest dates first.
+ *
+ * A capped pin prefers a grant the plan may still place, but it is never
+ * refused for the lack of one: a date once saved stays saved whatever the
+ * visitor later lets suggestions use. Dates no credit can cover are returned
+ * as conflicts, never silently dropped.
  */
 export function allocate(
   pins: readonly LeaveDay[],
@@ -64,31 +72,45 @@ export function allocate(
   shared: readonly Category[],
   capped: ReadonlySet<number> = new Set(),
 ): { placed: LeaveDay[]; used: Map<Pool, number>; usedCapped: Map<Pool, number>; short: Conflict[] } {
-  const used = new Map<Pool, number>();
-  const usedCapped = new Map<Pool, number>();
+  const held = new Map<Pool, LeaveDay[]>(pools.map((p) => [p, []]));
+  const cappedIn = (p: Pool) => held.get(p)!.filter((l) => capped.has(l.day)).length;
+  const choices = (pin: LeaveDay) => {
+    const source = sourceOf(pin.category, shared);
+    const roomy = (p: Pool) => !capped.has(pin.day) || p.count > cappedIn(p);
+    return pools
+      .filter((p) => p.category === source && p.first <= pin.day && pin.day <= p.last)
+      .sort((a, b) => Number(roomy(b)) - Number(roomy(a)) || a.last - b.last || b.first - a.first);
+  };
+  const seat = (pin: LeaveDay, seen: Set<Pool>): boolean => {
+    const open = choices(pin).filter((p) => !seen.has(p));
+    const free = open.find((p) => held.get(p)!.length < totalOf(p));
+    if (free) {
+      held.get(free)!.push(pin);
+      return true;
+    }
+    for (const p of open) {
+      if (seen.has(p)) continue;
+      seen.add(p);
+      for (const other of [...held.get(p)!]) {
+        if (!seat(other, seen)) continue;
+        held.set(p, [...held.get(p)!.filter((l) => l !== other), pin]);
+        return true;
+      }
+    }
+    return false;
+  };
   const placed: LeaveDay[] = [];
   const short: Conflict[] = [];
-  // capped pins first: they may only use what the plan may place, so they are the more constrained
-  const order = [...pins].sort((a, b) => Number(capped.has(b.day)) - Number(capped.has(a.day)) || a.day - b.day);
-  for (const pin of order) {
-    const source = sourceOf(pin.category, shared);
-    const isCapped = capped.has(pin.day);
-    const eligible = pools.filter((p) => p.category === source && p.first <= pin.day && pin.day <= p.last);
-    let best: Pool | undefined;
-    for (const p of eligible) {
-      if (totalOf(p) - (used.get(p) ?? 0) <= 0) continue;
-      if (isCapped && p.count - (usedCapped.get(p) ?? 0) <= 0) continue;
-      if (!best || p.last < best.last || (p.last === best.last && p.first < best.first)) best = p;
-    }
-    if (!best) {
-      short.push({ day: pin.day, category: pin.category, why: eligible.length === 0 ? "window" : "balance" });
-      continue;
-    }
-    used.set(best, (used.get(best) ?? 0) + 1);
-    if (isCapped) usedCapped.set(best, (usedCapped.get(best) ?? 0) + 1);
-    placed.push(pin);
+  for (const pin of [...pins].sort((a, b) => a.day - b.day)) {
+    if (seat(pin, new Set())) placed.push(pin);
+    else short.push({ day: pin.day, category: pin.category, why: choices(pin).length === 0 ? "window" : "balance" });
   }
-  placed.sort((a, b) => a.day - b.day);
+  const used = new Map<Pool, number>();
+  const usedCapped = new Map<Pool, number>();
+  for (const [p, list] of held) {
+    if (list.length > 0) used.set(p, list.length);
+    if (cappedIn(p) > 0) usedCapped.set(p, cappedIn(p));
+  }
   return { placed, used, usedCapped, short };
 }
 

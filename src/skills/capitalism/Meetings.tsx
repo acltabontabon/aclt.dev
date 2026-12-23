@@ -58,7 +58,7 @@ export function Meetings({ takeHome, week, inputs, set }: { takeHome: number; we
   return (
     <div className={c.lens}>
       <p className={c.ask}>
-        <Amount value={inputs.price} onChange={(v) => set({ price: v })} label="A price" placeholder="65,000" size="large" step={100} describedBy={`${id}-price`} />{" "}
+        <Amount value={inputs.price} onChange={(v) => set({ price: v })} label="A price" placeholder="a price" size="large" step={100} describedBy={`${id}-price`} />{" "}
         <span className={c.askSwitch} role="radiogroup" aria-label="How often">
           {(
             [
@@ -98,21 +98,31 @@ export function Meetings({ takeHome, week, inputs, set }: { takeHome: number; we
           </div>
           <dl className={c.figures}>
             <div>
-              <dt>working hours</dt>
+              <dt>working hours{inputs.recurring ? " a year" : ""}</dt>
               <dd>{count(result.hours, result.hours < 10 ? 1 : 0)}</dd>
             </div>
             <div>
-              <dt>working days</dt>
+              <dt>working days{inputs.recurring ? " a year" : ""}</dt>
               <dd>{count(result.days, 1)}</dd>
             </div>
-            <div>
-              <dt>{inputs.recurring ? "of monthly pay per payment" : "of a month's take-home"}</dt>
-              <dd>{percent(inputs.recurring ? result.ofYear : result.ofMonth)}</dd>
-            </div>
-            <div>
-              <dt>of annual take-home</dt>
-              <dd>{percent(result.ofYear)}</dd>
-            </div>
+            {inputs.recurring ? (
+              // the same share of every month and of the year: said once
+              <div>
+                <dt>of every month's take-home</dt>
+                <dd>{percent(result.ofYear)}</dd>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <dt>of a month's take-home</dt>
+                  <dd>{percent(result.ofMonth)}</dd>
+                </div>
+                <div>
+                  <dt>of a year's take-home</dt>
+                  <dd>{percent(result.ofYear)}</dd>
+                </div>
+              </>
+            )}
           </dl>
         </div>
       ) : (
@@ -130,7 +140,7 @@ export function Meetings({ takeHome, week, inputs, set }: { takeHome: number; we
                 {count(result.monthsOfLeft ?? 0, 1)} month{(result.monthsOfLeft ?? 0) === 1 ? "" : "s"}
               </strong>
               , if nothing else claims it first.
-              {!inputs.recurring && <TwoClocks earn={result.days / (workdaysPerYear(week) / 12)} save={result.monthsOfLeft ?? 0} />}
+              {!inputs.recurring && <TwoClocks earn={result.days / (perYear / 12)} save={result.monthsOfLeft ?? 0} workdays={perYear / 12} />}
             </>
           ) : (
             <>, nothing is left over in a normal month to set against it. That's a fact about prices, not about you.</>

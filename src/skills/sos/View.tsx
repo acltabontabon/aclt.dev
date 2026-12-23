@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SkillViewProps } from "../catalog";
 import { download, useNow } from "../hooks";
 import Card from "./Card";
@@ -7,7 +7,7 @@ import { telHref } from "./dial";
 import { Icon } from "./icons";
 import { EMPTY_DRAFT, accuracyWords, type ShareDraft } from "./message";
 import { useOfflineCopy } from "./offline";
-import { hasArea, loadArea, placesIn } from "./places/areas";
+import { hasArea, learnAll, loadArea, placesIn } from "./places/areas";
 import { describe, label, lguOf, NCR, pickable, placeOf, type Place } from "./places/places";
 import { hasLocalCard, pocketText } from "./pocket";
 import {
@@ -17,20 +17,18 @@ import {
   coverageOf,
   day,
   DIRECTORY_VERSION,
+  dispatches,
   essentials,
   forSituation,
   NATIONAL_EMERGENCY_ID,
-  placesMatching,
-  search,
-  SEARCH_LIMIT,
-  situationsMatching,
   updatedOn,
 } from "./registry/registry";
+import { placesMatching, search, SEARCH_LIMIT, situationsMatching } from "./registry/search";
 import type { Kind } from "./registry/types";
 import { Row } from "./Row";
 import Share from "./Share";
 import { SITUATION_IDS, SITUATIONS, situationOf, type SituationId } from "./situations";
-import { usePlace, type Asking, type PlaceState, type TimedFix } from "./usePlace";
+import { isOwn, usePlace, type Asking, type PlaceState, type TimedFix } from "./usePlace";
 import x from "./sos.module.css";
 
 /*
@@ -82,6 +80,13 @@ export default function SosView({ args }: SkillViewProps) {
   const [draft, setDraft] = useState<ShareDraft>(EMPTY_DRAFT);
   const [choosing, setChoosing] = useState(false);
   const { place, asking, fix, choose, locateMe, forgetFix } = usePlace();
+  // what was pressed to pick a place is gone once it's picked: the keyboard goes to "change", beside its name
+  const change = useRef<HTMLButtonElement>(null);
+  const pick = (code: string | undefined) => {
+    choose(code);
+    setChoosing(false);
+    change.current?.focus({ preventScroll: true });
+  };
 
   return (
     <div className={x.sos}>
@@ -98,19 +103,17 @@ export default function SosView({ args }: SkillViewProps) {
         asking={asking}
         fix={fix}
         choosing={choosing}
+        change={change}
         onChoosing={setChoosing}
-        onChoose={(code) => {
-          choose(code);
-          setChoosing(false);
-        }}
+        onChoose={pick}
         onLocate={() => {
           locateMe();
           setChoosing(false);
+          change.current?.focus({ preventScroll: true });
         }}
         onNationwide={() => {
           forgetFix();
-          choose(undefined);
-          setChoosing(false);
+          pick(undefined);
         }}
         sharing={sharing}
         onShare={() => setSharing((s) => !s)}
@@ -125,8 +128,12 @@ export default function SosView({ args }: SkillViewProps) {
         onQuery={setQuery}
         place={place}
         now={now}
+        onPickCity={() => {
+          setChoosing(true);
+          change.current?.focus();
+        }}
         onPlace={(code) => {
-          choose(code);
+          pick(code);
           setQuery("");
           setFilter("key");
         }}
@@ -134,6 +141,7 @@ export default function SosView({ args }: SkillViewProps) {
 
       <Utilities
         place={place.code}
+        typed={Boolean(draft.landmark || draft.happened || draft.edited !== null)}
         onClear={
           fix || draft.landmark || draft.happened || draft.edited !== null || query
             ? () => {
@@ -184,6 +192,7 @@ function Strip() {
 function how(place: PlaceState, fix: TimedFix | null): string | null {
   if (place.source === "detected") return fix ? accuracyWords(fix.accuracy).replace("within about ", "±") : "located";
   if (place.source === "approximate") return "approximate";
+  if (place.source === "confirmed") return fix ? accuracyWords(fix.accuracy).replace("within about ", "±") : null;
   if (place.source === "remembered") return "remembered";
   return null;
 }
@@ -197,31 +206,44 @@ function placeName(code: string | undefined): string {
 }
 
 function said(asking: Asking, place: PlaceState): string | null {
+  // a place they chose stays when the location has nothing better to say
+  const still = isOwn(place) && place.source !== "confirmed" ? `Still showing ${placeName(place.code)}.` : null;
   switch (asking.kind) {
     case "asking":
       return asking.slow ? "Still finding you. Near a window is faster, or pick your city." : "Finding you…";
     case "denied":
-      return "Location is off for this page. Pick your city instead.";
+      return `Location is off for this page. ${still ?? "Pick your city instead."}`;
     case "timeout":
     case "unavailable":
-      return "Your location isn't available right now. Pick your city, or try again.";
+      return `Your location isn't available right now. ${still ?? "Pick your city, or try again."}`;
     case "unsupported":
-      return "This browser can't share a location. Pick your city instead.";
+      return `This browser can't share a location. ${still ?? "Pick your city instead."}`;
     case "unplaced":
-      return "Got your position, but couldn't place it offline. Pick your city.";
+      return `Got your position, but couldn't place it offline. ${still ?? "Pick your city."}`;
     case "rough":
-      return "Your location is too rough to tell the city. Pick it instead.";
+      return `Your location is too rough to tell the city. ${still ?? "Pick it instead."}`;
     case "located": {
       const l = asking.located;
       if (l.kind === "abroad") return "You seem to be outside the Philippines: 911 here won't reach local services there. Pick “abroad” below for help overseas.";
-      if (l.kind === "country") return "Couldn't place you in a city. Showing nationwide numbers.";
-      if (place.between.length) return null;
-      if (!place.others.length || place.source !== "approximate") return null;
-      return `Could also be ${place.others.map((c) => label(c)).join(" or ")}.`;
+      if (still) return `Your location couldn't say more. ${still}`;
+      if (!place.code) return "Couldn't place you in a city. Showing nationwide numbers.";
+      return null;
     }
     default:
       return null;
   }
+}
+
+/** The places a position could be in, one tap from being right. */
+function maybe(place: PlaceState): { lead: string; codes: string[]; say: (code: string) => string } | null {
+  if (place.between.length > 0) {
+    // barangays of two cities say which is whose
+    const say = (code: string) => (place.others.length > 0 ? `${label(code)}, ${lguOf(code)?.short}` : label(code));
+    return { lead: `On the edge of ${place.between.length === 2 ? "two barangays" : "a few barangays"}. Yours?`, codes: place.between, say };
+  }
+  if (place.source !== "approximate" || place.others.length === 0) return null;
+  // in no town's outline: the province is what's known, and the towns are what's near
+  return { lead: lguOf(place.code) ? "Could also be" : "Your town?", codes: place.others, say: label };
 }
 
 function Context({
@@ -229,6 +251,7 @@ function Context({
   asking,
   fix,
   choosing,
+  change,
   onChoosing,
   onChoose,
   onLocate,
@@ -240,6 +263,7 @@ function Context({
   asking: Asking;
   fix: TimedFix | null;
   choosing: boolean;
+  change: React.RefObject<HTMLButtonElement | null>;
   onChoosing: (c: boolean) => void;
   onChoose: (code: string) => void;
   onLocate: () => void;
@@ -248,7 +272,9 @@ function Context({
   onShare: () => void;
 }) {
   const detail = how(place, fix);
-  const note = said(asking, place);
+  // the open "share" panel says how finding them is going; saying it twice helps nobody
+  const note = sharing && !["idle", "located", "rough", "unplaced"].includes(asking.kind) ? null : said(asking, place);
+  const near = maybe(place);
   const lgu = lguOf(place.code);
   // a city with barangay outlines, and no barangay yet: one quiet word to add it
   const barangayToo = lgu && lgu.code === place.code && hasArea(lgu.code) && place.between.length === 0;
@@ -266,14 +292,14 @@ function Context({
               ·
             </span>
             <button type="button" className={x.link} aria-expanded={choosing} onClick={() => onChoosing(!choosing)}>
-              barangay
+              + barangay
             </button>
           </>
         )}
         <span className={x.sep} aria-hidden="true">
           ·
         </span>
-        <button type="button" className={x.link} aria-expanded={choosing} onClick={() => onChoosing(!choosing)}>
+        <button ref={change} type="button" className={x.link} aria-expanded={choosing} onClick={() => onChoosing(!choosing)}>
           change
         </button>
         <span className={x.sep} aria-hidden="true">
@@ -289,10 +315,10 @@ function Context({
           {note}
         </p>
       )}
-      {place.between.length > 0 && (
+      {near && (
         <p className={x.quiet} role="status">
-          On the edge of {place.between.length === 2 ? "two barangays" : "a few barangays"}. Yours?{" "}
-          {place.between.map((code, i) => (
+          {near.lead}{" "}
+          {near.codes.map((code, i) => (
             <span key={code}>
               {i > 0 && (
                 <span className={x.sep} aria-hidden="true">
@@ -300,7 +326,7 @@ function Context({
                 </span>
               )}
               <button type="button" className={x.link} onClick={() => onChoose(code)}>
-                {label(code)}
+                {near.say(code)}
               </button>
             </span>
           ))}
@@ -392,6 +418,7 @@ function Directory({
   onQuery,
   place,
   now,
+  onPickCity,
   onPlace,
 }: {
   filter: Filter;
@@ -400,17 +427,34 @@ function Directory({
   onQuery: (q: string) => void;
   place: PlaceState;
   now: number | null;
+  onPickCity: () => void;
   onPlace: (code: string) => void;
 }) {
   const searching = query.trim().length > 0;
+  // every barangay and town by name, once someone starts typing: their names are kept offline with the outlines anyway
+  const [names, setNames] = useState(0);
+  useEffect(() => {
+    if (!searching || names > 0) return;
+    let live = true;
+    learnAll().then((learned) => live && learned && setNames(1));
+    return () => {
+      live = false;
+    };
+  }, [searching, names]);
+  // other cities' lines are for whoever asks for them: someone in trouble mustn't call one by mistake
+  const [everywhere, setEverywhere] = useState(false);
   const matched = useMemo(() => (searching ? situationsMatching(query) : []), [query, searching]);
-  const places = useMemo(() => (searching ? placesMatching(query).filter((c) => c !== place.code).slice(0, 3) : []), [query, searching, place.code]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const places = useMemo(() => (searching ? placesMatching(query).filter((c) => c !== place.code).slice(0, 4) : []), [query, searching, place.code, names]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const found = useMemo(() => (searching ? search(query, place.code) : null), [query, searching, place.code, names]);
   const contacts = useMemo(() => {
-    if (searching) return search(query, place.code);
+    if (found) return found.here.length === 0 || everywhere ? [...found.here, ...found.elsewhere] : found.here;
     // 911 is the strip right above; the key numbers are the rest
     if (filter === "key") return essentials(place.code);
     return forSituation(filter, place.code);
-  }, [searching, query, filter, place.code]);
+  }, [found, everywhere, filter, place.code]);
+  const others = found && found.here.length > 0 ? found.elsewhere.length : 0;
   const coverage = coverageOf(place.code);
   const localName = place.code ? label(place.code) : undefined;
   const missingLocal = place.code && coverage.kind !== "local" && placeOf(place.code)?.level !== "region";
@@ -418,7 +462,9 @@ function Directory({
   const broader = coverage.kind === "local" && coverage.at !== place.code ? label(coverage.at) : undefined;
   // responders lead from the city; a barangay's own lines (its hall, its health center) follow with the help lines
   const lgu = lguOf(place.code);
-  const firstName = coverage.kind === "local" && lgu ? label(lgu.code) : undefined;
+  const firstName = coverage.kind === "local" && lgu && dispatches(lgu.code) ? label(lgu.code) : undefined;
+  // a city that only publishes its offices' numbers: said, because an office may not pick up at night
+  const officesOf = coverage.kind === "local" && lgu && !firstName ? label(lgu.code) : undefined;
   const ownBarangay = coverage.kind === "local" && coverage.at !== lgu?.code ? label(coverage.at) : undefined;
   const situation = !searching && filter !== "key" ? situationOf(filter) : undefined;
   const shown = searching ? contacts.slice(0, SEARCH_LIMIT) : contacts;
@@ -431,8 +477,11 @@ function Directory({
         <input
           type="search"
           value={query}
-          onChange={(e) => onQuery(e.target.value)}
-          placeholder="ambulance, sunog, brownout, Makati…"
+          onChange={(e) => {
+            onQuery(e.target.value);
+            setEverywhere(false);
+          }}
+          placeholder="ambulance, sunog, Makati…"
           enterKeyHint="search"
           autoComplete="off"
           autoCorrect="off"
@@ -476,7 +525,7 @@ function Directory({
             {places.map((code) => (
               <button key={code} type="button" className={x.link} onClick={() => onPlace(code)}>
                 <Icon name="pin" className={x.inline} />
-                show numbers for {placeOf(code)?.short}
+                show numbers for {lguOf(code) ? placeName(code) : placeOf(code)?.short}
               </button>
             ))}
           </p>
@@ -485,17 +534,33 @@ function Directory({
           <p className={x.quiet}>
             {contacts.length
               ? contacts.length > shown.length
-                ? `${shown.length} of ${contacts.length} for “${query.trim()}”, nearest first: add a word or a place to narrow it.`
-                : `${contacts.length} for “${query.trim()}”`
+                ? `${shown.length} of ${contacts.length} for “${query.trim()}”: add a word or a place to narrow it.`
+                : `${contacts.length} for “${query.trim()}”${found?.place ? "" : place.code ? ` where you are` : " nationwide"}.`
               : places.length
                 ? `No service is named “${query.trim()}”; pick the place above for its numbers.`
                 : `Nothing for “${query.trim()}”. If anyone is in danger, call ${NUMBER}.`}
+            {others > 0 && !everywhere && (
+              <>
+                {" "}
+                {!place.code && !found?.place && (
+                  <>
+                    <button type="button" className={x.link} onClick={onPickCity}>
+                      Pick your city
+                    </button>{" "}
+                    for its own, or{" "}
+                  </>
+                )}
+                <button type="button" className={x.link} onClick={() => setEverywhere(true)}>
+                  {place.code || found?.place ? `${others} more in other cities` : `see all ${others + (found?.here.length ?? 0)}`}
+                </button>
+              </>
+            )}
           </p>
         ) : situation ? (
           <p className={x.quiet}>{situation.who}</p>
         ) : (
           <p className={x.quiet}>
-            Responders and crisis lines{firstName ? `, ${firstName}’s first` : ""}
+            {officesOf ? `${officesOf} publishes office lines only: in an emergency, call ${NUMBER}` : `Responders and crisis lines${firstName ? `, ${firstName}’s first` : ""}`}
             {ownBarangay ? `, ${ownBarangay}’s below` : ""}. Pick a situation or search for more.
           </p>
         )}
@@ -524,7 +589,8 @@ function Directory({
 
 // --- keep, check, report --------------------------------------------------------------
 
-function Utilities({ place, onClear }: { place: string | undefined; onClear?: () => void }) {
+function Utilities({ place, typed, onClear }: { place: string | undefined; typed: boolean; onClear?: () => void }) {
+  const about = useRef<HTMLButtonElement>(null);
   const { offline, online, updated } = useOfflineCopy();
   const [info, setInfo] = useState(false);
   const [cardPlace, setCardPlace] = useState<string | undefined>(undefined);
@@ -553,6 +619,7 @@ function Utilities({ place, onClear }: { place: string | undefined; onClear?: ()
           <button type="button" className={x.link} onClick={() => window.location.reload()}>
             load it
           </button>
+          {typed && " Copy your message first: loading clears it."}
         </p>
       )}
       <p className={x.tools}>
@@ -573,12 +640,19 @@ function Utilities({ place, onClear }: { place: string | undefined; onClear?: ()
         <button type="button" className={x.link} onClick={() => download("emergency-numbers-ph.txt", pocketText(place))}>
           .txt
         </button>
-        <button type="button" className={x.link} aria-expanded={info} onClick={() => setInfo((i) => !i)}>
+        <button ref={about} type="button" className={x.link} aria-expanded={info} onClick={() => setInfo((i) => !i)}>
           sources &amp; privacy
         </button>
         {onClear && (
-          <button type="button" className={x.link} onClick={onClear}>
-            clear
+          <button
+            type="button"
+            className={x.link}
+            onClick={() => {
+              onClear();
+              about.current?.focus({ preventScroll: true });
+            }}
+          >
+            clear my details
           </button>
         )}
       </p>

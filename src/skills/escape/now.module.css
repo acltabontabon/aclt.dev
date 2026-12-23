@@ -185,6 +185,13 @@
   font-size: var(--fs-s);
 }
 
+.swapped {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 2px solid var(--sand);
+  color: var(--fg);
+}
+
 .prefsButton {
   min-height: 2.5rem;
   padding: 0.35rem 0.85rem;
@@ -319,6 +326,13 @@
   &[data-alarm] {
     color: var(--sand);
   }
+}
+
+/* what each January adds, said where the number is: the calendar reaches into next year */
+.yearly {
+  grid-column: 2 / -1;
+  color: var(--fg-2);
+  font-size: var(--fs-s);
 }
 
 .rules {
@@ -988,7 +1002,7 @@
   }
 
   &[data-out] :is(.num, .cap) {
-    opacity: 0.55;
+    opacity: 0.65;
   }
 
   &[aria-disabled="true"] {
@@ -996,7 +1010,7 @@
   }
 
   &[aria-disabled="true"]:not([data-leave]) :is(.num, .cap) {
-    opacity: 0.32;
+    opacity: 0.5;
   }
 
   &[data-today] .num {
@@ -1305,7 +1319,7 @@
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto;
   align-items: baseline;
   gap: 0.25rem 1.5rem;
-  padding: 0.7rem 0 0.7rem 0.85rem;
+  padding: 0.7rem 0.85rem;
   border-left: 2px solid var(--sage);
   border-bottom: 1px dotted var(--hair);
 
@@ -1328,7 +1342,7 @@
   .prefsButton {
     display: inline;
     min-height: 0;
-    margin: -0.5rem 0 -0.5rem 0.5ch;
+    margin: -0.5rem 0;
     padding: 0.5rem 0;
     border: 0;
     text-decoration: underline;
@@ -1375,6 +1389,10 @@
 
   .kindStatus {
     grid-column: 1;
+  }
+
+  .yearly {
+    grid-column: 1 / -1;
   }
 
   .prefHead {
@@ -1465,5 +1483,12 @@
   .picker,
   .prefs {
     animation: none;
+  }
+}
+
+/* an iPhone zooms the whole page into any field set smaller than this, and stays there */
+@media (pointer: coarse) {
+  .select {
+    font-size: max(16px, 1em);
   }
 }

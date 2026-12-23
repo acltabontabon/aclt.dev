@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /** False during prerendering and the first render; true once in the browser. */
 export function useMounted(): boolean {
@@ -30,6 +30,23 @@ export function useNow(ms = 1000, active = true): number | null {
     return () => window.clearInterval(timer);
   }, [ms, active, visible]);
   return now;
+}
+
+/**
+ * Whether a media query matches, kept current. False while prerendering and
+ * hydrating, so the first render is always the prerendered one: for a layout
+ * CSS can't do alone, such as what comes first in the document.
+ */
+export function useMedia(query: string): boolean {
+  return useSyncExternalStore(
+    (changed) => {
+      const media = window.matchMedia?.(query);
+      media?.addEventListener("change", changed);
+      return () => media?.removeEventListener("change", changed);
+    },
+    () => window.matchMedia?.(query).matches ?? false,
+    () => false,
+  );
 }
 
 export function reducedMotion(): boolean {

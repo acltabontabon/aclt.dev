@@ -82,6 +82,21 @@ describe("a thinking session", () => {
     expect([...seen].sort()).toEqual(["assumption", "next", "note", "problem"]);
   });
 
+  it("keeps the last line as a note when the thinking goes on, and never files it under another ending", () => {
+    const s = run({ type: "write", text: "the page is stale" }, { type: "end", ending: "solved" }, { type: "conclude", text: "It was the CDN." }, { type: "resume" }, { type: "end", ending: "next" });
+    expect(s.conclusion).toBe("");
+    expect(s.entries.map((e) => [e.kind, e.text])).toEqual([["problem", "the page is stale"], ["note", "It was the CDN."]]);
+    expect(summary(s)).not.toContain("Next experiment");
+    // nothing written at the end: nothing added
+    expect(run({ type: "write", text: "a" }, { type: "end", ending: "enough" }, { type: "resume" }).entries).toHaveLength(1);
+  });
+
+  it("never drops a note, however many there are", () => {
+    let s = EMPTY;
+    for (let i = 0; i < 120; i++) s = reduce(s, { type: "write", text: `note ${i}` });
+    expect(s.entries).toHaveLength(120);
+  });
+
   it("forgets everything but never reuses an id", () => {
     const s = run({ type: "write", text: "a" }, { type: "ask" }, { type: "end", ending: "solved" }, { type: "conclude", text: "x" }, { type: "forget" });
     expect(s.entries).toEqual([]);

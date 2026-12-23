@@ -37,7 +37,7 @@ export function useJournal() {
     };
   }, [refresh]);
 
-  const save = async (change: Change) => {
+  const save = useCallback(async (change: Change) => {
     setError("");
     try {
       await transact(change);
@@ -51,7 +51,7 @@ export function useJournal() {
     channel.current?.postMessage(null);
     window.dispatchEvent(new Event(updated));
     return true;
-  };
+  }, [refresh]);
 
   return { entries, ready, error, refresh, save };
 }

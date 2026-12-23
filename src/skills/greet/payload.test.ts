@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ARTS, cleanText, decode, encode, looksLikeGreeting, validate, type Greeting } from "./payload";
 import { EN } from "./corpus/en";
 import { generate } from "./generate";
@@ -174,5 +174,27 @@ describe("short links (version 2)", () => {
     expect(await decode(link([2, 0, 0, 1, 0, 5, "x".repeat(64), 0, [6]]))).toEqual({ ok: false, error: "invalid" });
     expect(await decode(link([2, 0, 0, 1, 0, 5, "Maya", 0, [Array(400).fill(6)]]))).toEqual({ ok: false, error: "invalid" });
     expect(await decode(link({ v: 2 }))).toEqual({ ok: false, error: "invalid" });
+  });
+});
+
+describe("sealing without a connection", () => {
+  afterEach(() => {
+    vi.doUnmock("./phrases/003.ts");
+    vi.resetModules();
+  });
+
+  it("spells everything out when the sentence table never came", async () => {
+    vi.resetModules();
+    vi.doMock("./phrases/003.ts", () => {
+      throw new Error("offline");
+    });
+    const offline = await import("./payload");
+    await expect(offline.loadPhrases()).rejects.toThrow();
+    const generated = generate(EN, { occasion: "birthday", custom: "", to: "Juan", tone: "witty", relation: "friend", seed: 7, length: "letter" });
+    const greeting = { ...sample, h: generated.headline, b: generated.body };
+    const fragment = await offline.encode(greeting);
+    expect(fragment.length).toBeLessThan(6000);
+    // whoever opens it, with a connection, reads the same thing
+    expect(await decode(fragment)).toEqual({ ok: true, greeting });
   });
 });

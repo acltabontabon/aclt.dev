@@ -14,7 +14,7 @@ let host: HTMLElement;
 
 beforeEach(() => {
   vi.stubGlobal("indexedDB", new IDBFactory());
-  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   sessionStorage.clear();
   localStorage.clear();
@@ -133,6 +133,92 @@ it("keeps failed captures recoverable without overwriting the next draft", async
   expect(await kept()).toEqual([[["done", "Keep me"]]]);
 });
 
+it("keeps an entry that couldn't be saved across a reload, and saves it as soon as it can", async () => {
+  await mount();
+  vi.spyOn(IDBObjectStore.prototype, "add").mockImplementationOnce(() => { throw new DOMException("Full", "QuotaExceededError"); });
+  type(field(), "Keep me too");
+  enter();
+  await settle();
+  expect(host.textContent).toContain("not saved yet");
+  await act(async () => root.render(null));
+  expect(await kept()).toEqual([]);
+  await mount();
+  await settle();
+  expect(await kept()).toEqual([[["done", "Keep me too"]]]);
+  expect(host.textContent).not.toContain("not saved yet");
+  expect(sessionStorage.getItem("act.dsm.unsaved")).toBeNull();
+});
+
+const rewording = () => host.querySelector<HTMLTextAreaElement>('textarea[aria-label="Edit entry"]');
+
+it("keeps a rewrite in progress through another view and a reload, and drops it when cancelled", async () => {
+  await mount();
+  type(field(), "Fixed the login");
+  enter();
+  await settle();
+  click("Edit “Fixed the login”");
+  type(rewording()!, "Fixed the login, and wrote down how");
+  click("Stand-up");
+  expect(rewording()).toBeNull();
+  click("Today");
+  expect(rewording()?.value).toBe("Fixed the login, and wrote down how");
+  await act(async () => root.render(null));
+  await mount();
+  expect(rewording()?.value).toBe("Fixed the login, and wrote down how");
+  // it isn't given the cursor: the writing line is what a page opens on
+  expect(document.activeElement).toBe(field());
+  press(rewording()!, "Escape");
+  expect(rewording()).toBeNull();
+  expect(sessionStorage.getItem("act.dsm.rewrites")).toBeNull();
+  expect(await kept()).toEqual([[["done", "Fixed the login"]]]);
+});
+
+it("doesn't turn the page at midnight under a rewrite", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 23, 23, 58) });
+  try {
+    await mount();
+    type(field(), "Deployed at last");
+    enter();
+    await settle();
+    click("Edit “Deployed at last”");
+    const open = rewording()!;
+    type(open, "Deployed at last, without anyone noticing");
+    vi.setSystemTime(new Date(2026, 11, 24, 0, 3));
+    await act(async () => window.dispatchEvent(new Event("focus")));
+    await settle();
+    expect(host.textContent).toContain("Thursday 24 December 2026");
+    // the very same field, with its words and its cursor
+    expect(rewording()).toBe(open);
+    press(open, "Enter");
+    await settle();
+    expect(rewording()).toBeNull();
+    expect(host.querySelectorAll("[aria-label='Today’s entries'] li")).toHaveLength(0);
+    expect((await transact())[0].history.map(m => m.text)).toEqual(["Deployed at last, without anyone noticing"]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("shows what another tab wrote instead of saving over it", async () => {
+  await mount();
+  type(field(), "Reviewed PAY-1");
+  enter();
+  await settle();
+  click("Edit “Reviewed PAY-1”");
+  type(rewording()!, "Reviewed PAY-1 and PAY-2");
+  const [entry] = await transact();
+  await transact({ before: entry, after: { ...entry, history: entry.history.map(m => ({ ...m, text: "Reviewed PAY-1, approved" })) } });
+  await act(async () => window.dispatchEvent(new Event("focus")));
+  await settle();
+  expect(host.textContent).toContain("reworded in another tab meanwhile: “Reviewed PAY-1, approved”");
+  press(rewording()!, "Enter");
+  await settle();
+  expect(await kept()).toEqual([[["done", "Reviewed PAY-1, approved"]]]);
+  click("save mine instead");
+  await settle();
+  expect(await kept()).toEqual([[["done", "Reviewed PAY-1 and PAY-2"]]]);
+});
+
 it("remembers yesterday's plans without copying them, and briefs from them", async () => {
   const yesterday = new Date(Date.now() - 86_400_000 * 3);
   await transact({ add: { id: crypto.randomUUID(), history: [record("next", "Investigate duplicate events", yesterday)] } });
@@ -144,7 +230,7 @@ it("remembers yesterday's plans without copying them, and briefs from them", asy
   const lines = [...host.querySelectorAll<HTMLTextAreaElement>('textarea[aria-label="Wording for the update"]')];
   expect(lines.map(l => l.value)).toEqual(["Reviewed the migration", "Investigate duplicate events"]);
   type(lines[1], "Look into the duplicate events");
-  click("In the update. Leave it out");
+  click("In the update: Reviewed the migration");
   await act(async () => click("Copy the update"));
   const copied = host.querySelector<HTMLTextAreaElement>('[aria-label="Copy manually"]')!.value;
   // the first line was left out, the second reworded
@@ -200,7 +286,11 @@ it("restores by adding what's missing or replacing, and erases only when asked t
   expect(merged).toHaveLength(2);
   expect(merged.find(e => e.id === original[0].id)!.history).toHaveLength(2);
   await upload(JSON.stringify({ version: 1, entries: original }));
-  click("replace everything (2 entries here now)");
+  // replacing deletes what is here, so it asks once more, and says how much
+  click("replace everything…");
+  expect(host.textContent).toContain("Delete all 2 entries here now");
+  expect(await transact()).toHaveLength(2);
+  click("replace the journal");
   await settle();
   expect(await transact()).toEqual(original);
   click("erase…");

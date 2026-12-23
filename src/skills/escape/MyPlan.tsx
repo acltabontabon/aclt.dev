@@ -36,6 +36,9 @@ export function MyPlan({
   kindOf,
   backOf,
   left,
+  underway,
+  passed = 0,
+  unkept,
   guards,
   conflicts,
   selected,
@@ -52,6 +55,12 @@ export function MyPlan({
   backOf: (w: Window) => number | undefined;
   /** What each kind has left once the plan is taken out, in words. */
   left: string[];
+  /** A trip that has already begun, and the day back: on, not missing from the plan. */
+  underway?: { start: number; end: number; back?: number };
+  /** Saved dates that have come and gone: spent, not missing. */
+  passed?: number;
+  /** This browser isn't keeping what is saved here: the plan has to leave the page another way. */
+  unkept?: boolean;
   guards: readonly number[];
   conflicts: readonly Conflict[];
   selected?: number;
@@ -70,8 +79,18 @@ export function MyPlan({
         <h3 className={n.sectionTitle}>My plan</h3>
         {history}
       </div>
+      {unkept && (
+        <p className={n.warning} role="alert">
+          This browser isn't letting the page keep anything, so this plan is gone once you leave. Copy the dates or add them to your calendar first.
+        </p>
+      )}
+      {underway && (
+        <p className={n.planSum}>
+          <b>On now:</b> {fullSpan(underway.start, underway.end)}.{underway.back !== undefined ? ` Back ${shortDate(underway.back)}.` : ""}
+        </p>
+      )}
       {breaks.length === 0 ? (
-        <p className={n.planEmpty}>Nothing saved yet. Dates you add land here, ready to file.</p>
+        <p className={n.planEmpty}>{underway ? "Nothing else saved yet." : passed > 0 ? "Every date you saved has passed, and its leave is counted as taken." : "Nothing saved yet."} Dates you add land here, ready to file.</p>
       ) : (
         <>
           <p className={n.planSum}>

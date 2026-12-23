@@ -191,8 +191,13 @@ export class Ledger {
       ctx.drawImage(atlas.canvas, (bits % perRow) * W, (ink * rowsPerColor + Math.floor(bits / perRow)) * H, W, H, c * W, Math.round(y * dpr), W, H);
     };
 
-    ctx.font = `500 ${Math.round(9.5 * dpr)}px "Geist Mono Variable", ui-monospace, monospace`;
+    ctx.font = `500 ${Math.round(10 * dpr)}px "Geist Mono Variable", ui-monospace, monospace`;
     ctx.textBaseline = "top";
+    // a word beside a tick: after it, or before it where it would run off the end of the thread
+    const beside = (text: string, x: number, y: number) => {
+      const wide = ctx.measureText(text).width / dpr;
+      ctx.fillText(text, Math.round((x + 4 + wide <= this.width ? x + 4 : x - 4 - wide) * dpr), Math.round((y + this.cw * 2 + 3) * dpr));
+    };
 
     for (const s of strands) {
       if (s.together) {
@@ -268,7 +273,7 @@ export class Ledger {
           ctx.fillStyle = this.inks[INK.low];
           ctx.fillRect(Math.round(x * dpr), Math.round((s.y - this.cw * 0.7) * dpr), Math.max(1, Math.round(dpr)), Math.round(this.cw * 3.4 * dpr));
           const label = `clocks ${shift > 0 ? "+" : "−"}${Math.abs(shift) % 60 === 0 ? `${Math.abs(shift) / 60} h` : `${Math.abs(shift)} min`}`;
-          ctx.fillText(label, Math.round((x + 4) * dpr), Math.round((s.y + this.cw * 2 + 3) * dpr));
+          beside(label, x, s.y);
         }
         if (w.day === prev) continue;
         prev = w.day;
@@ -277,7 +282,7 @@ export class Ledger {
         ctx.fillStyle = this.inks[INK.faint];
         ctx.fillRect(Math.round(x * dpr), Math.round((s.y - this.cw * 0.7) * dpr), Math.max(1, Math.round(dpr)), Math.round(this.cw * 3.4 * dpr));
         ctx.globalAlpha = 0.85;
-        ctx.fillText(`${DAYS[w.weekday]} ${w.day}`, Math.round((x + 4) * dpr), Math.round((s.y + this.cw * 2 + 3) * dpr));
+        beside(`${DAYS[w.weekday]} ${w.day}`, x, s.y);
       }
       // the moment on this thread
       ctx.globalAlpha = 1;

@@ -11,6 +11,8 @@ import { monthsOf } from "./year";
  */
 
 export interface Inputs {
+  /** The year the figures below it are about (a start date, raises, what was withheld); null for the current one. */
+  taxYear: number | null;
   mode: "gross" | "net";
   amount: string;
   week: Workweek;
@@ -40,6 +42,7 @@ export interface Inputs {
 export const STORE_KEY = "act.capitalism";
 
 export const EMPTY_INPUTS: Inputs = {
+  taxYear: null,
   mode: "gross",
   amount: "",
   week: DEFAULT_WEEK,
@@ -70,7 +73,24 @@ export function payrollDate(now: number): string {
   return new Date(now + 8 * 3_600_000).toISOString().slice(0, 10);
 }
 
-/** What a stored value may be: anything else is dropped field by field. */
+/** The fields that belong to one year, empty. */
+const NO_DETAILS = {
+  start: "", earlier: [], unpaidDays: "", otherBenefits: "", withheld: "", additional: "",
+  previousExempt: "", previousTaxable: "", previousWithheld: "",
+} satisfies Partial<Inputs>;
+
+const hasDetails = (i: Inputs) => i.earlier.length > 0 || (Object.keys(NO_DETAILS) as (keyof typeof NO_DETAILS)[]).some((k) => k !== "earlier" && i[k] !== "");
+
+/** The year the tax figures are for: this one, or last year when that's what was chosen (or typed for). */
+export function taxYearOf(i: Pick<Inputs, "taxYear">, calendarYear: number): number {
+  return i.taxYear === calendarYear - 1 ? i.taxYear : calendarYear;
+}
+
+/**
+ * What a stored value may be: anything else is dropped field by field. Given
+ * the current year, figures typed for last year stay last year's (January is
+ * when the Form 2316 for them arrives); older ones are dropped.
+ */
 export function cleanInputs(raw: unknown, year?: number): Inputs | undefined {
   if (!isRecord(raw)) return undefined;
   const week = isRecord(raw.week) ? raw.week : {};
@@ -79,9 +99,11 @@ export function cleanInputs(raw: unknown, year?: number): Inputs | undefined {
     ? raw.earlier
         .filter(isRecord)
         .slice(0, 6)
-        .map((e) => ({ until: typeof e.until === "number" && e.until >= 2 && e.until <= 12 ? Math.round(e.until) : 7, amount: text(e.amount) }))
+        .map((e) => ({ until: typeof e.until === "number" && e.until >= 2 && e.until <= 13 ? Math.round(e.until) : 7, amount: text(e.amount) }))
     : [];
   const inputs: Inputs = {
+    // Unversioned entries were created by the 2026 calculator.
+    taxYear: typeof raw.taxYear === "number" && Number.isInteger(raw.taxYear) ? raw.taxYear : 2026,
     mode: raw.mode === "net" ? "net" : "gross",
     amount: text(raw.amount),
     week: { days: week.days === 6 ? 6 : 5, hours },
@@ -104,13 +126,10 @@ export function cleanInputs(raw: unknown, year?: number): Inputs | undefined {
     months: monthsOf(raw.months),
     dayStart: typeof raw.dayStart === "number" && raw.dayStart >= 0 && raw.dayStart <= 14 * 60 ? Math.round(raw.dayStart / 30) * 30 : EMPTY_INPUTS.dayStart,
   };
-  // Unversioned entries were created by the 2026 calculator.
-  if (year === undefined || (raw.taxYear ?? 2026) === year) return inputs;
-  return {
-    ...inputs,
-    start: "", earlier: [], unpaidDays: "", otherBenefits: "", withheld: "", additional: "",
-    previousExempt: "", previousTaxable: "", previousWithheld: "",
-  };
+  if (year === undefined) return inputs;
+  if (inputs.taxYear === year) return { ...inputs, taxYear: null };
+  if (inputs.taxYear === year - 1 && hasDetails(inputs)) return inputs;
+  return { ...inputs, ...NO_DETAILS, taxYear: null };
 }
 
 /** An amount if one was typed and it reads; otherwise null (empty and invalid are both "not given"). */
@@ -121,13 +140,15 @@ export function amountOf(value: string): number | null {
 
 /** Blank optional fields mean none. An unfinished edit must never produce a tax verdict. */
 export function annualError(i: Inputs, year: number, cap: number): string | null {
-  if (i.start && (!isISODate(i.start) || !i.start.startsWith(year + "-"))) return `Choose a start date in ${year} or clear it for a full year.`;
+  // starting before the year is simply a full year of it
+  if (i.start && (!isISODate(i.start) || i.start > `${year}-12-31`)) return `Choose a start date in ${year} or earlier.`;
+  const startedIn = i.start.startsWith(`${year}-`) ? Number(i.start.slice(5, 7)) : 0;
   const days = i.unpaidDays.trim();
   if (days && (!/^(?:\d+(?:\.[05])?|\.5)$/.test(days) || Number(days) > workdaysPerYear(i.week)))
     return "Enter unpaid leave in whole or half working days, such as 2.5.";
   if (i.earlier.some((e) => !(Number(amountOf(e.amount)) > 0))) return "Enter each previous monthly basic or remove the unused change.";
   if (new Set(i.earlier.map((e) => e.until)).size !== i.earlier.length) return "Choose a different effective month for each salary change.";
-  if (i.start && i.earlier.some((e) => e.until <= Number(i.start.slice(5, 7)))) return "Salary changes must follow your starting month.";
+  if (i.earlier.some((e) => e.until <= startedIn)) return "Salary changes must follow your starting month.";
   if ([i.withheld, i.otherBenefits, i.additional, i.previousTaxable, i.previousWithheld, i.previousExempt].some((v) => parseAmount(v).kind === "invalid"))
     return "Check the highlighted amounts before using the annual figures.";
   if ([i.previousTaxable, i.previousWithheld, i.previousExempt].some((v) => v.trim()) &&

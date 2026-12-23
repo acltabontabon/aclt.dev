@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useBlock } from "@/terminal/context";
+import { useBackCloses } from "@/terminal/navigation";
 import { Cmd } from "@/terminal/present";
 import type { SkillViewProps } from "../catalog";
 import { useMounted, useNow } from "../hooks";
@@ -18,6 +19,7 @@ import {
   span,
   spanWords,
   start,
+  LIMITS,
   type Ambient,
   type Countdown,
   type FocusPrefs,
@@ -26,12 +28,13 @@ import {
   type TimerState,
 } from "./engine";
 import type { LandInput } from "./horizon";
+import { minutesIn } from "./length";
 import { Record } from "./Record";
 import { Picture } from "./Picture";
 import type { Mood } from "./scene";
 import { Rhythm, Settings } from "./Sentence";
 import { Science } from "./Science";
-import { addHistory, clearHistory, INTENT_MAX, loadHistory, loadIntent, loadParked, loadPrefs, loadState, PARKED_LENGTH, PARKED_MAX, saveIntent, saveParked, savePrefs, saveState, subscribe } from "./store";
+import { addHistory, clearHistory, fleeting, INTENT_MAX, loadHistory, loadIntent, loadParked, loadPrefs, loadState, PARKED_LENGTH, PARKED_MAX, saveIntent, saveParked, savePrefs, saveState, subscribe, tabName } from "./store";
 import { BREATH, lineFor, PHASE_NAME, PLACEHOLDER } from "./words";
 import { ambient } from "./sound";
 import { Round } from "./Round";
@@ -55,7 +58,6 @@ import f from "./focus.module.css";
  * rest of the terminal, and opening /focus again finds it where it is.
  */
 
-const LIMITS: Record<Phase, [number, number]> = { focus: [1, 240], short: [1, 60], long: [1, 120] };
 const PRESETS: Record<Phase, number[]> = { focus: [15, 25, 45, 50, 90], short: [3, 5, 10], long: [10, 15, 20, 30] };
 const lengthKey = (phase: Phase) => (phase === "focus" ? "focus" : phase === "short" ? "short" : "long") as "focus" | "short" | "long";
 
@@ -126,9 +128,12 @@ export default function FocusView({ args }: SkillViewProps) {
   const started = useRef(false);
 
   const word = (args[0] ?? "").toLowerCase();
-  const askedMinutes = /^\d{1,3}$/.test(word) ? Math.min(240, Math.max(1, Number(word))) : undefined;
   const opening = word === "break" || word === "rest" ? "break" : word === "pomodoro" ? "pomodoro" : null;
   const openWeek = word === "stats" || word === "history" || word === "week";
+  // "/focus 45", "/focus 25m", "/focus 1 hour": a length this timer can't keep is said, never quietly changed to one it can
+  const asked = opening || openWeek ? undefined : minutesIn(args.join(" "));
+  const askedMinutes = asked !== undefined && asked >= LIMITS.focus[0] && asked <= LIMITS.focus[1] ? asked : undefined;
+  const misfit = asked === undefined || askedMinutes !== undefined ? null : asked > LIMITS.focus[1] ? "This timer goes up to 4 hours, so nothing was started. Set a length above, then begin." : "A session is at least a minute, so nothing was started.";
 
   // where things stand
   const t = now ?? 0;
@@ -154,7 +159,7 @@ export default function FocusView({ args }: SkillViewProps) {
       const landscape = phase === "focus" ? (mood === "ready" || mood === "rested" ? readySeed : seedOf(at)) : (lastSeed(h) ?? readySeed);
       setDismissed(null);
       setChosen(null);
-      saveState(start(phase, loadPrefs(), at, streak, minutes, landscape));
+      saveState({ ...start(phase, loadPrefs(), at, streak, minutes, landscape), tab: tabName() });
     },
     [mood, readySeed, setDismissed],
   );
@@ -184,6 +189,7 @@ export default function FocusView({ args }: SkillViewProps) {
     }
   }, []);
   const leave = useCallback(() => {
+    handed.current = true;
     setSanctuary(false);
     fullscreen.current = false;
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
@@ -214,8 +220,16 @@ export default function FocusView({ args }: SkillViewProps) {
     const s = loadState();
     const at = Date.now();
     if (!s) go(proposed);
-    else saveState(s.status === "running" ? pause(s, at) : resume(s, at));
+    else saveState(s.status === "running" ? pause(s, at) : { ...resume(s, at), tab: tabName() });
   }, [go, proposed, settling, settled]);
+
+  // A control that goes away with what it did ("end", "leave", "not now") leaves the keyboard on the view, not on nothing.
+  const handed = useRef(false);
+  useEffect(() => {
+    if (!handed.current) return;
+    handed.current = false;
+    if (!document.activeElement || document.activeElement === document.body) section.current?.focus({ preventScroll: true });
+  });
 
   const stop = () => {
     const s = loadState();
@@ -225,6 +239,7 @@ export default function FocusView({ args }: SkillViewProps) {
     if (entry) addHistory([entry], at);
     saveState(null);
     setChosen(null);
+    handed.current = true;
     leave();
   };
 
@@ -277,7 +292,6 @@ export default function FocusView({ args }: SkillViewProps) {
     const html = document.documentElement;
     const overflow = html.style.overflow;
     html.style.overflow = "hidden";
-    const back = () => setSanctuary(false);
     // Escape in full screen is the browser's: it leaves full screen, and the view with it
     const screen = () => {
       if (!document.fullscreenElement && fullscreen.current) {
@@ -285,16 +299,41 @@ export default function FocusView({ args }: SkillViewProps) {
         setSanctuary(false);
       }
     };
-    window.addEventListener("popstate", back);
     document.addEventListener("fullscreenchange", screen);
     section.current?.focus({ preventScroll: true });
     return () => {
       html.style.overflow = overflow;
-      window.removeEventListener("popstate", back);
       document.removeEventListener("fullscreenchange", screen);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     };
   }, [sanctuary]);
+
+  useBackCloses(sanctuary, useCallback(() => setSanctuary(false), []));
+
+  // A phone that goes to sleep in the full view takes the end of the session with it: no sound, no light. While the
+  // view is up and time is running, the screen stays on; the browser lets go by itself when the tab is hidden.
+  useEffect(() => {
+    if (!sanctuary || !running || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let over = false;
+    const hold = () => {
+      if (document.visibilityState === "hidden") return;
+      navigator.wakeLock.request("screen").then(
+        (held) => {
+          if (over) void held.release();
+          else lock = held;
+        },
+        () => {}, // battery saver, or not allowed: the timer is right either way
+      );
+    };
+    hold();
+    document.addEventListener("visibilitychange", hold);
+    return () => {
+      over = true;
+      document.removeEventListener("visibilitychange", hold);
+      void lock?.release();
+    };
+  }, [sanctuary, running]);
 
   // controls step back while a phase runs and nobody moves; any movement brings them back
   useEffect(() => {
@@ -530,10 +569,17 @@ export default function FocusView({ args }: SkillViewProps) {
           {state?.phase === "focus" && <Park parked={parked} />}
           {!(state?.phase === "focus") && parked.length > 0 && <Parked parked={parked} />}
 
-          {lineShown && settling === null && (
-            <p className={f.remark} data-quiet aria-live="polite">
-              {line}
+          {misfit && !state && settling === null && mood === "ready" ? (
+            <p className={f.remark} data-quiet role="status">
+              {misfit}
             </p>
+          ) : (
+            lineShown &&
+            settling === null && (
+              <p className={f.remark} data-quiet aria-live="polite">
+                {line}
+              </p>
+            )
           )}
         </div>
       </Picture>
@@ -557,7 +603,7 @@ export default function FocusView({ args }: SkillViewProps) {
           <Settings prefs={prefs} setPrefs={setPrefs} running={running} />
           <Science />
           <p className={f.note}>
-            Keeps time through refreshes and sleep. Stays in this browser.{" "}
+            {fleeting() ? "This browser isn’t letting the page save anything: the timer runs until you close or refresh it." : "Keeps time through refreshes and sleep. Stays in this browser."}{" "}
             <Cmd to="/privacy" className={f.link}>
               What's kept
             </Cmd>

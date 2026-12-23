@@ -4,6 +4,7 @@ import { fromDay, isISODate, MONTH_NAMES, shortDate, toDay, weekday, WEEKDAYS } 
 import { Word, type WordOption } from "../greet/Word";
 import { Copy } from "./Briefing";
 import { longDate, matches, periods, recap, type Entry, type Line, type State } from "./journal";
+import { rewriteKey, type Rewrite } from "./local";
 import { Note } from "./Note";
 import { said } from "./words";
 import { Signature } from "./Signature";
@@ -31,7 +32,7 @@ const PAGE = 12;
  * are a sentence, a calendar of recent weeks jumps to a day, and whatever is
  * on screen can be copied as a recap.
  */
-export function Archive({ days, today, hot, onHot, actions, initialPeriod = "all" }: {
+export function Archive({ days, today, hot, onHot, actions, rewrites, onRewrite, initialPeriod = "all" }: {
   initialPeriod?: Period;
   days: Map<number, Line[]>;
   today: number;
@@ -42,6 +43,8 @@ export function Archive({ days, today, hot, onHot, actions, initialPeriod = "all
     edit: (entry: Entry, text: string) => Promise<boolean>;
     remove: (entry: Entry) => void;
   };
+  rewrites: Record<string, Rewrite>;
+  onRewrite: (line: Line, rewrite: Rewrite | null) => void;
 }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<State | "">("");
@@ -72,7 +75,7 @@ export function Archive({ days, today, hot, onHot, actions, initialPeriod = "all
   }, [days, span[0], span[1], query, kind]); // eslint-disable-line react-hooks/exhaustive-deps -- the span's two ends are its identity
   const order = [...shown.keys()].sort((a, b) => b - a);
   const filtered = Boolean(query.trim()) || kind !== "" || period !== "all" || day !== undefined;
-  const text = valid && order.length ? recap(shown, [order[order.length - 1], order[0]]) : "";
+  const text = valid && order.length ? recap(shown, span, today, days) : "";
   const reset = () => {
     setQuery("");
     setKind("");
@@ -121,7 +124,8 @@ export function Archive({ days, today, hot, onHot, actions, initialPeriod = "all
               marks={all.map(l => ({ id: l.entry.id, minute: minuteOf(l.moment.time), state: l.state }))} />
           </header>
           <ol className={s.log}>
-            {lines.map(line => <Note key={line.entry.id} line={line} today={today} hot={hot === line.entry.id} onHot={onHot}
+            {lines.map(line => <Note key={line.entry.id} line={line} today={today} page="archive"
+              rewrite={rewrites[rewriteKey(line.entry.id, line.moment.day)]} onRewrite={onRewrite} hot={hot === line.entry.id} onHot={onHot}
               onState={actions.state} onEdit={actions.edit} onDelete={actions.remove} query={query}
               onTicket={t => { setQuery(t); setLimit(PAGE); search.current?.focus(); }} />)}
           </ol>

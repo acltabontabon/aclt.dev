@@ -100,7 +100,7 @@ export function Receipt({
                     <span className={c.swatch} data-part={p.id} aria-hidden="true" />
                     {LABELS[p.id]}
                     {p.id === "tax" && slip.tax === 0 && <span className={c.slipAside}> under the threshold</span>}
-                    {p.id === "sss" && slip.sss.mpf > 0 && <span className={c.slipAside}> ₱{count(slip.sss.mpf)} to MPF</span>}
+                    {p.id === "sss" && slip.sss.mpf > 0 && <span className={c.slipAside}> ₱{count(slip.sss.mpf)} of it saved in MPF</span>}
                   </dt>
                   <dd>{p.value > 0 ? `−${peso(p.value).slice(1)}` : "0.00"}</dd>
                   <dd>{share(p.value / slip.gross)}</dd>
@@ -126,7 +126,7 @@ export function Receipt({
           {year && (
             <dl className={c.slipLines}>
               <div className={c.slipLine} data-head>
-                <dt>{stamp.slice(-4)}, this job</dt>
+                <dt>{year.year}, this job</dt>
                 <dd>pesos</dd>
               </div>
               <div className={c.slipLine}>

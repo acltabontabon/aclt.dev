@@ -25,7 +25,8 @@ function cleanState(raw: unknown): TimerState | null | undefined {
   if (!num(durationMs, 0, 24 * 3_600_000) || !num(endsAt, 0, 9e15) || !num(remainingMs, 0, 24 * 3_600_000) || !num(startedAt, 0, 9e15) || !num(streak, 0, 1e6)) return undefined;
   // timers stored before landscapes had seeds get one from when they started
   const landscape = num(seed, 0, 2 ** 32) ? Math.floor(seed) : seedOf(startedAt);
-  return { id: id.slice(0, 64), phase: phase as Phase, durationMs, status, endsAt, remainingMs, startedAt, streak, seed: landscape };
+  const tab = typeof raw.tab === "string" ? raw.tab.slice(0, 40) : undefined;
+  return { id: id.slice(0, 64), phase: phase as Phase, durationMs, status, endsAt, remainingMs, startedAt, streak, seed: landscape, tab };
 }
 
 function cleanPrefs(raw: unknown): FocusPrefs | undefined {
@@ -63,22 +64,57 @@ function cleanHistory(raw: unknown): HistoryEntry[] | undefined {
 
 const cleanIntent = (raw: unknown): string | undefined => (typeof raw === "string" ? raw.replace(/\s+/g, " ").slice(0, INTENT_MAX) : undefined);
 
-export const loadState = () => read<TimerState | null>(STATE, null, cleanState);
-export const loadPrefs = () => read<FocusPrefs>(PREFS, DEFAULT_PREFS, cleanPrefs);
-export const loadHistory = () => read<HistoryEntry[]>(HISTORY, [], cleanHistory);
-export const loadIntent = () => read<string>(INTENT, "", cleanIntent);
+/**
+ * What the browser refused to keep (storage switched off, or full). A timer
+ * that is begun has to run all the same, so it lives here until the page goes.
+ */
+const unsaved = new Map<string, unknown>();
+
+function keep(key: string, value: unknown): void {
+  if (write(key, value)) unsaved.delete(key);
+  else unsaved.set(key, value ?? null);
+}
+
+function kept<T>(key: string, fallback: T, clean: (raw: unknown) => T | undefined): T {
+  return unsaved.has(key) ? (clean(unsaved.get(key)) ?? fallback) : read(key, fallback, clean);
+}
+
+/** Whether a refresh would lose what is on the page. */
+export const fleeting = (): boolean => unsaved.size > 0;
+
+export const loadState = () => kept<TimerState | null>(STATE, null, cleanState);
+export const loadPrefs = () => kept<FocusPrefs>(PREFS, DEFAULT_PREFS, cleanPrefs);
+export const loadHistory = () => kept<HistoryEntry[]>(HISTORY, [], cleanHistory);
+export const loadIntent = () => kept<string>(INTENT, "", cleanIntent);
+
+const TAB = "act.focus.tab";
+let thisTab: string | undefined;
+/** A name for this tab, the same across a refresh: two open tabs shouldn't both play a session's music. */
+export function tabName(): string {
+  if (thisTab) return thisTab;
+  try {
+    thisTab = sessionStorage.getItem(TAB) ?? undefined;
+    if (!thisTab) {
+      thisTab = Math.random().toString(36).slice(2, 12);
+      sessionStorage.setItem(TAB, thisTab);
+    }
+  } catch {
+    thisTab ??= Math.random().toString(36).slice(2, 12);
+  }
+  return thisTab;
+}
 
 function emit(): void {
   window.dispatchEvent(new Event(EVENT));
 }
 
 export function saveState(state: TimerState | null): void {
-  write(STATE, state ?? undefined);
+  keep(STATE, state ?? undefined);
   emit();
 }
 
 export function savePrefs(prefs: FocusPrefs): void {
-  write(PREFS, prefs);
+  keep(PREFS, prefs);
   emit();
 }
 
@@ -89,14 +125,14 @@ export function addHistory(entries: readonly HistoryEntry[], now: number): Histo
   const seen = new Set(before.map((h) => h.id));
   const fresh = entries.filter((e) => !seen.has(e.id));
   if (fresh.length === 0) return [];
-  write(HISTORY, record(before, fresh, now));
+  keep(HISTORY, record(before, fresh, now));
   emit();
   return fresh;
 }
 
 export function saveIntent(text: string): void {
   const clean = cleanIntent(text) ?? "";
-  write(INTENT, clean.trim() ? clean : undefined);
+  keep(INTENT, clean.trim() ? clean : undefined);
   emit();
 }
 
@@ -129,7 +165,7 @@ export function saveParked(thoughts: readonly string[]): void {
 }
 
 export function clearHistory(): void {
-  write(HISTORY, undefined);
+  keep(HISTORY, undefined);
   emit();
 }
 

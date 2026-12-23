@@ -214,18 +214,12 @@ export default function MeanwhileView({ args }: SkillViewProps) {
   };
   const onRemove = (key: string) => {
     if (lead === key) setLead(null);
-    const spot = spots.find((s) => s.place.key === key);
-    // the visitor's own zone isn't in the list; it simply stops being shown
-    if (spot?.here && !keys.includes(key)) {
-      keep(listed());
-      return;
-    }
     keep(keys.filter((k) => k !== key));
   };
   const onTime = (index: number, text: string): string | null => {
     const spot = spots[index];
     if (!spot || instant === null) return null;
-    const read = readTyped(text, spot.place.zone, instant);
+    const read = readTyped(text, spot.place.zone, instant, Date.now());
     if ("error" in read) return read.error;
     stopGlide();
     setTouched(true);
@@ -290,12 +284,12 @@ export default function MeanwhileView({ args }: SkillViewProps) {
     const names = spots.map((s) => shortLabel(s.place));
     const walls = zones.map((z) => wallTime(z, start));
     const v = verdict(clock, zones, start);
-    const said = sayVerdict(v, names, walls, durationText(settings.duration));
+    const said = sayVerdict(v, names, walls, durationText(settings.duration), settings);
     const better = nudge(clock, zones, start);
     const next = v.outside.length === 0 ? undefined : nextWindow(clock, zones, start + STEP);
     const least = v.outside.length > 0 && next === undefined ? leastBad(clock, zones, start) : undefined;
     return { v, said, better: better && { to: better.start, text: sayNudge(v, better, names), everyone: better.outside.length === 0 }, next, least, names, walls };
-  }, [minute, zones, spots, clock, settings.duration]);
+  }, [minute, zones, spots, clock, settings]);
 
   const firstName = spots[0] ? shortLabel(spots[0].place) : "";
   const firstZone = spots[0]?.place.zone ?? "UTC";

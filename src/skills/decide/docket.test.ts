@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { admit, clean, LIMITS, readArgs, readDice, splitNames } from "./docket";
+import { admit, clean, LIMITS, openQuestion, readArgs, readDice, spelledOut, splitNames, yesOrNo } from "./docket";
 
 describe("splitNames", () => {
   it("reads commas, semicolons, tabs and pasted lines", () => {
@@ -43,6 +43,20 @@ describe("admit", () => {
   });
 });
 
+describe("questions", () => {
+  it("says which ones a yes or a no answers", () => {
+    for (const q of ["Should I buy it?", "should I go or not", "Lunch?", "will it rain", "is it time, yes or no?"]) expect(yesOrNo(q), q).toBe(true);
+    for (const q of ["tea or coffee?", "who's buying?", "lunch", "should we get pizza or sushi?"]) expect(yesOrNo(q), q).toBe(false);
+    expect(openQuestion("tea or coffee?")).toBe(true);
+    expect(openQuestion("should I go or not?")).toBe(false);
+  });
+
+  it("keeps a single option after a colon, and waits for another", () => {
+    expect(spelledOut("lunch: ramen")).toEqual({ question: "lunch", names: ["ramen"] });
+    expect(readArgs(["lunch: ramen"]).run).toBe(false);
+  });
+});
+
 describe("readDice", () => {
   it("reads sides", () => {
     expect(readDice("")).toEqual({ sides: 6, many: false });
@@ -79,6 +93,30 @@ describe("readArgs", () => {
 
   it("doesn't answer an open question with yes or no", () => {
     expect(readArgs(["what should we eat?"])).toMatchObject({ question: "what should we eat?", run: false });
+  });
+
+  it("decides between the options a question spells out, not yes or no", () => {
+    expect(readArgs(["tea or coffee?"])).toMatchObject({ names: ["tea", "coffee"], run: true });
+    expect(readArgs(["kape o tsaa?"])).toMatchObject({ names: ["kape", "tsaa"], run: true });
+    expect(readArgs(["who's on call, Ana or Ben?"])).toMatchObject({ question: "who's on call", names: ["Ana", "Ben"], run: true });
+    expect(readArgs(["should I stay or should I go"])).toMatchObject({ names: ["should I stay", "should I go"], run: true });
+  });
+
+  it("asks for the options when it isn't clear where they begin", () => {
+    // "should we get pizza" must never win
+    expect(readArgs(["should we get pizza or sushi?"])).toMatchObject({ question: "should we get pizza or sushi?", names: [], run: false });
+    expect(readArgs(["what should we eat ramen or adobo"])).toMatchObject({ names: [], run: false });
+  });
+
+  it("knows a time from a list", () => {
+    expect(readArgs(["should we leave at 5:30?"])).toMatchObject({ question: "should we leave at 5:30?", names: [], run: true });
+    expect(readArgs(["leave at: 5:30, 6:00 or 6:30"])).toMatchObject({ question: "leave at", names: ["5:30", "6:00", "6:30"] });
+    expect(readArgs(["5:30 or 6:00"])).toMatchObject({ names: ["5:30", "6:00"], run: true });
+  });
+
+  it("doesn't take people for verbs", () => {
+    expect(readArgs(["Will, May, Don"])).toMatchObject({ names: ["Will", "May", "Don"], run: true });
+    expect(readArgs(["Will or May"])).toMatchObject({ names: ["Will", "May"], run: true });
   });
 
   it("treats a lone phrase as the question, and waits", () => {

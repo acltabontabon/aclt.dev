@@ -28,6 +28,25 @@ export function telHref(written: string): string | null {
   return null;
 }
 
+/**
+ * A number the way it is dialled by hand, on any phone in the country,
+ * grouped to be read out: "0968 250 7956", "(02) 8887-1798". Sources write
+ * the same number a dozen ways, some of which no mobile can dial (8887-1798
+ * without its area code). For someone calling from abroad, the same with +63.
+ * Short codes, and anything unusual, stay as written.
+ */
+export function dialable(written: string, abroad = false): string {
+  const tel = telHref(written) ?? "";
+  const mobile = /^tel:\+63(9\d{2})(\d{3})(\d{4})$/.exec(tel);
+  if (mobile) return `${abroad ? "+63 " : "0"}${mobile.slice(1).join(" ")}`;
+  const manila = /^tel:\+632(\d{4})(\d{4})$/.exec(tel);
+  if (manila) return `${abroad ? "+63 2" : "(02)"} ${manila[1]}-${manila[2]}`;
+  // elsewhere: a two-digit area code and seven digits
+  const landline = /^tel:\+63([3-8]\d)(\d{3})(\d{4})$/.exec(tel);
+  if (landline) return `${abroad ? `+63 ${landline[1]}` : `(0${landline[1]})`} ${landline[2]}-${landline[3]}`;
+  return written;
+}
+
 /** The sms: link for a number, with an optional body for the visitor to read before sending. */
 export function smsHref(written: string, body?: string): string | null {
   const tel = telHref(written);

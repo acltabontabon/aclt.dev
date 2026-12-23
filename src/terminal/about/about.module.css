@@ -282,14 +282,13 @@
 
 .hour {
   fill: var(--fg-3);
-  font-size: 2.5px;
+  font-size: 2.6px;
   letter-spacing: 0.02em;
 }
 
 .monthLabel {
   fill: var(--fg-3);
-  font-size: 1.9px;
-  opacity: 0.85;
+  font-size: 2.2px;
 }
 
 /* office hours on weekdays, 09–18: the stretch "after hours" is measured against */
@@ -788,7 +787,7 @@ li:focus-within .thing button {
   font-family: inherit;
   & text {
     fill: var(--fg-3);
-    font-size: 6px;
+    font-size: 6.6px;
   }
 }
 .timeAxis {
@@ -838,4 +837,19 @@ li:focus-within .thing button {
 }
 .punched {
   fill: var(--accent);
+}
+
+/* a drawing shrinks with the screen, and the words in it shouldn't */
+@container (max-width: 46rem) {
+  .hour {
+    font-size: 3px;
+  }
+
+  .monthLabel {
+    font-size: 2.9px;
+  }
+
+  .timeline text {
+    font-size: 8.6px;
+  }
 }

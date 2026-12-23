@@ -60,13 +60,14 @@ function Boot() {
 
 export function WelcomeView() {
   const { prefs } = useTerminal();
-  const { first } = useBlock();
+  const { first, block } = useBlock();
   const Name = first ? "h1" : "h2";
+  const titleId = `welcome-${block.id}`;
   return (
-    <section className={w.welcome} aria-labelledby="welcome-title">
+    <section className={w.welcome} aria-labelledby={titleId}>
       <Signature className={w.signature} effort={prefs.effort} model={prefs.model} />
       <Boot />
-      <Name id="welcome-title" className={w.name}>
+      <Name id={titleId} className={w.name}>
         after hours<span>.</span>
       </Name>
       <p className={w.tagline}>Useful things. Questionable experiments.</p>

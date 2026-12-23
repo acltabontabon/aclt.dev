@@ -41,7 +41,7 @@ export function Briefing({ groups, edits, setEdits, covered, today, empty, onFix
   return <div className={s.brief}>
     <div className={s.send}>
       <Copy text={text} label="Copy the update" />
-      <p>Tap a dash to skip a line or edit its wording here. Your journal stays intact.</p>
+      <p>Untick a line to leave it out, or click its words to change them. Your journal stays as it is.</p>
       <p className={s.sendTools}>
         {changed && <button type="button" onClick={() => setEdits({ off: [], order: {}, words: {} })}>undo changes</button>}
         <button type="button" onClick={onBack}>← back to the journal</button>
@@ -55,10 +55,9 @@ export function Briefing({ groups, edits, setEdits, covered, today, empty, onFix
         {group.lines.map((line, i) => {
           const edited = line.text !== line.original;
           return <li key={line.id} data-off={line.off || undefined}>
-            <button type="button" className={s.include} aria-pressed={!line.off}
-              aria-label={line.off ? "Left out. Put it back" : "In the update. Leave it out"}
+            <button type="button" className={s.include} role="checkbox" aria-checked={!line.off} aria-label={`In the update: ${line.text.slice(0, 60)}`}
               onClick={() => setEdits({ ...edits, off: line.off ? edits.off.filter(id => id !== line.id) : [...edits.off, line.id] })}>
-              <span aria-hidden="true">{line.off ? "·" : "–"}</span>
+              <span aria-hidden="true">{line.off ? "[ ]" : "[x]"}</span>
             </button>
             <div className={s.say}>
               <Grow>

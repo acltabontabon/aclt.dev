@@ -77,6 +77,8 @@ export interface TimerState {
   streak: number;
   /** The landscape this phase paints, or rests in: a break keeps the one its focus session painted. */
   seed: number;
+  /** The tab it was begun or last resumed in: the one that plays its sounds. */
+  tab?: string;
 }
 
 export interface HistoryEntry {
@@ -92,6 +94,12 @@ export interface HistoryEntry {
 }
 
 const MINUTE = 60_000;
+
+/** How far either way a length may go, in minutes. */
+export const LIMITS: Record<Phase, [number, number]> = { focus: [1, 240], short: [1, 60], long: [1, 120] };
+
+/** How late the end of a rest may be noticed and still begin the next session by itself: a background tab wakes about once a minute. */
+const NOTICED = 2 * MINUTE;
 
 /** A landscape seed for a session that starts at `ms`: any stable scramble will do. */
 export function seedOf(ms: number): number {
@@ -138,7 +146,7 @@ export function next(phase: Phase, streak: number, prefs: FocusPrefs): Phase {
 function follow(state: TimerState, prefs: FocusPrefs, at: number): TimerState {
   const streak = state.phase === "focus" ? state.streak + 1 : state.streak;
   const phase = next(state.phase, streak, prefs);
-  return start(phase, prefs, at, streak, undefined, phase === "focus" ? seedOf(at) : state.seed);
+  return { ...start(phase, prefs, at, streak, undefined, phase === "focus" ? seedOf(at) : state.seed), tab: state.tab };
 }
 
 function entry(state: TimerState, end: number, outcome: HistoryEntry["outcome"], spentMs: number): HistoryEntry {
@@ -153,15 +161,17 @@ export interface Settled {
 /**
  * Brings a stored timer up to `now`. A running phase that has ended is
  * recorded as completed at the moment it ended. With auto-advance, the next
- * phase is taken to have started right then, and so on, so a laptop that
- * slept through a focus session and a break wakes up in the right place.
+ * phase is taken to have started right then, so a laptop that slept through
+ * the end of a session wakes up in its rest. A session never begins like that:
+ * the record is of attention, and nobody was there to pay any. A rest that
+ * ended unseen stops the timer, and the next session waits to be begun.
  */
 export function settle(state: TimerState | null, prefs: FocusPrefs, now: number): Settled {
   const finished: HistoryEntry[] = [];
   let current = state;
   for (let guard = 0; current && current.status === "running" && current.endsAt <= now && guard < 50; guard++) {
     finished.push(entry(current, current.endsAt, "completed", current.durationMs));
-    if (!prefs.auto) {
+    if (!prefs.auto || (current.phase !== "focus" && now - current.endsAt > NOTICED)) {
       current = null;
       break;
     }

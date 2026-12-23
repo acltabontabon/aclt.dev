@@ -6,7 +6,8 @@ import type { Shape } from "./shapes";
  * scripts/sos-shapes.mjs): a region's provinces, a province's cities and
  * municipalities, a Metro Manila city's barangays. Load them as one lazy
  * bundle so neither a request URL nor a cache key identifies a chosen or
- * detected place. Only teach places.ts the names needed for this lookup.
+ * detected place. Places.ts is only taught the names a lookup needs, or all
+ * of them once someone searches.
  */
 
 interface AreaPlace extends Shape {
@@ -40,6 +41,35 @@ export function placesIn(area: Area): Place[] {
 function shortOf(name: string, level: Level): string {
   // "Pio Del Pilar" stays; a province named like its capital is told apart by level, not by name
   return level === "province" ? name.replace(/\s*\(.*\)$/, "") : name;
+}
+
+/** Every area file at once, or null when they can't be fetched: what refine() looks through. */
+export function loadAtlas(): Promise<Area[] | null> {
+  return import("./atlas").then(
+    ({ areas }) => Object.values(areas),
+    () => null,
+  );
+}
+
+/** Teaches places.ts every name there is, for a search to find them by. False when they can't be had. */
+export async function learnAll(): Promise<boolean> {
+  const areas = await loadAtlas();
+  for (const area of areas ?? []) learn(placesIn(area).filter(isPlace));
+  return areas !== null;
+}
+
+/** Teaches places.ts the names a lookup came back with: each place, its neighbours, and the levels above it. */
+export async function teach(codes: readonly string[]): Promise<void> {
+  const areas = await loadAtlas();
+  if (!areas) return;
+  for (const code of codes) {
+    let wanted: string | undefined = code;
+    while (wanted) {
+      const area: Area | undefined = areas.find((a) => a.places.some((p) => p.code === wanted));
+      if (area) learn(placesIn(area).filter(isPlace));
+      wanted = area?.of;
+    }
+  }
 }
 
 /**

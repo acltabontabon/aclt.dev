@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 import type { ArgOption } from "@/terminal/types";
+import { minutesIn } from "./focus/length";
+import { payIn } from "./underpaid/pay-words";
 
 /**
  * The coping mechanisms (/coping; "skills" in the code): useful things with a straight face. This file is the whole
@@ -44,7 +46,8 @@ interface Shortcut {
 interface Intent {
   /** Tested against the lower-cased question with punctuation removed. */
   pattern: RegExp;
-  args?: (text: string) => string[];
+  /** `raw` is the question as it was typed, for the few things capitals and accents matter to: names. */
+  args?: (text: string, raw: string) => string[];
 }
 
 export interface Skill {
@@ -115,9 +118,45 @@ function yearAndMonth(text: string): string[] {
   return args;
 }
 
+/** Jobs people ask about by name; anything else is still searched once the question is clearly about pay. */
+const JOB =
+  "(?:engineers?|developers?|programmers?|devs?|testers?|nurses?|teachers?|professors?|accountants?|auditors?|bookkeepers?|managers?|designers?|analysts?|scientists?|architects?|lawyers?|attorneys?|doctors?|physicians?|pharmacists?|dentists?|therapists?|caregivers?|drivers?|cooks?|chefs?|waiters?|waitress(?:es)?|cashiers?|clerks?|secretar(?:y|ies)|receptionists?|recruiters?|agents?|technicians?|technologists?|electricians?|plumbers?|welders?|carpenters?|mechanics?|guards?|janitors?|cleaners?|administrators?|assistants?|crew)";
+/** Not a job: the person asking, or something that isn't a person at all. */
+const NOBODY = "(?:i|you|we|they|he|she|it|this|that|these|those|people|someone|everyone|my|your|our|me|is|whats?|how)";
+const PAID = "(?:make|makes|earn|earns|(?:be |get |gets )?paid|be earning|be making)";
+/** Countries /underpaid has figures for, as people name them. */
+const PAY_COUNTRY = /\bin (?:the )?(philippines|pilipinas|singapore|us|usa|america|united states|uk|britain|england|united kingdom|australia|canada|japan)$/;
+
+/** The job in a question about what it pays, and the country when one is named: /underpaid reads both. */
+function jobIn(text: string): string[] {
+  const job =
+    new RegExp(`\\bhow much (?:do|does|should|would|could|can|are|is) (?:a |an |the )?([a-z ]+?) ${PAID}\\b(.*)$`).exec(text) ??
+    new RegExp(`\\bwhat (?:do|does|should|would|can) (?:a |an |the )?([a-z ]+?) ${PAID}\\b(.*)$`).exec(text) ??
+    /\b(?:sahod|sweldo|kita) ng (?:mga |isang )?([a-z ]+)$/.exec(text) ??
+    /\b(?:salary|salaries|pay|wages?|rate|value|good|enough|fair|low|decent) (?:of|for) (?:a |an |the )?([a-z ]+)$/.exec(text) ??
+    /\b(?:underpaid|overpaid|enough|fairly) (?:as|being) (?:a |an |the )?([a-z ]+)$/.exec(text) ??
+    /\bas (?:a |an |the )?([a-z ]+?)(?: (?:am i|is (?:that|this|it)|do i|should i)\b.*)?$/.exec(text) ??
+    /^(?:the |average |median )*([a-z ]+?) (?:salary|salaries|sweldo|sahod|wages?|pay)\b(.*)$/.exec(text);
+  const said = (job ? `${job[1]}${job[2] ?? ""}` : "")
+    .replace(/\b(?:comparisons?|benchmarks?|ranges?|calculator|guide|check|today|now|per|a|month|year|monthly|yearly|20\d\d)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (said && !new RegExp(`^${NOBODY}\\b`).test(said)) return [said];
+  // "how much would I earn in Japan": no job was named, but a country was
+  const country = PAY_COUNTRY.exec(text);
+  return country ? [country[1]] : [];
+}
+
+/** The same with the pay they mentioned, which goes along: "am I underpaid at 45k as a nurse". */
+function jobAndPay(_said: string, raw: string): string[] {
+  const { pay, rest } = payIn(raw);
+  const words = rest.toLowerCase().replace(/[’']/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return [...jobIn(words), ...(pay ? [pay.per ? `${pay.text} a ${pay.per}` : pay.text] : [])];
+}
+
 /** Words of a question about time that aren't places. */
 const NOT_PLACES = new Set(
-  "convert conversion what whats is it time times in to from and the a an for between zone zones timezone timezones meeting meetings schedule find when difference right now today tomorrow at of me please call meanwhile day night where morning".split(" "),
+  "convert conversion what whats is it time times in to from and the a an for between zone zones timezone timezones meeting meetings schedule find when difference right now today tomorrow at of me please call meanwhile day night where morning converter world clock clocks there us my our and with vs now anong oras na sa ngayon".split(" "),
 );
 
 function placesIn(text: string): string[] {
@@ -125,6 +164,35 @@ function placesIn(text: string): string[] {
     .split(" ")
     .map((word) => word.replace(/^[.,]+|[.,?!]+$/g, ""))
     .filter((word) => word && !NOT_PLACES.has(word));
+}
+
+/** Words after "a card for …" that aren't the name: people by what they are, and the occasion itself. */
+const NOT_NAMES = new Set(
+  ("a an the my our your his her their him them me us you it this that these those some someone somebody everyone everybody anyone all of " +
+    "friend friends bestie colleague colleagues coworker coworkers teammate teammates officemate officemates boss manager team client clients teacher neighbor neighbour " +
+    "mom mum mommy mama mother dad daddy papa father parents sister ate brother kuya son daughter anak child kid kids baby cousin aunt tita uncle tito grandma lola grandpa lolo family " +
+    "wife husband partner girlfriend boyfriend fiance fiancee crush love asawa jowa " +
+    "birthday bday kaarawan christmas xmas pasko new year years anniversary farewell graduation valentine valentines wedding holiday holidays promotion card greeting message " +
+    "who whos that from in on at with and or because turning today tomorrow tonight later please now sana po naman").split(" "),
+);
+
+/** Who a card is for, spelled as they spelled it: "a birthday card for my friend José Luis" → "José Luis". Empty when nobody is named. */
+export function nameIn(raw: string): string {
+  const [, after = ""] = /\b(?:for|para kay|kay|(?:cards?|notes?|messages?|letters?|greetings?|wish(?:es)?|birthday|christmas|congratulations) to)\s+(.+)$/i.exec(raw) ?? [];
+  const name: string[] = [];
+  for (const said of after.split(/\s+/)) {
+    const [, word = "", rest = ""] = /^(\p{L}[\p{L}\p{M}.-]*?(?:[’'](?!s\b)\p{L}+)?)((?:[’']s)?[.,!?;:]*)$/u.exec(said) ?? [];
+    const known = NOT_NAMES.has(word.toLowerCase());
+    if (!word || (known && name.length > 0)) break;
+    // "for my friend Ana": the name comes after what they are
+    if (known) continue;
+    // a second name is one that was written like a name
+    if (name.length > 0 && !/^\p{Lu}/u.test(word)) break;
+    const title = rest === "." && /^(mr|ms|mrs|dr|engr|atty|fr|sr|st)$/i.test(word);
+    name.push(title ? `${word}.` : word);
+    if ((rest && !title) || name.length === 3) break;
+  }
+  return name.join(" ");
 }
 
 /** /sos's situations (src/skills/sos/situations.ts ids), offered after the command; kept here so the catalogue stays light. */
@@ -137,19 +205,6 @@ const SOS_ARGS: ArgOption[] = [
   { value: "where", hint: "share where I am" },
 ];
 
-/** Plain questions that mean someone is looking for emergency numbers. Never "help": that's /help. */
-const SOS_WORDS =
-  /\b(emergency|emergencies|emergency (number|hotline)s?|hotlines?|911|ambulance|rescue|saklolo|tulungan|call (the )?(police|fire|ambulance)|pulis|bumbero|sunog|lindol|baha|suicide|suicidal|crisis (line|hotline)|red cross|coast guard)\b/;
-
-const SOS_SITUATION_WORDS: [RegExp, string][] = [
-  [/\b(ambulance|red cross|medical|injured|bleeding)\b/, "medical"],
-  [/\b(fire|sunog|bumbero)\b/, "fire"],
-  [/\b(police|pulis|crime|unsafe)\b/, "danger"],
-  [/\b(flood|baha|typhoon|bagyo|earthquake|lindol|landslide|disaster)\b/, "disaster"],
-  [/\b(suicide|suicidal|crisis|mental health)\b/, "crisis"],
-  [/\b(coast guard|stranded)\b/, "transport"],
-];
-
 export const SKILLS: Skill[] = [
   {
     id: "strategic-disappearance",
@@ -158,7 +213,7 @@ export const SKILLS: Skill[] = [
     glyph: "~>",
     line: "Plan your leave to work fewer days, legally",
     command: "escape",
-    aliases: ["vacation", "bakasyon", "pto"],
+    aliases: ["vacation", "bakasyon", "pto", "calendar"],
     page: true,
     wide: true,
     args: () => [
@@ -188,11 +243,12 @@ export const SKILLS: Skill[] = [
     intents: [
       { pattern: /\blong weekends?\b/, args: (text) => ["weekends", ...yearAndMonth(text)] },
       {
-        pattern: /\b(vacation|bakasyon|holiday trip|time off|days off|day off|leave credits?|vacation leave|file (a )?leave|take (a )?leave|pto|disappear|escape)\b/,
+        pattern:
+          /\b(vacation|bakasyon|holiday trip|time off|days off|day off|leave credits?|(vacation|sick|emergency|birthday|wellness|annual) leaves?|(file|take|plan|use|save|maximi[sz]e) (a |my |the |your )?leaves?|leave (plan|planner|planning|calendar|days?)|how many leaves?|mental health days?|mag ?leave|pto|disappear|escape)\b/,
         args: yearAndMonth,
       },
       {
-        pattern: /\b(holidays?|pista opisyal|regular holiday|special (non )?working)\b/,
+        pattern: /\b(holidays?|pista opisyal|special (non )?working|(walang|may) pasok|holy week|semana santa|undas)\b/,
         args: (text) => {
           const year = /\b(20\d\d)\b/.exec(text);
           return ["holidays", ...(year ? [year[1]] : /\b(next|upcoming|coming)\b/.test(text) ? ["next"] : [])];
@@ -239,11 +295,15 @@ export const SKILLS: Skill[] = [
       { name: "break", aliases: ["rest"], mode: "break" },
     ],
     intents: [
-      { pattern: /\b(take a break|need a break|break time)\b/, args: () => ["break"] },
+      { pattern: /\b(take a break|need a (break|rest)|break time|im (so |very |really )?(tired|sleepy))\b/, args: () => ["break"] },
       {
-        pattern: /\b(pomodoro|focus timer|start (a )?timer|deep work|need to focus|help me focus|focus for)\b/,
-        // "focus for 25 minutes": the number, when there is one
-        args: (text) => [/\b(\d{1,3})\s*(m|min|mins|minutes?)\b/.exec(text)?.[1] ?? ""].filter(Boolean),
+        pattern:
+          /\b(pomodoro|(focus|study) (timer|session|mode)|timer|deep work|(need|want|trying) to (focus|concentrate|study)|help me (focus|concentrate|study)|focus for|(cant|cannot) (focus|concentrate))\b/,
+        // "focus for 25 minutes", "a 1 hour timer": the length, when there is one
+        args: (text) => {
+          const minutes = minutesIn(text);
+          return minutes === undefined ? [] : [String(minutes)];
+        },
       },
     ],
     cooking: [],
@@ -260,10 +320,19 @@ export const SKILLS: Skill[] = [
     glyph: "$",
     line: "Countdown to payday, and brief solvency",
     command: "payday",
-    aliases: ["sweldo", "salary"],
+    // on its own "salary" could be any of the three about money, so the menu offers all three and Enter asks which (resolve.ts)
+    aliases: ["sweldo", "salary", "sahod"],
     page: true,
     wide: true,
-    intents: [{ pattern: /\b(payday|pay day|sweldo|salary day|when do i get paid|next pay)\b/ }],
+    intents: [
+      {
+        pattern:
+          /\b(pay ?day|(sweldo|sahod|salary) day|next (pay|paycheck|sweldo|sahod|salary)|(sweldo|sahod) na|(when|kailan|kelan)\b.*\b(paid|pay|paycheck|salary|[a-z]*(sweldo|sahod)))\b/,
+      },
+      // the same question the other way round ("sahod kailan"), and as a count of days
+      { pattern: /\b(pay|salary|sweldo|sahod)\b.*\b(kailan|kelan|when$)/ },
+      { pattern: /\b(ilang araw|(how (many days|long)|days( left)?) (until|till?|before|to))\b.*\b(pay|paid|paycheck|salary|[a-z]*(sweldo|sahod))\b/ },
+    ],
     cooking: [],
     seo: {
       title: "Payday Countdown",
@@ -276,14 +345,15 @@ export const SKILLS: Skill[] = [
     name: "The Cost of Existing",
     category: "life",
     glyph: "-%",
-    line: "Financial literacy, against your will",
+    line: "What survives of your salary after deductions",
     command: "capitalism",
+    aliases: ["tax", "taxes", "payslip", "sweldo", "salary", "sahod"],
     page: true,
     wide: true,
     intents: [
       {
         pattern:
-          /\b(take ?home( pay)?|net pay|salary (after tax|calculator|computation|breakdown)|after tax|withholding tax|income tax|tax refund|tax|taxes|deductions|payslip|survives? (tax|taxes|deductions)|13th month|thirteenth month|(sss|philhealth|pag ?ibig) (contribution|deduction)s?|purchasing power|inflation|cost of living|can i afford|capitalism)\b/,
+          /\b(take ?home( pay)?|net pay|salary (after tax|calculator|computation|breakdown)|after tax|withholding|tax|taxes|deductions?|kaltas|payslip|gross to net|minimum wage|survives? (tax|taxes|deductions)|13th month|thirteenth month|sss|philhealth|pag ?ibig|buwis|purchasing power|inflation|cost of living|can i afford|capitalism)\b/,
       },
     ],
     cooking: [
@@ -305,8 +375,9 @@ export const SKILLS: Skill[] = [
     name: "The Loyalty Tax",
     category: "life",
     glyph: "~$",
-    line: "Discover the cost of being a team player",
+    line: "Your pay against published statistics",
     command: "underpaid",
+    aliases: ["salary", "sweldo", "sahod"],
     page: true,
     wide: true,
     raw: true,
@@ -319,12 +390,20 @@ export const SKILLS: Skill[] = [
     intents: [
       {
         pattern:
-          /\b(am i underpaid|underpaid|is my (pay|salary) fair|paid fairly|fair (pay|salary)|salary (benchmark|comparison|range)s?|market (rate|value|salary)|how much (do|does|should) (a |an )?[a-z ]+ (make|earn|get paid)|average salary (of|for)|median salary|what (do|does) [a-z ]+ earn|pay (gap|benchmark))\b/,
-        args: (text) => {
-          const m = /\b(?:a|an)\s+([a-z ]+?)\s+(?:make|earn|get paid)\b/.exec(text) ?? /\bsalary (?:of|for) (?:a |an )?([a-z ]+)$/.exec(text);
-          return m ? [m[1]] : [];
-        },
+          /\b(underpaid|underpaying|overpaid|is my (pay|salary) fair|(paid|earning|making) (enough|fairly|less|too little)|fair (pay|salary)|salary (benchmark|comparison|range)s?|market (rate|value|salary)|(average|median) (salary|pay)|pay (gap|benchmark)|(ask|asking) for a raise|deserve a raise|how much should i (earn|make|be (paid|earning|making))|people like me (earn|make|get paid))\b/,
+        args: jobAndPay,
       },
+      // what a job makes, whoever's asking: "what do nurses make", "how much are teachers paid in japan"
+      {
+        pattern: new RegExp(`\\b(?:how much (?:do|does|should|would|could|can|are|is)|what (?:do|does|should|would|can)) (?:a |an |the )?(?!${NOBODY}\\b)[a-z ]+ ${PAID}\\b`),
+        args: jobAndPay,
+      },
+      { pattern: new RegExp(`\\b(?:how much|what) (?:would|could|can|should) i ${PAID} in\\b`), args: jobAndPay },
+      { pattern: /\b(?:salary|salaries|wages?) (?:of|for) (?:an? |the )?(?!my\b|me\b|i\b)[a-z]+/, args: jobAndPay },
+      { pattern: /\b(?:sahod|sweldo) ng (?!akin\b|ako\b)[a-z]+/, args: jobAndPay },
+      // a job and its pay, without a question around them: "software engineer salary philippines", "is 30k good for a nurse"
+      { pattern: new RegExp(`\\b${JOB}\\b.*\\b(?:salary|salaries|sweldo|sahod|wages?|pay)\\b`), args: jobAndPay },
+      { pattern: new RegExp(`\\b(?:pay|good|enough|fair|low|decent) for (?:an? |the )?(?:[a-z]+ ){0,3}${JOB}\\b`), args: jobAndPay },
     ],
     cooking: [
       "Retrieving evidence of your professional generosity.",
@@ -380,9 +459,14 @@ export const SKILLS: Skill[] = [
     ],
     intents: [
       { pattern: /\b(unix time|unix timestamp|epoch time|timestamp)\b/, args: (text) => ["timestamp", ...(/\b(\d{9,16})\b/.exec(text)?.slice(1) ?? [])] },
-      { pattern: /\b(meeting time|schedule a meeting|find a time|time for a (call|meeting)|meeting (across|between))\b/, args: (text) => ["meeting", ...placesIn(text)] },
       {
-        pattern: /\b(time ?zones?|what time is it in|time difference|meanwhile|day and night|where is it (day|night|morning))\b|(^|\b(whats the|what is the|current|local) )time (in|at) [a-z]{3,}|\bconvert\b.*\b(time|\d{1,2}(:\d\d)? ?(am|pm)|noon|midnight)\b/,
+        // "3pm manila to london", "2am in cebu to dubai"
+        pattern: /\b(\d{1,2}(:\d\d)? ?(am|pm)|\d{1,2}:\d\d|noon|midnight) (in )?(?!(to|in|and|on|or|the)\b)[a-z]+( [a-z]+)? (to|in) [a-z]{3,}/,
+        args: placesIn,
+      },
+      { pattern: /\b(meeting time|schedule a meeting|find a time|time for a (call|meeting)|meetings? (across|between|at|with))\b/, args: (text) => ["meeting", ...placesIn(text)] },
+      {
+        pattern: /\b(time ?zones?|what time is it in|time difference|meanwhile|day and night|where is it (day|night|morning))\b|(^|\b(whats the|what is the|current|local) )time (in|at) [a-z]{3,}|\b(world clock|what time is it|anong oras)\b|\bconvert\b.*\b(time|\d{1,2}(:\d\d)? ?(am|pm)|noon|midnight)\b/,
         args: placesIn,
       },
     ],
@@ -413,8 +497,8 @@ export const SKILLS: Skill[] = [
       { value: "archive", hint: "every working day on record" },
     ],
     intents: [
-      { pattern: /\bwhat did i (do|work on) (yesterday|on friday|last week)\b|\bstand ?up (update|notes)\b/, args: () => ["standup"] },
-      { pattern: /\b(daily stand ?up|work journal|work log|proof of employment)\b/ },
+      { pattern: /\bwhat did i (do|work on) (yesterday|on friday|last week)\b|\bstand ?ups?\b(?! comed)/, args: () => ["standup"] },
+      { pattern: /\b(journal|work ?log|proof of employment)\b/ },
     ],
     cooking: [],
     seo: {
@@ -440,7 +524,7 @@ export const SKILLS: Skill[] = [
       { value: "explore", hint: "open it in the structure lens" },
       { value: "compare", hint: "what changed between two documents" },
     ],
-    intents: [{ pattern: /\b(format|validate|pretty ?print|beautify|minify|fix|repair|explore|inspect) (my |this |some |a )?json\b|\bjson (formatter|validator|viewer|diff)\b|\bcompare (two )?json\b/ }],
+    intents: [{ pattern: /\b(format|validate|pretty ?print|beautify|minify|fix|repair|explore|inspect|parse|check|lint|compare|diff) (my |this |these |some |a |two )?json\b|\bjson (formatter|validator|viewer|diff|lint(er)?|parser|checker|editor|compare|comparison|minifier|beautifier)\b/ }],
     cooking: ["Investigating crimes against indentation."],
     seo: {
       title: "JSON Formatter, Validator and Diff",
@@ -461,7 +545,10 @@ export const SKILLS: Skill[] = [
     raw: true,
     argHint: "[what's on your mind]",
     args: () => ["bug", "decision", "stuck", "simplify"].map((value) => ({ value })),
-    intents: [{ pattern: /\b(rubber duck|i have a bug|help me debug|stuck on a bug|why (is|does) (my|this) code|think (it|this) through|talk it through)\b/ }],
+    intents: [
+      { pattern: /\b(rubber duck|(have|found|got) a bug|(help me |need to )?debug(ging)?|stuck on a bug|why (is|does|wont|isnt|doesnt) (my|this) code|my code (is|does|wont|isnt|doesnt)|works on my machine|think (it|this) through|talk (it|this) through|talk to (a|the) duck)\b/ },
+      { pattern: /\b(im|i am|were|feeling) stuck\b|^stuck$/, args: () => ["stuck"] },
+    ],
     cooking: ["The duck is listening.", "Locating the duck.", "Reassuring the duck."],
     seo: {
       title: "Rubber Duck Debugging",
@@ -474,9 +561,9 @@ export const SKILLS: Skill[] = [
     name: "Human Connection Protocol",
     category: "human",
     glyph: "<3",
-    line: "Feelings, delivered as a link",
+    line: "Greeting cards: feelings, delivered as a link",
     command: "greet",
-    aliases: ["greeting-card", "card"],
+    aliases: ["greeting", "greetings", "greeting-card", "card"],
     page: true,
     wide: true,
     argHint: "[occasion]",
@@ -487,22 +574,22 @@ export const SKILLS: Skill[] = [
     shortcuts: [{ name: "wish", mode: "wish", hidden: true }],
     intents: [
       {
-        pattern: /\b(greeting|greet|birthday card|send (someone|a friend|my) (a )?(card|message)|congratulate|merry christmas card|thank you (card|note|message))\b/,
-        args: (text) => {
+        pattern: /\b(greetings?|greet|congratulate|e ?card|(birthday|bday|christmas|xmas|new year|anniversary|farewell|get well|graduation|valentines?|thank you|congratulations?|good luck) (card|note|message|wish(es)?)|happy birthday|^(a )?card (for|to)|(make|send|write|create|need) (me |him |her |them |someone |somebody |a friend |my [a-z]+ )?(a |an )?(card|message for))\b/,
+        args: (text, raw) => {
           const map: [RegExp, string][] = [
-            [/\bbirthday|bday|kaarawan\b/, "birthday"],
-            [/\bchristmas|pasko\b/, "christmas"],
+            [/\b(birthday|bday|kaarawan)\b/, "birthday"],
+            [/\b(christmas|xmas|pasko)\b/, "christmas"],
             [/\bnew year\b/, "new-year"],
-            [/\bcongrat/, "congratulations"],
+            [/\b(congrat|graduation)/, "congratulations"],
             [/\bthank/, "thank-you"],
             [/\banniversary\b/, "anniversary"],
-            [/\bfarewell|goodbye|leaving\b/, "farewell"],
-            [/\bget well|sick\b/, "get-well"],
+            [/\b(farewell|goodbye|leaving)\b/, "farewell"],
+            [/\b(get well|sick)\b/, "get-well"],
             [/\bgood luck\b/, "good-luck"],
           ];
           const args = map.filter(([p]) => p.test(text)).slice(0, 1).map(([, occasion]) => occasion);
-          const name = /\bfor ([a-z]{2,20})\b/.exec(text)?.[1];
-          if (name && !["a", "my", "someone", "somebody", "colleague", "friend", "him", "her", "them", "me", "the", "our", "this"].includes(name)) args.push("--to", name);
+          const name = nameIn(raw);
+          if (name) args.push("--to", name);
           return args;
         },
       },
@@ -554,11 +641,13 @@ export const SKILLS: Skill[] = [
       { name: "pick", aliases: ["choose"], mode: "pick", cooking: ["Removing human judgment from the decision-making process."] },
     ],
     intents: [
-      { pattern: /\b(roll (a |the )?dice|roll a d\d+)\b/, args: () => ["dice"] },
+      { pattern: /\broll (a |the |some )?(dice|die|d\d+)\b/, args: (text) => ["dice", ...(/\bd\d+\b/.exec(text) ?? [])] },
       { pattern: /\b(flip a coin|coin flip|heads or tails)\b/, args: () => ["coin"] },
-      { pattern: /\b(random teams?|split (us|them|the team) into teams|make teams)\b/, args: () => ["teams"] },
+      { pattern: /\b(random teams?|split .*\binto (\w+ )?(teams|groups)|make teams)\b/, args: () => ["teams"] },
       { pattern: /\b(who goes first|random order|shuffle (the|a|this) list)\b/, args: () => ["order"] },
-      { pattern: /\b(pick (one )?for me|random pick|choose (one )?for me|decide for me|help me (decide|choose)|i cant decide|cant decide|yes or no)\b/ },
+      // the question itself comes along; the machine still needs to hear the options
+      { pattern: /\b(where|what) (should|shall|do|are) (we|i) (going to |gonna )?(eat|eating|have for (lunch|dinner|breakfast))\b/, args: (text) => [text] },
+      { pattern: /\b(pick (one |someone )?for me|random (pick|picker|choice|winner|person|name)|(pick|choose|draw) (a |one )?(random|winner)|(choose|decide) (one )?for me|help me (decide|choose|pick)|cant (decide|choose)|yes or no|raffle|spin (a|the) wheel)\b/ },
     ],
     cooking: [
       "Escalating your indecision.",
@@ -578,21 +667,15 @@ export const SKILLS: Skill[] = [
     name: "No Joke",
     category: "human",
     glyph: "!!",
-    line: "Some things aren't side quests",
+    line: "Emergency numbers for the Philippines",
     command: "sos",
+    // what someone in a hurry might type first; urgent.ts then picks the situation
+    aliases: ["emergency", "911", "hotline", "hotlines", "ambulance", "fire", "police"],
     page: true,
     wide: true,
     plain: true,
     args: () => SOS_ARGS,
-    intents: [
-      {
-        pattern: SOS_WORDS,
-        args: (text) => {
-          const id = SOS_SITUATION_WORDS.find(([pattern]) => pattern.test(text))?.[1];
-          return id ? [id] : [];
-        },
-      },
-    ],
+    // no intents: its words are urgent.ts, which the terminal checks before anything else
     cooking: [],
     seo: {
       title: "Emergency Hotlines, Philippines",
@@ -611,7 +694,12 @@ export const SKILLS: Skill[] = [
     command: "privacy",
     aliases: ["storage", "forget"],
     page: true,
-    intents: [{ pattern: /\b(privacy|cookies|what do you (store|track|keep)|tracking|telemetry)\b/ }],
+    intents: [
+      {
+        pattern:
+          /\b(privacy|private|cookies|tracking|telemetry|(my|user|personal) (data|information)|(delete|clear|erase|wipe|forget) (my |the |all |this |your )*(data|history|storage|everything|me)|(do|are|what do|what are) you (store|storing|track|tracking|keep|keeping|save|saving|collect|collecting|log|logging|spy|spying))\b/,
+      },
+    ],
     cooking: ["Redacting the gossip.", "Getting the duck to sign an NDA."],
     seo: { title: "Privacy", description: "Inspect and delete saved data on this device. See what stays in this tab, what gets shared and who handles requests." },
     ...view("Privacy"),
@@ -654,6 +742,7 @@ export const SKILLS: Skill[] = [
     page: true,
     wide: true,
     hidden: true,
+    intents: [{ pattern: /\b(touch(ing)? (some |the |real )?grass|(go|going) outside)\b/ }],
     cooking: ["Locating the outdoors.", "Turning off notifications that do not exist."],
     seo: { title: "Touch Grass", description: "A meadow set in type, for touching. The grass bends where you pass. Nothing is expected of you here." },
     ...view("grass/View"),

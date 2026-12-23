@@ -12,6 +12,7 @@ import { generate, type Length } from "./generate";
 import { greetingImage } from "./image";
 import { arrivingYear, artsFor, MOTIF, paletteOf, SCENE_NAME, sceneOf } from "./look";
 import { encode, LANGS, loadPhrases, LIMITS, looksLikeGreeting, MAX_FRAGMENT, RELATIONS, TONES, validate, type ArtId, type DecodeError, type Greeting, type Lang, type Occasion, type Relation, type Tone } from "./payload";
+import { fillName, markName } from "./rename";
 import { effectiveTone, LANG_LABEL, OCCASION_INFO, TONE_INFO } from "./templates";
 import { Word, type WordOption } from "./Word";
 import w from "./workshop.module.css";
@@ -120,7 +121,7 @@ export default function GreetView({ args }: SkillViewProps) {
   const [stored, setStored] = useStored("act.greet", PREFS, cleanPrefs);
   const named = args.indexOf("--to");
 
-  const [to, setTo] = useState(named >= 0 ? (args[named + 1] ?? "").slice(0, LIMITS.to).replace(/^\w/, (c) => c.toUpperCase()) : "");
+  const [to, setTo] = useState(named >= 0 ? args.slice(named + 1).join(" ").trim().slice(0, LIMITS.to).replace(/^\p{L}/u, (c) => c.toUpperCase()) : "");
   const [opened, setOpened] = useState(named >= 0);
   const [occasion, setOccasion] = useState<Occasion>(OCCASION_INFO.some((o) => o.id === word) ? (word as Occasion) : "birthday");
   const [toneChoice, setTone] = useState<Tone | null>(sincereAsked ? "sincere" : null);
@@ -136,7 +137,19 @@ export default function GreetView({ args }: SkillViewProps) {
   // wording and look move separately
   const [wordSeed, setWordSeed] = useState(() => ((block.seed >>> 0) % 99999) + 1);
   const [lookSeed, setLookSeed] = useState(() => ((block.seed >>> 7) % 99999) + 1);
+  // the sender's own wording, with the name marked in it (rename.ts), and the last of it that a new choice put aside
   const [edited, setEdited] = useState<{ headline: string; body: string } | null>(null);
+  const [aside, setAside] = useState<typeof edited>(null);
+  const setWords = (next: { headline: string; body: string }) => {
+    // put back as it was made (Escape does that): not the sender's own
+    if (next.headline === generated.headline && next.body === generated.body) return setEdited(null);
+    setAside(null);
+    setEdited({ headline: markName(next.headline, to), body: markName(next.body, to) });
+  };
+  const generatedWords = () => {
+    if (edited) setAside(edited);
+    setEdited(null);
+  };
   const [corpora, setCorpora] = useState<Partial<Record<Lang, LanguageCorpus>>>({ en: EN });
   // what an open menu is showing on the greeting, before it's chosen
   const [peek, setPeek] = useState<{ occasion?: Occasion; tone?: Tone; lang?: Lang; relation?: Relation; length?: Length; art?: ArtId }>({});
@@ -172,6 +185,17 @@ export default function GreetView({ args }: SkillViewProps) {
     fullFrom.current?.focus();
     fullFrom.current = null;
   }, [full]);
+  // sealing takes its own button away, and so does going back to editing: the keyboard follows what replaced it
+  const sealedLine = useRef<HTMLParagraphElement>(null);
+  const sealButton = useRef<HTMLButtonElement>(null);
+  const wasSealed = useRef(false);
+  const isSealed = sealed !== null;
+  useEffect(() => {
+    if (wasSealed.current === isSealed) return;
+    wasSealed.current = isSealed;
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (lost) (isSealed ? sealedLine : sealButton).current?.focus({ preventScroll: true });
+  }, [isSealed]);
   const recent = useRef(new Set<string>());
   const workshop = useRef<HTMLDivElement>(null);
   // what to steer away from, fixed when new words are asked for, so typing a name never reshuffles them
@@ -218,8 +242,8 @@ export default function GreetView({ args }: SkillViewProps) {
     // remember a few dozen, so the oldest come back eventually
     if (recent.current.size > 60) recent.current = new Set([...recent.current].slice(-40));
   }, [generated, peeking]);
-  const headline = !changingWords && edited ? edited.headline : generated.headline;
-  const body = !changingWords && edited ? edited.body : generated.body;
+  const headline = !changingWords && edited ? fillName(edited.headline, to) : generated.headline;
+  const body = !changingWords && edited ? fillName(edited.body, to) : generated.body;
   const name = to.trim();
 
   const shown: Greeting = {
@@ -244,7 +268,7 @@ export default function GreetView({ args }: SkillViewProps) {
   const freshWords = () => {
     setAvoid(new Set(recent.current));
     setWordSeed(newSeed());
-    setEdited(null);
+    generatedWords();
   };
   // Keep the wording; a different design, never the one showing, drawn afresh from a new seed.
   const freshLook = () => {
@@ -266,7 +290,11 @@ export default function GreetView({ args }: SkillViewProps) {
       setProblem("The headline can't be empty.");
       return;
     }
-    const fragment = await encode(draft);
+    const fragment = await encode(draft).catch(() => null);
+    if (fragment === null) {
+      setProblem("The link couldn't be made in this browser. Save it as an image instead.");
+      return;
+    }
     if (fragment.length > MAX_FRAGMENT) {
       setProblem("That's too long for a link. Shorten your own words a little, or save it as an image.");
       return;
@@ -340,9 +368,10 @@ export default function GreetView({ args }: SkillViewProps) {
           columns={2}
           onPreview={(id) => setPeek((p) => ({ ...p, occasion: id ?? undefined }))}
           onChoose={(id) => {
+            if (id === occasion) return;
             setOccasion(id);
             setArt(null);
-            setEdited(null);
+            generatedWords();
           }}
         />
         {occasion === "custom" && (
@@ -355,8 +384,9 @@ export default function GreetView({ args }: SkillViewProps) {
           options={LENGTHS}
           onPreview={(id) => setPeek((p) => ({ ...p, length: id ?? undefined }))}
           onChoose={(id) => {
+            if (id === length) return;
             setLength(id);
-            setEdited(null);
+            generatedWords();
           }}
         />{" "}
         for{" "}
@@ -367,8 +397,9 @@ export default function GreetView({ args }: SkillViewProps) {
           options={relationOptions}
           onPreview={(id) => setPeek((p) => ({ ...p, relation: id ?? undefined }))}
           onChoose={(id) => {
+            if (id === relation) return;
             setRelation(id);
-            setEdited(null);
+            generatedWords();
           }}
         />
         ,{" "}
@@ -379,9 +410,10 @@ export default function GreetView({ args }: SkillViewProps) {
           options={toneOptions}
           onPreview={(id) => setPeek((p) => ({ ...p, tone: id ?? undefined }))}
           onChoose={(id) => {
+            if (id === chosenTone) return;
             setTone(id);
             setStored((s) => ({ ...s, tone: id }));
-            setEdited(null);
+            generatedWords();
           }}
           suffix={generated.softened ? <span className={w.aside}> (kept gentle)</span> : null}
         />
@@ -393,9 +425,10 @@ export default function GreetView({ args }: SkillViewProps) {
           options={langOptions}
           onPreview={(id) => setPeek((p) => ({ ...p, lang: id ?? undefined }))}
           onChoose={(id) => {
+            if (id === chosenLang) return;
             setLang(id);
             setStored((s) => ({ ...s, lang: id }));
-            setEdited(null);
+            generatedWords();
           }}
         />
         .
@@ -427,8 +460,8 @@ export default function GreetView({ args }: SkillViewProps) {
       if (value.trim()) setOpened(true);
     },
     onNameEnter: () => setOpened(true),
-    setHeadline: (value) => setEdited({ headline: value, body }),
-    setBody: (value) => setEdited({ headline, body: value }),
+    setHeadline: (value) => setWords({ headline: value, body }),
+    setBody: (value) => setWords({ headline, body: value }),
     setMessage,
     setFrom,
     setDate,
@@ -437,7 +470,7 @@ export default function GreetView({ args }: SkillViewProps) {
 
   const sealFooter = (
     <div className={w.send}>
-      <button type="button" className={w.seal} onClick={() => void seal()} disabled={pending || displayLang !== chosenLang}>
+      <button ref={sealButton} type="button" className={w.seal} onClick={() => void seal()} disabled={pending || displayLang !== chosenLang}>
         Seal it and copy the link <span aria-hidden="true">→</span>
       </button>
       {mounted && (
@@ -445,10 +478,23 @@ export default function GreetView({ args }: SkillViewProps) {
           {/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ ↵" : "Ctrl ↵"}
         </span>
       )}
-      {edited && (
-        <button type="button" className={w.quiet} onClick={() => setEdited(null)}>
+      {edited ? (
+        <button type="button" className={w.quiet} onClick={generatedWords}>
           back to the generated words
         </button>
+      ) : (
+        aside && (
+          <button
+            type="button"
+            className={w.quiet}
+            onClick={() => {
+              setEdited(aside);
+              setAside(null);
+            }}
+          >
+            put my own words back
+          </button>
+        )
       )}
       {draft && (
         <button type="button" className={w.quiet} onClick={() => void saveImage()}>save as image</button>
@@ -463,7 +509,7 @@ export default function GreetView({ args }: SkillViewProps) {
 
   const sealedHeader = (
     <>
-      <p className={w.sealedLine}>
+      <p ref={sealedLine} className={w.sealedLine} tabIndex={-1}>
         Sealed. This is what <strong>{draft?.to ?? "they"}</strong> will see.
       </p>
       <p className={w.tools}>

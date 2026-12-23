@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 export const STORED: { key: string; label: string; what: string }[] = [
   { key: "act.prefs", label: "Runtime", what: "Theme, model, noodle effort and the secrets you have found." },
-  { key: "act.escape", label: "Strategic Disappearance", what: "Your leave arsenal (kinds, balances, birthday month and day), planning mode, workweek, blocked dates, holiday overrides, which destination and weather preference you picked (never your position; for “staying home”, the nearest public weather record to a location you shared, such as “Baguio”, until you forget it or pick another place), the dates you fixed or kept free, whether sick leave may be used for recovery days, the workplace you named for its local holidays (a city, never an address), the local days you left out, and which payday schedule to show." },
+  { key: "act.escape", label: "Strategic Disappearance", what: "Your leave (kinds, balances and the day you typed them, birthday month and day), planning mode, work week, blocked dates, holiday overrides, which destination and weather preference you picked (never your position; for “staying home”, the nearest public weather record to a location you shared, such as “Baguio”, until you forget it or pick another place), the dates you saved or kept free, the occasions you named, a cycle you chose to track (one date and a length), whether sick leave may be used for recovery days, the workplace you named for its local holidays (a city, never an address), the local days you left out, and which payday schedule to show." },
   { key: "act.escape.weather", label: "Strategic Disappearance weather", what: "Up to four forecasts for public destinations, asked for whenever a weather preference and a place are chosen (only the place's rounded coordinates are sent). Fresh for three hours and usable offline for up to twelve. A forecast for your own location is never kept here: it stays in memory." },
   { key: "act.focus", label: "Focus timer", what: "The running timer, so a refresh doesn't lose it." },
   { key: "act.focus.prefs", label: "Focus settings", what: "Durations, auto-advance, the chime, notifications, how the countdown is shown, and the sound while you focus and how loud." },
@@ -74,6 +74,8 @@ export function write(key: string, value: unknown, source?: symbol): boolean {
 /**
  * A stored value that is the fallback during prerendering and the first
  * render (so hydration matches), then whatever the browser remembers.
+ * Updating it says whether the browser kept it: storage can be full or
+ * switched off, and a page that says "saved" has to know.
  */
 export function useStored<T>(key: string, fallback: T, clean: (raw: unknown) => T | undefined) {
   const [value, setValue] = useState<T>(fallback);
@@ -107,13 +109,13 @@ export function useStored<T>(key: string, fallback: T, clean: (raw: unknown) => 
   }, [key]);
 
   const update = useCallback(
-    (next: T | ((current: T) => T)) => {
+    (next: T | ((current: T) => T)): boolean => {
       // Keep sequential updates in sync without writing from a React updater,
       // which React can run more than once.
       const resolved = typeof next === "function" ? (next as (c: T) => T)(latest.current) : next;
       latest.current = resolved;
       setValue(resolved);
-      write(key, resolved, source.current);
+      return write(key, resolved, source.current);
     },
     [key],
   );

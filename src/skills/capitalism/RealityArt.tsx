@@ -114,11 +114,14 @@ export function RealityArt({ picture }: { picture: Picture }) {
             strokeDasharray={`${around * Math.min(1, picture.share)} ${around}`}
             transform="rotate(-90 32 32)"
           />
-          <text x="32" y="31" textAnchor="middle" className={c.artBig}>
+          <text x="32" y="29.5" textAnchor="middle" className={c.artBig}>
             {Math.round(picture.share * 100)}%
           </text>
-          <text x="32" y="40" textAnchor="middle">
-            awake, at work
+          <text x="32" y="38" textAnchor="middle">
+            awake,
+          </text>
+          <text x="32" y="44.5" textAnchor="middle">
+            at work
           </text>
         </svg>
       );
@@ -152,7 +155,7 @@ export function RealityArt({ picture }: { picture: Picture }) {
             </g>
           ))}
           <line className={c.artLine} x1="0" x2="200" y1={y(picture.effective)} y2={y(picture.effective)} />
-          <text x="199" y={y(picture.effective) - 2} textAnchor="end">
+          <text x="199" y={y(picture.effective) - 2} textAnchor="end" className={c.artOver}>
             your whole gross: {Math.round(picture.effective * 1000) / 10}%
           </text>
           <text x={picture.at * w + (w - 2) / 2} y={y(picture.rates[picture.at]) - 3} textAnchor="middle" className={c.artYou}>

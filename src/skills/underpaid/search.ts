@@ -9,7 +9,8 @@ import type { Occupation } from "./occupations";
  * with that name, so the page can say so rather than pretend; so does a
  * seniority word in front of any occupation ("senior accountant"), and a
  * technology in front of "developer" ("java developer"). Only when nothing
- * matches are one-letter slips forgiven ("acountant").
+ * matches are one-letter slips forgiven ("acountant"), and those are guesses:
+ * `settle` offers them as a question, because a writer is not a waiter.
  */
 
 export interface Found {
@@ -18,6 +19,8 @@ export interface Found {
   via?: string;
   /** Found through a name the data doesn't distinguish (seniority, a specialisation). */
   approximate: boolean;
+  /** Found only by forgiving a slip: something to ask about, never to assume. */
+  guess?: boolean;
   score: number;
 }
 
@@ -28,6 +31,8 @@ const norm = (s: string) =>
     .replace(/[̀-ͯ]/g, "")
     .replace(/\.net\b/g, "dotnet")
     .replace(/[^a-z0-9+#]+/g, " ")
+    .replace(/\b(front|back) end\b/g, "$1end")
+    .replace(/\bfullstack\b/g, "full stack")
     .trim();
 
 /** Short forms people type, spelled out. */
@@ -58,6 +63,14 @@ const TECH = new Set([
   "spring", "net", "aws", "azure",
 ]);
 
+/** One of them: "nurses" is asking about a nurse. */
+function singular(word: string): string {
+  if (word.length < 4 || /(ss|us|is)$/.test(word)) return word;
+  if (/ies$/.test(word)) return `${word.slice(0, -3)}y`;
+  if (/(sh|ch|x|ss)es$/.test(word)) return word.slice(0, -2);
+  return word.replace(/s$/, "");
+}
+
 function expand(query: string): string {
   return query
     .split(" ")
@@ -68,17 +81,19 @@ function expand(query: string): string {
 function scoreOf(query: string, words: string[], text: string): number {
   const t = norm(text);
   if (t === query) return 100;
-  if (t.startsWith(query)) return 80;
   const parts = t.split(" ");
+  // half a word is a weaker match than a whole one: "engineer" is a civil engineer before it's an engineering manager
+  const half = words.every((w) => parts.includes(w)) ? 0 : 30;
+  if (t.startsWith(query)) return 80 - half;
   if (!words.every((w) => parts.some((p) => p.startsWith(w)))) return 0;
-  return t.includes(query) ? 60 : 40;
+  return (t.includes(query) ? 60 : 40) - half;
 }
 
-/** At most one letter added, dropped, changed or swapped (two for long words). */
-function near(a: string, b: string): boolean {
-  if (a === b) return true;
+/** How many letters were added, dropped, changed or swapped: at most one (two for long words), else Infinity. */
+function slips(a: string, b: string): number {
+  if (a === b) return 0;
   const allow = a.length >= 8 ? 2 : a.length >= 4 ? 1 : 0;
-  if (!allow || Math.abs(a.length - b.length) > allow) return false;
+  if (!allow || Math.abs(a.length - b.length) > allow) return Infinity;
   const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++)
@@ -86,12 +101,15 @@ function near(a: string, b: string): boolean {
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
     }
-  return d[a.length][b.length] <= allow;
+  const n = d[a.length][b.length];
+  return n <= allow ? n : Infinity;
 }
 
 function fuzzy(words: string[], text: string): number {
   const parts = norm(text).split(" ");
-  return words.every((w) => parts.some((p) => p.startsWith(w) || near(w, p) || (p.length > w.length && near(w, p.slice(0, w.length))))) ? 20 : 0;
+  // the start of a longer word forgives a slip only once there's enough of it to go by: "actor" isn't half an attorney
+  const worst = Math.max(...words.map((w) => Math.min(...parts.map((p) => (p.startsWith(w) ? 0 : Math.min(slips(w, p), w.length >= 6 && p.length > w.length ? slips(w, p.slice(0, w.length)) : Infinity))))));
+  return worst === Infinity ? 0 : 30 - 10 * worst;
 }
 
 function find(list: readonly Occupation[], query: string, loose: boolean): Found[] {
@@ -112,12 +130,22 @@ function find(list: readonly Occupation[], query: string, loose: boolean): Found
   return out;
 }
 
-const sorted = (list: Found[]) => list.sort((a, b) => b.score - a.score || a.occupation.name.localeCompare(b.occupation.name));
+/** Best first; equally good ones in the catalogue's own order. */
+const sorted = (list: Found[], order: readonly Occupation[]) => list.sort((a, b) => b.score - a.score || order.indexOf(a.occupation) - order.indexOf(b.occupation));
 
 export function search(list: readonly Occupation[], text: string): Found[] {
   const typed = norm(text);
   if (!typed) return list.map((occupation) => ({ occupation, approximate: false, score: 0 }));
-  const query = expand(typed);
+  const found = matches(list, expand(typed), text);
+  if (found.length) return found;
+  const one = expand(typed.split(" ").map(singular).join(" "));
+  const single = one === expand(typed) ? [] : matches(list, one, text);
+  if (single.length) return single;
+  return sorted(find(list, expand(typed), true).map((f) => ({ ...f, guess: true })), list);
+}
+
+/** Everything whose words really start with what was typed, best first. */
+function matches(list: readonly Occupation[], query: string, text: string): Found[] {
   const direct = find(list, query, false);
   const words = query.split(" ");
   // "senior accountant": the occupation without the seniority, said as approximate
@@ -141,6 +169,25 @@ export function search(list: readonly Occupation[], text: string): Found[] {
       if (!old || old.score < found.score) byId.set(f.occupation.id, found);
     }
   }
-  if (byId.size) return sorted([...byId.values()]);
-  return sorted(find(list, query, true).map((f) => ({ ...f, via: f.via ?? undefined })));
+  return sorted([...byId.values()], list);
+}
+
+/** A name in full, give or take the seniority around it. */
+const CLEAR = 90;
+/** Matches this close to the best one are as likely to be what was meant. */
+const AS_GOOD = 12;
+/** The most to ask about at once. */
+const CHOICES = 8;
+
+/**
+ * The one occupation some words clearly mean, or the few they could: "nurse"
+ * is a nurse, "engineer" is a question, and so is any guess at a slip.
+ */
+export function settle(list: readonly Occupation[], text: string): { found: Found | null; could: Found[] } {
+  const all = search(list, text);
+  const top = all[0];
+  if (!top) return { found: null, could: [] };
+  const close = all.filter((f) => top.score - f.score < (top.guess ? 8 : AS_GOOD));
+  if (!top.guess && (top.score >= CLEAR || close.length === 1)) return { found: top, could: [] };
+  return { found: null, could: close.slice(0, CHOICES) };
 }

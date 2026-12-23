@@ -182,14 +182,16 @@ export function previousWorkday(today: number) {
 }
 
 /**
- * The days a stand-up looks back on: the most recent day with anything in the
- * journal, and any weekend days worked since the last weekday. After time off
- * it is simply the last day on record, with its real date.
+ * The days a stand-up looks back on: the most recent weekday with anything in
+ * the journal, and any weekend days written on since (a Saturday's note never
+ * hides Friday's work). After time off that is simply the last day on record,
+ * with its real date.
  */
 export function lookback(entries: Entry[], today: number): number[] {
   const days = activeDays(entries).filter(day => day < today);
   if (!days.length) return [];
-  const start = Math.min(previousWorkday(today), days[0]);
+  const weekdays = days.filter(day => ![0, 6].includes(weekday(day)));
+  const start = Math.min(previousWorkday(today), weekdays[0] ?? days[0]);
   return days.filter(day => day >= start).reverse();
 }
 
@@ -391,15 +393,24 @@ export function periods(today: number) {
 
 /**
  * A period in the person's own words, grouped the same way every time:
- * what got done, day by day; what is still open; what got unblocked.
+ * what got done, day by day; what is still open; what got unblocked. Each
+ * entry is said once, as it stood when the period ended: last week's recap
+ * reads the same next month, whatever has happened to it since. `all` is every
+ * line there is when `days` has been filtered down to some of them.
  */
-export function recap(days: Map<number, Line[]>, [from, to]: [number, number]) {
-  const shown = [...days].filter(([day, lines]) => day >= from && day <= to && lines.length).sort((a, b) => a[0] - b[0]);
+export function recap(days: Map<number, Line[]>, [from, to]: [number, number], today: number, all = days) {
+  const within = (pages: Map<number, Line[]>) =>
+    [...pages].filter(([day, lines]) => day >= from && day <= to && lines.length).sort((a, b) => a[0] - b[0]);
+  const shown = within(days);
   if (!shown.length) return "";
   const first = shown[0][0];
   const last = shown[shown.length - 1][0];
   const out: string[] = [first === last ? shortDate(first, true) : rangeLabel(first, last)];
-  const done = shown.map(([day, lines]) => [day, lines.filter(l => l.state === "done")] as const).filter(([, lines]) => lines.length);
+  const final = new Map<string, Moment>();
+  for (const [, lines] of within(all)) for (const line of lines) final.set(line.entry.id, line.moment);
+  const ended = (state: State) => shown.map(([day, lines]) => [day, lines.filter(l => l.state === state && final.get(l.entry.id) === l.moment)] as const)
+    .filter(([, lines]) => lines.length);
+  const done = ended("done");
   if (done.length) {
     out.push("", "Done");
     for (const [day, lines] of done) {
@@ -407,11 +418,8 @@ export function recap(days: Map<number, Line[]>, [from, to]: [number, number]) {
       out.push(...lines.map(l => bullet(l.text)));
     }
   }
-  const seen = new Set<string>();
-  const latest = (state: State) => shown.flatMap(([, lines]) => lines)
-    .filter(l => current(l.entry).state === state && !seen.has(l.entry.id) && seen.add(l.entry.id));
-  for (const [state, title] of [["next", "Still open"], ["blocked", "Blocked"], ["resolved", "Resolved"]] as const) {
-    const lines = latest(state);
+  for (const [state, title] of [["next", to >= today ? "Still open" : "Left open"], ["blocked", "Blocked"], ["resolved", "Resolved"]] as const) {
+    const lines = ended(state).flatMap(([, l]) => l);
     if (lines.length) out.push("", title, ...lines.map(l => bullet(l.text)));
   }
   return out.join("\n");
@@ -424,9 +432,26 @@ export function journalText(entries: Entry[]) {
   ).join("\n\n");
 }
 
-/** Restoring by adding: every backed-up entry this journal doesn't have. Ones it has stay as they are here. */
+/** Whether one copy of an entry is another with more having happened to it since. */
+function continues(later: Entry, earlier: Entry) {
+  return later.history.length > earlier.history.length &&
+    earlier.history.every((m, i) => later.history[i].at === m.at && later.history[i].state === m.state);
+}
+
+/**
+ * Restoring by adding: every backed-up entry this journal doesn't have, and
+ * what has happened since to the ones it does (finished on the other laptop).
+ * Nothing here is taken away, and wording stays as it is here.
+ */
 export function merge(mine: Entry[], theirs: Entry[]) {
-  const have = new Set(mine.map(e => e.id));
-  const added = theirs.filter(e => !have.has(e.id));
-  return { entries: [...mine, ...added], added: added.length };
+  const backed = new Map(theirs.map(e => [e.id, e]));
+  let updated = 0;
+  const kept = mine.map(entry => {
+    const other = backed.get(entry.id);
+    backed.delete(entry.id);
+    if (!other || !continues(other, entry)) return entry;
+    updated++;
+    return reword(other, current(entry).text);
+  });
+  return { entries: [...kept, ...backed.values()], added: backed.size, updated };
 }

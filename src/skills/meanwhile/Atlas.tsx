@@ -36,6 +36,7 @@ interface Props {
 
 const CHAR = 0.6; // Geist Mono's advance, in ems
 const LABEL_PX = 11.5;
+const EDGE_PX = 10 * (CHAR + 0.14); // a letter of the words along the edges: 10px, spaced
 
 interface Pin {
   index: number;
@@ -95,6 +96,13 @@ function landmarks(instant: number, lon0: number) {
     { key: "sunrise", x: at(sun.lon - 90), edge: "bottom" as const, text: "sunrise" },
     { key: "sunset", x: at(sun.lon + 90), edge: "bottom" as const, text: "sunset" },
   ];
+}
+
+/** How far a word centred at `x` has to move for all of it to stay on a map this wide. */
+function inside(x: number, text: string, width: number): number {
+  const half = (text.length * EDGE_PX) / 2;
+  if (width < half * 2) return 0;
+  return Math.round(Math.max(0, half - x) + Math.min(0, width - half - x));
 }
 
 export const Atlas = memo(function Atlas({ instant, lon0, spots, pointed, onPoint, onScrub, onKey, onAdd, valueText, children }: Props) {
@@ -250,7 +258,8 @@ export const Atlas = memo(function Atlas({ instant, lon0, spots, pointed, onPoin
       <div className={c.edges} aria-hidden="true">
         {marks.map((m) => (
           <span key={m.key} className={c.edgeMark} data-edge={m.edge} data-mark={m.key} style={{ left: `${m.x * 100}%` }}>
-            {m.text}
+            {/* near an edge the word slides back over the map; its tick stays where it is noon, or midnight */}
+            <span style={{ translate: `${inside(m.x * size.width, m.text, size.width)}px 0` }}>{m.text}</span>
           </span>
         ))}
       </div>

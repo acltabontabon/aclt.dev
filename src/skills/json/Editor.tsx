@@ -1,4 +1,4 @@
-import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { forwardRef, memo, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useLayoutEffectInBrowser } from "../hooks";
 import { paint, tokenize, type Decoration } from "./highlight";
 import { lineAt, lineStarts } from "./tape";
@@ -30,7 +30,6 @@ export interface EditorHandle {
   replace(text: string): void;
   /** Applies edits as one undoable step. */
   edit(edits: { from: number; to: number; insert: string }[]): void;
-  undo(): void;
   element(): HTMLTextAreaElement | null;
 }
 
@@ -76,6 +75,7 @@ function insertText(ta: HTMLTextAreaElement, text: string, from: number, to: num
 export const Editor = memo(
   forwardRef<EditorHandle, Props>(function Editor({ value, onChange, label, marks = [], scope, find, indentUnit, plain = false, onCaret, onView, onPaste, onEscape, empty, compact }, ref) {
     const ta = useRef<HTMLTextAreaElement>(null);
+    const hint = useId();
     const layer = useRef<HTMLDivElement>(null);
     const gutter = useRef<HTMLDivElement>(null);
     const metrics = useRef({ lh: 22, ch: 8.4, padTop: 12, padLeft: 16 });
@@ -174,10 +174,6 @@ export const Editor = memo(
           let middle = el.value.slice(from, to);
           for (const e of [...edits].sort((a, b) => b.from - a.from)) middle = middle.slice(0, e.from - from) + e.insert + middle.slice(e.to - from);
           insertText(el, middle, from, to);
-        },
-        undo() {
-          ta.current?.focus();
-          document.execCommand("undo");
         },
         element: () => ta.current,
       }),
@@ -325,6 +321,7 @@ export const Editor = memo(
             onSelect={onSelect}
             onPaste={onPaste}
             aria-label={label}
+            aria-describedby={onEscape && hint}
             spellCheck={false}
             autoCapitalize="off"
             autoComplete="off"
@@ -335,6 +332,11 @@ export const Editor = memo(
             data-enable-grammarly="false"
           />
           {!value && empty && <div className={j.empty}>{empty}</div>}
+          {onEscape && (
+            <p id={hint} className={j.wayOut}>
+              Tab indents, Esc leaves
+            </p>
+          )}
         </div>
       </div>
     );

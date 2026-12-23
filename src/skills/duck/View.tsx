@@ -2,8 +2,11 @@ import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } 
 import { useBlock } from "@/terminal/context";
 import { Cmd } from "@/terminal/present";
 import { modeOf, type SkillViewProps } from "../catalog";
+import { Word } from "../greet/Word";
 import { copyText, download, useMounted } from "../hooks";
+import { Serious } from "../Serious";
 import { Top } from "../ui";
+import { heavy } from "../urgent";
 import { Pond, type PondHandle } from "./Pond";
 import { PATHS, PROMPT, type Path } from "./prompts";
 import { EMPTY, hasNotes, nextPrompt, pathFor, reduce, sections, summary, suspect, type Ending, type Thinking } from "./thinking";
@@ -94,7 +97,9 @@ export default function DuckView({ args }: SkillViewProps) {
   const asideId = useId();
   const endId = useId();
 
+  const hushed = useRef(false);
   const say = useCallback((moment: Moment, vars?: Record<string, string>) => {
+    if (hushed.current) return;
     const text = speaker.current!.say(moment, vars);
     setVoice((v) => ({ text, key: v.key + 1 }));
   }, []);
@@ -108,6 +113,11 @@ export default function DuckView({ args }: SkillViewProps) {
 
   const prompt = thinking.prompt ? PROMPT[thinking.prompt] : null;
   const { entries } = thinking;
+  // the duck keeps its remarks to itself when what was written is about someone's life
+  const serious = useMemo(() => entries.some((entry) => heavy(entry.text)), [entries]);
+  hushed.current = serious;
+  // the duck's jokes, and where it sends people next, are for smaller things
+  const asides = depth >= 1 && !serious;
   const conclusion = thinking.conclusion.trim();
 
   // the thoughts on the water, and the conclusion's light once there is one
@@ -143,7 +153,8 @@ export default function DuckView({ args }: SkillViewProps) {
     setDraft("");
     window.clearTimeout(pause.current);
     const word = suspect(text);
-    if (word && !quoted.current.has(word.toLowerCase())) {
+    if (heavy(text)) setVoice((v) => ({ text: null, key: v.key + 1 }));
+    else if (word && !quoted.current.has(word.toLowerCase())) {
       quoted.current.add(word.toLowerCase());
       say("suspect", { word });
       lastSpoke.current = index;
@@ -270,6 +281,8 @@ export default function DuckView({ args }: SkillViewProps) {
             </div>
           )}
 
+          {serious && <Serious>That sounds heavier than anything a duck can help with.</Serious>}
+
           {!thinking.ending && !closing && (
             <div className={s.compose} data-asking={prompt ? true : undefined}>
               {prompt ? (
@@ -277,12 +290,12 @@ export default function DuckView({ args }: SkillViewProps) {
                   <label htmlFor={fieldId} className={s.question}>
                     {prompt.text}
                   </label>
-                  {depth >= 1 && prompt.aside && (
+                  {asides && prompt.aside && (
                     <p className={s.aside} id={asideId}>
                       {prompt.aside}
                     </p>
                   )}
-                  {prompt.path === "decide" && depth >= 1 && (
+                  {prompt.path === "decide" && asides && (
                     <p className={s.aside}>
                       Still torn between options? <Cmd to="/decide" className={s.link}>/decide</Cmd> will pick, and take the blame.
                     </p>
@@ -304,7 +317,7 @@ export default function DuckView({ args }: SkillViewProps) {
                 onFocus={() => setWriting(true)}
                 onBlur={() => setWriting(false)}
                 placeholder={placeholder}
-                describedBy={prompt && depth >= 1 && prompt.aside ? asideId : undefined}
+                describedBy={prompt && asides && prompt.aside ? asideId : undefined}
                 rows={entries.length || prompt ? 2 : 3}
               />
 
@@ -319,16 +332,9 @@ export default function DuckView({ args }: SkillViewProps) {
                     <button type="button" className={s.act} onClick={() => (prompt ? another() : ask())}>
                       {prompt ? "another question" : "ask me something"}
                     </button>
-                    <label className={s.about}>
-                      <span>about</span>
-                      <select className={s.select} value={about} onChange={(event) => ask(event.target.value as Path)}>
-                        {PATHS.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <span className={s.about}>
+                      about <Word value={about} shown={PATHS.find((p) => p.id === about)!.label} options={PATHS} label="What to ask about" onChoose={ask} />
+                    </span>
                   </span>
                   {prompt && (
                     <button type="button" className={s.act} onClick={dismiss}>
@@ -382,7 +388,7 @@ export default function DuckView({ args }: SkillViewProps) {
               <label htmlFor={endId} className={s.question}>
                 {CONCLUDE[thinking.ending].question}
               </label>
-              <p className={s.aside}>{CONCLUDE[thinking.ending].aside}</p>
+              {!serious && <p className={s.aside}>{CONCLUDE[thinking.ending].aside}</p>}
               <Surface
                 ref={ending}
                 id={endId}
@@ -432,28 +438,30 @@ export default function DuckView({ args }: SkillViewProps) {
                 <p className={s.aside}>{LINES.empty[0]}</p>
               )}
 
-              <p className={s.onward}>
-                {thinking.ending === "solved" && (
-                  <>
-                    Now go and <Cmd to="/deploy" className={s.link}>deploy it on a Friday</Cmd>.{" "}
-                  </>
-                )}
-                {thinking.ending === "next" && (
-                  <>
-                    Give it <Cmd to="/focus" className={s.link}>twenty-five quiet minutes</Cmd>.{" "}
-                  </>
-                )}
-                {thinking.ending === "enough" && (
-                  <>
-                    Or step outside: <Cmd to="/touch-grass" className={s.link}>/touch-grass</Cmd>.{" "}
-                  </>
-                )}
-                {asked("decide") && (
-                  <>
-                    Still choosing between options? <Cmd to="/decide" className={s.link}>/decide</Cmd>.
-                  </>
-                )}
-              </p>
+              {!serious && (
+                <p className={s.onward}>
+                  {thinking.ending === "solved" && (
+                    <>
+                      Now go and <Cmd to="/deploy" className={s.link}>deploy it on a Friday</Cmd>.{" "}
+                    </>
+                  )}
+                  {thinking.ending === "next" && (
+                    <>
+                      Give it <Cmd to="/focus" className={s.link}>twenty-five quiet minutes</Cmd>.{" "}
+                    </>
+                  )}
+                  {thinking.ending === "enough" && (
+                    <>
+                      Or step outside: <Cmd to="/touch-grass" className={s.link}>/touch-grass</Cmd>.{" "}
+                    </>
+                  )}
+                  {asked("decide") && (
+                    <>
+                      Still choosing between options? <Cmd to="/decide" className={s.link}>/decide</Cmd>.
+                    </>
+                  )}
+                </p>
+              )}
 
               <div className={s.actions}>
                 <button type="button" className={s.act} onClick={resume}>

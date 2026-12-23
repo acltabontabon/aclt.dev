@@ -100,9 +100,7 @@ export function useOfflineCopy(): { offline: Offline; online: boolean; updated: 
         const worker = await activeWorker(registration);
         if (!worker) throw new Error("no worker");
         window.dispatchEvent(new Event(OFFLINE_CHANGE));
-        // Cache the same public outlines for everyone, after the directory is usable.
-        await Promise.allSettled([import("./places/shapes"), import("./places/atlas")]);
-        if (cancelled) return;
+        // the worker keeps what the page names (the outlines included); these are the files this page loaded besides
         worker.postMessage({ type: "keep", urls: loadedFiles() });
         const status = await ask(worker);
         if (cancelled) return;

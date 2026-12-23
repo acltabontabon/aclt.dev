@@ -30,8 +30,8 @@ import {
 
 /**
  * The command registry: every command the terminal understands, in one
- * place. Adding one is a matter of adding an entry here (and a row in HELP in
- * views/System.tsx if visitors should be told about it).
+ * place. Adding one is a matter of adding an entry here; the `/` menu and
+ * /help list whatever isn't hidden.
  *
  * A command with `pref` only changes a preference (/model, /effort, /theme):
  * it never makes a block, so it has no view.
@@ -145,6 +145,7 @@ const skillCommands: CommandDef[] = SKILLS.flatMap((skill): CommandDef[] => {
     topic: "general",
     raw: skill.raw,
     wide: skill.wide,
+    plain: skill.plain,
     skill: { id: skill.id, cooking: shortcut.cooking ?? skill.cooking },
     ...(shortcut.seo
       ? {
@@ -170,7 +171,8 @@ export const SECRETS = [
 const list: CommandDef[] = [
   {
     name: "home",
-    summary: "Back to the beginning",
+    aliases: ["back", "start"],
+    summary: "Back to the beginning. Nothing you typed is lost",
     group: "session",
     topic: "general",
     path: () => "/",
@@ -284,6 +286,8 @@ const list: CommandDef[] = [
     summary: "How this works",
     group: "session",
     topic: "system",
+    path: () => "/help",
+    seo: () => ({ title: "Help", path: "/help", description: "Everything this terminal answers to: free software, small tools that run in your browser, and how to ask for any of it in plain words." }),
     View: HelpView,
   },
   {
@@ -342,12 +346,18 @@ export const COMMANDS: Record<string, CommandDef> = Object.fromEntries(list.map(
 
 const byAlias = new Map<string, CommandDef>();
 for (const def of list) {
-  byAlias.set(def.name, def);
+  // the terminal's own "hello" is reached by saying it; typed, /greeting means the greeting maker
+  if (def.name !== "greeting") byAlias.set(def.name, def);
   for (const alias of def.aliases ?? []) if (!byAlias.has(alias)) byAlias.set(alias, def);
 }
 
 export function findCommand(word: string): CommandDef | undefined {
   return byAlias.get(word.toLowerCase());
+}
+
+/** Whether a word is a nickname of more than one command ("salary"): then it stands for none of them. */
+export function shared(word: string): boolean {
+  return !(word in COMMANDS) && list.filter((def) => def.aliases?.includes(word)).length > 1;
 }
 
 /** The commands found by typing in the menu, by group. Shortcuts are only offered once typed. */
@@ -383,17 +393,14 @@ export function fromPath(pathname: string): { name: string; args: string[] } {
       return arg === undefined || project(arg)
         ? { name: "freeshit", args: arg ? [arg] : [] }
         : unknown(path);
-    if (arg === undefined && ["about", "contact"].includes(head))
+    if (arg === undefined && ["about", "contact", "help"].includes(head))
       return { name: head, args: [] };
     if (arg === undefined && SKILL_PAGES.includes(head)) return { name: head, args: [] };
   }
   return unknown(path);
 }
 
+/** No such page. What might have been meant is worked out by the terminal (`lost` in resolve.ts), once it can. */
 function unknown(path: string): { name: string; args: string[] } {
-  const word = path.replace(/\/+$/, "").split("/").filter(Boolean)[0] ?? "";
-  // "/help" isn't a page, but it is a command: say so
-  const def = findCommand(word);
-  const suggestion = def && def.group !== "hidden" ? `/${def.name}` : "";
-  return { name: "notfound", args: path === "/404" ? ["", ""] : [path, suggestion] };
+  return { name: "notfound", args: path === "/404" ? ["", ""] : [path, ""] };
 }

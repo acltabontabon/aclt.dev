@@ -1,4 +1,5 @@
 import {
+  Fragment,
   forwardRef,
   useEffect,
   useImperativeHandle,
@@ -56,8 +57,6 @@ interface ComposerProps {
   below?: ReactNode;
   /** A workshop is open: just a small way back, until asked for. */
   workshopId?: string;
-  /** Tucked at the end of the page rather than at the foot of the screen: nothing floats over the block (/sos). */
-  settled?: boolean;
 }
 
 /** A long silence at the prompt, in ms, before the placeholder drifts off. */
@@ -290,7 +289,7 @@ function Typed({ value, head, known, caret, ghost }: { value: string; head: stri
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { prefs, history, noodles, notice, onRun, onConfigure, onUnlock, onPreviewTheme, focus, stage, below, workshopId, settled = false },
+  { prefs, history, noodles, notice, onRun, onConfigure, onUnlock, onPreviewTheme, focus, stage, below, workshopId },
   ref,
 ) {
   // collapsed until the visitor asks for the prompt; a new workshop collapses it again
@@ -611,7 +610,6 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
       data-stage={stage}
       data-typing={(value && !menuOpen) || undefined}
       data-tucked={tucked || undefined}
-      data-settled={(tucked && settled) || undefined}
     >
       {tucked && (
         <button
@@ -645,29 +643,34 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
                 const heading = item.group && item.group !== lastGroup ? item.group : "";
                 if (item.group) lastGroup = item.group;
                 return (
-                  <li
-                    key={item.insert}
-                    id={`sug-${index}`}
-                    role="option"
-                    aria-selected={index === active}
-                    className={s.suggestion}
-                    data-active={index === active}
-                    data-heading={heading || undefined}
-                    onPointerMove={() => setActive(index)}
-                    onPointerDown={(event) => event.preventDefault()}
-                    onClick={() => submit(item.insert)}
-                  >
-                    <span className={s.sugLabel}>
-                      {item.label}
-                      {item.arg && <span className={s.sugArg}> {item.arg}</span>}
-                      {item.picker && (
-                        <span className={s.sugPick}>
-                          {" "}▾<span className="visually-hidden"> (opens a picker)</span>
-                        </span>
-                      )}
-                    </span>
-                    <span className={s.sugHint}>{item.hint}</span>
-                  </li>
+                  <Fragment key={item.insert}>
+                    {heading && (
+                      <li role="presentation" aria-hidden="true" className={s.sugGroup} onPointerDown={(event) => event.preventDefault()}>
+                        {heading}
+                      </li>
+                    )}
+                    <li
+                      id={`sug-${index}`}
+                      role="option"
+                      aria-selected={index === active}
+                      className={s.suggestion}
+                      data-active={index === active}
+                      onPointerMove={() => setActive(index)}
+                      onPointerDown={(event) => event.preventDefault()}
+                      onClick={() => submit(item.insert)}
+                    >
+                      <span className={s.sugLabel}>
+                        {item.label}
+                        {item.arg && <span className={s.sugArg}> {item.arg}</span>}
+                        {item.picker && (
+                          <span className={s.sugPick}>
+                            {" "}▾<span className="visually-hidden"> (opens a picker)</span>
+                          </span>
+                        )}
+                      </span>
+                      <span className={s.sugHint}>{item.hint}</span>
+                    </li>
+                  </Fragment>
                 );
               })}
             </ul>

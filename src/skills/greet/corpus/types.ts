@@ -53,6 +53,8 @@ export interface Voice {
 }
 
 export interface LanguageCorpus {
+  /** What a custom occasion is called while nobody has said what it is: "Here's to this." */
+  unnamed: string;
   /** Turns from a joke to sincerity, ending in a comma: "All jokes aside,". */
   turns: string[];
   /** A whole thought stays together, including a joke's setup and payoff. */

@@ -311,8 +311,7 @@
       "channels": [
         {
           "type": "phone",
-          "value": "9682507956",
-          "note": "written without its leading 0"
+          "value": "9682507956"
         },
         {
           "type": "phone",
@@ -341,8 +340,7 @@
       "channels": [
         {
           "type": "phone",
-          "value": "9686900743",
-          "note": "written without its leading 0"
+          "value": "9686900743"
         },
         {
           "type": "phone",
@@ -873,7 +871,7 @@
         {
           "type": "phone",
           "value": "88954011",
-          "note": "written \"88954011 local 323\""
+          "note": "local 323"
         }
       ],
       "coverage": "1380300002",
@@ -979,7 +977,7 @@
         {
           "type": "phone",
           "value": "88123335",
-          "note": "written \"88123335loc. 106-107\""
+          "note": "local 106 or 107"
         }
       ],
       "coverage": "1380300006",
@@ -1025,7 +1023,7 @@
         {
           "type": "phone",
           "value": "88870461",
-          "note": "written \"88870461 local 14\""
+          "note": "local 14"
         }
       ],
       "coverage": "1380300008",

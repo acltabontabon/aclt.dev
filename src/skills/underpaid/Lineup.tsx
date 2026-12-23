@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { cash, short } from "./format";
+import { cash, short, signOf } from "./format";
 import { heightOf, lineup, silhouette, stampAge, VIEW, type Suspect } from "./lineup-core";
 import u from "./underpaid.module.css";
 
@@ -44,6 +44,8 @@ export function Lineup({
   const right = VIEW.width - VIEW.right;
   /** Room for the amount beside the bracket only when the line-up is short. */
   const roomy = view.figures.length <= 3;
+  /** Shoulder to shoulder, a caption has to be as narrow as its owner: the wall already says which currency. */
+  const packed = view.figures.length >= 6;
   /** The bracket stands beside whoever is taller: the gap is theirs. */
   const taller = main && you ? (you.value > main.value ? you : main) : null;
   const gapX = taller ? taller.x + (roomy ? 1 : -1) * (view.width / 2 + 4) : 0;
@@ -72,7 +74,7 @@ export function Lineup({
           <g key={l.value}>
             <line x1={VIEW.left - 4} x2={right} y1={l.y} y2={l.y} />
             {l.value > 0 && (
-              <text x={VIEW.left - 7} y={l.y + 3} textAnchor="end">
+              <text x={VIEW.left - 7} y={l.y + 3.5} textAnchor="end">
                 {short(l.value, currency)}
               </text>
             )}
@@ -113,7 +115,7 @@ export function Lineup({
         return (
           <g key={f.id} className={u.suspect} data-you={f.you || undefined} data-main={f.main || undefined}>
             {f.ghost ? (
-              <g className={u.ghost}>
+              <g className={u.empty}>
                 <path d={s.body} />
                 <circle cx={s.head.cx} cy={s.head.cy} r={s.head.r} />
               </g>
@@ -123,10 +125,10 @@ export function Lineup({
             {higher && shape(dots("copper"), `url(#${id}-above)`)}
             {f.you && main && !main.ghost && you!.value > main.value && shape(dots("sage"), `url(#${id}-past)`)}
             <text x={f.x} y={VIEW.floor + 13} textAnchor="middle" className={u.plate}>
-              {f.you ? "you" : f.ghost ? `you, at the ${word}` : NAMES[f.id] ?? f.id}
+              {f.you ? "you" : f.ghost ? `you, at the ${word}` : packed && f.id === "mean" ? "avg." : NAMES[f.id] ?? f.id}
             </text>
-            <text x={f.x} y={VIEW.floor + 25} textAnchor="middle" className={u.amount}>
-              {short(f.value, currency)}
+            <text x={f.x} y={VIEW.floor + 26} textAnchor="middle" className={u.amount}>
+              {packed ? short(f.value, currency).replace(signOf(currency), "") : short(f.value, currency)}
             </text>
           </g>
         );

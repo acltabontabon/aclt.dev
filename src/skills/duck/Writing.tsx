@@ -35,6 +35,8 @@ export const Surface = forwardRef<
   }
 >(function Surface({ id, value, onChange, onSubmit, onEscape, onFocus, onBlur, placeholder, describedBy, label, rows = 2, className }, ref) {
   const area = useRef<HTMLTextAreaElement>(null);
+  /** How much of a paste didn't fit. */
+  const [over, setOver] = useState(0);
   useImperativeHandle(ref, () => ({ focus: () => area.current?.focus({ preventScroll: true }), el: () => area.current }), []);
 
   useMeasure(() => {
@@ -55,23 +57,32 @@ export const Surface = forwardRef<
   };
 
   return (
-    <textarea
-      ref={area}
-      id={id}
-      className={`${s.surface} ${className ?? ""}`}
-      value={value}
-      rows={rows}
-      maxLength={MAX_TEXT}
-      placeholder={placeholder}
-      aria-label={label}
-      aria-describedby={describedBy}
-      spellCheck={false}
-      autoComplete="off"
-      onChange={(event) => onChange(event.target.value)}
-      onKeyDown={onKeyDown}
-      onFocus={onFocus}
-      onBlur={onBlur}
-    />
+    <>
+      <textarea
+        ref={area}
+        id={id}
+        className={`${s.surface} ${className ?? ""}`}
+        value={value}
+        rows={rows}
+        placeholder={placeholder}
+        aria-label={label}
+        aria-describedby={describedBy}
+        spellCheck={false}
+        autoComplete="off"
+        onChange={(event) => {
+          setOver(Math.max(0, event.target.value.length - MAX_TEXT));
+          onChange(event.target.value.slice(0, MAX_TEXT));
+        }}
+        onKeyDown={onKeyDown}
+        onFocus={onFocus}
+        onBlur={onBlur}
+      />
+      {over > 0 && value && (
+        <p className={s.over} role="status">
+          One note holds {MAX_TEXT.toLocaleString("en-US")} characters. The last {over.toLocaleString("en-US")} didn't fit.
+        </p>
+      )}
+    </>
   );
 });
 

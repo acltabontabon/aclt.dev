@@ -55,6 +55,9 @@ interface Read {
   analysis: Analysis;
 }
 
+/** A file's text as a text field would hold it: Windows line endings would put every position in it off by one per line. */
+const asTyped = (content: string) => content.replace(/\r\n?/g, "\n");
+
 /** Reads a payload: at once when it's small, in a worker when it's big, always the latest text. */
 function useAnalysis(text: string): { read: Read | null; busy: boolean; askPlan: () => void } {
   const [read, setRead] = useState<Read | null>(null);
@@ -84,9 +87,17 @@ function useAnalysis(text: string): { read: Read | null; busy: boolean; askPlan:
       const onMessage = (event: MessageEvent<{ id: number; analysis: Analysis }>) => {
         if (event.data.id !== id) return;
         w.removeEventListener("message", onMessage);
+        w.removeEventListener("error", onError);
         if (id === counter.current) setRead({ text, analysis: event.data.analysis });
       };
+      // the worker itself couldn't be downloaded (offline, a flaky signal): read it here, a little less smoothly
+      const onError = () => {
+        w.terminate();
+        if (worker.current === w) worker.current = null;
+        if (id === counter.current) setRead({ text, analysis: analyze(text, withPlan) });
+      };
       w.addEventListener("message", onMessage);
+      w.addEventListener("error", onError);
       w.postMessage({ id, text, plan: withPlan });
     };
     // a paste is read immediately; typing, once it pauses
@@ -145,11 +156,14 @@ export default function JsonView({ args }: SkillViewProps) {
   }
   const [epoch, setEpoch] = useState(0);
   const [selection, setSelection] = useState<string>("");
+  // the very value that was picked, while this reading of the document lasts: a repeated key's pointer names them all
+  const [picked, setPicked] = useState<{ tape: Tape; node: number } | null>(null);
   const [hovered, setHovered] = useState(-1);
   const [query, setQuery] = useState("");
   const [hitIndex, setHitIndex] = useState(-1);
   const [view, setView] = useState<[number, number] | null>(null);
-  const [event, setEvent] = useState<{ kind: Event; text: string } | null>(null);
+  // the last thing done to the text for the visitor: what it became, and what it was
+  const [event, setEvent] = useState<{ kind: Event; text: string; before: string } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const autoLens = useRef(start.lens === null && !!start.text);
@@ -173,11 +187,15 @@ export default function JsonView({ args }: SkillViewProps) {
   const current = !!read && read.text === text;
 
   // the selected value, kept by its JSON Pointer so it survives edits
-  const selected = useMemo(() => (tape && tape.count ? Math.max(0, resolvePointer(tape, atext, selection)) : -1), [tape, atext, selection]);
+  const selected = useMemo(() => {
+    if (!tape || !tape.count) return -1;
+    return picked?.tape === tape ? picked.node : Math.max(0, resolvePointer(tape, atext, selection));
+  }, [tape, atext, selection, picked]);
   const select = useCallback(
     (node: number) => {
       if (!tape || node < 0) return;
       setSelection(pointer(segments(tape, atext, node)));
+      setPicked({ tape, node });
     },
     [tape, atext],
   );
@@ -191,7 +209,7 @@ export default function JsonView({ args }: SkillViewProps) {
       const minified = print(analysis.tape, atext, "");
       if (minified !== atext) {
         setText(minified);
-        setEvent({ kind: "minified", text: minified });
+        setEvent({ kind: "minified", text: minified, before: atext });
       }
       return;
     }
@@ -234,14 +252,17 @@ export default function JsonView({ args }: SkillViewProps) {
     }
     inSource(() => {
       editor.current?.replace(next);
-      setEvent({ kind, text: next });
+      setEvent({ kind, text: next, before: text });
     });
   };
 
+  /** What's on the page: the source as it stands, or the structure, which is always formatted. */
+  const shownText = () => (lens === "structure" && analysis?.ok && current ? print(analysis.tape, atext, INDENTS[indent]) : text);
+
   const copy = async (minified: boolean) => {
-    if (!analysis?.ok || !current) return;
-    const out = print(analysis.tape, atext, minified ? "" : INDENTS[indent]);
-    if (await copyText(out)) setMessage(minified ? `Copied, minified: ${size(utf8Length(out))}.` : `Copied, formatted with ${indent === "tab" ? "tabs" : `${indent} spaces`}.`);
+    if (!text.trim() || (minified && (!analysis?.ok || !current))) return;
+    const out = minified ? print(analysis!.tape, atext, "") : shownText();
+    if (await copyText(out)) setMessage(`Copied${minified ? ", minified" : ""}: ${size(utf8Length(out))}.`);
     else setMessage("The clipboard said no. Select the text and copy it instead.");
   };
 
@@ -252,25 +273,27 @@ export default function JsonView({ args }: SkillViewProps) {
     setQuery("");
     setHovered(-1);
     setView(null);
+    setPicked(null);
     setEpoch((e) => e + 1); // a fresh editor: the old one's undo history goes with it
-    setEvent({ kind: "cleared", text: "" });
+    setEvent({ kind: "cleared", text: "", before: "" });
     if (lens === "structure") setLens("source");
   };
 
   const fix = (f: Fix) => inSource(() => {
     editor.current?.edit(f.edits);
-    setEvent({ kind: "fixed", text: "" });
+    setEvent({ kind: "fixed", text: editor.current?.element()?.value ?? "", before: text });
   });
   const treat = (p: Plan) => {
     if (!p.text) return;
     const repaired = p.text;
     inSource(() => {
       editor.current?.replace(repaired);
-      setEvent({ kind: p.steps.some((s) => s.guess) ? "repaired-guessing" : "repaired", text: repaired });
+      setEvent({ kind: p.steps.some((s) => s.guess) ? "repaired-guessing" : "repaired", text: repaired, before: text });
     });
   };
+  // written back rather than undone: the editor's own history doesn't outlive a look at another lens
   const undo = () => inSource(() => {
-    editor.current?.undo();
+    if (event) editor.current?.replace(event.before);
     setEvent(null);
   });
   const showSource = (from: number, to: number) => inSource(() => editor.current?.select(from, to));
@@ -288,7 +311,7 @@ export default function JsonView({ args }: SkillViewProps) {
 
   const load = (payload: string, then?: Lens) => {
     autoLens.current = then === undefined;
-    setText(payload);
+    setText(asTyped(payload));
     setSelection("");
     setEvent(null);
     if (then) setLens(then);
@@ -390,7 +413,7 @@ export default function JsonView({ args }: SkillViewProps) {
       return;
     }
     const content = await file.text();
-    if (lens === "compare" && (e.target as HTMLElement).closest("[data-side='b']")) setOther(content);
+    if (lens === "compare" && (e.target as HTMLElement).closest("[data-side='b']")) setOther(asTyped(content));
     else load(content, lens === "compare" ? "compare" : undefined);
   };
 
@@ -427,10 +450,9 @@ export default function JsonView({ args }: SkillViewProps) {
   const onCaret = useCallback(
     (offset: number) => {
       if (!tape || !current) return;
-      const node = nodeAt(tape, offset);
-      if (node >= 0) setSelection(pointer(segments(tape, atext, node)));
+      select(nodeAt(tape, offset));
     },
-    [tape, atext, current],
+    [tape, current, select],
   );
 
   const onSourceView = useCallback(
@@ -456,7 +478,7 @@ export default function JsonView({ args }: SkillViewProps) {
   useEffect(() => setView(null), [lens, tape]);
 
   const strataMarks = useMemo<Marked[]>(() => hits.slice(0, 2000).map((node) => ({ node, op: "hit" as const })), [hits]);
-  const remarkText = depth >= 1 ? remark(current ? analysis : null, event && (event.kind === "cleared" ? !text : event.text === text || event.kind === "fixed") ? event.kind : null) : null;
+  const remarkText = depth >= 1 ? remark(current ? analysis : null, event && event.text === text ? event.kind : null) : null;
 
   const hover = hovered >= 0 && tape && hovered < tape.count ? hovered : -1;
   const f = analysis?.fingerprint;
@@ -521,7 +543,7 @@ export default function JsonView({ args }: SkillViewProps) {
           busy={A.busy}
           bytes={text.length}
           remark={remarkText}
-          canUndo={!!event && event.kind !== "cleared" && (event.text === text || event.kind === "fixed")}
+          canUndo={!!event && event.kind !== "cleared" && event.text === text}
           onUndo={undo}
           onFix={fix}
           onPlan={treat}
@@ -646,14 +668,10 @@ export default function JsonView({ args }: SkillViewProps) {
                 minify
               </button>
               <span className={j.sep} aria-hidden="true" />
-              <span className={j.dim}>copy</span>
-              <button type="button" className={j.act} disabled={!valid} onClick={() => void copy(false)} title="Copy it formatted (Alt+C)">
-                formatted
+              <button type="button" className={j.act} disabled={!text.trim()} onClick={() => void copy(false)} title="Copy it as it is here (Alt+C). Minified, whatever it looks like here: Alt+Shift+C">
+                copy
               </button>
-              <button type="button" className={j.act} disabled={!valid} onClick={() => void copy(true)} title="Copy it minified (Alt+Shift+C)">
-                minified
-              </button>
-              <button type="button" className={j.act} disabled={!valid} onClick={() => analysis && download("rehabilitated.json", print(analysis.tape, atext, INDENTS[indent]), "application/json")} title="Save it formatted, as a file">
+              <button type="button" className={j.act} disabled={!text.trim()} onClick={() => download(valid ? "rehabilitated.json" : "payload.json", shownText(), "application/json")} title="Save it as it is here, as a file">
                 save
               </button>
               <span className={j.sep} aria-hidden="true" />
@@ -752,7 +770,7 @@ export default function JsonView({ args }: SkillViewProps) {
 
       {depth >= 2 && (
         <p className={j.keys}>
-          <kbd>⌘/Ctrl ⏎</kbd> format <kbd>⇧</kbd> minify · <kbd>Alt C</kbd> copy formatted · <kbd>Alt 1 2 3</kbd> lenses · <kbd>⌘/Ctrl F</kbd> find · in the structure: <kbd>↑↓←→</kbd> move and fold, <kbd>0–9</kbd> open to a depth, <kbd>c</kbd> copy value, <kbd>p</kbd> pointer, <kbd>e</kbd> edit
+          <kbd>⌘/Ctrl ⏎</kbd> format <kbd>⇧</kbd> minify · <kbd>Alt C</kbd> copy <kbd>⇧</kbd> minified · <kbd>Alt 1 2 3</kbd> lenses · <kbd>⌘/Ctrl F</kbd> find · in the structure: <kbd>↑↓←→</kbd> move and fold, <kbd>0–9</kbd> open to a depth, <kbd>c</kbd> copy value, <kbd>p</kbd> pointer, <kbd>e</kbd> edit
         </p>
       )}
     </div>

@@ -3,7 +3,7 @@ import { fromDay, toDay } from "../lib/days";
 import { arrival, cleanRule, DAY_MS, dayMarks, HOUR_MS, locate, longWeekends, moonPhase, stageOf, typicalLength, uncertainty, unproclaimed, unusual } from "./cycle";
 import { adjustDay, DEFAULT_RULE, upcoming, type Rule } from "./schedule";
 import { flash, lightAt } from "./scene";
-import { movedSentence, obstacles, offLabel, pickIndex, REMARKS, remarkFor, shiftLabel } from "./words";
+import { hourPhrase, movedSentence, obstacles, offLabel, pickIndex, REMARKS, remarkFor, shiftLabel, THIS_MORNING } from "./words";
 
 const d = (iso: string) => toDay(iso);
 const rule = (patch: Partial<Rule>): Rule => ({ ...DEFAULT_RULE, ...patch });
@@ -248,5 +248,21 @@ describe("words", () => {
     const c = locate(DEFAULT_RULE, at("2026-12-27", 9));
     expect(c.stage).toBe("night");
     expect(remarkFor(c, 14)).toBe("Paid early, courtesy of Last Day of the Year.");
+  });
+
+  it("doesn't promise another sleep on the morning of payday itself", () => {
+    // paid at ten, and it's eight
+    for (const day of ["2026-10-15", "2027-01-15", "2027-03-15", "2027-04-15", "2027-06-15"]) {
+      const c = locate(rule({ hour: 10 }), at(day, 8));
+      expect(c.stage).toBe("eve");
+      expect(fromDay(c.next.day)).toBe(day);
+      expect(THIS_MORNING).toContain(remarkFor(c, 14));
+      expect(REMARKS.eve).toContain(remarkFor(locate(rule({ hour: 10 }), at(day, 8) - DAY_MS + 3 * HOUR_MS), 14));
+    }
+  });
+
+  it("says which end of payday it counts to", () => {
+    expect(hourPhrase(0)).toBe("the start of payday");
+    expect(hourPhrase(9)).toBe("09:00 on payday");
   });
 });

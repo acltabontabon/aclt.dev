@@ -34,7 +34,7 @@ function Picker<T>({ label, shown, options, choose }: { label: string; shown: st
     const el = list.current;
     el.style.left = "0px";
     const rect = el.getBoundingClientRect();
-    el.style.left = Math.min(0, window.innerWidth - rect.right - 12) + "px";
+    el.style.left = Math.min(0, document.documentElement.clientWidth - rect.right - 12) + "px";
     const option = el.children[active] as HTMLElement | undefined;
     if (option && option.offsetTop < el.scrollTop) el.scrollTop = option.offsetTop;
     if (option && option.offsetTop + option.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = option.offsetTop + option.offsetHeight - el.clientHeight;
@@ -88,7 +88,7 @@ function Picker<T>({ label, shown, options, choose }: { label: string; shown: st
         <span ref={list} className={u.options} id={id} role="listbox" aria-label={label}>
           {!rows.length && (
             <span className={u.option} role="option" aria-disabled="true" aria-selected="false">
-              No match here. Try a shorter name.
+              No published pay under that name. Try a broader one.
             </span>
           )}
           {rows.map((r, i) => (

@@ -115,6 +115,10 @@ describe("where you left off", () => {
     const weekend = [gap, note("done", "Fixed"), note("done", "Tested", "2027-01-02")];
     expect(lookback(weekend, today).map(fromDay)).toEqual([friday, "2027-01-02"]);
     expect(lookback([], today)).toEqual([]);
+    // a plan jotted down at the weekend doesn't hide the last working day
+    const holiday = [note("done", "Shipped it", "2026-12-30"), note("next", "Copy for the launch", "2027-01-02")];
+    expect(lookback(holiday, today).map(fromDay)).toEqual(["2026-12-30", "2027-01-02"]);
+    expect(brief(holiday)).toBe("Wednesday\n- Shipped it\n\nToday\n- Copy for the launch");
   });
 });
 
@@ -171,11 +175,18 @@ describe("the archive", () => {
     expect(segments("Fix sku-12 in SKU-12", "fix")).toEqual([
       { text: "Fix", kind: "match" }, { text: " sku-12 in " }, { text: "SKU-12", kind: "ticket" },
     ]);
-    expect(recap(pages(entries), periods(today).last)).toBe([
-      "29–31 Dec 2026", "", "Done", "Tue 29 Dec", "- SKU-54 SKU-54 and SKU-12", "", "Still open", "- Write it up", "", "Blocked", "- Waiting on DBA",
+    // last week as it ended: what was finished this Monday was still open then
+    expect(recap(pages(entries), periods(today).last, today)).toBe([
+      "29–31 Dec 2026", "", "Done", "Tue 29 Dec", "- SKU-54 SKU-54 and SKU-12", "", "Left open", "- SKU-12 Ship", "- Write it up", "", "Blocked", "- Waiting on DBA",
     ].join("\n"));
-    expect(recap(pages(entries), [today, today])).toBe("Mon 4 Jan 2027\n\nDone\n- SKU-12 Ship");
-    expect(recap(pages(entries), [today + 1, today + 9])).toBe("");
+    expect(recap(pages(entries), [today, today], today)).toBe("Mon 4 Jan 2027\n\nDone\n- SKU-12 Ship");
+    expect(recap(pages(entries), [today + 1, today + 9], today)).toBe("");
+    // each entry once, as it stands: done, reopened and done again isn't two things done
+    const again = move(move(note("done", "Fix the login", "2026-12-28"), "next", local("2026-12-29")), "done", local("2026-12-30"));
+    expect(recap(pages([again]), [-Infinity, Infinity], today)).toBe("28–30 Dec 2026\n\nDone\nWed 30 Dec\n- Fix the login");
+    // and a filter for plans doesn't call a finished one open
+    const plans = new Map([...pages([again])].map(([day, lines]) => [day, lines.filter(l => l.state === "next")] as const).filter(([, lines]) => lines.length));
+    expect(recap(plans, [-Infinity, Infinity], today, pages([again]))).toBe("Tue 29 Dec 2026");
     expect(journalText(entries.slice(0, 1))).toBe("Tue 29 Dec 2026\n- 09:00 done: SKU-54 SKU-54 and SKU-12");
   });
 
@@ -185,5 +196,18 @@ describe("the archive", () => {
     const merged = merge(mine, theirs);
     expect(merged.added).toBe(1);
     expect(merged.entries.map(e => e.history[0].text)).toEqual(["Mine", "From backup"]);
+    expect(merged.updated).toBe(0);
+  });
+
+  it("takes what has happened to an entry since from the backup, and nothing away from it", () => {
+    const plan = note("next", "Ship it");
+    const finished = move(plan, "done", local(monday));
+    expect(merge([plan], [finished])).toEqual({ entries: [finished], added: 0, updated: 1 });
+    expect(merge([finished], [plan])).toEqual({ entries: [finished], added: 0, updated: 0 });
+    // reworded here since: the words stay, the news comes in
+    expect(merge([reword(plan, "Ship it, carefully")], [finished]).entries[0].history.map(m => [m.state, m.text])).toEqual([["next", "Ship it, carefully"], ["done", "Ship it, carefully"]]);
+    // the two went different ways: this one stays as it is
+    const elsewhere = move(plan, "dismissed", local(monday, "08:00"));
+    expect(merge([elsewhere], [finished]).entries).toEqual([elsewhere]);
   });
 });

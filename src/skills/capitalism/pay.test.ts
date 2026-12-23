@@ -204,6 +204,13 @@ describe("reading amounts", () => {
     for (const bad of ["45,", "45,0", "50,00", "1,23,400"]) expect(parseAmount(bad).kind).toBe("invalid");
     for (const good of ["₱50,000", "50,000", "50000", "PHP 50 000"]) expect(parseAmount(good)).toEqual({ kind: "ok", value: 50_000 });
     expect(parseAmount("45000.")).toEqual({ kind: "ok", value: 45_000 });
+    // how often is said after the amount, the way people say it
+    for (const said of ["45,000/month", "45k/mo", "₱45,000 a month", "45,000 pesos per month", "45000 monthly"]) expect(parseAmount(said), said).toEqual({ kind: "ok", value: 45_000 });
+    for (const said of ["540,000 a year", "540k/yr", "₱540,000 annually"]) {
+      expect(parseAmount(said, "year"), said).toEqual({ kind: "ok", value: 540_000 });
+      expect(parseAmount(said), said).toEqual({ kind: "invalid", reason: expect.stringMatching(/by the year/) });
+    }
+    expect(parseAmount("45,000 a month", "year").kind).toBe("invalid");
     expect(parseAmount("")).toEqual({ kind: "empty" });
     expect(parseAmount("   ")).toEqual({ kind: "empty" });
   });

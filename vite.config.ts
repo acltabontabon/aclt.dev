@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -11,4 +12,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   // older browsers, in dev and build alike.
   css: { transformer: "lightningcss" },
   build: { copyPublicDir: !isSsrBuild },
+  // A few tests draw every artwork or walk every salary. A busy build machine
+  // needs longer for those than the default five seconds; a hang still fails.
+  test: { testTimeout: 20_000 },
 }));

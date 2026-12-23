@@ -142,7 +142,6 @@ export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA
   const c = result?.counts;
   const changed = c ? c.added + c.removed + c.changed + c.retyped : 0;
   const identical = !!result && result.root.op === "same";
-  const onlyRewrites = !!result && changed === 0 && !identical && (c?.rewritten ?? 0) > 0;
 
   const first = Math.max(0, Math.floor(scroll.top / lh) - 30);
   const last = Math.min(rows.length, Math.ceil((scroll.top + scroll.height) / lh) + 30);
@@ -312,7 +311,7 @@ export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA
         <>
           <div className={j.diffHead}>
             <p className={j.diffSummary}>
-              {depth >= 1 && !textual && <span className={j.remark}>{compareRemark(identical, onlyRewrites, changed)}</span>}
+              {depth >= 1 && !textual && <span className={j.remark}>{compareRemark(identical, c?.rewritten ?? 0, changed)}</span>}
               {textual && text?.ok ? (
                 <span className={j.tally}>
                   <span data-op="added">{count(text.added, "line")} added</span>
@@ -320,10 +319,13 @@ export const Compare = memo(function Compare({ a, b, indent, depth, editorA, onA
                 </span>
               ) : identical ? (
                 <span className={j.dim}>No differences.</span>
+              ) : result.truncated ? (
+                <span className={j.dim}>More than {result.changes.length.toLocaleString("en-US")} differences. The first {result.changes.length.toLocaleString("en-US")} are below.</span>
+              ) : !words.length ? (
+                <span className={j.dim}>Every value is the same; only the order of properties differs.</span>
               ) : (
                 <span className={j.tally}>{words}</span>
               )}
-              {result.truncated && <span className={j.dim}> (the first {result.changes.length.toLocaleString("en-US")} listed)</span>}
             </p>
             <p className={j.diffControls}>
               <span className={j.sentence}>

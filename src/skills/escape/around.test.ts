@@ -133,6 +133,35 @@ describe("dates fixed by hand", () => {
   }
 });
 
+describe("which grant a saved date draws on", () => {
+  // five days in hand that never lapse, and fifteen more on 1 January
+  const now: Pool = { category: "vacation", count: 5, total: 5, first: d("2026-12-23"), last: TO, primary: true };
+  const january: Pool = { category: "vacation", count: 15, total: 15, first: FROM, last: TO, year: 2027 };
+  const take = (...days: string[]) => days.map((iso) => ({ day: d(iso), category: "vacation" as const }));
+
+  it("leaves December's days for December when January brings its own", () => {
+    const { used, short } = allocate(take("2027-02-12", "2027-02-15"), [now, january], []);
+    expect(short).toEqual([]);
+    expect([used.get(now) ?? 0, used.get(january) ?? 0]).toEqual([0, 2]);
+  });
+
+  it("moves dates between grants so that every date that can be covered is", () => {
+    // the first grant covers both dates, the second only the later one: neither order of asking may leave one short
+    const wide: Pool = { category: "vacation", count: 1, total: 1, first: FROM, last: TO, primary: true };
+    const narrow: Pool = { category: "vacation", count: 1, total: 1, first: FROM, last: d("2027-03-31"), year: 2027 };
+    for (const days of [["2027-02-12", "2027-03-15"], ["2027-02-12", "2027-08-02"]]) expect(allocate(take(...days), [wide, narrow], []).short, days.join()).toEqual([]);
+    expect(allocate(take("2027-02-12", "2027-08-02", "2027-08-03"), [wide, narrow], []).short).toEqual([{ day: d("2027-08-03"), category: "vacation", why: "balance" }]);
+  });
+
+  it("never turns a saved date away because less may be suggested now than when it was saved", () => {
+    const kept: Pool = { ...now, count: 0 };
+    const pins = take("2027-02-12", "2027-02-15");
+    const { short, used } = allocate(pins, [kept], [], new Set(pins.map((l) => l.day)));
+    expect(short).toEqual([]);
+    expect(used.get(kept)).toBe(2);
+  });
+});
+
 describe("the playground's arithmetic", () => {
   const { st } = year();
   const r = rng(7);
@@ -147,6 +176,15 @@ describe("the playground's arithmetic", () => {
         expect(lossOf(st, leave, x.day).away).toBe(base - awayOf(st, without));
       } else expect(gainOf(st, leave, x.day).away).toBe(awayOf(st, new Set(leave).add(x.day)) - base);
     }
+  });
+
+  it("counts a break over New Year to its real end, past where leave can be filed", () => {
+    const st = setup(PH, FROM, d("2027-12-30"), [vac(5, FROM, d("2027-12-30"))], 5);
+    const leave = new Set([d("2027-12-29")]);
+    const run = everyBreak(st, leave).find((b) => b.leave.length > 0)!;
+    expect(run.end).toBeGreaterThan(st.to);
+    expect(look(st, leave, new Set(), d("2027-12-29"), FROM).run).toMatchObject({ start: run.start, end: run.end, length: run.length });
+    expect(awayOf(st, leave)).toBe(awayOf(st, new Set()) + gainOf(st, new Set(), d("2027-12-29")).away);
   });
 
   it("costs a range the same way", () => {

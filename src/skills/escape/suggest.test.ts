@@ -6,7 +6,8 @@ import { apply, fromStored, historyOf, record, undo } from "./edits";
 import type { Category, Pool } from "./leave";
 import { setup, type StrategyId } from "./optimize";
 import { MON_TO_FRI, type CalendarRules } from "./plan";
-import { addMonths, because, briefSpan, candidates, costWords, extension, freeBreaks, fullSpan, fund, monthSpan, monthsThrough, ordinal, placeableIn, takeWords, tradeOff, type Candidate } from "./suggest";
+import { rangeFor } from "./range";
+import { addMonths, because, briefSpan, candidates, costWords, extension, freeBreaks, fullSpan, fund, monthSpan, monthsThrough, nearestMonth, ordinal, placeableIn, takeWords, tradeOff, type Candidate } from "./suggest";
 import { awayOf } from "./tally";
 
 const d = (iso: string) => toDay(iso);
@@ -204,6 +205,31 @@ describe("months and words", () => {
     expect(because(plain, "weekend")).toBe("The weekend does the rest.");
     expect(because({ ...plain, length: 1 }, "weekend")).toBe("No day off beside it, so it stands alone.");
     expect(because({ ...plain, occasions: [{ day: d("2027-03-05"), name: "The recital" }] }, "weekend")).toBe("It's The recital.");
+  });
+
+  it("names every month a run of leave days touches", () => {
+    expect(takeWords([d("2026-12-29"), d("2026-12-31"), d("2027-01-04"), d("2027-01-05")])).toBe("4 days: Tue 29, Thu 31 Dec, Mon 4 and Tue 5 Jan");
+  });
+
+  it("goes to the nearest month that can be planned", () => {
+    const m = (year: number, month: number) => ({ year, month });
+    expect(nearestMonth(m(2027, 2), TODAY, LAST)).toEqual(m(2027, 2));
+    expect(nearestMonth(m(2026, 12), TODAY, LAST)).toEqual(m(2026, 12));
+    expect(nearestMonth(m(2025, 6), TODAY, LAST)).toEqual(m(2026, 12));
+    expect(nearestMonth(m(2031, 5), TODAY, LAST)).toEqual(m(2027, 12));
+  });
+
+  it("reads a month however it is said", () => {
+    const month = (...words: string[]) => rangeFor(words, {}, TODAY).month;
+    expect(month("march")).toEqual({ year: 2027, month: 3 });
+    expect(month("dec")).toEqual({ year: 2026, month: 12 });
+    expect(month("march", "2028")).toEqual({ year: 2028, month: 3 });
+    expect(month("2027-03")).toEqual({ year: 2027, month: 3 });
+    expect(month("next", "month")).toEqual({ year: 2027, month: 1 });
+    expect(month("this", "month")).toEqual({ year: 2026, month: 12 });
+    // a year alone is a year
+    expect(month("2027")).toBeUndefined();
+    expect(month("next", "year")).toBeUndefined();
   });
 
   it("names a real trade-off, and says nothing when there isn't one", () => {

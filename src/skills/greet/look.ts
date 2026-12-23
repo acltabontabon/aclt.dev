@@ -210,10 +210,14 @@ export function displayHeadline(text: string, tone: Tone): string {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
-/** The year a New Year greeting arrives at: next year from July on, this year until then. */
+/**
+ * The year a New Year greeting arrives at: next year from October on, this
+ * year until then. An undated card carries no year, so one opened again in
+ * summer has to read as the one it was sent for, not the one to come.
+ */
 export function arrivingYear(greeting: Pick<Greeting, "d">, now: Date): number {
   const date = greeting.d ? new Date(`${greeting.d}T00:00:00Z`) : now;
-  return date.getUTCMonth() >= 6 ? date.getUTCFullYear() + 1 : date.getUTCFullYear();
+  return date.getUTCMonth() >= 9 ? date.getUTCFullYear() + 1 : date.getUTCFullYear();
 }
 
 /** Unhinged headlines are set a little wrong: each word at its own size and angle, fixed by the seed. */

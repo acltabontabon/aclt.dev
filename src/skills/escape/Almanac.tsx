@@ -62,7 +62,20 @@ export interface AlmanacLocal {
   verified: string;
 }
 
-export function Almanac({ year, today, depth, local }: { year: number; today: number | null; depth: number; local?: AlmanacLocal }) {
+export function Almanac({
+  year,
+  today,
+  depth,
+  local,
+  since,
+}: {
+  year: number;
+  today: number | null;
+  depth: number;
+  local?: AlmanacLocal;
+  /** Leave out the months before this day's. The counts stay the whole year's. */
+  since?: number;
+}) {
   const info = yearInfo(year);
   const extra: Holiday[] = [
     ...(local?.holidays ?? []),
@@ -89,7 +102,7 @@ export function Almanac({ year, today, depth, local }: { year: number; today: nu
   const dated = datedHolidays(all);
   const pending = all.filter((h) => !h.date);
   const months = new Map<number, typeof dated>();
-  for (const h of dated) months.set(monthOf(h.day), [...(months.get(monthOf(h.day)) ?? []), h]);
+  for (const h of dated) if (since === undefined || h.day >= since) months.set(monthOf(h.day), [...(months.get(monthOf(h.day)) ?? []), h]);
   // a local day on a national holiday is still one day off
   const off = dated.filter(isDayOff).filter((h, i, list) => list.findIndex((x) => x.day === h.day) === i);
   const localOff = off.filter((h) => h.local).length;

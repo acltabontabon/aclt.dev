@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { shortDate } from "../lib/days";
 import { Word, type WordOption } from "../greet/Word";
-import { choices, marks, segments, type Entry, type Line, type State } from "./journal";
+import { choices, current, marks, segments, type Entry, type Line, type State } from "./journal";
+import type { Rewrite } from "./local";
 import { happened, said } from "./words";
 import s from "./journal.module.css";
 
@@ -27,9 +28,13 @@ export function StateMark({ state, onChoose, onPreview }: {
   </span>;
 }
 
-export function Note({ line, today, hot, fresh, onHot, onState, onPreview, onEdit, onDelete, query, onTicket }: {
+/** One entry on a day's page. Its rewrite in progress is held by the journal, so it outlives this view of it. */
+export function Note({ line, today, page, rewrite, onRewrite, hot, fresh, onHot, onState, onPreview, onEdit, onDelete, query, onTicket }: {
   line: Line;
   today: number;
+  page: Rewrite["on"];
+  rewrite: Rewrite | undefined;
+  onRewrite: (line: Line, rewrite: Rewrite | null) => void;
   hot?: boolean;
   fresh?: boolean;
   onHot?: (id: string | null) => void;
@@ -41,7 +46,9 @@ export function Note({ line, today, hot, fresh, onHot, onState, onPreview, onEdi
   onTicket?: (ticket: string) => void;
 }) {
   const { entry, moment, state, text, since, then, later } = line;
-  const [editing, setEditing] = useState(false);
+  const editing = rewrite !== undefined;
+  // a rewrite just begun takes the cursor; one found again after a reload doesn't
+  const begun = useRef(false);
   // leaving the rewrite (saved, cancelled, Escape) puts the cursor back on "edit", not on the page itself
   const editButton = useRef<HTMLButtonElement>(null);
   const returning = useRef(false);
@@ -52,7 +59,8 @@ export function Note({ line, today, hot, fresh, onHot, onState, onPreview, onEdi
   }, [editing]);
   const done = () => {
     returning.current = true;
-    setEditing(false);
+    begun.current = false;
+    onRewrite(line, null);
   };
   // touch has no hover: a tap on the words shows what can be done to them
   const [open, setOpen] = useState(false);
@@ -61,6 +69,11 @@ export function Note({ line, today, hot, fresh, onHot, onState, onPreview, onEdi
   if (then) notes.push(<span key="then">{happened[then.state]} {then.time}</span>);
   if (later) notes.push(<span key="later">→ {happened[later.state]} {later.day === today ? "today" : shortDate(later.day)}</span>);
   const quick = state === "next" ? "done" : state === "blocked" ? "resolved" : null;
+  const settle = (event: MouseEvent, next: State) => {
+    onState(entry, next);
+    // the button goes once it's done: a keyboard stays on this entry instead of losing its place
+    if (event.detail === 0) editButton.current?.focus({ preventScroll: true });
+  };
   return (
     <li className={s.note} data-state={state} data-hot={hot || undefined} data-fresh={fresh || undefined} data-open={open || undefined}
       onPointerEnter={() => onHot?.(entry.id)} onPointerLeave={() => onHot?.(null)}
@@ -71,46 +84,60 @@ export function Note({ line, today, hot, fresh, onHot, onState, onPreview, onEdi
         if (editing || (e.target as HTMLElement).closest("button, a, textarea")) return;
         if (window.matchMedia("(hover: none)").matches) setOpen(!open);
       }}>
-        {editing
-          ? <Rewrite text={text} onDone={done} onSave={value => onEdit(entry, value)} onDelete={() => onDelete(entry)} />
+        {rewrite
+          ? <Rewording entry={entry} rewrite={rewrite} takeFocus={() => begun.current} onChange={value => onRewrite(line, { ...rewrite, text: value })}
+              onDone={done} onSave={value => onEdit(entry, value)} onDelete={() => onDelete(entry)} />
           : <p className={s.text}><Words text={text} query={query} onTicket={onTicket} /></p>}
         {notes.length > 0 && !editing && <p className={s.meta}>{notes}</p>}
       </div>
       {!editing && <span className={s.acts}>
-        {quick && <button type="button" onClick={() => onState(entry, quick)}>{quick}</button>}
-        <button ref={editButton} type="button" onClick={() => setEditing(true)} aria-label={`Edit “${text.slice(0, 40)}”`}>edit</button>
+        {quick && <button type="button" onClick={e => settle(e, quick)}>{quick}</button>}
+        <button ref={editButton} type="button" aria-label={`Edit “${text.slice(0, 40)}”`}
+          onClick={() => { begun.current = true; onRewrite(line, { text, was: text, on: page }); }}>edit</button>
       </span>}
     </li>
   );
 }
 
-/** Rewording an entry where it stands. Deleting it is here too, behind one more question. */
-function Rewrite({ text, onSave, onDone, onDelete }: {
-  text: string;
+/**
+ * Rewording an entry where it stands. Deleting it is here too, behind one more
+ * question. If another tab has reworded it meanwhile, that is said, and only a
+ * click puts these words over those.
+ */
+function Rewording({ entry, rewrite, takeFocus, onChange, onSave, onDone, onDelete }: {
+  entry: Entry;
+  rewrite: Rewrite;
+  takeFocus: () => boolean;
+  onChange: (text: string) => void;
   onSave: (text: string) => Promise<boolean>;
   onDone: () => void;
   onDelete: () => void;
 }) {
-  const [value, setValue] = useState(text);
+  const value = rewrite.text;
+  const now = current(entry).text;
+  const elsewhere = now !== rewrite.was && now !== value.trim();
   const [deleting, setDeleting] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
+  const first = useRef(takeFocus);
   useEffect(() => {
     const el = field.current!;
+    if (!first.current()) return;
     el.focus();
     el.setSelectionRange(el.value.length, el.value.length);
   }, []);
   const apply = async () => {
     if (!value.trim()) return;
-    if (value.trim() === text || await onSave(value)) onDone();
+    if (value.trim() === now || await onSave(value)) onDone();
   };
   return <div className={s.rewrite}>
+    {elsewhere && <p className={s.meta} role="status">It was reworded in another tab meanwhile: “{now}”</p>}
     <Grow>
       <textarea ref={field} rows={1} value={value} aria-label="Edit entry" spellCheck={false} autoComplete="off"
-        onChange={e => setValue(e.target.value)}
+        onChange={e => onChange(e.target.value)}
         onKeyDown={e => {
           if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === "Escape") { e.preventDefault(); onDone(); }
-          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void apply(); }
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!elsewhere) void apply(); }
         }} />
       <span aria-hidden="true">{value + " "}</span>
     </Grow>
@@ -120,8 +147,8 @@ function Rewrite({ text, onSave, onDone, onDelete }: {
         <button type="button" className={s.danger} onClick={onDelete}>delete</button>
         <button type="button" onClick={() => setDeleting(false)}>keep it</button>
       </> : <>
-        <button type="button" className={s.primary} disabled={!value.trim()} onClick={apply}>save <kbd>↵</kbd></button>
-        <button type="button" onClick={onDone}>cancel <kbd>esc</kbd></button>
+        <button type="button" className={s.primary} disabled={!value.trim()} onClick={apply}>{elsewhere ? "save mine instead" : <>save <kbd>↵</kbd></>}</button>
+        <button type="button" onClick={onDone}>{elsewhere ? "keep that one" : "cancel"} <kbd>esc</kbd></button>
         <button type="button" className={s.quietDanger} onClick={() => setDeleting(true)}>delete…</button>
       </>}
     </p>

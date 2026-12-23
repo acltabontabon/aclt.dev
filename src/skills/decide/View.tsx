@@ -6,8 +6,10 @@ import type { SkillViewProps } from "../catalog";
 import { Word, type WordOption } from "../greet/Word";
 import { copyText } from "../hooks";
 import { isRecord, useStored } from "../lib/storage";
+import { Serious } from "../Serious";
 import { Top } from "../ui";
-import { admit, clean, LIMITS, openQuestion, readArgs, sameName, splitNames } from "./docket";
+import { heavy } from "../urgent";
+import { admit, clean, LIMITS, openQuestion, readArgs, sameName, spelledOut, splitNames, yesOrNo } from "./docket";
 import { draw, MODES, ready, sizeRange, type Draw, type Mode } from "./draw";
 import { Machine, type MachineHandle } from "./Machine";
 import type { Run, Seat } from "./apparatus";
@@ -122,9 +124,12 @@ export default function DecideView({ args }: SkillViewProps) {
   const shownSize = mode === "council" || mode === "teams" ? Math.min(hi, Math.max(lo, size)) : 1;
   const ask = useMemo(() => ({ mode, count, size: shownSize }), [mode, count, shownSize]);
   const readiness = ready(ask, question);
-  const exec = mode === "one" && count <= 1;
+  // a name still being typed counts as one: it will be, as soon as they decide
+  const exec = mode === "one" && count + (clean(draft) ? 1 : 0) <= 1;
   const running = run !== null && !settled;
   const appeals = run?.appeals ?? 0;
+  // someone's life isn't a low stake: the machine steps aside, however the question is put
+  const serious = useMemo(() => [question, draft, ...names].some(heavy), [question, draft, names]);
 
   const seats = useMemo<Seat[]>(
     () =>
@@ -188,6 +193,7 @@ export default function DecideView({ args }: SkillViewProps) {
   }, [count, names, question, mode, shownSize, setRemembered]);
 
   const delegate = useCallback(() => {
+    if (serious) return;
     if (!readiness.ok) {
       setNotice(readiness.reason);
       return;
@@ -206,7 +212,7 @@ export default function DecideView({ args }: SkillViewProps) {
       const r = el.getBoundingClientRect();
       if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView?.({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
-  }, [readiness, ask, run, mode, remember]);
+  }, [serious, readiness, ask, run, mode, remember]);
   const delegateRef = useRef(delegate);
   delegateRef.current = delegate;
 
@@ -328,15 +334,38 @@ export default function DecideView({ args }: SkillViewProps) {
     delegate();
   }, [pending, delegate]);
 
+  /**
+   * Every way of saying "go": the button, ⏎, ⌘⏎. What's typed but not entered
+   * counts, and so do the options a question spells out ("tea or coffee?").
+   */
+  const decide = () => {
+    const typed = splitNames(draft);
+    if (typed.length) {
+      setDraft("");
+      add(typed);
+      return setPending(true);
+    }
+    const told = count === 0 ? spelledOut(question) : null;
+    if (told?.names.length) {
+      if (told.question) setQuestion(told.question);
+      add(told.names);
+      if (told.names.length > 1) return setPending(true);
+      return draftField.current?.focus();
+    }
+    delegate();
+  };
+
+  const addDraft = () => {
+    add(splitNames(draft));
+    setDraft("");
+    draftField.current?.focus();
+  };
+
   const onDraftKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      const name = clean(draft);
-      if (name) {
-        add([name]);
-        setDraft("");
-      }
-      if (!name || e.metaKey || e.ctrlKey) setPending(true);
+      if (!clean(draft) || e.metaKey || e.ctrlKey) decide();
+      else addDraft();
     } else if (e.key === "Backspace" && draft === "" && entries.length) {
       e.preventDefault();
       const last = entries[entries.length - 1];
@@ -358,15 +387,24 @@ export default function DecideView({ args }: SkillViewProps) {
   const onQuestionKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
     e.preventDefault();
-    // a yes-or-no question with nobody on the docket: straight to the machine
-    if (e.metaKey || e.ctrlKey || (count === 0 && question.trim() && !openQuestion(question))) delegate();
+    // a question that needs nothing more, a yes or a no or its own options: straight to the machine
+    if (e.metaKey || e.ctrlKey || (count === 0 && !draft.trim() && (spelledOut(question).names.length > 0 || yesOrNo(question)))) decide();
     else draftField.current?.focus();
+  };
+
+  // a list pasted into the question is still a list
+  const onQuestionPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData("text").trim();
+    if (!/[\n\t]/.test(text)) return;
+    e.preventDefault();
+    add(splitNames(text));
+    draftField.current?.focus();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !(e.target instanceof HTMLInputElement)) {
       e.preventDefault();
-      delegate();
+      decide();
     }
   };
 
@@ -469,13 +507,14 @@ export default function DecideView({ args }: SkillViewProps) {
             if (run) reset();
           }}
           onKeyDown={onQuestionKey}
+          onPaste={onQuestionPaste}
           placeholder="What are we deciding?"
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="next"
         />
 
-        <div className={s.candidates} onClick={(e) => e.target === e.currentTarget && draftField.current?.focus()}>
+        <div className={s.candidates} hidden={heavy(question)} onClick={(e) => e.target === e.currentTarget && draftField.current?.focus()}>
           <span className={s.label} id={docketId}>
             {exec && count === 1 ? "Ruling on" : "Candidates"}
           </span>
@@ -503,18 +542,28 @@ export default function DecideView({ args }: SkillViewProps) {
                 maxLength={LIMITS.length * 4}
                 size={Math.max(8, Math.min(40, (draft || (count ? "another" : placeholder)).length + 1))}
               />
+              {clean(draft) && (
+                <button type="button" className={s.addDraft} onClick={addDraft}>
+                  add
+                </button>
+              )}
             </li>
           </ul>
         </div>
 
-        <p className={s.hint} aria-live="polite">
+        <p className={s.hint} aria-live="polite" hidden={serious}>
           {notice ??
-            (count === 1 && mode === "one"
-              ? "One candidate isn't a decision. The machine will rule on it: yes or no."
-              : "⏎ adds a candidate · paste a list · ⏎ on an empty line delegates")}
+            (exec && count === 1 ? (
+              "One candidate isn't a decision. The machine will rule on it: yes or no."
+            ) : (
+              <>
+                Add them one at a time, or paste a list.
+                <span className={s.keys}> ⏎ adds, ⏎ again decides.</span>
+              </>
+            ))}
         </p>
 
-        {empty && (
+        {empty && !serious && (
           <p className={s.starts}>
             <span className={s.label}>Perhaps</span>
             {SCENARIOS.map((sc) => (
@@ -539,7 +588,7 @@ export default function DecideView({ args }: SkillViewProps) {
         )}
       </div>
 
-      <div ref={figure}>
+      <div ref={figure} hidden={serious}>
         <Machine
           ref={machine}
           seats={seats}
@@ -612,15 +661,17 @@ export default function DecideView({ args }: SkillViewProps) {
           if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) inControls.current = false;
         }}
       >
-        {settled ? (
+        {serious ? (
+          <Serious>This isn’t one for a machine.</Serious>
+        ) : settled ? (
           <div className={s.actions}>
             {!sealed && (
               <button type="button" className={s.primary} onClick={() => setSealed(true)}>
                 accept the verdict
               </button>
             )}
-            <button type="button" className={sealed ? s.primary : s.action} onClick={sealed ? clearAll : delegate}>
-              {sealed ? "delegate something else" : "delegate again"}
+            <button type="button" className={sealed ? s.primary : s.action} onClick={sealed ? clearAll : decide}>
+              {sealed ? "decide something else" : "decide again"}
             </button>
             <button type="button" className={s.action} onClick={changeCandidates}>
               change the candidates
@@ -659,8 +710,8 @@ export default function DecideView({ args }: SkillViewProps) {
               {mode === "teams" && <span> teams</span>}
               <span className={s.dim}>.</span>
             </p>
-            <button ref={delegateButton} type="button" className={s.delegate} onClick={running ? () => machine.current?.skip() : delegate} aria-disabled={!readiness.ok || undefined} data-running={running || undefined}>
-              <span>{running ? "Delegating" : "Delegate accountability"}</span>
+            <button ref={delegateButton} type="button" className={s.delegate} onClick={running ? () => machine.current?.skip() : decide} aria-disabled={(!readiness.ok && !clean(draft)) || undefined} data-running={running || undefined}>
+              <span>{running ? "Deciding" : "Decide for me"}</span>
               <kbd aria-hidden="true">{running ? "skip" : "⏎"}</kbd>
             </button>
           </>
@@ -672,26 +723,29 @@ export default function DecideView({ args }: SkillViewProps) {
         {depth >= 2 && (
           <>
             {" "}
-            The draw happens the instant you delegate, from your browser's cryptographic random source, with every candidate given exactly the
+            The draw happens the instant you ask, from your browser's cryptographic random source, with every candidate given exactly the
             same chance. The deliberation is theatre. Like most deliberation.
           </>
         )}
         {remembered.groups.length > 0 && depth >= 1 && (
           <>
             {" "}
-            The last few groups you delegated stay in this browser, and nowhere else (<Cmd to="/privacy">/privacy</Cmd>).
+            The last few groups you gave it stay in this browser, and nowhere else (<Cmd to="/privacy">/privacy</Cmd>).
           </>
         )}
       </p>
 
-      <Next>
-        <Cmd chip to="/duck">
-          talk it through first
-        </Cmd>
-        <Cmd chip to="/focus">
-          then get on with it
-        </Cmd>
-      </Next>
+      {/* "then get on with it" is not something to say under that */}
+      {!serious && (
+        <Next>
+          <Cmd chip to="/duck">
+            talk it through first
+          </Cmd>
+          <Cmd chip to="/focus">
+            then get on with it
+          </Cmd>
+        </Next>
+      )}
     </div>
   );
 }

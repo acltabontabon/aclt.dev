@@ -76,7 +76,7 @@ export function Jar({ parts, cap, taxed, tax }: { parts: { id: string; label: st
         <>
           <path className={c.jarSpill} d={`M98 ${top} C108 ${top - 6} 110 ${top + 10} 112 ${bottom - 4} L116 ${bottom - 4} C114 ${top + 10} 110 ${top - 10} 96 ${top - 3} Z`} />
           <ellipse className={c.jarSpill} cx={114 + puddle / 2 - 6} cy={bottom + 2} rx={puddle / 2} ry="3.2" />
-          <text x={118} y={bottom - 10} className={c.jarTaxed}>
+          <text x={118} y={bottom - 11} className={c.jarTaxed}>
             taxed: {peso(taxed, { cents: false })}
           </text>
           <text x={118} y={bottom - 2} className={c.jarTaxed}>
@@ -106,10 +106,12 @@ const STAGE = { paper: "on paper", hand: "in hand", market: "at the market" } as
  */
 export function Funnel({ gross, takeHome, market }: { gross: number; takeHome: number; market: number | null }) {
   const stages = funnel(gross, takeHome, market);
-  const W = 170;
+  const W = 150;
+  // room for "+₱1,000,000 a month"
+  const words = 122;
   const row = 26;
   return (
-    <svg className={c.funnel} viewBox={`0 0 ${W + 100} ${stages.length * row + 4}`} aria-hidden="true">
+    <svg className={c.funnel} viewBox={`0 0 ${W + words} ${stages.length * row + 4}`} aria-hidden="true">
       {stages.map((s, i) => {
         const w = Math.max(2, s.width * W);
         const next = stages[i + 1];

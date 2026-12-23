@@ -54,8 +54,10 @@ export const MAX_CREDITS = 60;
 
 export interface CategoryConfig {
   on: boolean;
-  /** Whole days available now. Birthday leave: 1 if this year's is still unused. */
+  /** Whole days available on `asOf`. Birthday leave: 1 if that year's is still unused. */
   credits: number;
+  /** The day `credits` was typed. Leave taken and grants made since then are worked out from it (standing.ts). */
+  asOf?: ISODate;
   /** Kept back: never placed automatically (a date picked by hand may still use it). */
   reserved: number;
   /** Can't be used after this date. */
@@ -204,6 +206,7 @@ function cleanCategory(category: Category, raw: unknown, fallback: CategoryConfi
   return {
     on: category === "vacation" ? true : r.on === true,
     credits,
+    ...(typeof r.asOf === "string" && isISODate(r.asOf) ? { asOf: r.asOf } : {}),
     reserved: wasConditional ? credits : Math.min(int(r.reserved, 0, MAX_CREDITS, 0), credits),
     expires: typeof r.expires === "string" && isISODate(r.expires) ? r.expires : "",
     renews: category === "birthday" ? 0 : int(r.renews, 0, MAX_CREDITS, 0),
@@ -316,15 +319,23 @@ export interface Pools {
  * note says why, when it isn't obvious). Each pool carries both numbers: how
  * many credits the optimizer may place under the preset (`count`) and how
  * many exist (`total`), which is what a date picked by hand may use.
+ *
+ * `granted` is the first year whose 1 January is still to come for these
+ * balances. A plan that starts on 1 January starts with that day's grant:
+ * the balance said now is the year before's.
  */
-export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (day: number) => boolean, preset: Preset = "custom"): Pools {
+export function poolsFor(
+  arsenal: Arsenal,
+  from: number,
+  to: number,
+  working: (day: number) => boolean,
+  preset: Preset = "custom",
+  granted: number = from === dayOf(yearOf(from), 1, 1) ? yearOf(from) : yearOf(from) + 1,
+): Pools {
   const pools: Pool[] = [];
   const notes: PoolNote[] = [];
   const shared: Category[] = [];
   const clip = (first: number, last: number) => ({ first: Math.max(first, from), last: Math.min(last, to) });
-  // a plan that starts on 1 January starts with that day's grant: the balance said now is the year before's
-  const fresh = from === dayOf(yearOf(from), 1, 1);
-  const firstGrant = fresh ? yearOf(from) : yearOf(from) + 1;
   for (const category of CATEGORIES) {
     const config = arsenal.leave[category];
     if (!config.on) continue;
@@ -335,7 +346,7 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
         continue;
       }
       for (let year = yearOf(from); year <= yearOf(to); year++) {
-        const count = year < firstGrant ? Math.min(config.credits, 1) : 1;
+        const count = year < granted ? Math.min(config.credits, 1) : 1;
         if (count === 0) continue;
         const window = birthdayWindow(b, year, working);
         if (window.first === undefined) {
@@ -361,7 +372,7 @@ export function poolsFor(arsenal: Arsenal, from: number, to: number, working: (d
       else notes.push({ category, text: "expires before the plan starts" });
     }
     if (config.renews > 0) {
-      for (let year = firstGrant; year <= yearOf(to); year++) {
+      for (let year = granted; year <= yearOf(to); year++) {
         const { first, last } = clip(dayOf(year, 1, 1), to);
         if (first <= last) pools.push({ category, count: share === undefined ? config.renews : part(config.renews, share), total: config.renews, first, last, year });
       }

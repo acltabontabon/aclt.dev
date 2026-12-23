@@ -67,6 +67,8 @@ export interface World {
   box: { c0: number; r0: number; c1: number; r1: number };
   /** The name's centre, in pixels. */
   center: { x: number; y: number };
+  /** How tall the name is set, in cells: a long name on a phone is only three or four. */
+  letter: number;
   /** The region given to the art, in pixels. */
   hero: Rect;
   /** Per cell, 0–1: how much text sits there. The art steps back from it. */
@@ -159,6 +161,7 @@ export function createWorld(w: number, h: number, cw: number, ch: number, motion
     version: 0,
     box: { c0: 0, r0: 0, c1: 0, r1: 0 },
     center: { x: w / 2, y: h / 2 },
+    letter: Infinity,
     hero: { x: 0, y: 0, w, h },
     quiet: new Float32Array(cells),
     hash,
@@ -185,6 +188,8 @@ export interface TextSpec {
   text: string;
   /** A CSS font shorthand, e.g. `800 200px "Geist Mono Variable"`. */
   font: string;
+  /** The size in it, in CSS pixels. */
+  size: number;
   /** Centre x and alphabetic baseline, in CSS pixels. */
   x: number;
   y: number;
@@ -212,9 +217,10 @@ export function rasterize(world: World, specs: TextSpec[]): Float32Array {
   return out;
 }
 
-/** Sets the name (a dot mask), or clears it; recomputes everything derived from it. */
-export function setMask(world: World, mask: Float32Array | null): void {
+/** Sets the name (a dot mask, and the size it's set at in pixels), or clears it; recomputes everything derived from it. */
+export function setMask(world: World, mask: Float32Array | null, size = Infinity): void {
   const { cols, rows, dw, cw, ch } = world;
+  world.letter = size / ch;
   if (mask) world.mask.set(mask);
   else world.mask.fill(0);
   let c0 = cols;

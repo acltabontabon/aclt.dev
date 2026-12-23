@@ -96,7 +96,7 @@ export async function greetingImage(greeting: Greeting, year: number): Promise<B
   }
   const lines = cut < 0 ? [greeting.to] : [chars.slice(0, cut).join(""), chars.slice(cut + 1).join("")];
   const font = `800 ${fit.size}px ${MONO}`;
-  const name = lines.map((text, i) => ({ text, font, x: width / 2, y: artH / 2 + fit.size * (i - (lines.length - 1) / 2) + fit.size * 0.36 }));
+  const name = lines.map((text, i) => ({ text, font, size: fit.size, x: width / 2, y: artH / 2 + fit.size * (i - (lines.length - 1) / 2) + fit.size * 0.36 }));
   const art = stillArt(width, artH, { occasion: greeting.o, variant, tone: greeting.p, seed: greeting.s, year }, name, 1);
   ctx.drawImage(art, 0, 0);
 

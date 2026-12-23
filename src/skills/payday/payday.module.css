@@ -310,6 +310,7 @@
   font-size: var(--fs-xs);
   line-height: 1;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .line {
@@ -350,21 +351,30 @@
   translate: -50% 0;
 }
 
-/* a long weekend: a low brass arch over its days */
+/* a long weekend: a low brass arch over its days, in a button wide and tall enough for a thumb */
 .break {
+  --reach: 0.5rem;
   position: absolute;
-  top: calc(2rem - 0.7rem);
-  left: var(--a);
-  width: max(6px, calc(var(--b) - var(--a)));
-  height: 0.7rem;
+  top: calc(2rem - 1.6rem);
+  left: calc(var(--a) - var(--reach));
+  width: calc(max(6px, var(--b) - var(--a)) + 2 * var(--reach));
+  height: 1.6rem;
   padding: 0;
-  border: 1px solid var(--accent);
-  border-bottom: 0;
-  border-radius: 0.6rem 0.6rem 0 0;
+  border: 0;
   background: none;
   opacity: 0.55;
   cursor: pointer;
   transition: opacity 0.15s;
+
+  &::after {
+    position: absolute;
+    inset: auto var(--reach) 0;
+    height: 0.7rem;
+    border: 1px solid var(--accent);
+    border-bottom: 0;
+    border-radius: 0.6rem 0.6rem 0 0;
+    content: "";
+  }
 
   &:hover,
   &:focus-visible,
@@ -381,10 +391,10 @@
 /* the stretch between two paydays, labelled with its length */
 .gap {
   position: absolute;
-  top: calc(2rem + 0.55rem);
+  top: calc(2rem + 0.4rem);
   left: var(--a);
   width: calc(var(--b) - var(--a));
-  height: 1.2rem;
+  height: 1.5rem;
   padding: 0;
   border: 0;
   background: none;
@@ -582,6 +592,8 @@
   background: var(--bg-raise);
   box-shadow: 0 14px 40px rgb(0 0 0 / 35%);
   line-height: var(--lh);
+  /* brought into view when it opens: clear of the prompt at the foot of the screen */
+  scroll-margin-block: 1rem 8rem;
   animation: lift 0.18s var(--ease) both;
 
   &[data-wide] {

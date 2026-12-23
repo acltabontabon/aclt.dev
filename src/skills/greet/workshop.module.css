@@ -24,6 +24,7 @@
 }
 
 .wordButton {
+  position: relative;
   padding: 0 0.1em;
   border-bottom: 1px dashed color-mix(in srgb, var(--a) 65%, transparent);
   color: var(--s-fg);
@@ -43,6 +44,13 @@
     outline: 1px solid var(--a);
     outline-offset: 3px;
     border-radius: 2px;
+  }
+
+  /* easier to hit than it looks */
+  &::after {
+    position: absolute;
+    inset: -0.35em -0.3em;
+    content: "";
   }
 }
 
@@ -70,7 +78,10 @@
 .tools {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
   gap: 1.4rem;
+  max-width: 100%;
   margin: 0;
 
   & button {
@@ -99,6 +110,26 @@
       outline-offset: 3px;
     }
   }
+
+  /* the design, picked by name: its menu hangs from the right, and shows each design's two colours */
+  & .wordButton {
+    color: var(--a);
+  }
+
+  & .wordButton::before {
+    content: "◐ ";
+  }
+
+  & .menu {
+    left: auto;
+    right: 0;
+  }
+
+  & .motif {
+    background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 /* ───────── the menus that float beside a word ───────── */
@@ -113,6 +144,9 @@
   gap: 0.1rem 0.25rem;
   width: max-content;
   max-width: calc(100vw - 1.5rem);
+  max-height: min(60dvh, 30rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.45rem;
   border-radius: 12px;
   /* solid: the letter's bright type must never read through the options */
@@ -320,6 +354,7 @@
 
 .sealedLine {
   color: var(--s-fg-2);
+  outline: none;
 
   & strong {
     color: var(--a);
@@ -424,37 +459,6 @@
   white-space: pre;
 }
 
-.tools {
-  flex-wrap: wrap;
-  align-items: baseline;
-  max-width: 100%;
-
-  & .wordButton {
-    color: var(--a);
-  }
-
-  & .wordButton::before {
-    content: "◐ ";
-  }
-
-  & .menu {
-    left: auto;
-    right: 0;
-  }
-
-  & .motif {
-    background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%);
-    background-clip: text;
-    color: transparent;
-  }
-}
-
-.menu {
-  max-height: min(60dvh, 30rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
 @media (max-width: 32rem) {
   .menu {
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -473,5 +477,13 @@
   .tools .menu {
     left: -0.75rem;
     right: auto;
+  }
+}
+
+/* an iPhone zooms the whole page into any field set smaller than this, and stays there */
+@media (pointer: coarse) {
+  .field,
+  .inline {
+    font-size: max(16px, 1em);
   }
 }

@@ -285,8 +285,8 @@ function feasible(pools: readonly Pool[], days: readonly number[]): boolean {
 
 const month = (day: number) => fromDay(day).slice(0, 7);
 
-/** Every feasible set of leave days, scored by each strategy's definition, straight from the dates. */
-function reference(days: DayInfo[], from: number, to: number, pools: Pool[], workdays: readonly number[]): Reference {
+/** Every feasible set of at most `most` leave days, scored by each strategy's definition, straight from the dates. */
+function reference(days: DayInfo[], from: number, to: number, pools: Pool[], workdays: readonly number[], most = Infinity): Reference {
   const filable = days.filter((x) => !x.off && !x.blocked && x.day >= from && x.day <= to).map((x) => x.day);
   const best: Reference = { witness: [0, 0], return: [0, 1, 0, 0], annual: [0, 0], intermittent: [0, 0, 0], fourday: [0, 0] };
   const better = (a: number[], b: number[]) => {
@@ -296,7 +296,7 @@ function reference(days: DayInfo[], from: number, to: number, pools: Pool[], wor
   const st = { days, from, to, rules: { workdays, holidays: [] } };
   for (let mask = 0; mask < 1 << filable.length; mask++) {
     const leave = filable.filter((_, i) => mask & (1 << i));
-    if (!feasible(pools, leave)) continue;
+    if (leave.length > most || !feasible(pools, leave)) continue;
     const set = new Set(leave);
     const runs = breaksOf(days, set, from, to, true);
     const paid = runs.filter((b) => b.leave.length > 0);
@@ -339,14 +339,19 @@ function randomCase(seed: number) {
 }
 
 describe("against an exhaustive search", () => {
-  for (let seed = 1; seed <= 16; seed++) {
-    it(`agrees on every strategy for small calendar #${seed}`, () => {
+  // every small calendar twice: with all of its credits, and with a limit on how many may be spent whoever pays for them
+  const cases = Array.from({ length: 16 }, (_, i) => i + 1).flatMap((seed) => [
+    { seed, most: Infinity, name: `agrees on every strategy for small calendar #${seed}` },
+    { seed, most: seed % 4, name: `spends at most ${seed % 4} in all, and spends them best, for small calendar #${seed}` },
+  ]);
+  for (const { seed, most, name } of cases) {
+    it(name, () => {
       const c = randomCase(seed);
       const rules: CalendarRules = { workdays: c.workdays, holidays: c.holidays, blocked: c.blocked };
       const primary = c.pools[0].count;
       const st = setup(rules, c.from, c.to, c.pools, primary);
-      const ref = reference(st.days, c.from, c.to, c.pools, c.workdays);
-      const plan = (id: StrategyId) => solve(st, id, primary);
+      const ref = reference(st.days, c.from, c.to, c.pools, c.workdays, most);
+      const plan = (id: StrategyId) => solve(st, id, primary, most);
       const w = plan("witness");
       expect([w.breaks.reduce((m, b) => Math.max(m, b.length), 0), w.credits]).toEqual(ref.witness);
       const ret = plan("return");
@@ -358,7 +363,10 @@ describe("against an exhaustive search", () => {
       expect([new Set(im.breaks.filter((b) => b.full >= LONG).map((b) => month(b.start))).size, im.days, im.credits]).toEqual(ref.intermittent);
       const fd = plan("fourday");
       expect([fd.weeks.total, fd.credits]).toEqual(ref.fourday);
-      for (const p of [w, ret, a, im, fd]) expect(feasible(c.pools, p.leave.map((l) => l.day))).toBe(true);
+      for (const p of [w, ret, a, im, fd]) {
+        expect(feasible(c.pools, p.leave.map((l) => l.day))).toBe(true);
+        expect(p.credits).toBeLessThanOrEqual(most);
+      }
     });
   }
 });

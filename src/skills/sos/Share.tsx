@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCopy } from "./copy";
 import { Icon } from "./icons";
-import { accuracyWords, ageWords, compose, coords, locationText, mapLink, STALE_FIX_MS, type ShareDraft } from "./message";
+import { accuracyWords, ageWords, coords, locationText, mapLink, messageLines, rebase, STALE_FIX_MS, written, type ShareDraft } from "./message";
 import { minimap } from "./places/minimap";
 import { describe, placeOf } from "./places/places";
 import type { Shape } from "./places/shapes";
@@ -60,7 +60,8 @@ export default function Share({
   const [shapes, setShapes] = useState<Shape[] | null>(null);
   const [state, copy, which] = useCopy();
   const [canShare, setCanShare] = useState(false);
-  const [editing, setEditing] = useState(false);
+  // while it is being edited, the time at its end holds still: a line changing under someone's hands moves their cursor
+  const [editing, setEditing] = useState<{ since: number | null } | null>(null);
 
   useEffect(() => setCanShare(typeof navigator.share === "function"), []);
   // asking for the position is what the visitor opened this for
@@ -75,20 +76,21 @@ export default function Share({
       .catch(() => undefined);
   }, [fix, shapes]);
 
-  const located = place.source === "detected" || place.source === "approximate";
+  const located = place.source === "detected" || place.source === "approximate" || place.source === "confirmed";
   const home = located && place.code && placeOf(place.code)?.level !== "region" ? place.code : undefined;
   const map = useMemo(() => (fix && shapes && home ? minimap(fix, shapes, home, 160, 112) : null), [fix, shapes, home]);
-  const message =
-    draft.edited ??
-    compose({
-      fix,
-      area: place.code ? describe(place.code) : undefined,
-      areaFrom: place.source === "detected" ? "detected" : place.source === "approximate" ? "approximate" : place.code ? "chosen" : undefined,
-      landmark: draft.landmark,
-      happened: draft.happened,
-      clock: now === null ? undefined : clock,
-      now: now ?? undefined,
-    });
+  const lines = messageLines({
+    fix,
+    // a city chosen by hand says nothing about where these coordinates are
+    area: place.code && (located || !fix) ? describe(place.code) : undefined,
+    areaFrom: place.source === "detected" ? "detected" : place.source === "approximate" ? "approximate" : place.code ? "chosen" : undefined,
+    landmark: draft.landmark,
+    happened: draft.happened,
+    clock: now === null ? undefined : clock,
+    now: (editing ? editing.since : now) ?? undefined,
+  });
+  // what they wrote stays theirs; what they add afterwards still gets in
+  const message = draft.edited === null ? written(lines) : rebase(draft.edited, draft.from, lines);
   const stale = fix && now !== null && now - fix.at > STALE_FIX_MS;
   const done = (key: string) => state !== "idle" && which === key;
 
@@ -115,7 +117,7 @@ export default function Share({
               {coords(fix)}
             </p>
             <div className={x.fixRow}>
-              {map && (
+              {map && map.outlines.length > 0 && (
                 <svg className={x.map} viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={`Your position in ${placeOf(home)?.short}, with the accuracy circle`}>
                   {map.outlines.map((o) => (
                     <path key={o.code} d={o.d} className={o.home ? x.mapHome : x.mapOther} />
@@ -168,12 +170,12 @@ export default function Share({
       </div>
 
       <div className={x.extras}>
-        <Extra label="landmark" value={draft.landmark} placeholder="Blue gate by the chapel, 3rd floor" onChange={(v) => onDraft({ ...draft, landmark: v, edited: null })} />
-        <Extra label="what happened" value={draft.happened} placeholder="Two people hurt, car accident" onChange={(v) => onDraft({ ...draft, happened: v, edited: null })} />
+        <Extra label="landmark" value={draft.landmark} placeholder="Blue gate by the chapel, 3rd floor" onChange={(v) => onDraft({ ...draft, landmark: v })} />
+        <Extra label="what happened" value={draft.happened} placeholder="Two people hurt, car accident" onChange={(v) => onDraft({ ...draft, happened: v })} />
       </div>
 
       {editing ? (
-        <textarea className={x.message} value={message} onChange={(e) => onDraft({ ...draft, edited: e.target.value })} rows={Math.min(9, message.split("\n").length + 1)} aria-label="Your message" autoComplete="off" spellCheck={false} />
+        <textarea className={x.message} value={message} onChange={(e) => onDraft({ ...draft, edited: e.target.value, from: lines })} rows={Math.min(9, message.split("\n").length + 1)} aria-label="Your message" autoComplete="off" spellCheck={false} />
       ) : (
         <pre className={x.preview} tabIndex={0} aria-label="Your message">
           {message}
@@ -193,9 +195,14 @@ export default function Share({
         <a className={x.link} href={`sms:?&body=${encodeURIComponent(message)}`}>
           text
         </a>
-        <button type="button" className={x.link} onClick={() => setEditing((e) => !e)}>
+        <button type="button" className={x.link} onClick={() => setEditing((e) => (e ? null : { since: now }))}>
           {editing ? "done" : "edit"}
         </button>
+        {draft.edited !== null && (
+          <button type="button" className={x.link} onClick={() => onDraft({ ...draft, edited: null, from: [] })}>
+            undo edits
+          </button>
+        )}
         <span className={x.prepared}>prepared here, not sent</span>
       </div>
     </section>

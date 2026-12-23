@@ -6,47 +6,23 @@ import { clarificationOf } from "../clarify";
 import { profile, projects } from "../content";
 import { pick } from "../lib/seed";
 import { Aside, Cmd, Depth, KV, Lead, Next, P, Quote, Section, Title } from "../present";
-import { VISIBLE } from "../registry";
+import { COMMANDS, VISIBLE } from "../registry";
 import { useBlock } from "../context";
 import type { EffortId, ViewProps } from "../types";
 import s from "../terminal.module.css";
 
-/** The visible half of the command list. Hidden commands are for the curious. */
-const HELP: { group: "explore" | "coping" | "session"; rows: [string, string][] }[] = [
-  {
-    group: "coping",
-    rows: [
-      ["/coping", "Every tool, for problems you inherited"],
-      ["/escape", "Plan your leave to work fewer days, legally"],
-      ["/focus", "Focus timer. Results not guaranteed"],
-      ["/capitalism", "What survives tax and deductions"],
-      ["/underpaid", "Your pay against published statistics"],
-      ["/meanwhile", "Time zones, and a meeting time nobody hates"],
-      ["/dsm", "Remember what you did before someone asks"],
-      ["/json", "Format, validate and diff that JSON mess"],
-      ["/decide", "Let chance decide, then blame it"],
-      ["/greet", "Feelings, delivered as a link"],
-      ["/sos", "Emergency numbers, Philippines. No joke"],
-    ],
-  },
-  {
-    group: "explore",
-    rows: [
-      ["/freeshit", "Software I made. It's free. Take it"],
-      ["/about", "The human responsible for all this"],
-    ],
-  },
-  {
-    group: "session",
-    rows: [
-      ["/model", "Who answers: CrisGPT, Architect or Unhinged"],
-      ["/effort", "How much detail: Instant, Al dente or Slow-cooked"],
-      ["/home", "Back to the beginning"],
-      ["/clear", "Clear the session"],
-      ["/privacy", "What this site keeps, and what it talks to"],
-    ],
-  },
-];
+/** Not in the menu (it's linked from everything that stores something), but worth finding here. */
+const ALSO: Record<string, [string, string][]> = { session: [["/privacy", "What this site keeps, and what it talks to"]] };
+
+/**
+ * What help lists: whatever the `/` menu does, in the same words, so a command
+ * can't be in one and missing from the other. Preferences sit with the session.
+ */
+function helpRows(group: "explore" | "coping" | "session"): [string, string][] {
+  const groups = group === "session" ? ["runtime", "session"] : [group];
+  const listed = VISIBLE.filter((def) => groups.includes(def.group) && def.name !== "help");
+  return [...listed.map((def): [string, string] => [`/${def.name}`, def.summary]), ...(ALSO[group] ?? [])];
+}
 
 /** Plain questions that work, so nobody has to learn a single command. */
 const ASK = ["got any free software?", "when is the next long weekend?", "am I underpaid?", "help me decide where to eat"];
@@ -77,10 +53,10 @@ export function HelpView() {
         <span className={s.soft}>Nobody is expected to memorise any of this.</span>
       </Lead>
       {model.techFirst && how}
-      {HELP.map(({ group, rows }) => (
+      {(["coping", "explore", "session"] as const).map((group) => (
         <Section key={group} label={model.groups[group]}>
           <ul>
-            {rows.map(([command, text]) => (
+            {helpRows(group).map(([command, text]) => (
               <li key={command} className={s.helpRow}>
                 <Cmd to={command} className={s.helpCmd}>
                   {command}
@@ -289,6 +265,22 @@ export function ClarifyView({ args }: ViewProps) {
   );
 }
 
+/** A few places to go, each with what it is: a name alone doesn't help someone who is lost. */
+function Ways({ to }: { to: string[] }) {
+  return (
+    <ul className={s.choices}>
+      {to.map((command) => (
+        <li key={command}>
+          <Cmd to={command} className={s.choice}>
+            <span className={s.choiceCmd}>{command}</span>
+            <span className={s.dim}>{COMMANDS[command.slice(1)]?.summary}</span>
+          </Cmd>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const FILLER = new Set(["about", "after", "every", "their", "there", "these", "thing", "things", "those", "where", "which", "whats", "while"]);
 
 /** Commands whose name, aliases or summary share a word with what was asked. */
@@ -322,14 +314,7 @@ export function FallbackView({ args }: ViewProps) {
       <Depth min={1}>
         <P dim>{related.length > 0 ? model.fallbackNear : model.fallbackNone}</P>
       </Depth>
-      <Next label="try">
-        {related.map((command) => (
-          <Cmd chip key={command} to={command} />
-        ))}
-        {related.length < 3 && !related.includes("/freeshit") && <Cmd chip to="/freeshit" />}
-        {related.length < 2 && !related.includes("/coping") && <Cmd chip to="/coping" />}
-        <Cmd chip to="/help" />
-      </Next>
+      <Ways to={[...new Set([...related, ...(related.length < 2 ? ["/coping", "/freeshit"] : []), "/help"])]} />
       <Depth min={2}>
         <Section label="questions that work">
           <ul className={s.plainList}>
@@ -349,22 +334,20 @@ export function FallbackView({ args }: ViewProps) {
 export function NotFoundView({ args }: ViewProps) {
   const { model } = useBlock();
   const [typed, suggestion] = args;
+  // a shortcut has its tool's words; the few shared nicknames ("/salary") have none, and ask
+  const what = suggestion ? COMMANDS[suggestion.slice(1)]?.summary.replace(/\.$/, "") : "";
   return (
     <>
       <Title kicker="error 404">command not found: {typed || "?"}</Title>
       {suggestion ? (
         <P>
           Did you mean <Cmd to={suggestion}>{suggestion}</Cmd>?
+          {what && <span className={s.dim}> {what}.</span>}
         </P>
       ) : (
         <P>{model.notFound}</P>
       )}
-      <Next label="try">
-        {suggestion && <Cmd chip to={suggestion} />}
-        <Cmd chip to="/help" />
-        <Cmd chip to="/freeshit" />
-        <Cmd chip to="/home" />
-      </Next>
+      <Ways to={["/coping", "/freeshit", "/help"].filter((command) => command !== suggestion)} />
     </>
   );
 }

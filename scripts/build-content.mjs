@@ -25,7 +25,7 @@ import { publicFile } from "./ascii.mjs";
 import { snapshot } from "./github.mjs";
 import { footprint } from "./footprint.mjs";
 import { repoOf } from "../src/github/facts.ts";
-import { summarize } from "../src/github/footprint.ts";
+import { summarize, withReleases } from "../src/github/footprint.ts";
 import { compact } from "../src/skills/underpaid/compact.ts";
 import { site } from "../src/site.ts";
 
@@ -185,6 +185,7 @@ writeJson("github-notes.json", notes);
 
 // /about's public record: every public repository I own, not only /freeshit's.
 const login = repoOf(`${site.social.github}/x`)?.split("/")[0];
-const record = await footprint(login, previousFootprint);
+const known = Object.fromEntries(Object.entries(facts.repos).map(([key, entry]) => [key, entry.releases]));
+const record = withReleases(await footprint(login, previousFootprint), known);
 writeJson("footprint.json", record);
 writeJson("footprint-summary.json", summarize(record));

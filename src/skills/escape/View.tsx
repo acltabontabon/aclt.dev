@@ -3,7 +3,7 @@ import { useBlock } from "@/terminal/context";
 import { Cmd, Next } from "@/terminal/present";
 import { pick as pickOne } from "@/terminal/lib/seed";
 import { modeOf, type SkillViewProps } from "../catalog";
-import { useMounted } from "../hooks";
+import { useMedia, useMounted } from "../hooks";
 import { coveredYears, HOLIDAYS, holidaysIn } from "../holidays/data";
 import { flagNumber, parseArgs } from "../lib/args";
 import { dayOf, daysInMonth, fromDay, MONTH_NAMES, monthOf, parseDateList, parseWeekdays, rangeLabel, shortDate, toDay, todayIn, weekday, yearOf } from "../lib/days";
@@ -14,7 +14,7 @@ import { cleanRule } from "../payday/cycle";
 import type { Rule as PayRule } from "../payday/schedule";
 import { Top } from "../ui";
 import { Almanac, type AlmanacLocal } from "./Almanac";
-import { ahead, balances as balancesOf, groundFor } from "./around";
+import { ahead, allocate, balances as balancesOf, groundFor } from "./around";
 import { Brief, type Period, type SpanChoice } from "./Brief";
 import { monthsBetween, nextHoliday } from "./calendar";
 import { Card, type CardAction } from "./Card";
@@ -34,7 +34,7 @@ import { useForecast, useHere } from "./weather/useWeather";
 import { COMMENTARY, savedLine, TAGLINE } from "./flavor";
 import { Exports } from "./Exports";
 import { awayOf, everyBreak } from "./tally";
-import { CATEGORIES, CATEGORY, cleanArsenal, defaultArsenal, isPreset, poolsFor, suggestible, totalOf, withPreset, type Arsenal as ArsenalValue, type Category, type Preset } from "./leave";
+import { CATEGORIES, CATEGORY, cleanArsenal, defaultArsenal, isPreset, suggestible, totalOf, withPreset, type Arsenal as ArsenalValue, type Category, type Preset } from "./leave";
 import { Leave } from "./LeaveList";
 import { markOf } from "./marks";
 import { MonthGrid, type Band, type DaySignal } from "./MonthGrid";
@@ -45,6 +45,7 @@ import { autoSplit, fits, look, lookRange } from "./playground";
 import { Prefs, type PrefItem } from "./Prefs";
 import { rangeFor } from "./range";
 import { review } from "./review";
+import { countedFrom, dated, leftOf, leftWords, retyped, standing, type Left } from "./standing";
 import { Settings as CalendarPanel, type CalendarSettings } from "./Settings";
 import { Choices } from "./Setup";
 import { Workplace } from "./Workplace";
@@ -54,7 +55,7 @@ import { collisions, crowded, government, incident, managementMonth, oneCredit, 
 import { DISRUPTIONS, disruptionsFor, linksFor } from "./disruptions";
 import { liquidity, PAY_CHOICES, payBasis, paydaysIn, type PayChoice } from "./payday";
 import { skyOf as skyMarkOf } from "./skies";
-import { addMonths, because, briefSpan, candidates, costWords, dayBrief, extension, freeBreaks, fullSpan, fund, monthKey, monthName, monthOfDay, monthSpan, monthsThrough, placeableIn, sameMonth, takeWords, tradeOff, weekdayName, type Candidate, type MonthRef } from "./suggest";
+import { addMonths, because, briefSpan, candidates, costWords, dayBrief, extension, freeBreaks, fullSpan, fund, monthKey, monthName, monthOfDay, monthSpan, monthsThrough, nearestMonth, placeableIn, sameMonth, takeWords, tradeOff, weekdayName, type Candidate, type MonthRef } from "./suggest";
 import { WANTS, plural, workweekLabel } from "./words";
 import { Legend, Year } from "./Year";
 import { YearMap } from "./YearMap";
@@ -215,15 +216,29 @@ export default function EscapeView({ args }: SkillViewProps) {
   const [workweekArg] = useState(() => (typeof parsed.flags.workweek === "string" ? parseWeekdays(parsed.flags.workweek) : undefined));
   const touched = useRef(new Set<string>());
   const vacationArg = budgetArg !== undefined && !touched.current.has("budget");
+  const weekArg = workweekArg !== undefined && !touched.current.has("workdays");
   const settings: Stored = {
     ...stored,
-    arsenal: vacationArg ? { ...stored.arsenal, leave: { ...stored.arsenal.leave, vacation: { ...stored.arsenal.leave.vacation, credits: budgetArg, reserved: Math.min(stored.arsenal.leave.vacation.reserved, budgetArg) } } } : stored.arsenal,
-    workdays: workweekArg && !touched.current.has("workdays") ? workweekArg : stored.workdays,
+    // days said in the command are days in hand today
+    arsenal: vacationArg ? { ...stored.arsenal, leave: { ...stored.arsenal.leave, vacation: { ...stored.arsenal.leave.vacation, credits: budgetArg, asOf: undefined, reserved: Math.min(stored.arsenal.leave.vacation.reserved, budgetArg) } } } : stored.arsenal,
+    workdays: weekArg ? workweekArg : stored.workdays,
   };
+  // Saved dates are only good with the leave and the week they were found with, so those are saved with them. Fewer days
+  // than the balance on record are a limit on this search, not a new balance.
+  const typed = stored.arsenal.leave.vacation;
+  const ownLeave = vacationArg && (budgetArg > typed.credits || (!typed.asOf && typed.credits === DEFAULTS.arsenal.leave.vacation.credits)) ? settings.arsenal : stored.arsenal;
+  /** Whether this browser keeps what is saved here. Private windows and full disks don't, and then "saved" isn't true. */
+  const [kept, setKept] = useState(true);
   const update = (patch: Partial<Stored>) => {
-    for (const key of Object.keys(patch)) touched.current.add(key);
+    const next = { ...patch };
+    if (patch.fixed) {
+      next.arsenal = dated(patch.arsenal ?? ownLeave, todayIn("Asia/Manila"));
+      if (weekArg && patch.workdays === undefined) next.workdays = settings.workdays;
+      if (vacationArg && next.arsenal.leave.vacation.credits === budgetArg) touched.current.add("budget");
+    }
+    for (const key of Object.keys(next)) if (key !== "arsenal") touched.current.add(key);
     if (patch.arsenal) touched.current.add("budget");
-    setStored((current) => ({ ...current, ...patch }));
+    setKept(setStored((current) => ({ ...current, ...next })));
   };
   const arsenal = settings.arsenal;
   const preset = settings.preset;
@@ -247,7 +262,7 @@ export default function EscapeView({ args }: SkillViewProps) {
   /** A kind of leave chosen by hand for the date in view. */
   const [kindPick, setKindPick] = useState<{ key: string; category: Category } | null>(null);
   const [spanBudget, setSpanBudget] = useState<number | null>(null);
-  const [monthBudget, setMonthBudget] = useState<number | null>(null);
+  const [monthBudget, setMonthBudget] = useState<number | null>(budgetArg ?? null);
   const [here, askHere] = useHere();
   const seq = useRef(0);
   const lastLine = useRef<string | undefined>(undefined);
@@ -291,7 +306,9 @@ export default function EscapeView({ args }: SkillViewProps) {
     // the opening stretch is decided once: later edits to the plan never move the page
     if (!chosen && period) setChosen(period);
   }, [chosen, period]);
-  const month = period?.kind === "month" ? period.m : null;
+  // a month that has gone by, or one whose holidays aren't proclaimed yet, becomes the nearest that can be planned, and the page says so
+  const asked = period?.kind === "month" ? period.m : null;
+  const month = useMemo(() => (asked && horizon ? nearestMonth(asked, horizon.from, horizon.to) : asked), [asked, horizon]);
 
   // the workplace's local days: loaded only once one is named (or its chooser opens)
   const localState = useLocal(today !== null && (!!settings.workplace || prefs?.open === "calendar"));
@@ -337,20 +354,25 @@ export default function EscapeView({ args }: SkillViewProps) {
   const occasionNames = useMemo(() => new Map(occasions.map((o) => [o.day, o.name])), [occasions]);
   const wanted = useMemo(() => new Set(occasions.filter((o) => horizon && o.day >= horizon.from && o.day <= horizon.to).map((o) => o.day)), [occasions, horizon]);
 
-  // the leave as pools of credits with the days they may be used on. Suggestions never reach sick
-  // leave unless planned recovery days are allowed, and never emergency leave; a date picked by hand may.
+  // the leave as pools of credits with the days they may be used on, as they stand today: leave already
+  // taken is gone, every January's grant since is in. Suggestions never reach sick leave unless planned
+  // recovery days are allowed, and never emergency leave; a date picked by hand may.
   const arsenalKey = JSON.stringify(arsenal);
+  const past = useMemo(() => new Map([...edits.pins].filter(([day]) => today !== null && day < today)), [edits.pins, today]);
+  const pastKey = [...past].map(([d, c]) => `${d}${c[0]}`).join();
   const pools = useMemo(() => {
     if (!horizon) return null;
-    const base = classify(rules, horizon.from - 14, horizon.to + 14);
+    const base = classify(rules, countedFrom(arsenal, horizon.from) - 14, horizon.to + 14);
     const working = (day: number) => {
       const info = base[day - base[0].day];
       return info ? !info.off : rules.workdays.includes(weekday(day));
     };
-    const all = poolsFor(arsenal, horizon.from, horizon.to, working, preset);
+    const all = standing(arsenal, past, horizon.from, horizon.to, working, preset);
     return { ...all, pools: all.pools.map((x) => (suggestible(x.category, arsenal.leave[x.category]) ? x : { ...x, count: 0 })) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [horizon, rules, arsenalKey, preset]);
+  }, [horizon, rules, arsenalKey, preset, pastKey]);
+  /** The same leave with every number as it is today: what the page shows. */
+  const held = pools?.now ?? arsenal;
   const kFull = pools?.pools.find((x) => x.primary)?.count ?? 0;
 
   // where to, and what for
@@ -435,7 +457,8 @@ export default function EscapeView({ args }: SkillViewProps) {
   const cappedKey = [...edits.capped].join();
   const ground = useMemo(
     () => (st && pools ? groundFor(st, pools.pools, pools.shared, kFull, pins, guards, weatherInput, edits.capped) : null),
-    [st, pinsKey, guardsKey, cappedKey, kFull, weatherInput], // eslint-disable-line react-hooks/exhaustive-deps
+    // the pools themselves too: what they have used is looked up by the very same objects
+    [st, pools, pinsKey, guardsKey, cappedKey, kFull, weatherInput], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const plan = useMemo(() => (st && ground ? fromLeave(st, "annual", kFull, ground.fixed) : undefined), [st, ground, kFull]);
   const leaveKinds = useMemo(() => new Map((ground?.fixed ?? []).map((l) => [l.day, l.category])), [ground]);
@@ -479,28 +502,28 @@ export default function EscapeView({ args }: SkillViewProps) {
 
   const spanRange = useMemo(() => {
     if (!period || period.kind !== "span" || today === null || !horizon) return null;
-    const r = period.word === null ? rangeFor(parsed.words, parsed.flags, today) : rangeFor(period.word ? [period.word] : [], {}, today);
-    const from = Math.max(r.from, horizon.from);
-    const to = Math.min(r.to, horizon.to);
-    return to >= from ? { ...r, from, to } : null;
+    const said = period.word === null ? rangeFor(parsed.words, parsed.flags, today) : rangeFor(period.word ? [period.word] : [], {}, today);
+    // like every suggestion, it starts tomorrow
+    const clip = (r: typeof said) => ({ ...r, from: Math.max(r.from, Math.min(horizon.from + 1, horizon.to)), to: Math.min(r.to, horizon.to) });
+    const r = clip(said);
+    // a year with no holidays proclaimed yet, or one that has gone by: what can be planned instead, and why
+    return r.to >= r.from ? { ...r, instead: null } : { ...clip(rangeFor([], {}, today)), instead: { label: said.label, past: said.to < today } };
   }, [period, today, horizon, parsed]);
   const monthRange = useMemo(() => (month && horizon ? monthSpan(month, horizon.from, horizon.to) : null), [month, horizon]);
   /** Where saved leave counts against the budget: the whole month, or the whole stretch. */
   const bounds = month ? { from: dayOf(month.year, month.month, 1), to: dayOf(month.year, month.month, daysInMonth(month.year, month.month)) } : spanRange;
   const used = bounds ? [...leaveSet].filter((d) => d >= bounds.from && d <= bounds.to).length : 0;
   const placeable = ground && (monthRange ?? spanRange) ? placeableIn(ground.pools, (monthRange ?? spanRange)!.from, (monthRange ?? spanRange)!.to) : 0;
-  const budget = month ? (monthBudget ?? settings.upTo) : (spanBudget ?? (effective === "government" ? used : used + placeable));
+  const budget = effective === "government" ? used : month ? (monthBudget ?? settings.upTo) : (spanBudget ?? used + placeable);
   const remaining = Math.max(0, budget - used);
   const setBudget = (v: number) => {
     setSkip(0);
     if (month) {
       setMonthBudget(v);
       update({ upTo: v });
-    } else {
-      setSpanBudget(v);
-      // asking for leave days is asking for more than the free weekends
-      if (v > used && goal === "government") changeGoal("annual");
-    }
+    } else setSpanBudget(v);
+    // asking for leave days is asking for more than the free weekends
+    if (v > used && goal === "government") changeGoal("annual");
   };
 
   const search = useCallback(
@@ -533,17 +556,8 @@ export default function EscapeView({ args }: SkillViewProps) {
     if (!clipped.some((x) => x.primary)) clipped.push({ category: "vacation", count: 0, total: 0, first: spanRange.from, last: spanRange.to, primary: true });
     const kMax = clipped.find((x) => x.primary)!.count;
     const stS = setup(ground.st.rules, spanRange.from, spanRange.to, clipped, rulerTop(kMax), weatherInput, likely, wanted);
-    let made = solve(stS, "government", 0);
-    if (effective !== "government" && remaining > 0) {
-      // the most vacation leave whose plan still fits the budget, other kinds included
-      for (let k = Math.min(remaining, kMax); k >= 0; k--) {
-        const tried = solve(stS, effective, k);
-        if (tried.credits <= remaining) {
-          made = tried;
-          break;
-        }
-      }
-    }
+    // the budget is over every kind at once, whoever pays for a day
+    const made = effective === "government" || remaining <= 0 ? solve(stS, "government", 0) : solve(stS, effective, kMax, remaining);
     const adds = made.leave;
     const after = new Set([...leaveSet, ...adds.map((l) => l.day)]);
     const addSet = new Set(adds.map((l) => l.day));
@@ -601,10 +615,11 @@ export default function EscapeView({ args }: SkillViewProps) {
   };
   const undoLast = () => commit(undo(history), { flash: "Undone." });
 
-  const changePeriod = (p: Period) => {
+  const changePeriod = (p: Period, choosing = false) => {
     setChosen(p);
     setSelection(null);
-    setRangeFrom(null);
+    // a trip whose first day is chosen may well end in the next month
+    if (!choosing || p.kind !== "month") setRangeFrom(null);
     setSkip(0);
     setHunting(false);
     setMoment(null);
@@ -647,17 +662,52 @@ export default function EscapeView({ args }: SkillViewProps) {
   const kindsFor = (day: number) =>
     !pools
       ? []
-      : CATEGORIES.filter((c) => arsenal.leave[c].on)
+      : CATEGORIES.filter((c) => held.leave[c].on)
           .map((c) => {
             const source = pools.shared.includes(c) ? "vacation" : c;
             const left = pools.pools.filter((x) => x.category === source && x.first <= day && day <= x.last).reduce((sum, x) => sum + totalOf(x) - (taken.get(x) ?? 0), 0);
             return { category: c, left };
           })
           .filter((k) => k.left > 0);
-  /** A kind's balance in words, once `spend` more are taken: "leaving 4 of 5". */
-  const afterWords = (category: Category, spend: number) => {
-    const b = balances[pools?.shared.includes(category) ? "vacation" : category];
-    return b ? `leaving ${Math.max(0, b.total - b.fixed - spend)} of ${b.total}` : "";
+  /**
+   * What is left of a kind once these dates are taken too: ", leaving 4 of 5".
+   * Only days that could be used on these dates count, so December never
+   * looks richer for what January brings. `back` is saved leave they replace.
+   */
+  const afterWords = (leave: readonly LeaveDay[], back: readonly number[] = []) => {
+    const kinds = new Set(leave.map((l) => l.category));
+    if (!pools || !ground || kinds.size !== 1) return "";
+    const source = pools.shared.includes(leave[0].category) ? "vacation" : leave[0].category;
+    const usable = pools.pools.filter((p) => p.category === source && leave.some((l) => p.first <= l.day && l.day <= p.last));
+    const { used: then } = allocate([...ground.fixed.filter((l) => !back.includes(l.day)), ...leave], pools.pools, pools.shared, ground.capped);
+    const total = usable.reduce((sum, p) => sum + totalOf(p), 0);
+    return total > 0 ? `, leaving ${total - usable.reduce((sum, p) => sum + (then.get(p) ?? 0), 0)} of ${total}` : "";
+  };
+  /**
+   * The same leave somewhere better, for a saved break with severe weather in
+   * its forecast: searched on the plan as it would be without that break, so
+   * avoided dates stay avoided and every other saved date keeps its credits.
+   */
+  const detours = useMemo(() => new Map<number, Candidate | undefined>(), [st, ground, search]); // eslint-disable-line react-hooks/exhaustive-deps
+  const detourFor = (b: Window): Candidate | undefined => {
+    if (!st || !pools || today === null || !horizon || !hazardIn(b.start, b.end)) return undefined;
+    if (!detours.has(b.start)) {
+      const moving = new Set(b.leave);
+      const rest = groundFor(st, pools.pools, pools.shared, kFull, new Map([...pins].filter(([d]) => !moving.has(d))), guards, weatherInput, edits.capped);
+      const others = new Set(rest.fixed.map((l) => l.day));
+      detours.set(b.start, search(Math.max(today + 1, b.start - 21), Math.min(horizon.to, b.end + 21), b.leave.length, others, rest.pools, rest.st.days).find((c) => c.leave.length === b.leave.length && (c.end < b.start || c.start > b.end)));
+    }
+    return detours.get(b.start);
+  };
+  /** Why no leave can be suggested in the month in view: it is spoken for, it hasn't been granted yet, or it has lapsed by then. */
+  const whyNone = () => {
+    if (!pools || !monthRange) return "";
+    const usable = pools.pools.filter((p) => suggestible(p.category, held.leave[p.category]) && totalOf(p) > 0);
+    if (usable.some((p) => p.first <= monthRange.to && p.last >= monthRange.from)) return "Every day you could use then is in your plan or kept back.";
+    const next = usable.filter((p) => p.first > monthRange.to).sort((a, b) => a.first - b.first)[0];
+    if (next) return `Your next ${plural(totalOf(next), `${CATEGORY[next.category].short} day`)} can be used from ${shortDate(next.first, true)}.`;
+    const lapsed = usable.sort((a, b) => b.last - a.last)[0];
+    return lapsed ? `Your ${CATEGORY[lapsed.category].name.toLowerCase()} can't be used after ${shortDate(lapsed.last, true)}.` : "There is no leave here that a suggestion may use.";
   };
   /** What the month's budget would have to become for these days, or null when they fit. */
   const overBudget = (days: readonly number[]) => {
@@ -829,11 +879,7 @@ export default function EscapeView({ args }: SkillViewProps) {
       const ext = edge && (b.leave.length === 1 || edge.away >= 2) ? edge : undefined;
       const extKind = ext ? fund([ext.day], ground.pools)?.[0] : undefined;
       const focusKind = opts.day !== undefined ? leaveKinds.get(opts.day) : undefined;
-      const alt = hazardIn(b.start, b.end)
-        ? search(Math.max(today + 1, b.start - 21), Math.min(horizon.to, b.end + 21), b.leave.length, new Set([...leaveSet].filter((d) => !b.leave.includes(d))), pools.pools.map((x) => ({ ...x })), st.days).find(
-            (c) => c.leave.length === b.leave.length && (c.end < b.start || c.start > b.end),
-          )
-        : undefined;
+      const alt = detourFor(b);
       const secondary: CardAction[] = [];
       if (focusKind && opts.day !== undefined) secondary.push({ label: `Remove ${weekdayName(opts.day)}`, name: `Remove ${dayBrief(opts.day)} from the plan`, onClick: () => edit({ type: "drop", days: [opts.day!] }, { flash: `${dayBrief(opts.day!)} is out of your plan.` }) });
       if (opts.fresh && history.past.length > 0) secondary.push({ label: "Undo", onClick: undoLast });
@@ -846,7 +892,7 @@ export default function EscapeView({ args }: SkillViewProps) {
           tone="saved"
           flash={flashNote}
           warning={warn(b.start, b.end)}
-          eyebrow={opts.fresh ? "Saved to your plan" : "In your plan"}
+          eyebrow={!opts.fresh ? "In your plan" : kept ? "Saved to your plan" : "On this page only"}
           title={spanTitle(b.start, b.end, b.length)}
           stamp={opts.fresh && depth >= 1 ? moment?.line : undefined}
           primary={ext && extKind ? { label: `Preview ${weekdayName(ext.day)}`, name: `Preview adding ${dayBrief(ext.day)}`, onClick: () => (stay(), select({ start: ext.day, end: ext.day })) } : undefined}
@@ -876,11 +922,13 @@ export default function EscapeView({ args }: SkillViewProps) {
     const ideaCard = (c: Candidate, opts: { eyebrow: string; rank?: number; replaces?: Window }) => {
       band = { start: c.start, end: c.end, leave: [...c.joins, ...c.leave.map((l) => l.day)], tentative: true };
       const days = c.leave.map((l) => l.day);
-      const back = backOf(c, days);
+      const moving = new Set(opts.replaces?.leave ?? []);
+      const back = returnDay(c, st.days, new Set([...leaveSet, ...days].filter((d) => !moving.has(d))), lastCovered)?.day;
+      // a long weekend that was there anyway is never passed off as something the leave bought
+      const already = c.joins.length === 0 ? c.length - c.gain : 0;
       const far = outside(days);
       const over = opts.replaces ? null : overBudget(days);
       const name = days.length === 1 ? weekdayName(days[0]) : `${days.length} days`;
-      const kinds = [...new Set(c.leave.map((l) => l.category))];
       const add = () => {
         if (over !== null) setBudget(over);
         save(c.leave, true, opts.replaces?.leave);
@@ -906,8 +954,9 @@ export default function EscapeView({ args }: SkillViewProps) {
           </p>
           <p className={n.cost}>
             {costWords(c.leave, short)}
-            {kinds.length === 1 && afterWords(kinds[0], c.leave.length) ? `, ${afterWords(kinds[0], c.leave.length)}` : ""}.{back !== undefined ? ` Back ${weekdayName(back)}.` : ""}
+            {afterWords(c.leave, opts.replaces?.leave)}.{back !== undefined ? ` Back ${weekdayName(back)}.` : ""}
           </p>
+          {already > 0 && !opts.replaces && <p className={n.dim}>{alreadyWords(already, c.length)}</p>}
           {over !== null && <p className={n.note}>That makes {plural(over, "leave day")} in {MONTH_NAMES[month!.month - 1]}; this search was for up to {budget}.</p>}
         </Card>
       );
@@ -930,7 +979,6 @@ export default function EscapeView({ args }: SkillViewProps) {
       const back = backOf(r.run, r.work);
       const over = overBudget(r.work);
       band = { start: r.run.start, end: r.run.end, leave: [...r.planned, ...r.work], tentative: r.work.length > 0 };
-      const kinds = [...new Set(split.leave.map((l) => l.category))];
       const cancel: CardAction = { label: "Cancel", onClick: () => (stay(), select(null)) };
       card =
         r.work.length === 0 ? (
@@ -971,7 +1019,7 @@ export default function EscapeView({ args }: SkillViewProps) {
             </p>
             <p className={n.cost}>
               {costWords(split.leave, short)}
-              {kinds.length === 1 && afterWords(kinds[0], split.leave.length) ? `, ${afterWords(kinds[0], split.leave.length)}` : ""}.{back !== undefined ? ` Back ${dayBrief(back)}.` : ""}
+              {afterWords(split.leave)}.{back !== undefined ? ` Back ${dayBrief(back)}.` : ""}
             </p>
             {over !== null && <p className={n.note}>That makes {plural(over, "leave day")} in {MONTH_NAMES[month!.month - 1]}; this search was for up to {budget}.</p>}
           </Card>
@@ -991,12 +1039,13 @@ export default function EscapeView({ args }: SkillViewProps) {
         const over = overBudget([day]);
         const far = outside([day]);
         const back = backOf(run, [day]);
+        const already = had ? 0 : run.length - l.away;
         const holidays = [];
-        const held = [];
+        const celebrated = [];
         for (let d = run.start; d <= run.end; d++) {
           const info = byDay.get(d);
           if (info?.off && info.kind === "holiday" && info.holiday) holidays.push({ day: d, name: info.holiday.name });
-          if (occasionNames.has(d)) held.push({ day: d, name: occasionNames.get(d)! });
+          if (occasionNames.has(d)) celebrated.push({ day: d, name: occasionNames.get(d)! });
         }
         band = { start: run.start, end: run.end, leave: [...joins, day], tentative: true };
         const options = kindsFor(day);
@@ -1032,20 +1081,21 @@ export default function EscapeView({ args }: SkillViewProps) {
           >
             {had ? (
               <p>
-                Add {dayBrief(day)}. {kind ? `One more ${short(kind)} day${afterWords(kind, 1) ? `, ${afterWords(kind, 1)}` : ""}.` : ""}
+                Add {dayBrief(day)}. {kind ? `One more ${short(kind)} day${afterWords([{ day, category: kind }])}.` : ""}
                 {back !== undefined ? ` Back ${weekdayName(back)}.` : ""}
               </p>
             ) : (
               <>
                 <p>
-                  Take {takeWords([day])}. {because({ joins: [], occasions: held, holidays, leave: [{ day, category: kind ?? "vacation" }], length: run.length }, restWord)}
+                  Take {takeWords([day])}. {because({ joins: [], occasions: celebrated, holidays, leave: [{ day, category: kind ?? "vacation" }], length: run.length }, restWord)}
                 </p>
                 {kind && (
                   <p className={n.cost}>
                     {costWords([{ day, category: kind }], short)}
-                    {afterWords(kind, 1) ? `, ${afterWords(kind, 1)}` : ""}.{back !== undefined ? ` Back ${weekdayName(back)}.` : ""}
+                    {afterWords([{ day, category: kind }])}.{back !== undefined ? ` Back ${weekdayName(back)}.` : ""}
                   </p>
                 )}
+                {already > 0 && <p className={n.dim}>{alreadyWords(already, run.length)}</p>}
               </>
             )}
             {kind ? null : (
@@ -1109,11 +1159,7 @@ export default function EscapeView({ args }: SkillViewProps) {
     } else if (month) {
       const fresh = moment ? tripAt(moment.day) : undefined;
       const storm = altFor !== null ? trips.find((b) => b.start === altFor) : undefined;
-      const alt = storm
-        ? search(Math.max(today + 1, storm.start - 21), Math.min(horizon.to, storm.end + 21), storm.leave.length, new Set([...leaveSet].filter((d) => !storm.leave.includes(d))), pools.pools.map((x) => ({ ...x })), st.days).find(
-            (c) => c.leave.length === storm.leave.length && (c.end < storm.start || c.start > storm.end),
-          )
-        : undefined;
+      const alt = storm ? detourFor(storm) : undefined;
       const pickOf = found.length > 0 ? found[skip % found.length] : undefined;
       const name = MONTH_NAMES[month.month - 1];
       if (storm && alt) ideaCard(alt, { eyebrow: "Instead, with the same leave", replaces: storm });
@@ -1133,10 +1179,10 @@ export default function EscapeView({ args }: SkillViewProps) {
             tone="none"
             flash={flashNote}
             eyebrow={monthName(month)}
-            title={effective === "government" || budget === 0 ? (freeList.length > 0 ? `${plural(freeList.length, "long weekend")}, no leave needed` : "No free long weekend this month") : spent ? `Your ${plural(budget, "leave day")} for ${name} ${budget === 1 ? "is" : "are"} saved` : none ? "No leave left to spend" : `No break left in ${name}`}
+            title={budget === 0 ? (freeList.length > 0 ? `${plural(freeList.length, "long weekend")}, no leave needed` : `No free long weekend in ${name}`) : spent ? `Your ${plural(used, "leave day")} for ${name} ${used === 1 ? "is" : "are"} saved` : none ? `No leave to spend in ${name}` : `No break left in ${name}`}
             primary={
               spent && !none
-                ? { label: `Raise budget to ${budget + 1}`, onClick: () => (stay(), setBudget(budget + 1)) }
+                ? { label: `Raise budget to ${used + 1}`, onClick: () => (stay(), setBudget(used + 1)) }
                 : none
                   ? { label: "Open Leave & preferences", onClick: () => setPrefs({ open: "leave" }) }
                   : budget === 0
@@ -1160,12 +1206,12 @@ export default function EscapeView({ args }: SkillViewProps) {
               {spent
                 ? "Adding more goes past the limit you set for this search. Your balance is untouched either way."
                 : none
-                  ? "Every day you have is in your plan or kept back. Long weekends that cost nothing are still yours."
-                  : budget === 0 || effective === "government"
-                    ? "Nothing to file for these. Add a leave day to the search to stretch one."
-                    : nextUseful
-                      ? `Nothing in what's left of ${name} makes a break with ${plural(remaining, "leave day")}. ${monthName(nextUseful)} does.`
-                      : `Nothing in what's left of ${name} makes a break with ${plural(remaining, "leave day")}.`}
+                  ? `${whyNone()}${freeList.length > 0 ? " These long weekends cost nothing." : ""}`
+                  : budget === 0
+                    ? freeList.length > 0
+                      ? "Nothing to file for these. Add a leave day to the search to stretch one."
+                      : "Add a leave day to the search and one can be made."
+                    : `Nothing in ${sameMonth(month, monthOfDay(today)) ? "what's left of " : ""}${name} makes a break with ${plural(remaining, "leave day")}.${nextUseful ? ` ${monthName(nextUseful)} does.` : ""}`}
             </p>
           </Card>
         );
@@ -1228,7 +1274,21 @@ export default function EscapeView({ args }: SkillViewProps) {
   /* ---------------------------------------------------------------- the plan, as something to file */
 
   const totalCredits = Object.values(balances).reduce((sum, b) => sum + (b?.total ?? 0), 0);
-  const left = CATEGORIES.filter((c) => arsenal.leave[c].on && !arsenal.leave[c].shared && balances[c]).map((c) => `${CATEGORY[c].name} ${Math.max(0, balances[c]!.total - balances[c]!.fixed)} of ${balances[c]!.total}`);
+  const leftBy = Object.fromEntries(CATEGORIES.filter((c) => held.leave[c].on && !held.leave[c].shared).map((c) => [c, leftOf(c, pools?.pools ?? [], taken, today ?? 0)])) as Partial<Record<Category, Left>>;
+  const left = CATEGORIES.filter((c) => leftBy[c]).map((c) => `${CATEGORY[c].name} ${leftWords(leftBy[c]!)}`);
+  // a trip under way: its first days are behind today, so what is left of it is no longer something to file
+  const underway = useMemo(() => {
+    if (today === null || past.size === 0) return undefined;
+    const near = classify(rules, today - 90, today + 90);
+    const info = new Map(near.map((d) => [d.day, d]));
+    const out = (day: number) => !!info.get(day)?.off || edits.pins.has(day);
+    if (!out(today)) return undefined;
+    let from = today;
+    while (info.has(from - 1) && out(from - 1)) from--;
+    let to = today;
+    while (info.has(to + 1) && out(to + 1)) to++;
+    return [...past.keys()].some((d) => d >= from) ? { start: from, end: to, back: returnDay({ end: to }, near, new Set(edits.pins.keys()), lastCovered)?.day } : undefined;
+  }, [today, past, rules, edits.pins, lastCovered]);
   const focusTrip = selection ? trips.find((b) => selection.start >= b.start && selection.start <= b.end) : moment ? trips.find((b) => moment.day >= b.start && moment.day <= b.end) : undefined;
 
   // the optional extras: the fabricated chart, the review, and what else the plan turned up
@@ -1310,10 +1370,20 @@ export default function EscapeView({ args }: SkillViewProps) {
           {
             id: "leave",
             name: "Leave",
-            value: CATEGORIES.filter((c) => arsenal.leave[c].on && !arsenal.leave[c].shared)
-              .map((c) => `${c === "birthday" ? "" : `${arsenal.leave[c].credits} `}${CATEGORY[c].short}`)
+            value: CATEGORIES.filter((c) => held.leave[c].on && !held.leave[c].shared)
+              .map((c) => `${c === "birthday" ? "" : `${held.leave[c].credits} `}${CATEGORY[c].short}`)
               .join(" · "),
-            panel: <Leave value={arsenal} onChange={(a) => update({ arsenal: a })} preset={preset} onCustom={(a) => update({ arsenal: a, preset: "custom" })} balances={balances} notes={pools.notes} />,
+            panel: (
+              <Leave
+                value={held}
+                onChange={(a) => update({ arsenal: retyped(ownLeave, held, a, horizon.from) })}
+                preset={preset}
+                onCustom={(a) => update({ arsenal: retyped(ownLeave, held, a, horizon.from), preset: "custom" })}
+                left={leftBy}
+                taken={pools.taken}
+                notes={pools.notes}
+              />
+            ),
           },
           {
             id: "goal",
@@ -1421,12 +1491,16 @@ export default function EscapeView({ args }: SkillViewProps) {
   const marked = useMemo(() => new Set([...leaveSet].map((d) => monthKey(monthOfDay(d)))), [leaveSet]);
   const spans: SpanChoice[] = today === null ? [] : [{ word: "", label: "Next 12 months" }, ...covered.filter((y) => y >= yearOf(today)).map((y) => ({ word: String(y), label: String(y) }))];
   const periodLabel = month ? monthName(month) : spanRange ? (spanRange.label === "the next 12 months" || spanRange.label.startsWith("now") ? "the next 12 months" : spanRange.label) : "";
-  const balanceNote = `Your balance stays as it is: ${CATEGORIES.filter((c) => arsenal.leave[c].on && !arsenal.leave[c].shared && c !== "birthday").map((c) => `${arsenal.leave[c].credits} ${CATEGORY[c].short}`).join(", ")}.`;
+  const balanceNote = `Your balance stays as it is: ${CATEGORIES.filter((c) => held.leave[c].on && !held.leave[c].shared && c !== "birthday").map((c) => `${held.leave[c].credits} ${CATEGORY[c].short}`).join(", ")}.`;
+  const others = CATEGORIES.some((c) => c !== "vacation" && held.leave[c].on && (held.leave[c].shared || held.leave[c].credits > 0));
+  const balanceWords = held.leave.vacation.on ? `${plural(held.leave.vacation.credits, "vacation day")}${others ? " and other leave" : ""}` : others ? "your other leave" : "no leave";
+  // the question asked for a month or a year that can't be planned: said once, beside what is shown instead
+  const swapped = asked && month && today !== null && !sameMonth(asked, month) ? { label: monthName(asked), past: dayOf(asked.year, asked.month, daysInMonth(asked.year, asked.month)) < today } : (spanRange?.instead ?? null);
   const monthAt = month ? allMonths.findIndex((m) => sameMonth(m, month)) : -1;
   const page = (delta: number, cursor?: number) => {
     const next = allMonths[monthAt + delta];
     if (!next || !month) return;
-    changePeriod({ kind: "month", m: next, from: period?.kind === "month" ? period.from : undefined });
+    changePeriod({ kind: "month", m: next, from: period?.kind === "month" ? period.from : undefined }, true);
     if (cursor !== undefined) setSelection(null);
   };
   const cue = trips.length > 0 ? "Tap any date to see what it would change." : "Already have dates? Tap them on the calendar.";
@@ -1456,15 +1530,19 @@ export default function EscapeView({ args }: SkillViewProps) {
         </div>
       ) : (
         <>
-          <Brief period={period!} periodLabel={periodLabel} months={allMonths} spans={spans} marked={marked} budget={budget} budgetMax={used + placeable} balanceNote={balanceNote} open={briefOpen} onOpen={setBriefOpen} onPeriod={changePeriod} onBudget={setBudget}>
+          <Brief period={period!.kind === "month" && month ? { ...period!, m: month } : period!} periodLabel={periodLabel} months={allMonths} spans={spans} marked={marked} budget={budget} budgetMax={used + placeable} balanceNote={balanceNote} open={briefOpen} onOpen={setBriefOpen} onPeriod={changePeriod} onBudget={setBudget}>
             <p className={n.assume}>
               <span>
-                Assuming a{" "}
+                {stored.arsenal.leave.vacation.asOf ? "Using" : "Assuming"}{" "}
+                <button type="button" className={n.link} aria-label={`Leave: ${balanceWords}. Change`} onClick={() => setPrefs({ open: "leave" })}>
+                  {balanceWords}
+                </button>
+                , a{" "}
                 <button type="button" className={n.link} aria-label={`Work week: ${workweekLabel(settings.workdays)}. Change`} onClick={() => setPrefs({ open: "calendar" })}>
                   {workweekLabel(settings.workdays)} week
                 </button>{" "}
                 and {holidayWords}.
-              </span>
+              </span>{" "}
               <button type="button" className={n.prefsButton} aria-expanded={!!prefs} onClick={() => setPrefs(prefs ? null : { open: null })}>
                 Leave &amp; preferences
               </button>
@@ -1472,6 +1550,11 @@ export default function EscapeView({ args }: SkillViewProps) {
             {prefs && <Prefs items={prefItems} open={prefs.open} onOpen={(id) => setPrefs({ open: id })} onClose={() => setPrefs(null)} />}
           </Brief>
 
+          {swapped && (
+            <p className={n.swapped}>
+              {swapped.past ? `${swapped.label} has gone by.` : `${swapped.label} can't be planned yet: holidays are only proclaimed through ${covered[covered.length - 1]}.`} Here's {periodLabel} instead.
+            </p>
+          )}
           {stormy && (!focusTrip || focusTrip.start !== stormy.start) && (
             <p className={n.alarm} role="alert">
               Severe weather is forecast during your {briefSpan(stormy.start, stormy.end)} break.{" "}
@@ -1540,7 +1623,10 @@ export default function EscapeView({ args }: SkillViewProps) {
           </section>
 
           <MyPlan
-            breaks={trips}
+            breaks={underway ? trips.filter((b) => b.start > underway.end) : trips}
+            underway={underway}
+            passed={past.size}
+            unkept={!kept}
             kindOf={(day) => leaveKinds.get(day)}
             backOf={(w) => backOf(w)}
             left={left}
@@ -1657,6 +1743,9 @@ export default function EscapeView({ args }: SkillViewProps) {
   );
 }
 
+/** A long weekend that was there anyway is never passed off as something the leave bought. */
+const alreadyWords = (free: number, length: number) => `${free} of these ${length} days ${free === 1 ? "is" : "are"} already free, leave or no leave.`;
+
 function HolidaysPerspective({
   year,
   setYear,
@@ -1689,6 +1778,29 @@ function HolidaysPerspective({
     return new Set(days.map((d) => markOf(d, none)));
   }, [days]);
   const known = holidaysIn(year).length > 0;
+  // On a phone the year is twelve months of scrolling: the list first, and nothing that has already gone by unless asked.
+  const narrow = useMedia("(max-width: 40rem)");
+  const [whole, setWhole] = useState(false);
+  const past = narrow && today !== null && year === yearOf(today) ? monthOf(today) - 1 : 0;
+  const since = past > 0 && !whole ? dayOf(year, past + 1, 1) : from;
+  const calendar = known && today !== null && (
+    <Year
+      key="calendar"
+      byDay={byDay}
+      rows={monthsBetween(since, to)}
+      chosen={[]}
+      leaveKinds={EMPTY_MAP}
+      today={today}
+      from={from}
+      to={to}
+      restWord={restWord}
+      workdays={workdays}
+      names={false}
+      holidaysOnly
+      legend={<Legend marks={marks} heavy={false} restWord={restWord} plan={false} />}
+    />
+  );
+  const list = <Almanac key="list" year={year} today={today} depth={depth} local={local} since={since} />;
   return (
     <>
       <div className={s.top} data-single>
@@ -1738,24 +1850,13 @@ function HolidaysPerspective({
               </button>
             ))}
           </span>
+          {past > 0 && (
+            <button type="button" className={s.action} aria-expanded={whole} onClick={() => setWhole(!whole)}>
+              {whole ? "what's left of it" : `${past === 1 ? "" : "January to "}${MONTH_NAMES[past - 1]} too`}
+            </button>
+          )}
         </div>
-        {known && today !== null && (
-          <Year
-            byDay={byDay}
-            rows={monthsBetween(from, to)}
-            chosen={[]}
-            leaveKinds={EMPTY_MAP}
-            today={today}
-            from={from}
-            to={to}
-            restWord={restWord}
-            workdays={workdays}
-            names={false}
-            holidaysOnly
-            legend={<Legend marks={marks} heavy={false} restWord={restWord} plan={false} />}
-          />
-        )}
-        <Almanac year={year} today={today} depth={depth} local={local} />
+        {narrow ? [list, calendar] : [calendar, list]}
       </section>
     </>
   );

@@ -99,7 +99,7 @@ export function Word<T extends string | number>({ value, options, label, onChoos
 const minutes = (values: number[]) => values.map((v) => ({ value: v, label: String(v) }));
 
 const CHIME_WORDS: Record<Chime, string> = { bowl: "a singing bowl", bell: "a small bell", wood: "two knocks on wood", off: "silence" };
-const COUNT_WORDS: Record<Countdown, string> = { minutes: "in minutes", seconds: "to the second", hidden: "not at all" };
+const COUNT_WORDS: Record<Countdown, string> = { minutes: "in minutes", seconds: "to the second", hidden: "hidden" };
 const AMBIENT_WORDS: Record<Ambient, string> = { music: "quiet music", rain: "rain", stream: "a stream", brown: "brown noise", none: "silence" };
 const VOLUME_WORDS = ["softly", "quietly", "clearly"] as const;
 
@@ -121,7 +121,7 @@ export function Rhythm({ prefs, setPrefs }: { prefs: FocusPrefs; setPrefs: (patc
   );
 }
 
-/** Everything else, as three rows: what you hear, how it ends, how the time shows. */
+/** Everything else, as three rows: what you hear while it runs, what happens when it ends, how the time shows. */
 export function Settings({ prefs, setPrefs, running }: { prefs: FocusPrefs; setPrefs: (patch: Partial<FocusPrefs>) => void; running: boolean }) {
   const [permission, setPermission] = useState<string>("default");
   useEffect(() => {
@@ -140,7 +140,7 @@ export function Settings({ prefs, setPrefs, running }: { prefs: FocusPrefs; setP
   return (
     <dl className={f.settings}>
       <div>
-        <dt>hear</dt>
+        <dt>while it runs</dt>
         <dd>
           <Word
             label="Sound while focusing"
@@ -170,7 +170,7 @@ export function Settings({ prefs, setPrefs, running }: { prefs: FocusPrefs; setP
         </dd>
       </div>
       <div>
-        <dt>end</dt>
+        <dt>when it ends</dt>
         <dd>
           <Word
             label="Chime"
@@ -196,17 +196,6 @@ export function Settings({ prefs, setPrefs, running }: { prefs: FocusPrefs; setP
               />
             </>
           )}
-        </dd>
-      </div>
-      <div>
-        <dt>time</dt>
-        <dd>
-          <Word
-            label="Countdown"
-            value={prefs.countdown}
-            options={(Object.keys(COUNT_WORDS) as Countdown[]).map((v) => ({ value: v, label: COUNT_WORDS[v] }))}
-            onChoose={(v) => setPrefs({ countdown: v })}
-          />
           {" · "}
           <Word
             label="What happens next"
@@ -216,6 +205,17 @@ export function Settings({ prefs, setPrefs, running }: { prefs: FocusPrefs; setP
               { value: "auto", label: "each starts the next" },
             ]}
             onChoose={(v) => setPrefs({ auto: v === "auto" })}
+          />
+        </dd>
+      </div>
+      <div>
+        <dt>time left</dt>
+        <dd>
+          <Word
+            label="Countdown"
+            value={prefs.countdown}
+            options={(Object.keys(COUNT_WORDS) as Countdown[]).map((v) => ({ value: v, label: COUNT_WORDS[v] }))}
+            onChoose={(v) => setPrefs({ countdown: v })}
           />
         </dd>
       </div>

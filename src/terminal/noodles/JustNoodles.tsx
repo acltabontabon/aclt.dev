@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { isRecord, read, write } from "../../skills/lib/storage";
 import { prefersReducedMotion } from "../art/motion";
 import { useBlock, useTerminal } from "../context";
+import { useBackCloses } from "../navigation";
 import { P } from "../present";
 import { createAir, draw, layout, palette, project, unproject, type Hand, type View } from "./draw";
 import { createRemarks, type Moment } from "./remarks";
@@ -390,6 +391,9 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
     window.setTimeout(() => onLeave(parting), calm ? 0 : 400);
   }, [calm, onLeave, remarks]);
 
+  // it has the whole screen and no page of its own: Back puts the bowl down instead of leaving the site
+  useBackCloses(true, leave);
+
   useEffect(() => {
     root.current?.focus();
     const previous = document.body.style.overflow;
@@ -490,6 +494,7 @@ function Bowl({ onLeave, start, open }: { onLeave: (parting: string) => void; st
       data-variety={kind}
       role="dialog"
       aria-modal="true"
+      data-keys
       aria-label="Just Noodles: a bowl of noodles to play with, or just to watch. Drag a noodle up with the chopsticks to lift it, high enough to eat it; drag through the broth to stir. Keys: S stirs, E eats a noodle, Escape goes back to the terminal."
       tabIndex={-1}
     >

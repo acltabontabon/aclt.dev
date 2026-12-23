@@ -374,18 +374,6 @@ textarea.input {
   align-items: start;
 }
 
-.split {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 1rem;
-}
-
-.scrollX {
-  overflow-x: auto;
-  max-width: 100%;
-  scrollbar-width: thin;
-}
-
 .big {
   color: var(--fg);
   font-size: 1.375rem;
@@ -394,32 +382,12 @@ textarea.input {
   line-height: 1.25;
 }
 
-.accent {
-  color: var(--accent);
-}
-
 .tint {
   color: var(--tint);
 }
 
 .muted {
   color: var(--fg-3);
-}
-
-.warnText {
-  color: var(--sand);
-}
-
-.errText {
-  color: var(--terra);
-}
-
-.okText {
-  color: var(--sage);
-}
-
-.mono {
-  font-variant-numeric: tabular-nums;
 }
 
 .banner {
@@ -589,4 +557,14 @@ textarea.input {
   width: 4ch;
   height: auto;
   transform: translateY(0.2em);
+}
+
+/* said instead of a tool's act, when what was written is about someone's life (Serious.tsx) */
+.serious {
+  max-width: 62ch;
+  margin: 1rem 0;
+  padding-left: 1.5ch;
+  border-left: 2px solid var(--fg-3);
+  color: var(--fg);
+  line-height: 1.6;
 }

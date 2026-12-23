@@ -1,19 +1,13 @@
-import fs from "node:fs";
-import path from "node:path";
+import type { Page } from "@playwright/test";
 import { PLAIN, SLASH_COMMANDS } from "./commands";
-import { DEPLOYS } from "./deploys";
 import { answered, expect, last, open, ready, run, test } from "./fixtures";
+import { pages } from "./sitemap";
 
 /**
  * The journeys a visitor takes, against the production build served like
  * GitHub Pages. Each test is a fresh browser context: never visited, nothing
  * stored, nothing cached.
  */
-
-const pages = (() => {
-  const xml = fs.readFileSync(path.join(DEPLOYS.old, "sitemap.xml"), "utf8");
-  return [...xml.matchAll(/<loc>https:\/\/aclt\.dev([^<]*)<\/loc>/g)].map((m) => m[1]);
-})();
 
 test.describe("a shared link is a whole entry point", () => {
   test("homepage, then a command", async ({ page }) => {
@@ -169,7 +163,8 @@ test.describe("/escape", () => {
     await search.press("Enter");
     await expect(week).toContainText("Pasig's holidays too");
     await expect(page.getByText(/Araw ng Pasig/).first()).toBeVisible();
-    await expect(page.getByText("Assuming a Mon–Fri week and Pasig's holidays too.")).toBeVisible();
+    // and what the answer counts on is said under the question
+    await expect(page.getByText("Using 4 vacation days, a Mon–Fri week and Pasig's holidays too.")).toBeVisible();
   });
 
   /** Sixteen days of one forecast from Manila's today. */
@@ -292,7 +287,10 @@ test.describe("a deploy while the page is open", () => {
     // the prompt and the rest of the page still work meanwhile
     await run(page, "/help");
     await answered(page, "/help");
+    await expect(page).toHaveURL(/\/help\/?$/);
+    // what was asked for, not what was run since
     await page.getByRole("button", { name: "load the new version" }).first().click();
+    await expect(page).toHaveURL(/\/underpaid\/?$/);
     await ready(page);
     await answered(page);
     await expect(page.locator("main")).toContainText("Loyalty Tax");
@@ -365,18 +363,72 @@ test.describe("a bad connection", () => {
 });
 
 test.describe("greeting links", () => {
-  test("a fresh one opens for someone who has never been here, then the terminal works", async ({ page, browser }) => {
-    // what "Seal it and copy the link" puts on the clipboard, wherever the browser keeps it
-    await page.addInitScript(() => {
+  // what the page puts on the clipboard, wherever the browser keeps it
+  const watchClipboard = (page: Page) =>
+    page.addInitScript(() => {
       const copied = (text: string) => ((window as { copied?: string }).copied = text);
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text: string) => void copied(text), write: async () => {} } });
     });
+  const copiedLink = async (page: Page) => {
+    await page.waitForFunction(() => (window as { copied?: string }).copied);
+    const text = await page.evaluate(() => {
+      const w = window as { copied?: string };
+      const was = w.copied;
+      delete w.copied;
+      return was ?? "";
+    });
+    return /#\d+z?\.[A-Za-z0-9_-]{8,}/.exec(text)?.[0] ?? "";
+  };
+
+  test("two in the same tab are two cards, and either one can be copied to keep", async ({ page }) => {
+    await watchClipboard(page);
+    const seal = async (name: string) => {
+      await open(page, "/greet/");
+      await page.locator("[data-art-name]").fill(name);
+      await page.getByRole("button", { name: /seal it/i }).click();
+      return copiedLink(page);
+    };
+    const first = await seal("Alvin");
+    await page.goto("/coping/");
+    const second = await seal("Bea");
+    await page.goto("/coping/");
+    const heading = page.getByRole("heading", { level: 1 });
+    await page.goto(`/greet/${first}`);
+    await expect(heading).toHaveText("For Alvin");
+    // pasted over the first: the browser changes only what comes after the #
+    await page.evaluate((hash) => window.location.assign(`/greet/${hash}`), second);
+    await expect(heading).toHaveText("For Bea");
+    await expect(page).toHaveURL(/\/greet\/?$/);
+    await page.getByRole("button", { name: /copy this card/ }).click();
+    expect(await copiedLink(page)).toBe(second);
+    await page.goBack();
+    await expect(heading).toHaveText("For Alvin");
+  });
+
+  test("losing the connection doesn't lose the seal", async ({ page, context }) => {
+    await watchClipboard(page);
+    // the sentence table never arrives, as if the connection went while the words were being written
+    await page.route(/\/assets\/0\d\d-/, (route) => route.abort());
+    await open(page, "/greet/");
+    await page.locator("[data-art-name]").fill("Alvin");
+    await context.setOffline(true);
+    await page.getByRole("button", { name: /seal it/i }).click();
+    const link = await copiedLink(page);
+    expect(link).not.toBe("");
+    await context.setOffline(false);
+    await page.unroute(/\/assets\/0\d\d-/);
+    await page.goto("/coping/");
+    await page.goto(`/greet/${link}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("For Alvin");
+  });
+
+  test("a fresh one opens for someone who has never been here, then the terminal works", async ({ page, browser }) => {
+    await watchClipboard(page);
     await open(page, "/greet/");
     await page.locator("textarea").first().fill("Alvin");
     await page.getByRole("button", { name: /seal it/i }).click();
-    await page.waitForFunction(() => (window as { copied?: string }).copied);
-    const link = /#\d+z?\.[A-Za-z0-9_-]{8,}/.exec((await page.evaluate(() => (window as { copied?: string }).copied)) ?? "")?.[0] ?? null;
-    expect(link, "the sealed greeting's link").not.toBeNull();
+    const link = await copiedLink(page);
+    expect(link, "the sealed greeting's link").not.toBe("");
 
     // somebody else, another browser, nothing in common
     const stranger = await browser.newContext({ baseURL: new URL(page.url()).origin });

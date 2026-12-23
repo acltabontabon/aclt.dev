@@ -4,7 +4,7 @@ import type { SkillViewProps } from "../catalog";
 import { Amount } from "../capitalism/Amount";
 import { payrollDate } from "../capitalism/state";
 import { useMounted } from "../hooks";
-import { DEFAULT, readArgs } from "./args";
+import { DEFAULT, OFFERED, readArgs } from "./args";
 import { ageOf, compare, elsewhere, OLD_YEARS, recordsFor, yearly, type Lens } from "./compare";
 import { marketInfo, type SalaryRecord } from "./data";
 import { DATA, RATES, dataFor } from "./data-files";
@@ -32,7 +32,7 @@ function Quality({ target, home, lens, today, approximate, onIndustry }: { targe
   const years = ageOf(period, today);
   const warn: string[] = [];
   if (r.match !== "exact") warn.push(`${r.match === "broader" ? "Broader" : "Related"} occupation group`);
-  if (approximate) warn.push("Not seniority-specific");
+  if (approximate) warn.push("The closest match, not your exact job");
   if (years > OLD_YEARS) warn.push(`${ago(years)} old`);
   if (r.flags.length) warn.push("The source says: use with caution");
   return (
@@ -158,7 +158,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
   const switchJob = (next: string) => {
     pay.setOccupation(next);
     setVia(null);
-    setUnmatched(false);
+    setUnmatched(undefined);
     changeView("market");
     setScenario(null);
   };
@@ -167,6 +167,8 @@ export default function UnderpaidView({ args }: SkillViewProps) {
   const tone = actual ? Math.sign(-actual.difference) : 0;
   const foreignTarget = target && target.market !== market;
   const job$ = occupation(job) ?? occupation(DEFAULT)!;
+  // a name the survey itself uses ("service crew" in the Philippines) is the occupation, not the closest thing to it
+  const closest = !!via?.approximate && !target?.record.code.title.toLowerCase().includes(via.via ?? "—");
   return (
     <div className={u.underpaid} data-underpaid data-ready={!unmatched && !!actual} data-switched={switched || undefined}>
       <header className={u.masthead}>
@@ -177,7 +179,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
       </header>
       <div className={u.sentence}>
         <Job
-          name={job$.name}
+          name={unmatched ? "Which job?" : job$.name}
           coverage={coverage}
           choose={(f) => {
             switchJob(f.occupation.id);
@@ -198,10 +200,44 @@ export default function UnderpaidView({ args }: SkillViewProps) {
           />
         </span>
       </div>
-      {unmatched && <p className={u.notice}>No matching occupation found. Choose a job above to start comparing.</p>}
-      {via?.approximate && (
+      {unmatched && (
+        <div className={u.notice} role="status">
+          <p>
+            {unmatched.could.length === 0 ? (
+              <>
+                No published pay here for <strong>“{unmatched.text}”</strong>. Pick the closest job above: there are {OFFERED.length}, each from a national survey.
+              </>
+            ) : unmatched.could[0].guess ? (
+              <>
+                No published pay here for <strong>“{unmatched.text}”</strong>. Did you mean {unmatched.could.length === 1 ? "this?" : "one of these?"}
+              </>
+            ) : (
+              <>
+                <strong>“{unmatched.text.replace(/^./, (c) => c.toUpperCase())}”</strong> could be a few jobs here. Which one?
+              </>
+            )}
+          </p>
+          {unmatched.could.length > 0 && (
+            <p className={u.could}>
+              {unmatched.could.map((f) => (
+                <button
+                  key={f.occupation.id}
+                  className={u.action}
+                  onClick={() => {
+                    switchJob(f.occupation.id);
+                    setVia(f.guess ? null : f);
+                  }}
+                >
+                  {f.occupation.name}
+                </button>
+              ))}
+            </p>
+          )}
+        </div>
+      )}
+      {via && closest && (
         <p className={u.notice}>
-          <strong>“{via.via?.replace(/^./, (c) => c.toUpperCase())}”</strong> isn’t published separately. Closest available benchmark:{" "}
+          <strong>“{via.via?.replace(/^./, (c) => c.toUpperCase())}”</strong> has no figure of its own here. The closest benchmark is{" "}
           <strong>{target?.record.code.title ?? via.occupation.name}</strong>, all experience levels together. Expect your own pay to differ for reasons the survey can’t
           see.
         </p>
@@ -372,7 +408,7 @@ export default function UnderpaidView({ args }: SkillViewProps) {
                   home={target.market === market}
                   lens={lens}
                   today={today}
-                  approximate={!!via?.approximate}
+                  approximate={closest}
                   onIndustry={
                     industries.length > 1 && target.record.industry && target.market === market
                       ? () => {

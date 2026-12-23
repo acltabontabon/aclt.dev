@@ -98,6 +98,11 @@ describe("the working day", () => {
     expect(relatable(8, 8)).toBe("about a working day");
     expect(relatable(24, 8)).toBe("about 3 working days");
     expect(relatable(40, 8)).toBe("about a working week");
+    expect(relatable(47, 8)).toBe("about a working week");
+    expect(relatable(60, 8)).toBe("about 1.5 working weeks");
+    // on a six-day week, five days aren't one
+    expect(relatable(40, 8, 6)).toBe("about 5 working days");
+    expect(relatable(48, 8, 6)).toBe("about a working week");
     expect(relatable(295, 8)).toBe("about 7.4 working weeks");
   });
 });

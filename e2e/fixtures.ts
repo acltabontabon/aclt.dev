@@ -55,7 +55,15 @@ export async function run(page: Page, input: string) {
   const prompt = page.locator("#prompt");
   // one of the two is on screen once the last response has settled
   await expect(prompt.or(tucked).filter({ visible: true }).first()).toBeVisible();
-  if (await tucked.isVisible()) await tucked.click();
+  if (await tucked.isVisible()) {
+    // a click scrolls to its target and presses in the same instant, and Safari judges that press by where the page
+    // was before: go all the way first and let it land, so there is nothing left to scroll
+    await tucked.evaluate((pill) => new Promise((landed) => {
+      pill.scrollIntoView({ block: "center", behavior: "instant" });
+      requestAnimationFrame(() => requestAnimationFrame(landed));
+    }));
+    await tucked.click();
+  }
   await expect(prompt).toBeVisible();
   await prompt.fill(input);
   await prompt.press("Enter");

@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
-import { beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { sameFace, tickOnce, type FocusClock } from "./clock";
 import { DEFAULT_PREFS, remaining, start, type Countdown } from "./engine";
-import { loadHistory, loadState, savePrefs, saveState, subscribe } from "./store";
+import { fleeting, loadHistory, loadState, savePrefs, saveState, subscribe, tabName } from "./store";
 
 const MIN = 60_000;
 
 beforeEach(() => localStorage.clear());
+afterEach(() => vi.restoreAllMocks());
 
 it("records a finished phase once, even though recording it wakes everything listening", () => {
   const t0 = Date.UTC(2027, 0, 4, 1);
@@ -62,4 +63,35 @@ it("leaves the status pill alone when a tick changes nothing it shows", () => {
   saveState({ ...loadState()!, status: "paused" });
   const paused = face(t0 + 3_000, "hidden");
   expect(sameFace(h1.value, paused.value.state!, paused.left, "hidden")).toBe(false);
+});
+
+it("leaves the end of a session to the tab it was begun in, for a moment", () => {
+  const t0 = Date.UTC(2027, 0, 4, 1);
+  saveState({ ...start("focus", DEFAULT_PREFS, t0), tab: "another tab" });
+  // that one can ring for it: this one hasn't been touched, so a browser wouldn't let it make a sound
+  expect(tickOnce(t0 + 25 * MIN + 500)?.phase).toBe("focus");
+  expect(loadHistory()).toHaveLength(0);
+  // it was closed: somebody has to
+  expect(tickOnce(t0 + 25 * MIN + 2_000)).toBeNull();
+  expect(loadHistory()).toHaveLength(1);
+  // begun here, it's this tab's at once
+  saveState({ ...start("focus", DEFAULT_PREFS, t0 + 60 * MIN), tab: tabName() });
+  expect(tickOnce(t0 + 85 * MIN)).toBeNull();
+});
+
+it("keeps time where the browser keeps nothing", () => {
+  const t0 = Date.UTC(2027, 0, 4, 1);
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new DOMException("no room", "QuotaExceededError");
+  });
+  saveState(start("focus", DEFAULT_PREFS, t0));
+  expect(loadState()?.phase).toBe("focus");
+  expect(fleeting()).toBe(true);
+  expect(tickOnce(t0 + 25 * MIN)).toBeNull();
+  expect(loadState()).toBeNull();
+  expect(loadHistory()).toHaveLength(1);
+  // room again: what's saved next is what's read
+  vi.restoreAllMocks();
+  savePrefs({ ...DEFAULT_PREFS, focus: 50 });
+  saveState(null);
 });

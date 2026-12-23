@@ -2,15 +2,17 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { useLayoutEffectInBrowser } from "../hooks";
 import { shortDate, WEEKDAYS, WEEKDAYS_SHORT, weekday } from "../lib/days";
 import { nominalDays, WEEKDAY_NAMES, type Rule, type Schedule } from "./schedule";
-import { ADJUSTS, adjustLabel, dayLabel, FREQUENCIES, frequencyLabel, hourLabel, offLabel, WEEK_ORDER, type Frequency } from "./words";
+import { ADJUSTS, adjustLabel, dayLabel, FREQUENCIES, frequencyLabel, hourLabel, hourPhrase, offLabel, WEEK_ORDER, type Frequency } from "./words";
 import c from "./payday.module.css";
 
 /**
  * The pay rule as one sentence you can edit where it stands:
  *   "Twice a month, on the 15th and month-end · on a weekend or holiday,
- *    the business day before · counting to midnight"
- * Each underlined word opens what it can be. Pointing at a choice previews
- * it on the seascape and the coast; choosing it keeps it.
+ *    the business day before · counting to the start of payday"
+ * Each underlined word opens what it can be. Pointing at a choice with a
+ * mouse, or moving to it with the keyboard, previews it on the seascape and
+ * the coast; choosing it keeps it. A finger only ever chooses: a preview can
+ * move the page, and the tap would land on another day than the one touched.
  */
 
 type Preview = (rule: Rule | null) => void;
@@ -62,7 +64,7 @@ function Phrase({
     el.style.translate = "0px 0px";
     const r = el.getBoundingClientRect();
     el.style.translate = before;
-    const over = r.right - (window.innerWidth - 12);
+    const over = r.right - (document.documentElement.clientWidth - 12);
     setShift(over > 0 ? -Math.min(over, r.left - 12) : 0);
   }, [open]);
 
@@ -71,6 +73,8 @@ function Phrase({
     if (!open || !panel.current) return;
     const current = panel.current.querySelector<HTMLElement>("[data-opt][aria-pressed='true'], [data-opt][aria-checked='true']") ?? panel.current.querySelector<HTMLElement>("[data-opt]");
     current?.focus({ preventScroll: true });
+    // the whole panel, above the prompt docked at the foot of the screen
+    panel.current.scrollIntoView?.({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [open]);
 
   /** Arrow keys move between choices, row by row in a grid. */
@@ -158,8 +162,8 @@ function Opt({
       aria-pressed={on}
       disabled={disabled}
       title={title}
-      onPointerEnter={disabled ? undefined : preview}
-      onFocus={disabled ? undefined : preview}
+      onPointerEnter={(e) => !disabled && e.pointerType === "mouse" && preview()}
+      onFocus={(e) => !disabled && e.currentTarget.matches(":focus-visible") && preview()}
       onClick={choose}
     >
       <span className={c.optLabel}>{children}</span>
@@ -251,8 +255,9 @@ export function RuleSentence({
     return { kind, anchor: nextDay ?? today ?? 0 };
   };
 
-  // every other week: the next date it lands on, which is what people know
-  const biweeklyNext = s.kind === "biweekly" && today !== null ? nominalDays(s, today, today + 13)[0] : null;
+  // every other week: the next date the countdown is going to, which is what people know. The date on the
+  // calendar can already be behind it: a payday moved off a holiday arrives before its own day does
+  const biweeklyNext = s.kind === "biweekly" && today !== null ? (nextDay ?? nominalDays(s, today, today + 13)[0]) : null;
 
   const schedulePart = (() => {
     const freq = (
@@ -342,6 +347,7 @@ export function RuleSentence({
     // every two weeks: pick the next payday from the coming fortnight
     const start = today ?? s.anchor;
     const lead = (weekday(start) + 6) % 7; // Monday-first padding
+    const shownDays = Math.max(14, biweeklyNext !== null ? biweeklyNext - start + 1 : 0);
     return (
       <>
         {freq}, next on{" "}
@@ -357,7 +363,7 @@ export function RuleSentence({
                 {Array.from({ length: lead }, (_, i) => (
                   <span key={`pad${i}`} aria-hidden="true" />
                 ))}
-                {Array.from({ length: 14 }, (_, i) => start + i).map((d) => (
+                {Array.from({ length: shownDays }, (_, i) => start + i).map((d) => (
                   <Opt
                     key={d}
                     on={biweeklyNext === d}
@@ -454,7 +460,7 @@ export function RuleSentence({
       </span>
       <span className={c.clause}>
         counting to{" "}
-        <Phrase label="When the money usually lands" shown={hourLabel(rule.hour)} {...phrase("hour")}>
+        <Phrase label="When the money usually lands" shown={hourPhrase(rule.hour)} {...phrase("hour")}>
           {(close) => (
             <>
               <div className={c.grid} data-cols={6} role="group" aria-label="Hour">
@@ -464,7 +470,7 @@ export function RuleSentence({
                   </Opt>
                 ))}
               </div>
-              <p className={c.panelHint}>The hour on payday the countdown ends, on your clock. Midnight if you're not sure.</p>
+              <p className={c.panelHint}>The hour the countdown ends, on your clock. Not sure? 00 is the start of the day.</p>
             </>
           )}
         </Phrase>

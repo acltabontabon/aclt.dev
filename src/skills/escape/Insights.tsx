@@ -189,9 +189,6 @@ export function Insights({ lead, more, restWord, model, seed, actions, from, to 
   const left = more.length - shown;
   return (
     <section className={s.insights} aria-label="What else the plan turned up">
-      <p className={s.sectionHead}>
-        <span>Unsolicited intelligence</span>
-      </p>
       <ul className={s.insightList} aria-live="polite">
         {lead.map((i) => item(i))}
         {extra.map((i, n) => item(i, n === extra.length - 1))}

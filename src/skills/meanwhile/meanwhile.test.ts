@@ -116,10 +116,24 @@ describe("working hours and the verdict", () => {
     const clock = new Clockwork(S);
     const zones = ["Asia/Manila", "Europe/London", "America/New_York"];
     const v = verdict(clock, zones, at("2026-12-15T14:00:00Z")); // Manila 22:00, London 14:00, New York 09:00
-    expect(v.outside).toEqual([{ index: 0, state: "late" }]);
-    const said = sayVerdict(v, ["Manila", "London", "New York"], zones.map((z) => wallTime(z, v.start)), "1-hour");
+    expect(v.outside).toEqual([{ index: 0, state: "late", begins: "late" }]);
+    const said = sayVerdict(v, ["Manila", "London", "New York"], zones.map((z) => wallTime(z, v.start)), "1-hour", S);
     expect(said.line).toBe("Manila 22:00, after working hours.");
     expect(said.aside).toBeTruthy();
+  });
+
+  it("tells a meeting that starts outside someone's hours from one that runs past them", () => {
+    const line = (iso: string, settings: Settings = S) => {
+      const v = verdict(new Clockwork(settings), ["Asia/Manila"], at(iso));
+      return sayVerdict(v, ["Manila"], [wallTime("Asia/Manila", v.start)], "1-hour", settings).line;
+    };
+    expect(line("2026-12-15T08:30:00Z")).toBe("Manila 16:30, running past 17:00.");
+    expect(line("2026-12-15T09:00:00Z")).toBe("Manila 17:00, after working hours.");
+    expect(line("2026-12-15T00:30:00Z")).toBe("Manila 08:30, before working hours.");
+    expect(line("2026-12-15T14:30:00Z")).toBe("Manila 22:30, running past 23:00.");
+    expect(line("2026-12-15T15:00:00Z")).toBe("Manila 23:00, outside waking hours.");
+    expect(line("2026-12-18T15:30:00Z", { ...S, sleep: 24 })).toBe("Manila 23:30, running past midnight.");
+    expect(line("2026-12-19T02:00:00Z")).toBe("Manila on a Saturday.");
   });
 
   it("finds the next window, and knows when there is none", () => {
@@ -132,6 +146,10 @@ describe("working hours and the verdict", () => {
     expect(nextWindow(clock, ["Asia/Manila", "Europe/London"], at("2026-12-14T00:00:00Z"))).toBeUndefined();
     const least = leastBad(clock, ["Asia/Manila", "Europe/London"], at("2026-12-14T00:00:00Z"));
     expect(least.outside.length).toBe(1);
+    // from a Friday night, it waits for Monday instead of offering the least bad of a Saturday
+    const friday = leastBad(clock, ["Asia/Manila", "Europe/London"], at("2026-12-18T16:00:00Z"));
+    expect(friday.outside).toHaveLength(1);
+    expect(new Date(friday.start).getUTCDay()).toBe(1);
   });
 
   it("counts every quarter hour a meeting touches, wherever it starts", () => {
@@ -202,6 +220,31 @@ describe("reading what was typed", () => {
     expect("resolution" in tomorrow && tomorrow.resolution.ms).toBe(at("2026-12-15T01:00:00Z"));
     expect("error" in readTyped("Paris", "Asia/Manila", shown)).toBe(true);
     expect("resolution" in readTyped("1735689600", "Asia/Manila", shown)).toBe(true);
+  });
+
+  it("reads a time with no zone as the place's own, and an offset as what it says", () => {
+    const ms = (text: string, now?: number) => {
+      const read = readTyped(text, "Asia/Manila", at("2026-12-14T04:00:00Z"), now);
+      return "resolution" in read ? read.resolution.ms : undefined;
+    };
+    expect(ms("2027-01-04T09:00")).toBe(at("2027-01-04T01:00:00Z"));
+    expect(ms("2027-01-04T09:00:00Z")).toBe(at("2027-01-04T09:00:00Z"));
+    expect(ms("2027-01-04T09:00+01:00")).toBe(at("2027-01-04T08:00:00Z"));
+    const o = readOpening(["2027-01-04T09:00", "Tokyo"]);
+    expect(o).toMatchObject({ time: { hour: 9, minute: 0 }, stamp: undefined });
+    expect(o.places.map((p) => p.label)).toEqual(["Tokyo"]);
+    // the page was dragged to another day: "9am" is that day's, "today" is still today
+    const now = at("2026-12-23T04:00:00Z");
+    expect(ms("9am", now)).toBe(at("2026-12-14T01:00:00Z"));
+    expect(ms("today 9am", now)).toBe(at("2026-12-23T01:00:00Z"));
+    expect(ms("tomorrow 9am", now)).toBe(at("2026-12-24T01:00:00Z"));
+  });
+
+  it("takes any number for a timestamp when it's told it is one", () => {
+    expect(stampInstant(readOpening(["timestamp", "0"]).stamp!)).toBe(0);
+    expect(stampInstant(readOpening(["timestamp", "86400", "Manila"]).stamp!)).toBe(86_400_000);
+    // without the word, a small number is an hour
+    expect(readOpening(["9", "Manila"])).toMatchObject({ stamp: undefined, time: { hour: 9, minute: 0 } });
   });
 
   it("puts the visitor's place first, or after the place a time was typed for", () => {

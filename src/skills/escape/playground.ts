@@ -11,13 +11,13 @@ import { LONG, type DayInfo } from "./plan";
  *
  * Days away are counted as everywhere else: every date in a run of days off
  * that has leave in it, or that is a long weekend (LONG days or more) on its
- * own, once, from the first day of the plan.
+ * own, once, from the first day of the plan to wherever the run really ends.
  */
 
 export interface Run {
   start: number;
   end: number;
-  /** Days counted: inside the plan. */
+  /** Days counted: from the first day of the plan. */
   length: number;
 }
 
@@ -45,18 +45,19 @@ function spanAt(st: Calendar, leave: ReadonlySet<number>, i: number): Span | nul
   return { a, b, leave: n };
 }
 
-/** What a run adds to days away: its days inside the plan, if it is a break at all. */
+/** What a run adds to days away: its days from the first day of the plan, if it is a break at all. */
 function worth(st: Calendar, span: Span | null): number {
   if (!span) return 0;
   const start = Math.max(st.days[span.a].day, st.from);
-  const end = Math.min(st.days[span.b].day, st.to);
+  const end = st.days[span.b].day;
   if (end < start) return 0;
   return span.leave > 0 || span.b - span.a + 1 >= LONG ? end - start + 1 : 0;
 }
 
 const runOf = (st: Calendar, span: Span): Run => {
   const start = Math.max(st.days[span.a].day, st.from);
-  const end = Math.min(st.days[span.b].day, st.to);
+  // to its real end, past where leave can be filed: a break over New Year is as long as it is
+  const end = st.days[span.b].day;
   return { start, end, length: Math.max(0, end - start + 1) };
 };
 

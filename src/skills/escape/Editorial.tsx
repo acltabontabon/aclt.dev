@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { ModelId } from "@/terminal/types";
 import { fromDay, MONTH_NAMES, shortDate } from "../lib/days";
 import { advisoryLine, BEDROT_LINES, conditions, rating, RATINGS_NOT_TICKED, remark, RESPAWN, satire, SKY_LINES, STAMPS, visibility, voice, type WeatherFacts } from "./flavor";
-import { CopyAction } from "./Lens";
+import { CopyAction } from "./CopyAction";
 import { seasonalOf } from "./weather/climate";
 import { rainSparkline, rainWord, skyGlyph, tempWord, type BreakWeather, type SkyKind } from "./weather/model";
 import { LEVEL_WORD, PREFERENCES, RANK, type Activity } from "./weather/suitability";
@@ -201,7 +201,7 @@ export function Advisory({ facts, model, real }: { facts: WeatherFacts; model: M
           <ul className={s.conditions}>
             {list.map((c) => (
               <li key={c.name}>
-                <span className={s.sky} aria-hidden="true">
+                <span className={s.advisorySky} aria-hidden="true">
                   {c.sky}
                 </span>
                 {c.name}
@@ -318,7 +318,7 @@ export function Review({ data, model, depth, period, desk }: { data: ReviewData;
           </span>
         </div>
 
-        <dl className={s.figures}>
+        <dl className={s.reviewFigures}>
           {headline.map(([k, v]) => (
             <div key={k}>
               <dd>{v}</dd>

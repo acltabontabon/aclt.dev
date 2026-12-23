@@ -37,8 +37,8 @@ export function Installer({
         <span>{INSTALL[state]}</span>
         <strong>{cut ? `−${pct(-result.share)}` : pct(bar.progress)}</strong>
       </p>
-      <div className={u.track} role="img" aria-label={`${cut ? "A pay cut" : "A raise"} to ${cash(bar.offer, currency)} a ${per}, ${pct(bar.progress)} of the ${name} (${cash(bar.benchmark, currency)}).`}>
-        <i className={u.paid} style={{ width: at(Math.min(bar.now, bar.offer)) + "%" }} />
+      <div className={u.installBar} role="img" aria-label={`${cut ? "A pay cut" : "A raise"} to ${cash(bar.offer, currency)} a ${per}, ${pct(bar.progress)} of the ${name} (${cash(bar.benchmark, currency)}).`}>
+        <i className={u.installed} style={{ width: at(Math.min(bar.now, bar.offer)) + "%" }} />
         {bar.offer > bar.now && <i className={u.added} style={{ left: at(bar.now) + "%", width: at(bar.offer) - at(bar.now) + "%" }} />}
         {cut && <i className={u.removed} style={{ left: at(bar.offer) + "%", width: at(bar.now) - at(bar.offer) + "%" }} />}
         {took !== null && <i className={u.eaten} style={{ left: at(bar.bought!) + "%", width: at(bar.offer) - at(bar.bought!) + "%" }} />}

@@ -6,6 +6,11 @@
   box-sizing: border-box;
 }
 
+/* hidden means hidden, whatever display its class sets */
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);

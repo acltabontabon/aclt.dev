@@ -512,6 +512,14 @@
   }
 }
 
+/* wrapped under the lenses, the tools keep clear of the rule under the open one */
+@media (max-width: 48rem) {
+  .tools {
+    row-gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+}
+
 .find {
   display: inline-flex;
   align-items: baseline;
@@ -622,6 +630,26 @@
     min-height: 11rem;
     max-height: min(42vh, 26rem);
     font-size: var(--fs-s);
+  }
+}
+
+/* Tab writes in here, so the way out by keyboard is said while the cursor is in it */
+.wayOut {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.25rem;
+  padding: 0 0.4rem;
+  background: var(--bg);
+  color: var(--fg-3);
+  font-size: var(--fs-xs, 0.6875rem);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms;
+
+  @media (hover: hover) and (pointer: fine) {
+    .surface:focus-within > & {
+      opacity: 1;
+    }
   }
 }
 
@@ -801,6 +829,10 @@
   color: var(--fg-2);
   font-size: var(--fs);
   white-space: normal;
+
+  & button {
+    min-height: 1.75rem;
+  }
 }
 
 /* ───────── the structure lens ───────── */
@@ -1327,7 +1359,7 @@
   stroke: var(--accent);
   stroke-dasharray: 2 1.6;
 }
-.seam {
+.healed {
   fill: var(--sage);
 }
 .stitches .seamOpen {
@@ -1358,4 +1390,17 @@
   fill: color-mix(in srgb, var(--accent) 22%, transparent);
   stroke: var(--accent);
   stroke-width: 0.6;
+}
+
+/* an iPhone zooms the whole page into any field set smaller than this, and stays there */
+@media (pointer: coarse) {
+  .find input {
+    font-size: max(16px, 1em);
+  }
+
+  /* the field and the painted text over it share one size */
+  .editor,
+  .editor[data-compact] {
+    font-size: max(16px, var(--code));
+  }
 }

@@ -21,6 +21,8 @@ interface Reload {
   safe: boolean;
   /** Whether the page loads straight back into this response (it owns the URL on screen). */
   lands: boolean;
+  /** The response's own address, when it has one: where its button goes, whatever was run since. */
+  to?: string;
 }
 
 interface FailureProps {
@@ -65,7 +67,7 @@ function Failure({ error, what, emergency, onRetry, reload }: FailureProps) {
   );
 
   if (kind === "stale") {
-    const { safe, lands } = plan.current;
+    const { safe, lands, to } = plan.current;
     const looped = latest ? reloadedFor(latest) : false;
     return (
       <div className={s.failure} role={reloading ? "status" : "alert"} data-failure={kind}>
@@ -84,11 +86,11 @@ function Failure({ error, what, emergency, onRetry, reload }: FailureProps) {
                 : "Loading the new version fixes it."}
             </p>
             <p className={s.failureActions}>
-              <button type="button" className={s.cmd} onClick={page.reload}>
+              <button type="button" className={s.cmd} onClick={() => page.reload(to)}>
                 load the new version
               </button>
               {!safe && <span className={s.dim}> Anything typed into the tools above will be cleared.</span>}
-              {safe && !lands && <span className={s.dim}> Then run {what} again.</span>}
+              {!lands && !to && <span className={s.dim}> Then run {what} again.</span>}
             </p>
           </>
         )}
@@ -125,7 +127,7 @@ function Failure({ error, what, emergency, onRetry, reload }: FailureProps) {
         {kind === "asset" && (
           <>
             {" · "}
-            <button type="button" className={s.cmd} onClick={page.reload}>
+            <button type="button" className={s.cmd} onClick={() => page.reload(plan.current.to)}>
               reload the page
             </button>
           </>

@@ -957,8 +957,8 @@ button.ticket:hover {
 
   & li {
     display: grid;
-    grid-template-columns: 2.2ch minmax(0, 1fr) auto;
-    column-gap: 1ch;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 1.2ch;
     align-items: baseline;
     padding-block: 0.3rem;
   }
@@ -985,8 +985,7 @@ button.ticket:hover {
 
 .include {
   color: var(--fg-3);
-  font-size: var(--say);
-  line-height: 1;
+  white-space: nowrap;
   &:hover {
     color: var(--fg);
   }
@@ -1318,6 +1317,7 @@ button.ticket:hover {
 .files {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.2rem 2ch;
 
   & button,
@@ -1463,6 +1463,12 @@ button.ticket:hover {
 
   .note .body {
     cursor: pointer;
+  }
+
+  /* an iPhone zooms the whole page into any field set smaller than this, and stays there */
+  .dates input,
+  .manual {
+    font-size: max(16px, 1em);
   }
 }
 

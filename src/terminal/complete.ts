@@ -1,5 +1,5 @@
 import { projects } from "./content";
-import { FINDABLE_DEFS, findCommand, SHORTCUT_DEFS, VISIBLE } from "./registry";
+import { FINDABLE_DEFS, findCommand, shared, SHORTCUT_DEFS, VISIBLE } from "./registry";
 import type { Prefs } from "./types";
 
 /** One row in the autocomplete menu. */
@@ -41,8 +41,8 @@ export interface Completion {
   initial: number;
 }
 
-/** Things worth asking, offered as ghost text once a few letters match. */
-const PROMPTS = [
+/** Things worth asking, offered as ghost text once a few letters match. Each has to have an answer (complete.test.ts). */
+export const PROMPTS = [
   "what can you do?",
   "what have you been building?",
   "what did you ship lately?",
@@ -58,12 +58,9 @@ const PROMPTS = [
   "how much of my salary survives taxes?",
   "help me decide where to eat",
   "what technologies do you use?",
-  "what do you think about software architecture?",
-  "what makes a good team?",
   "how can I reach you?",
   "how does it work?",
   "why noodles?",
-  "where have you worked?",
   "are you an AI?",
   ...projects.map((p) => `tell me about ${p.meta.title}`),
   ...projects.map((p) => `what's the latest version of ${p.meta.title}?`),
@@ -85,8 +82,9 @@ export function complete(input: string, prefs: Prefs): Completion {
     const space = input.indexOf(" ");
     if (space === -1) {
       const typed = input.slice(1).toLowerCase();
-      // nothing typed yet: everything there is, by group, to browse
-      if (!typed) return { mode: "command", items: VISIBLE.map(row), initial: 0 };
+      // nothing typed yet: everything there is, by group, to browse. What a command takes is for
+      // whoever has started typing it.
+      if (!typed) return { mode: "command", items: VISIBLE.map((def) => ({ ...row(def), arg: undefined })), initial: 0 };
       const starts = VISIBLE.filter((def) => def.name.startsWith(typed));
       const aliased = VISIBLE.filter((def) => !starts.includes(def) && def.aliases?.some((alias) => alias.startsWith(typed) && typed.length > 0));
       const loose = VISIBLE.filter((def) => !starts.includes(def) && !aliased.includes(def) && typed.length > 1 && subsequence(typed, def.name));
@@ -104,9 +102,10 @@ export function complete(input: string, prefs: Prefs): Completion {
       }
       const listed = items.slice(0, 12);
       // A complete command is what was meant: `/ping` is not `/coping`, `/time` is not `/focus` (its alias "timer").
-      // Highlight it if it is listed, otherwise leave the typed text in charge.
+      // Highlight it if it is listed, otherwise leave the typed text in charge; and a nickname several tools
+      // answer to ("/salary") highlights none of them: they are the choice.
       const exact = findCommand(typed);
-      const initial = exact ? listed.findIndex((item) => item.insert === `/${exact.name}`) : listed.length > 0 ? 0 : -1;
+      const initial = shared(typed) ? -1 : exact ? listed.findIndex((item) => item.insert === `/${exact.name}`) : listed.length > 0 ? 0 : -1;
       return { mode: "command", items: listed, initial };
     }
 
@@ -121,8 +120,11 @@ export function complete(input: string, prefs: Prefs): Completion {
         label: option.label ?? option.value,
         hint: option.hint ?? "",
       }));
-    // with nothing typed after the space, Enter should still run the bare command
-    return { mode: "argument", items, initial: typed && items.length > 0 ? 0 : -1 };
+    // Enter runs what was typed. Only a name being spelled out ("/freeshit dra") may be finished for someone:
+    // the rest are examples, and "/focus 2" is two minutes, not twenty-five.
+    const [first] = items;
+    const naming = Boolean(typed && first) && !/^\d|\s/.test(first.insert.slice(def.name.length + 2));
+    return { mode: "argument", items, initial: naming ? 0 : -1 };
   }
 
   if (input.length < 2) return { mode: "none", items: [], initial: -1 };

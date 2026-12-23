@@ -489,7 +489,11 @@
   font-family: inherit;
   & text {
     fill: var(--fg-3);
-    font-size: 6.5px;
+    font-size: 7.4px;
+
+    @container page (width < 28rem) {
+      font-size: 8.6px;
+    }
   }
 }
 .releaseAxis {

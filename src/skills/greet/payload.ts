@@ -486,7 +486,9 @@ function fromBytes(data: Uint8Array): unknown[] | null {
 }
 
 export async function encode(greeting: Greeting): Promise<string> {
-  const bytes = toBytes(pack(greeting, await loadPhrases()));
+  // without the table (the connection went before it came) every sentence is spelled out: a longer link to the same greeting
+  const phrases = await loadPhrases().catch((): readonly string[] => []);
+  const bytes = toBytes(pack(greeting, phrases));
   const plain = `3.${toBase64Url(bytes)}`;
   if (!canCompress()) return plain;
   const packed = `3z.${toBase64Url(await deflate(bytes))}`;

@@ -71,7 +71,9 @@ describe("the 13th month", () => {
     expect(basicByMonth(50_000, [{ until: 7, basic: 40_000 }])).toEqual([40, 40, 40, 40, 40, 40, 50, 50, 50, 50, 50, 50].map((k) => k * 1000));
     expect(basicByMonth(50_000, [{ until: 4, basic: 30_000 }, { until: 9, basic: 40_000 }])).toEqual([30, 30, 30, 40, 40, 40, 40, 40, 50, 50, 50, 50].map((k) => k * 1000));
     // nonsense months are ignored, not guessed at
-    expect(basicByMonth(50_000, [{ until: 1, basic: 1 }, { until: 13, basic: 1 }])).toEqual(Array(12).fill(50_000));
+    expect(basicByMonth(50_000, [{ until: 1, basic: 1 }, { until: 14, basic: 1 }])).toEqual(Array(12).fill(50_000));
+    // a raise that came the January after: the whole year was at the old basic
+    expect(basicByMonth(50_000, [{ until: 13, basic: 40_000 }])).toEqual(Array(12).fill(40_000));
     expect(computeYear({ ...base, basic: 50_000, earlier: [{ until: 7, basic: 40_000 }] }, R).thirteenth).toBe(45_000);
   });
 

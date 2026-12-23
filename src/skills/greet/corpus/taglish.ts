@@ -7,6 +7,7 @@ import { VOICES } from "./voices/taglish";
  */
 export const TAGLISH: LanguageCorpus = {
   voices: VOICES,
+  unnamed: "occasion na 'to",
   turns: [
     "Pero seriously,",
     "Pero totoo,",

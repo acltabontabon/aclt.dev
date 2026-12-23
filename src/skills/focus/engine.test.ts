@@ -38,15 +38,25 @@ describe("the timer", () => {
     expect(finished[0]).toMatchObject({ outcome: "completed", end: T0 + 25 * MIN, spentMs: 25 * MIN });
   });
 
-  it("walks through several phases slept through with auto-advance", () => {
+  it("wakes up in the rest that followed, with auto-advance", () => {
     const prefs = { ...DEFAULT_PREFS, auto: true };
-    const s = start("focus", prefs, T0);
-    // 25 focus + 5 break + 25 focus = 55 minutes, then 3 minutes into a break
-    const { state, finished } = settle(s, prefs, T0 + 58 * MIN);
-    expect(finished.map((f) => f.phase)).toEqual(["focus", "short", "focus"]);
+    const { state, finished } = settle(start("focus", prefs, T0), prefs, T0 + 28 * MIN);
+    expect(finished.map((f) => f.phase)).toEqual(["focus"]);
     expect(state?.phase).toBe("short");
-    expect(state?.startedAt).toBe(T0 + 55 * MIN);
-    expect(remaining(state!, T0 + 58 * MIN)).toBe(2 * MIN);
+    expect(state?.startedAt).toBe(T0 + 25 * MIN);
+    expect(remaining(state!, T0 + 28 * MIN)).toBe(2 * MIN);
+  });
+
+  it("never counts a session nobody was there to begin", () => {
+    const prefs = { ...DEFAULT_PREFS, auto: true };
+    // a lid closed during the first session, and opened the next morning
+    const overnight = settle(start("focus", prefs, T0), prefs, T0 + 14 * 60 * MIN);
+    expect(overnight.finished.map((f) => f.phase)).toEqual(["focus", "short"]);
+    expect(overnight.state).toBeNull();
+    // a background tab that noticed the end of the rest within a minute is still there
+    const rest = start("short", prefs, T0);
+    expect(settle(rest, prefs, T0 + 6 * MIN).state).toMatchObject({ phase: "focus", startedAt: T0 + 5 * MIN });
+    expect(settle(rest, prefs, T0 + 12 * MIN).state).toBeNull();
   });
 
   it("does nothing to a paused timer, however long ago", () => {

@@ -49,23 +49,59 @@ export function locationText(fix: Fix): string {
   return `${coords(fix)} (${accuracyWords(fix.accuracy)})\n${mapLink(fix)}`;
 }
 
-export function compose(where: Where): string {
-  const lines = ["I need help."];
+/** One line of the message, by what it says, in the order they are said. */
+export interface MessageLine {
+  key: "help" | "landmark" | "location" | "map" | "area" | "happened" | "prepared";
+  text: string;
+}
+
+export function messageLines(where: Where): MessageLine[] {
+  const lines: MessageLine[] = [{ key: "help", text: "I need help." }];
   const at = where.clock && where.fix?.at ? ` at ${where.clock(where.fix.at)}` : "";
   const landmark = where.landmark?.trim();
-  if (landmark) lines.push(`I'm at: ${landmark}`);
+  if (landmark) lines.push({ key: "landmark", text: `I'm at: ${landmark}` });
   if (where.fix) {
-    lines.push(`My location${at}: ${coords(where.fix)} (${accuracyWords(where.fix.accuracy)})`);
-    lines.push(`Map: ${mapLink(where.fix)}`);
+    lines.push({ key: "location", text: `My location${at}: ${coords(where.fix)} (${accuracyWords(where.fix.accuracy)})` });
+    lines.push({ key: "map", text: `Map: ${mapLink(where.fix)}` });
   }
   if (where.area) {
     const how = where.areaFrom === "approximate" ? " (approximate)" : where.areaFrom === "detected" ? " (from my phone's location)" : "";
-    lines.push(`Area: ${where.area}${how}`);
+    lines.push({ key: "area", text: `Area: ${where.area}${how}` });
   }
   const happened = where.happened?.trim();
-  if (happened) lines.push(`What happened: ${happened}`);
-  if (where.clock && where.now) lines.push(`(Message prepared ${where.clock(where.now)})`);
-  return lines.join("\n");
+  if (happened) lines.push({ key: "happened", text: `What happened: ${happened}` });
+  if (where.clock && where.now) lines.push({ key: "prepared", text: `(Message prepared ${where.clock(where.now)})` });
+  return lines;
+}
+
+export const written = (lines: readonly MessageLine[]) => lines.map((l) => l.text).join("\n");
+
+export function compose(where: Where): string {
+  return written(messageLines(where));
+}
+
+/**
+ * A message someone has edited, brought up to date with what they have added
+ * since (a landmark, a newer position): the lines they left alone are
+ * replaced, new ones put where they belong, and everything they wrote or
+ * changed stays exactly as it is.
+ */
+export function rebase(edited: string, was: readonly MessageLine[], is: readonly MessageLine[]): string {
+  const out = edited.split("\n");
+  const find = (text: string | undefined) => (text === undefined ? -1 : out.indexOf(text));
+  const old = (key: MessageLine["key"]) => was.find((l) => l.key === key)?.text;
+  for (const line of was) if (!is.some((l) => l.key === line.key) && find(line.text) >= 0) out.splice(find(line.text), 1);
+  is.forEach((line, i) => {
+    if (old(line.key) !== undefined) {
+      if (find(old(line.key)) >= 0) out[find(old(line.key))] = line.text;
+      return;
+    }
+    // after the nearest line above it that is still there, else before the time at the end
+    const above = is.slice(0, i).reverse().map((l) => find(l.text)).find((at) => at >= 0);
+    const end = find(is.find((l) => l.key === "prepared")?.text ?? old("prepared"));
+    out.splice(above !== undefined ? above + 1 : end >= 0 && line.key !== "prepared" ? end : out.length, 0, line.text);
+  });
+  return out.join("\n");
 }
 
 /** Whether a message says anything about where: without that, it isn't much help. */
@@ -90,8 +126,9 @@ export const STALE_FIX_MS = 2 * 60_000;
 export interface ShareDraft {
   landmark: string;
   happened: string;
-  /** Their own edit of the whole message, if they made one. */
+  /** Their own edit of the whole message, if they made one, and the lines it was made from. */
   edited: string | null;
+  from: MessageLine[];
 }
 
-export const EMPTY_DRAFT: ShareDraft = { landmark: "", happened: "", edited: null };
+export const EMPTY_DRAFT: ShareDraft = { landmark: "", happened: "", edited: null, from: [] };

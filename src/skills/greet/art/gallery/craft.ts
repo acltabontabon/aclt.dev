@@ -1,5 +1,5 @@
 import { rng } from "@/terminal/lib/seed";
-import { heroCells, oriented, put, putPx, sculpt, type SystemSpec } from "../draw";
+import { fine, heroCells, oriented, put, putPx, sculpt, type SystemSpec } from "../draw";
 import { clamp, easeOut, G, hash2, noise, smooth, type World } from "../engine";
 import type { Piece } from "./types";
 
@@ -577,10 +577,11 @@ const neon: SystemSpec = {
         const lvl = (c: number) => (faultOn && c >= fa && c <= fb ? 0.15 : 1) * on;
         sculpt(w, L, {
           color: (c) => (lvl(c) > 0.4 ? 1 : 0),
-          alpha: (c, _r, i) => (lvl(c) > 0.4 ? 0.5 + 0.2 * lvl(c) + 0.1 * w.hash[i] : 0.42),
+          alpha: (c, _r, i) => (lvl(c) > 0.4 ? (fine(w) ? 1 : 0.5 + 0.2 * lvl(c) + 0.1 * w.hash[i]) : 0.42),
           odd: x.odd,
         });
-        sculpt(w, L, { source: coreSrc, color: 3, alpha: (c) => (lvl(c) > 0.4 ? lvl(c) : 0), odd: x.odd });
+        // letters too small to have a core are all glow
+        if (!fine(w)) sculpt(w, L, { source: coreSrc, color: 3, alpha: (c) => (lvl(c) > 0.4 ? lvl(c) : 0), odd: x.odd });
         // sparks
         for (let p = 0; p < SPARKS; p++) {
           const e = age - poked;

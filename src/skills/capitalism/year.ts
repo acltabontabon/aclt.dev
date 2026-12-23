@@ -20,7 +20,7 @@ export function monthsOf(value: unknown): number {
 }
 
 export interface EarlierBasic {
-  /** The month (1–12) from which the current basic applies; before it, `basic`. */
+  /** The month (2–12, or 13 for next January) from which the current basic applies; before it, `basic`. */
   until: number;
   basic: number;
 }
@@ -68,6 +68,7 @@ interface Month {
 }
 
 export interface Year {
+  year: number;
   months: Month[];
   monthsWorked: number;
   unpaid: number;
@@ -110,7 +111,7 @@ const daysIn = (year: number, month: number) => new Date(Date.UTC(year, month, 0
 export function basicByMonth(basic: number, earlier: readonly EarlierBasic[] = []): number[] {
   const months = Array.from({ length: 12 }, () => basic);
   // the latest raise first, so an older entry only overrides the months before it
-  const sorted = [...earlier].filter((e) => e.until >= 2 && e.until <= 12 && e.basic >= 0).sort((a, b) => b.until - a.until);
+  const sorted = [...earlier].filter((e) => e.until >= 2 && e.until <= 13 && e.basic >= 0).sort((a, b) => b.until - a.until);
   for (const e of sorted) for (let m = 1; m < e.until; m++) months[m - 1] = e.basic;
   return months;
 }
@@ -169,6 +170,7 @@ export function computeYear(input: YearInputs, rules: Rules, tax: TaxInputs = {}
   const ownTax = r2(taxDue - bracketTax(previous, rules.tax.annual));
   const gross = r2(basicEarned + benefits + additional);
   return {
+    year: input.year,
     months,
     monthsWorked: worked.reduce((a, b) => a + b, 0),
     unpaid,

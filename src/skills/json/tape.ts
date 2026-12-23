@@ -176,7 +176,10 @@ const isIdentStart = (c: number) => (c >= 65 && c <= 90) || (c >= 97 && c <= 122
 const isIdent = (c: number) => isIdentStart(c) || isDigit(c);
 /** Characters that look like whitespace but JSON doesn't accept: no-break and zero-width spaces, mostly pasted from web pages. */
 const isStrangeSpace = (c: number) => c === 0xa0 || c === 0xfeff || (c >= 0x2000 && c <= 0x200b) || c === 0x2028 || c === 0x2029 || c === 0x202f || c === 0x205f || c === 0x3000;
-const CURLY = new Set([0x201c, 0x201d, 0x2018, 0x2019, 0x201e, 0x00ab, 0x00bb]);
+/** “ ” „ « » and ‘ ’: what opens one kind is closed by the same kind, or by its straight cousin. */
+const CURLY_DOUBLE = new Set([0x201c, 0x201d, 0x201e, 0x00ab, 0x00bb]);
+const CURLY_SINGLE = new Set([0x2018, 0x2019]);
+const CURLY = new Set([...CURLY_DOUBLE, ...CURLY_SINGLE]);
 
 /** How to name the character at `at` in a message. */
 function describe(text: string, at: number): string {
@@ -406,13 +409,25 @@ function read(text: string, from: number, whole: boolean): { result: ParseResult
     }
   };
 
-  /** A quoted run in the wrong quotes, from `at` to its closing quote on the same line. */
-  const requote = (at: number, closeWith: (c: number) => boolean): Edit[] | null => {
+  /**
+   * A quoted run in the wrong quotes, from `at` to its closing quote on the
+   * same line: the first one with something after it that a string ends
+   * before (a comma, a colon, a bracket, the end of the line), so the
+   * apostrophe in “Don’t panic” stays an apostrophe. With none like that, the
+   * first there is. Passing one over makes it a guess.
+   */
+  const requote = (at: number, closeWith: (c: number) => boolean): { edits: Edit[]; guess: boolean } | null => {
     let k = at + 1;
     let body = "";
+    let first: Edit[] | null = null;
+    const endsHere = (from: number) => {
+      let p = from;
+      while (text.charCodeAt(p) === 32 || text.charCodeAt(p) === 9) p++;
+      return p >= n || [10, 13, 44, 58, 93, 125].includes(text.charCodeAt(p));
+    };
     while (k < n) {
       const c = text.charCodeAt(k);
-      if (c === 10 || c === 13) return null;
+      if (c === 10 || c === 13) break;
       if (c === 92 && text.charCodeAt(k + 1) === 39) {
         body += "'";
         k += 2;
@@ -423,34 +438,39 @@ function read(text: string, from: number, whole: boolean): { result: ParseResult
         k += 2;
         continue;
       }
-      if (closeWith(c)) return [{ from: at, to: k + 1, insert: `"${body}"` }];
+      if (closeWith(c)) {
+        const edits = [{ from: at, to: k + 1, insert: `"${body}"` }];
+        if (endsHere(k + 1)) return { edits, guess: first !== null };
+        first ??= edits;
+      }
       body += c === 34 ? '\\"' : text[k];
       k++;
     }
-    return null;
+    return first && { edits: first, guess: true };
   };
 
   const quoteProblem = (at: number, what: "string" | "property name"): Diagnostic | null => {
     const c = text.charCodeAt(at);
     if (c === 39) {
-      const edits = requote(at, (x) => x === 39);
+      const quoted = requote(at, (x) => x === 39);
       return {
         code: "single-quotes",
         at,
-        to: edits ? edits[0].to : at + 1,
+        to: quoted ? quoted.edits[0].to : at + 1,
         message: `A ${what} must use double quotes, not single quotes.`,
-        fix: edits ? { label: "switch to double quotes", edits, guess: false } : undefined,
+        fix: quoted ? { label: "switch to double quotes", ...quoted } : undefined,
       };
     }
     if (CURLY.has(c)) {
-      const edits = requote(at, (x) => CURLY.has(x));
+      const [kind, straight] = CURLY_SINGLE.has(c) ? [CURLY_SINGLE, 39] : [CURLY_DOUBLE, 34];
+      const quoted = requote(at, (x) => kind.has(x) || x === straight);
       return {
         code: "curly-quotes",
         at,
-        to: edits ? edits[0].to : at + 1,
+        to: quoted ? quoted.edits[0].to : at + 1,
         message: `This ${what} uses typographic quotes (“ ”), not straight double quotes.`,
         hint: "Usually from a word processor or a chat app that “helpfully” curled them.",
-        fix: edits ? { label: "straighten the quotes", edits, guess: false } : undefined,
+        fix: quoted ? { label: "straighten the quotes", ...quoted } : undefined,
       };
     }
     return null;
@@ -476,7 +496,7 @@ function read(text: string, from: number, whole: boolean): { result: ParseResult
       let k = at;
       while (k < n && isIdent(text.charCodeAt(k))) k++;
       const word = text.slice(at, k);
-      if (word in LITERAL_FIXES) {
+      if (Object.hasOwn(LITERAL_FIXES, word)) {
         fail({
           code: "literal-spelling",
           at,

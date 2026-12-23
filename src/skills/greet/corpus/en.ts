@@ -14,6 +14,7 @@ import { VOICES } from "./voices/en";
  */
 export const EN: LanguageCorpus = {
   voices: VOICES,
+  unnamed: "this",
   turns: [
     "All jokes aside,",
     "But seriously,",

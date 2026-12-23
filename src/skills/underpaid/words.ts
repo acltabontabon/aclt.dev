@@ -63,6 +63,13 @@ export function lensPhrase(lens: Lens, year: number): string {
   return lens === "fx" ? `converted at ${year} exchange rates` : `at ${year} purchasing power`;
 }
 
+/** The same for several countries at once: one year when they share it, else each its own survey's. */
+export function lensPhraseFor(lens: Lens, years: readonly (number | undefined)[]): string {
+  const known = [...new Set(years.filter((y): y is number => y !== undefined))];
+  if (known.length === 1) return lensPhrase(lens, known[0]);
+  return lens === "fx" ? "converted at each survey year’s exchange rate" : "at each survey year’s purchasing power";
+}
+
 // --- remarks -----------------------------------------------------------------
 
 /**

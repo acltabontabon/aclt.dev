@@ -307,6 +307,26 @@ export function trimToYear(repo: FootRepo, since: string): FootRepo {
   };
 }
 
+/**
+ * The releases /freeshit's own snapshot knows, added to the record. The two are
+ * read one after the other, and a rate limit can leave the second one a release
+ * behind: the same software must not be two versions on two pages. Keyed by the
+ * lowercase "owner/name"; only the year's releases, like the rest of the record.
+ */
+export function withReleases(fp: Footprint, known: Record<string, FootRelease[]>): Footprint {
+  const from = Date.parse(fp.since);
+  return {
+    ...fp,
+    repos: fp.repos.map((repo) => {
+      const have = new Set(repo.releases.map((r) => r.tag));
+      const missing = (known[repo.name.toLowerCase()] ?? []).filter((r) => !have.has(r.tag) && Date.parse(r.publishedAt) >= from);
+      if (!missing.length) return repo;
+      const added = missing.map(({ tag, version, url, publishedAt, prerelease }) => ({ tag, version, url, publishedAt, prerelease }));
+      return { ...repo, releases: [...repo.releases, ...added].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)) };
+    }),
+  };
+}
+
 // ───────── what the page says ─────────
 
 export type LatelyKind = "released" | "previewed" | "created" | "updated" | "contributed";

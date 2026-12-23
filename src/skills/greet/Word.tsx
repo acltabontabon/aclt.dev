@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useLayoutEffectInBrowser } from "../hooks";
+import { useLayoutEffectInBrowser, useMedia } from "../hooks";
 import w from "./workshop.module.css";
 
 /**
@@ -26,7 +26,8 @@ export function Word<T extends string>({
   label,
   onPreview,
   onChoose,
-  columns = 1,
+  columns: wide = 1,
+  narrow = wide,
   suffix,
 }: {
   value: T;
@@ -36,9 +37,12 @@ export function Word<T extends string>({
   onPreview?: (id: T | null) => void;
   onChoose: (id: T) => void;
   columns?: number;
+  /** Columns on a phone, when its options are too long to stand side by side there. */
+  narrow?: number;
   suffix?: ReactNode;
 }) {
   const id = useId();
+  const columns = useMedia("(max-width: 32rem)") ? narrow : wide;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
@@ -73,7 +77,8 @@ export function Word<T extends string>({
     if (!open || !list.current) return;
     setShift(0);
     const r = list.current.getBoundingClientRect();
-    const over = r.right - (window.innerWidth - 12);
+    // not innerWidth: Android widens that to fit whatever runs off the side, which is this menu
+    const over = r.right - (document.documentElement.clientWidth - 12);
     if (r.left < 12) setShift(12 - r.left);
     else if (over > 0) setShift(-Math.min(over, r.left - 12));
     list.current.focus({ preventScroll: true });

@@ -53,6 +53,12 @@ export function heroCells(w: World) {
   };
 }
 
+/**
+ * Letters set this small can't be read through one ornament a cell: their own
+ * dots have to carry them. The busier the ornament, the taller they need to be.
+ */
+export const fine = (w: World, cells = 6.5) => w.letter < cells;
+
 export interface SculptOptions {
   color: number | ((c: number, r: number, i: number) => number);
   alpha: number | ((c: number, r: number, i: number) => number);

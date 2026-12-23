@@ -1,10 +1,10 @@
-import { SITUATION_IDS, SITUATIONS, type SituationId } from "../situations";
-import { chain, isPlace, knownPlaces, learn, PH, placeOf } from "../places/places";
+import { SITUATION_IDS, type SituationId } from "../situations";
+import { chain, isPlace, learn, PH, placeOf } from "../places/places";
 import { isISODate } from "../../lib/days";
-import { telHref } from "../dial";
+import { dialable, telHref } from "../dial";
 import national from "./national.json";
 import ncr from "./ncr.json";
-import type { Category, Contact, Dataset, Kind, Line } from "./types";
+import type { Category, Channel, Contact, Dataset, Kind, Line } from "./types";
 
 /**
  * The emergency contact registry: curated, version-controlled, bundled with
@@ -41,6 +41,11 @@ export const LINE_LABEL: Record<Line, string | null> = {
   hotline: null,
   office: "office line",
 };
+
+/** A channel's number as the page says it: one anybody can dial by hand, with +63 on the lines meant for people abroad. */
+export function numberOf(contact: Contact, channel: Channel): string {
+  return channel.type === "web" ? channel.value : dialable(channel.value, contact.for.includes("overseas"));
+}
 
 export function contactById(id: string): Contact | undefined {
   return CONTACTS.find((c) => c.id === id);
@@ -93,18 +98,30 @@ export function localTo(place: string | undefined, contacts: Contact[] = CONTACT
 /** Stations a city lists one by one (police, fire, ambulance units): many of the same are for a situation's list, not the first screen. */
 const STATIONS: Category[] = ["police", "fire", "ambulance"];
 
+/** What a city's own responders are, when only their offices' numbers are published. */
+const RESPONDERS: Category[] = ["command", "rescue", "police", "fire", "ambulance"];
+
+/** Whether a city publishes a line that sends help: some only list their offices. */
+export function dispatches(place: string | undefined, contacts: Contact[] = CONTACTS): boolean {
+  const levels = place ? localLevels(place) : [];
+  return contacts.some((c) => c.kind === "emergency" && levels.includes(c.coverage));
+}
+
 /**
  * The numbers worth seeing before choosing anything: local responders where
  * the visitor is (a city's command center and rescue; its police or fire
  * station when it lists just one) and their own barangay's lines, then
- * national responders and crisis lines. Never utilities or information lines
- * because a city is known.
+ * national responders and crisis lines. A city that publishes no dispatch
+ * line has its responders' offices here instead, as the office lines they
+ * are. Never utilities or information lines because a city is known.
  */
 export function essentials(place: string | undefined, contacts: Contact[] = CONTACTS): Contact[] {
   const local = localTo(place, contacts);
   const many = (c: Contact) => STATIONS.includes(c.category) && local.filter((o) => o.coverage === c.coverage && o.category === c.category).length > 1;
   const barangay = (c: Contact) => placeOf(c.coverage)?.level === "barangay" && c.kind !== "service" && c.kind !== "information";
-  const key = local.filter((c) => barangay(c) || (c.kind === "emergency" && !many(c)));
+  const officesOnly = !dispatches(place, contacts);
+  const office = (c: Contact) => officesOnly && c.kind === "support" && RESPONDERS.includes(c.category) && !many(c);
+  const key = local.filter((c) => barangay(c) || office(c) || (c.kind === "emergency" && !many(c)));
   const national = contacts.filter((c) => c.coverage === PH && (c.kind === "emergency" || c.kind === "crisis") && c.id !== NATIONAL_EMERGENCY_ID);
   return [...order(key), ...order(national)];
 }
@@ -139,181 +156,6 @@ export function coverageOf(place: string | undefined, datasets: Dataset[] = DATA
   }
   const looked = levels.length ? levels : [place];
   return { kind: "none", surveyed: datasets.some((d) => d.surveyed.some((s) => looked.includes(s))) };
-}
-
-// --- search --------------------------------------------------------------
-
-function normalise(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9+ ]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/** Edit distance with transpositions (optimal string alignment), stopping early past `max`. */
-export function distance(a: string, b: string, max = 2): number {
-  if (Math.abs(a.length - b.length) > max) return max + 1;
-  let prev2: number[] = [];
-  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const row = [i];
-    let best = i;
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let v = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
-      row.push(v);
-      if (v < best) best = v;
-    }
-    if (best > max) return max + 1;
-    prev2 = prev;
-    prev = row;
-  }
-  return prev[b.length];
-}
-
-/** What people call each kind of service, for search: "presinto", "barangay hall", "health center". */
-const CATEGORY_WORDS: Record<Category, string> = {
-  command: "command center emergency hotline",
-  rescue: "rescue drrmo disaster",
-  police: "police station presinto pulis",
-  fire: "fire station bumbero",
-  ambulance: "ambulance ambulansya",
-  hospital: "hospital ospital emergency room er",
-  health: "health center health office clinic",
-  barangay: "barangay hall brgy",
-  tanod: "tanod barangay peacekeeping",
-  welfare: "social welfare women children",
-  crisis: "crisis",
-  travel: "road traffic",
-  overseas: "abroad",
-  utility: "utility",
-  warning: "warning bulletin",
-  government: "city hall municipal hall",
-};
-
-function haystack(contact: Contact): string {
-  const situations = SITUATIONS.filter((s) => contact.for.includes(s.id)).flatMap((s) => [s.label, s.who, ...s.words]);
-  const places = chain(contact.coverage).map((p) => `${p.name} ${p.short}`);
-  const numbers = contact.channels.filter((ch) => ch.type !== "web").map((ch) => ch.value.replace(/\D/g, ""));
-  return normalise([contact.org, contact.service, contact.note ?? "", CATEGORY_WORDS[contact.category] ?? "", ...situations, ...places, ...numbers].join(" "));
-}
-
-const HAYSTACKS = new Map<string, string>();
-function textOf(contact: Contact): string {
-  let text = HAYSTACKS.get(contact.id);
-  if (text === undefined) HAYSTACKS.set(contact.id, (text = haystack(contact)));
-  return text;
-}
-
-let VOCABULARY: string[] | null = null;
-/** Every word the directory knows, for spelling slips. */
-function vocabulary(): string[] {
-  if (!VOCABULARY) {
-    const words = new Set<string>();
-    for (const c of CONTACTS) for (const w of textOf(c).split(" ")) if (w.length >= 4 && !/\d/.test(w)) words.add(w);
-    for (const s of SITUATIONS) for (const w of normalise(s.words.join(" ")).split(" ")) if (w.length >= 4) words.add(w);
-    VOCABULARY = [...words];
-  }
-  return VOCABULARY;
-}
-
-/**
- * A typed word, as the directory knows it: itself if it appears anywhere, or
- * the nearest known word within a slip or two ("ambulanse" → ambulansya,
- * "earthqauke" → earthquake). Short words and numbers are never guessed.
- */
-function understood(word: string, known: (w: string) => boolean): string | null {
-  if (known(word)) return word;
-  // a real word the directory knows elsewhere ("flood") is never "corrected" into a lookalike here ("blood")
-  if (vocabulary().includes(word)) return null;
-  if (word.length < 5 || /\d/.test(word)) return null;
-  const max = word.length >= 8 ? 2 : 1;
-  let best: string | null = null;
-  let bestD = max + 1;
-  for (const candidate of vocabulary()) {
-    // the cheap test first: `known` scans every contact, and most of the vocabulary is nowhere near the word
-    const d = distance(word, candidate, max);
-    if (d < bestD && known(candidate)) {
-      bestD = d;
-      best = candidate;
-    }
-  }
-  return best;
-}
-
-/** How many search results are shown at once: the rest are said, and a word more narrows them. */
-export const SEARCH_LIMIT = 40;
-
-/**
- * Every word typed must be found somewhere (as typed, or as the word it was
- * nearly): the organisation, the service, a situation it's for, its area, or
- * a number. Nothing is guessed beyond spelling: no match is no match.
- * What applies where the visitor is comes before other cities' lines, and
- * responders before routine lines.
- */
-export function search(query: string, place?: string, contacts: Contact[] = CONTACTS): Contact[] {
-  const typed = normalise(query).split(" ").filter((w) => w.length > 0);
-  if (typed.length === 0) return [];
-  const words: string[] = [];
-  for (const w of typed) {
-    const u = understood(w, (x) => contacts.some((c) => textOf(c).includes(x)));
-    if (u === null) return [];
-    words.push(u);
-  }
-  const scored = contacts
-    .map((contact) => {
-      const text = textOf(contact);
-      const head = normalise(`${contact.org} ${contact.service}`);
-      let score = 0;
-      for (const word of words) {
-        if (!text.includes(word)) return null;
-        score += head.includes(word) ? 3 : 1;
-      }
-      return { contact, score };
-    })
-    .filter((x): x is { contact: Contact; score: number } => x !== null);
-  const scores = new Map(scored.map((s) => [s.contact.id, s.score]));
-  const elsewhere = (c: Contact) => (applies(c, place) ? 0 : 1);
-  // where the visitor is: their barangay's lines before their city's, their city's before the country's
-  const near = (c: Contact) => (applies(c, place) ? depth(c.coverage) : 0);
-  return order(scored.map((s) => s.contact)).sort(
-    (a, b) =>
-      elsewhere(a) - elsewhere(b) ||
-      KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
-      near(b) - near(a) ||
-      (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0),
-  );
-}
-
-/**
- * Places a query names ("makati", "bel-air"), so search can offer to look
- * there: regions, cities, and the barangays this page knows (those the
- * directory lists, and the visitor's own city's once its outlines are here).
- * Cities before barangays; a barangay's name has to start with the query.
- */
-export function placesMatching(query: string): string[] {
-  const q = normalise(query.replace(/^(brgy|barangay)\.?\s+(?=\D)/i, ""));
-  if (q.length < 3) return [];
-  const rank = (level: string) => (level === "barangay" ? 1 : 0);
-  return knownPlaces()
-    .filter((p) => p.level !== "country")
-    .filter((p) => normalise(p.short).startsWith(q) || (p.level !== "barangay" && normalise(p.name).split(" ").some((w) => w.length > 3 && w.startsWith(q))))
-    .sort((a, b) => rank(a.level) - rank(b.level))
-    .map((p) => p.code);
-}
-
-/** Situations a query points to, for the search to offer. */
-export function situationsMatching(query: string): SituationId[] {
-  const typed = normalise(query).split(" ").filter(Boolean);
-  if (typed.length === 0) return [];
-  return SITUATIONS.filter((s) => {
-    const text = normalise(`${s.label} ${s.who} ${s.words.join(" ")}`);
-    return typed.every((w) => understood(w, (x) => text.includes(x)) !== null);
-  }).map((s) => s.id);
 }
 
 // --- freshness and provenance -----------------------------------------------

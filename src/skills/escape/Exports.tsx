@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { download } from "../hooks";
 import { icsFor, icsName, requestText, TITLE_STYLES, type TitleStyle } from "./export";
-import { CopyAction } from "./Lens";
+import { CopyAction } from "./CopyAction";
 import type { LeaveDay } from "./optimize";
 import type { Window } from "./plan";
 import s from "./escape.module.css";

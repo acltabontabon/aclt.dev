@@ -117,8 +117,9 @@ export function relatable(hours: number, perDay: number, daysPerWeek: Workweek["
   if (hours <= perDay * 0.6) return "about a working afternoon";
   if (hours < perDay * 1.5) return "about a working day";
   const days = hours / perDay;
-  if (days < 4.5) return `about ${count(days, 1)} working days`;
-  if (days < 7.5) return "about a working week";
+  // a week only when it's near enough to one: a week and a half is not "a week"
+  if (days < daysPerWeek * 0.9) return `about ${count(days, 1)} working days`;
+  if (days < daysPerWeek * 1.2) return "about a working week";
   if (days < 60) return `about ${count(days / daysPerWeek, 1)} working weeks`;
   return `about ${count(days * 12 / workdaysPerYear({ days: daysPerWeek, hours: perDay }), 1)} working months`;
 }

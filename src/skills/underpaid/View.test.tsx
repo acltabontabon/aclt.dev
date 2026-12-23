@@ -170,8 +170,8 @@ it("leaves missing markets unpriced, and allows explicit foreign or related choi
   expect(result()).toContain("United States’ national median, converted at");
   expect(field().value).toBe("40,000");
   select("Occupation", "senior soft");
-  expect(host.textContent).toContain("isn’t published separately");
-  expect(host.textContent).toContain("Not seniority-specific");
+  expect(host.textContent).toContain("has no figure of its own here");
+  expect(host.textContent).toContain("The closest match, not your exact job");
   expect(field().value).toBe("40,000");
   click("Industries");
   click("Publishing");
@@ -232,7 +232,34 @@ it("uses gross pay to the cent and lets the keyboard move only the hypothetical"
 it("does not silently price an unknown command as software development", () => {
   mount("deep sea diver ph");
   expect(result()).toBeUndefined();
-  expect(host.textContent).toContain("No matching occupation");
+  expect(host.textContent).toContain("No published pay here for “deep sea diver”");
+  expect(host.textContent).not.toContain("Software developer");
   select("Occupation", "accountant");
   expect(result()).toContain("the published industry average");
+});
+
+it("asks which job was meant instead of picking one", () => {
+  mount("writer ph");
+  expect(result()).toBeUndefined();
+  expect(host.textContent).toContain("Did you mean this?");
+  click("Waiter");
+  expect(result()).toContain("the published industry average");
+  expect(host.textContent).not.toContain("Did you mean");
+  act(() => root.unmount());
+  root = createRoot(host);
+  mount("engineer ph");
+  expect(result()).toBeUndefined();
+  expect(host.textContent).toContain("“Engineer” could be a few jobs here. Which one?");
+  click("Civil engineer");
+  expect(result()).toContain("the published industry average");
+});
+
+it("knows the names a survey itself uses from the ones it doesn't", () => {
+  // the Philippine survey counts waiters as service crew; the American one doesn't
+  mount("service crew ph");
+  expect(host.textContent).not.toContain("has no figure of its own");
+  act(() => root.unmount());
+  root = createRoot(host);
+  mount("service crew us");
+  expect(host.textContent).toContain("“Service crew” has no figure of its own here. The closest benchmark is Waiters and Waitresses");
 });
