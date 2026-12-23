@@ -61,7 +61,9 @@ validation, or would lose occupations or more than a tenth of its records keeps
 its previous file (`--accept-loss` overrides that after a person has checked).
 
 `.github/workflows/salaries.yml` runs `--check` monthly and opens an issue when
-a source publishes something new or stops answering. It never commits data.
+a source publishes something new or stops answering (the report is in the run's
+summary as well, and with Issues turned off the run fails). It never commits
+data.
 
 Editions: each adapter finds the newest edition itself where the publisher
 lists them (ONS, ABS, Job Bank, e-Stat) or pins it in a constant at the top

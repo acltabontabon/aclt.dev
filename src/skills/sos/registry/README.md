@@ -67,8 +67,13 @@ corroboration, never as `source`.
 `.github/workflows/sos-sources.yml` runs `scripts/check-sos-sources.mjs`
 every week: it reads each source and opens an issue when a number is no
 longer on its page, a page can't be read, or an entry hasn't been checked in
-six months. It never edits anything. A person goes to the source, then
-updates the entry (and `checked`) or leaves it.
+six months. The report is kept in the run's own summary too; with Issues
+turned off the run fails and says so, so that it is noticed. It never edits
+anything. A person goes to the source, then updates the entry (and `checked`)
+or leaves it.
+
+Visitors report a wrong number by email, from "sources & privacy" on the page:
+someone who noticed one shouldn't need an account anywhere to say so.
 
 ## Places
 

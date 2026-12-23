@@ -2,6 +2,7 @@
 import { act, createElement, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { site } from "@/site";
 import Composer from "@/terminal/Composer";
 import { DEFAULT_PREFS } from "@/terminal/prefs";
 import { BlockContext, TerminalContext } from "@/terminal/context";
@@ -21,6 +22,7 @@ import PrivacyView from "./Privacy";
 import Capitalism from "./capitalism/View";
 import EscapeView from "./escape/View";
 import { useCopy } from "./sos/copy";
+import SosView from "./sos/View";
 import { Choice, Modes } from "./ui";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -639,5 +641,17 @@ describe("the focus timer", () => {
     act(() => end.click());
     expect(running()).toBeNull();
     expect(document.activeElement).toBe(host.querySelector('section[aria-label="Focus"]'));
+  });
+});
+
+describe("the emergency directory", () => {
+  it("takes a correction by plain mail: whoever noticed a wrong number needs no account anywhere", async () => {
+    await mount(block(<SosView command="sos" args={[]} />));
+    act(() => button("sources & privacy").click());
+    const link = [...host.querySelectorAll("a")].find((a) => a.textContent === "Email it")!;
+    expect(link.getAttribute("href")).toMatch(new RegExp(`^mailto:${site.email}\\?subject=.+&body=.+`));
+    expect(decodeURIComponent(link.getAttribute("href")!)).toContain("Which service or number?");
+    // a page on GitHub that can be switched off is no place to send them
+    expect(host.innerHTML).not.toContain("/issues/");
   });
 });

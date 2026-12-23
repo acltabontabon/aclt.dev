@@ -33,6 +33,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # kept with the run itself, so a report is never lost with an issue that can't be opened
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$(gh repo view --json hasIssuesEnabled --jq .hasIssuesEnabled)" != "true" ]; then
+            echo "::error::Issues are turned off in this repository. The report is in this run's summary."
+            exit 1
+          fi
           title="Emergency directory: sources to review"
           number=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
           if [ -n "$number" ]; then

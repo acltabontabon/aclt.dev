@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { site } from "@/site";
 import type { SkillViewProps } from "../catalog";
 import { download, useNow } from "../hooks";
 import Card from "./Card";
@@ -54,6 +55,11 @@ type Filter = "key" | SituationId;
 const EMERGENCY = contactById(NATIONAL_EMERGENCY_ID)!;
 const NUMBER = EMERGENCY.channels.find((c) => c.type === "phone")!.value;
 const HREF = telHref(NUMBER)!;
+
+/** Where a wrong number is reported: plain mail, because someone who noticed one shouldn't need an account anywhere to say so. */
+const CORRECTION = `mailto:${site.email}?subject=${encodeURIComponent("/sos: a number to check")}&body=${encodeURIComponent(
+  "Which service or number?\n\n\nWhat's wrong, or missing?\n\n\nWhere the right one is published (an official page):\n",
+)}`;
 
 const TIER: Record<Kind, string> = {
   emergency: "emergency",
@@ -670,10 +676,7 @@ function Utilities({ place, typed, onClear }: { place: string | undefined; typed
           </p>
           <p>
             Wrong or missing number?{" "}
-            <a href="https://github.com/acltabontabon/aclt.dev/issues/new?template=sos-correction.yml" target="_blank" rel="noopener noreferrer">
-              Report it
-            </a>{" "}
-            with an official source. Outlines: NAMRIA and PSA via OCHA (CC BY-IGO).
+            <a href={CORRECTION}>Email it</a>, with a link to an official source. Outlines: NAMRIA and PSA via OCHA (CC BY-IGO).
           </p>
           {offline.kind === "saved" && <p>Saved offline on this device; browsers may clear it when space runs low.</p>}
         </div>
